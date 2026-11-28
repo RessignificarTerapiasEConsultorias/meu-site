@@ -15,9 +15,9 @@
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/estilo.css">
-<link rel="stylesheet" href="css/crm.css?v=20261128c">
-<link rel="stylesheet" href="css/crm-noite.css?v=20261128c">
-<link rel="stylesheet" href="css/crm-celular.css?v=20261128c">
+<link rel="stylesheet" href="css/crm.css?v=20261128d">
+<link rel="stylesheet" href="css/crm-noite.css?v=20261128d">
+<link rel="stylesheet" href="css/crm-celular.css?v=20261128d">
 <script>(function(){var t="dia";try{t=localStorage.getItem("crm_tema")||"dia"}catch(e){}document.documentElement.classList.add("crm",t==="noite"?"noite":"dia")})()</script>
 <style>
 .wa-conv{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;align-items:start}
@@ -434,6 +434,7 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
       <button class="aba" type="button" data-aba="automacoes" aria-selected="false">Automações</button>
       <button class="aba" type="button" data-aba="inscricoes" aria-selected="false">Inscrições</button>
       <button class="aba" type="button" data-aba="email" aria-selected="false">E-mail</button>
+      <button class="aba" type="button" data-aba="sms" aria-selected="false">SMS</button>
       <button class="aba" type="button" data-aba="config" aria-selected="false">Configuração</button>
     </div>
 
@@ -878,6 +879,29 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
       </div>
     </section>
 
+    <section data-painel="sms" hidden>
+      <div class="cartao" id="smsCartao">
+        <h2>SMS <span class="selo" id="smsSitu">Conferindo...</span></h2>
+        <p class="ajuda">Envio de SMS pela GTI SMS (gtisms.com), com a sua conta de lá. Cada SMS sai de um número da GTI (não do seu), sem acento e com até 160 letras. Quem recebe não consegue responder pelo SMS: para continuar a conversa, use um link do seu WhatsApp ou do grupo.</p>
+        <div class="f">
+          <div class="grade g2">
+            <div><label for="smsToken">Chave da API da GTI</label><input id="smsToken" type="password" autocomplete="off" placeholder="cole aqui a chave (painel da GTI, menu API)"><small id="smsTokenInfo">Fica guardada só no servidor. Depois de salva, nem você vê de novo.</small></div>
+            <div><label for="smsAssin">Assinatura no começo de cada SMS</label><input id="smsAssin" maxlength="30" placeholder="Ressignificar"><small>Fica assim: "Ressignificar: sua mensagem". Vazio = sem assinatura.</small></div>
+            <div><label for="smsLimite">Máximo de SMS por dia</label><input id="smsLimite" type="number" min="1" max="100000"><small>Proteção contra gasto sem querer.</small></div>
+            <div class="grade g2"><div><label for="smsHi">Enviar a partir das (hora)</label><input id="smsHi" type="number" min="0" max="23"></div><div><label for="smsHf">Até as (hora)</label><input id="smsHf" type="number" min="1" max="24"></div></div>
+          </div>
+          <label class="wa-fn-chk" style="display:flex;gap:8px;align-items:center;min-height:44px;margin-top:8px"><input type="checkbox" id="smsAtivo"> <b>Ligar o SMS nesta conta</b></label>
+          <div class="acoes"><button class="btn auto" type="button" id="smsSalvar">Salvar</button><button class="btn auto contorno" type="button" id="smsSaldoBtn">Ver saldo</button></div>
+          <div class="wa-copia" style="margin-top:8px"><input id="smsTesteFone" inputmode="tel" placeholder="seu celular com DDD, para o teste"><button class="btn peq contorno" type="button" id="smsTesteBtn">Mandar SMS de teste</button></div>
+          <p class="ajuda" id="smsRes" aria-live="polite" style="margin-top:10px"></p>
+        </div>
+      </div>
+      <div class="cartao">
+        <h2>Últimos SMS <button class="btn peq contorno" type="button" id="smsAtualizar" style="margin-left:8px">Atualizar</button></h2>
+        <p class="ajuda" id="smsResumo" style="margin-top:0"></p>
+        <div id="smsLista" aria-live="polite"><p class="vazio">Carregando...</p></div>
+      </div>
+    </section>
     <section data-painel="email" hidden>
       <div class="cartao">
         <div class="empresa-titulo"><h2>E-mail</h2><button class="btn peq contorno" type="button" id="emAtualizar">Atualizar</button></div>
@@ -995,22 +1019,6 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
       <div class="cartao" id="crmPlano" hidden>
         <h2>Seu plano <span class="selo ok" id="crmPlanoSitu"></span></h2>
         <p class="ajuda" id="crmPlanoTxt" style="margin:0"></p>
-      </div>
-      <div class="cartao" id="smsCartao">
-        <h2>SMS <span class="selo" id="smsSitu">Conferindo...</span></h2>
-        <p class="ajuda">Envio de SMS pela GTI SMS (gtisms.com), com a sua conta de lá. Cada SMS sai de um número da GTI (não do seu), sem acento e com até 160 letras. Quem recebe não consegue responder pelo SMS: para continuar a conversa, use um link do seu WhatsApp ou do grupo.</p>
-        <div class="f">
-          <div class="grade g2">
-            <div><label for="smsToken">Chave da API da GTI</label><input id="smsToken" type="password" autocomplete="off" placeholder="cole aqui a chave (painel da GTI, menu API)"><small id="smsTokenInfo">Fica guardada só no servidor. Depois de salva, nem você vê de novo.</small></div>
-            <div><label for="smsAssin">Assinatura no começo de cada SMS</label><input id="smsAssin" maxlength="30" placeholder="Ressignificar"><small>Fica assim: "Ressignificar: sua mensagem". Vazio = sem assinatura.</small></div>
-            <div><label for="smsLimite">Máximo de SMS por dia</label><input id="smsLimite" type="number" min="1" max="100000"><small>Proteção contra gasto sem querer.</small></div>
-            <div class="grade g2"><div><label for="smsHi">Enviar a partir das (hora)</label><input id="smsHi" type="number" min="0" max="23"></div><div><label for="smsHf">Até as (hora)</label><input id="smsHf" type="number" min="1" max="24"></div></div>
-          </div>
-          <label class="wa-fn-chk" style="display:flex;gap:8px;align-items:center;min-height:44px;margin-top:8px"><input type="checkbox" id="smsAtivo"> <b>Ligar o SMS nesta conta</b></label>
-          <div class="acoes"><button class="btn auto" type="button" id="smsSalvar">Salvar</button><button class="btn auto contorno" type="button" id="smsSaldoBtn">Ver saldo</button></div>
-          <div class="wa-copia" style="margin-top:8px"><input id="smsTesteFone" inputmode="tel" placeholder="seu celular com DDD, para o teste"><button class="btn peq contorno" type="button" id="smsTesteBtn">Mandar SMS de teste</button></div>
-          <p class="ajuda" id="smsRes" aria-live="polite" style="margin-top:10px"></p>
-        </div>
       </div>
       <div class="cartao" id="avCartao">
         <h2>Avisos no celular <span class="selo" id="avSituacao">Conferindo...</span></h2>
@@ -1559,25 +1567,25 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
 <script src="js/config.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/app.js"></script>
-<script src="js/whatsapp-casca.js?v=20261128c"></script>
-<script src="js/whatsapp-celular.js?v=20261128c"></script>
-<script src="js/whatsapp-tpl.js?v=20261128c"></script>
-<script src="js/whatsapp-lista.js?v=20261128c"></script>
-<script src="js/whatsapp-video.js?v=20261128c"></script>
-<script src="js/whatsapp-camp.js?v=20261128c"></script>
-<script src="js/whatsapp-funil.js?v=20261128c"></script>
-<script src="js/whatsapp-vendas.js?v=20261128c"></script>
-<script src="js/whatsapp-email.js?v=20261128c"></script>
-<script src="js/whatsapp-inscricao.js?v=20261128c"></script>
-<script src="js/whatsapp-visao.js?v=20261128c"></script>
-<script src="js/whatsapp-guia.js?v=20261128c"></script>
-<script src="js/whatsapp-auto.js?v=20261128c"></script>
-<script src="js/whatsapp.js?v=20261128c"></script>
-<script src="js/whatsapp-email-tela.js?v=20261128c"></script>
-<script src="js/whatsapp-inscricao-tela.js?v=20261128c"></script>
-<script src="js/whatsapp-visao-tela.js?v=20261128c"></script>
-<script src="js/whatsapp-guia-tela.js?v=20261128c"></script>
-<script src="js/whatsapp-avisos.js?v=20261128c"></script>
-<script src="js/whatsapp-sms.js?v=20261128c"></script>
+<script src="js/whatsapp-casca.js?v=20261128d"></script>
+<script src="js/whatsapp-celular.js?v=20261128d"></script>
+<script src="js/whatsapp-tpl.js?v=20261128d"></script>
+<script src="js/whatsapp-lista.js?v=20261128d"></script>
+<script src="js/whatsapp-video.js?v=20261128d"></script>
+<script src="js/whatsapp-camp.js?v=20261128d"></script>
+<script src="js/whatsapp-funil.js?v=20261128d"></script>
+<script src="js/whatsapp-vendas.js?v=20261128d"></script>
+<script src="js/whatsapp-email.js?v=20261128d"></script>
+<script src="js/whatsapp-inscricao.js?v=20261128d"></script>
+<script src="js/whatsapp-visao.js?v=20261128d"></script>
+<script src="js/whatsapp-guia.js?v=20261128d"></script>
+<script src="js/whatsapp-auto.js?v=20261128d"></script>
+<script src="js/whatsapp.js?v=20261128d"></script>
+<script src="js/whatsapp-email-tela.js?v=20261128d"></script>
+<script src="js/whatsapp-inscricao-tela.js?v=20261128d"></script>
+<script src="js/whatsapp-visao-tela.js?v=20261128d"></script>
+<script src="js/whatsapp-guia-tela.js?v=20261128d"></script>
+<script src="js/whatsapp-avisos.js?v=20261128d"></script>
+<script src="js/whatsapp-sms.js?v=20261128d"></script>
 </body>
 </html>

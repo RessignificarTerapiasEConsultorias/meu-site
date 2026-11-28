@@ -14,6 +14,7 @@
     templates: svg('<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>'),
     inscricoes: svg('<circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M19 7v6M16 10h6"/>'),
     email: svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'),
+    sms: svg('<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10 6h4M11 18h2"/>'),
     vendas: svg('<path d="M5 20V10M12 20V4M19 20v-7"/>'),
     contatos: svg('<circle cx="9" cy="8" r="4"/><path d="M2 20c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M22 20c0-3-1.5-5-4-5.7"/>'),
     robo: svg('<rect x="4" y="8" width="16" height="11" rx="2"/><path d="M12 8V4M9 13v2M15 13v2"/>'),
@@ -27,7 +28,7 @@
   };
   var GRUPOS = [
     ["Atender", ["visao", "conversas", "funil"]],
-    ["Divulgar", ["disparos", "templates", "inscricoes", "email"]],
+    ["Divulgar", ["disparos", "templates", "inscricoes", "email", "sms"]],
     ["Vender", ["vendas", "contatos"]],
     ["Automatizar", ["robo", "automacoes", "fluxos"]],
     ["Ajustes", ["bloqueio", "config"]]
@@ -40,6 +41,7 @@
     templates: ["Mensagens modelo (templates)", "As mensagens que a Meta aprova para você mandar a qualquer hora (templates)."],
     inscricoes: ["Inscrições", "Páginas para as pessoas entrarem na sua lista com autorização."],
     email: ["E-mail", "Modelos, campanhas e quem pode receber e-mail."],
+    sms: ["SMS", "Configuração do SMS e os últimos envios."],
     vendas: ["Vendas", "Quanto entrou, por onde, e quem começou e não pagou."],
     contatos: ["Contatos", "Todas as pessoas, listas e etiquetas."],
     robo: ["Robô", "Respostas automáticas por palavra. Fica quieto quando você assume a conversa."],

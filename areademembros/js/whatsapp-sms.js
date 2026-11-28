@@ -113,6 +113,28 @@
       } finally { contar(); }
     });
 
+    /* ---------- aba SMS: os últimos envios da conta ---------- */
+    var ROT = { fila: "Na fila", enviando: "Enviando", enviado: "Enviado", entregue: "Entregue", falhou: "Falhou" };
+    var COR = { entregue: "ok", falhou: "erro", enviado: "pendente", enviando: "pendente", fila: "pendente" };
+    var ORIG = { avulso: "Avulso", teste: "Teste", automacao: "Automação", cobranca: "Cobrança", disparo: "Disparo" };
+    function quando(iso) { return iso ? new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : ""; }
+    async function lista() {
+      try {
+        var r = await supa().from("crm_sms").select("telefone,texto,status,erro,origem,criado_em,contato_id,wa_contatos(nome)").order("criado_em", { ascending: false }).limit(50);
+        var l = r.data || [], hoje = new Date().toDateString();
+        var nHoje = l.filter(function (s) { return new Date(s.criado_em).toDateString() === hoje && s.status !== "falhou"; }).length;
+        $("smsResumo").textContent = "Hoje: " + nHoje + " de " + ((cfg && cfg.limite_dia) || 300) + " SMS." + (cfg && cfg.saldo != null ? " Saldo na GTI: " + Number(cfg.saldo).toLocaleString("pt-BR") + " créditos." : "");
+        $("smsLista").innerHTML = l.map(function (s) {
+          var nome = s.wa_contatos && s.wa_contatos.nome;
+          return '<div class="sms-linha"><div><b>' + esc(nome || s.telefone) + "</b>" + (nome ? ' <small class="vazio">' + esc(s.telefone) + "</small>" : "")
+            + "<p>" + esc(s.texto) + "</p>" + (s.erro ? '<p style="color:var(--c-erro)">' + esc(s.erro) + "</p>" : "") + "</div>"
+            + '<div style="text-align:right"><span class="selo ' + (COR[s.status] || "") + '">' + esc(ROT[s.status] || s.status) + '</span><br><small class="vazio">' + esc(ORIG[s.origem] || s.origem) + " · " + esc(quando(s.criado_em)) + "</small></div></div>";
+        }).join("") || '<p class="vazio">Nenhum SMS enviado ainda.</p>';
+      } catch (e) { $("smsLista").innerHTML = '<p class="aviso">Não consegui ler os SMS.</p>'; }
+    }
+    $("smsAtualizar").addEventListener("click", function () { lista(); });
+    window.WaSms = { abrir: async function () { await carregar(); await lista(); } };
+
     carregar();
   }
   if (window.WaPainel) iniciar(); else document.addEventListener("wa-painel-pronto", iniciar, { once: true });
