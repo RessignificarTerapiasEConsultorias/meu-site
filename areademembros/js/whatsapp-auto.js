@@ -39,7 +39,7 @@
     parar: { rotulo: "Parar a automação", icone: "■", padrao: { escopo: "esta", motivo: "" } },
     chamar_automacao: { rotulo: "Chamar outra automação", icone: "⇢", padrao: { automacao: "" } },
     enviar_email: { rotulo: "Enviar e-mail", icone: "@", padrao: { modelo_id: "", assunto: "", corpo: "", tipo: "marketing" } },
-    sms: { rotulo: "SMS (em breve)", icone: "✆", padrao: {}, emBreve: true }
+    sms: { rotulo: "Enviar SMS", icone: "✆", padrao: { texto: "" } }
   };
   function n(v) { var x = Number(v); return isFinite(x) ? x : 0; }
   function plural(q, um, varios) { return q + " " + (q === 1 ? um : varios); }
@@ -73,7 +73,7 @@
     if (t === "pausar_robo") return "Pausar o robô com a pessoa por " + plural(n(c.horas) || 24, "hora", "horas");
     if (t === "parar") return "Parar " + (c.escopo === "todas" ? "todas as automações desta pessoa" : "esta automação para a pessoa");
     if (t === "chamar_automacao") return "Chamar outra automação";
-    if (t === "sms") return "SMS (ainda não disponível: o passo é pulado)";
+    if (t === "sms") return "SMS" + (c.texto ? ": " + recorte(c.texto, 60) : " (escreva a mensagem)");
     return String(t || "");
   }
   function resumoAutomacao(passos) {

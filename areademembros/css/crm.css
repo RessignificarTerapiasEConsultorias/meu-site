@@ -216,6 +216,6 @@ html[data-crm-papel="atendente"] [data-painel="config"] > .cartao:not(#avCartao)
 .cc-plano summary { cursor: pointer; font-weight: 700; min-height: 32px; display: flex; align-items: center; }
 /* SMS */
 html:not([data-sms="on"]) #cvSmsBtn { display: none !important; }
-.js-previa { white-space: pre-wrap; background: var(--c-campo); border: 1px solid var(--c-borda); border-radius: 12px; padding: 10px 12px; margin-top: 6px; font-size: 15px; min-height: 44px; }
+.js-previa { white-space: pre-wrap; background: var(--c-neutro-bg); border: 1px solid var(--c-borda); border-radius: 12px; padding: 10px 12px; margin-top: 6px; font-size: 15px; min-height: 44px; }
 .sms-linha { display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--c-borda); }
 .sms-linha p { margin: 2px 0 0; overflow-wrap: anywhere; }

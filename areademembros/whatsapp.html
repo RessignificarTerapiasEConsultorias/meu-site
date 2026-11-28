@@ -15,9 +15,9 @@
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/estilo.css">
-<link rel="stylesheet" href="css/crm.css?v=20261128d">
-<link rel="stylesheet" href="css/crm-noite.css?v=20261128d">
-<link rel="stylesheet" href="css/crm-celular.css?v=20261128d">
+<link rel="stylesheet" href="css/crm.css?v=20261128e">
+<link rel="stylesheet" href="css/crm-noite.css?v=20261128e">
+<link rel="stylesheet" href="css/crm-celular.css?v=20261128e">
 <script>(function(){var t="dia";try{t=localStorage.getItem("crm_tema")||"dia"}catch(e){}document.documentElement.classList.add("crm",t==="noite"?"noite":"dia")})()</script>
 <style>
 .wa-conv{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;align-items:start}
@@ -896,6 +896,35 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
           <p class="ajuda" id="smsRes" aria-live="polite" style="margin-top:10px"></p>
         </div>
       </div>
+      <div class="cartao" id="sdCartao">
+        <h2>Disparo de SMS</h2>
+        <p class="ajuda" style="margin-top:0">A mesma mensagem para uma lista do CRM, um SMS por pessoa, com o nome de cada uma. Para usar uma planilha do Excel, importe antes em Contatos, Importar: ela vira uma lista.</p>
+        <div class="f">
+          <div class="grade g2">
+            <div><label for="sdNome">Nome do disparo (só você vê)</label><input id="sdNome" maxlength="120" placeholder="Ex.: Aula 1/12 - convite"></div>
+            <div><label for="sdLista">Para quem (lista ou etiqueta)</label><select id="sdLista"><option value="">Carregando...</option></select></div>
+          </div>
+          <label for="sdTexto" style="margin-top:12px">Mensagem</label>
+          <textarea id="sdTexto" rows="4" maxlength="400" placeholder="Ex.: Oi, {primeiro_nome}! Aula gratis dia 1/12 as 20h. Garanta sua vaga: wa.me/558192864351?text=AULA"></textarea>
+          <div class="acoes" style="margin:6px 0 0"><button class="btn peq contorno" type="button" id="sdNomeBtn">Pôr o nome da pessoa</button><button class="btn peq contorno" type="button" id="sdLinkBtn">Pôr link do WhatsApp</button></div>
+          <p class="ajuda" style="margin:6px 0 0"><b id="sdConta">0 de 160</b> · Vai chegar assim (exemplo):</p>
+          <div id="sdPrevia" class="js-previa"></div>
+          <div class="grade g2" style="margin-top:12px">
+            <div><label for="sdIntervalo">Intervalo entre um SMS e outro</label><select id="sdIntervalo"><option value="10" selected>10 segundos (100 pessoas em ~17 min)</option><option value="30">30 segundos (100 pessoas em ~50 min)</option><option value="60">1 minuto (100 pessoas em ~1h40)</option></select></div>
+          </div>
+          <div class="acoes"><button class="btn auto contorno" type="button" id="sdConferir">Conferir</button><button class="btn auto contorno" type="button" id="sdTeste">Mandar teste para mim</button><button class="btn auto" type="button" id="sdEnviar" disabled>Criar e começar o disparo</button></div>
+          <div id="sdRes" class="ajuda" aria-live="polite"></div>
+        </div>
+        <h3 style="margin:18px 0 6px;font-size:16px">Disparos de SMS</h3>
+        <div id="sdLista2"><p class="vazio">Nenhum disparo de SMS ainda.</p></div>
+      </div>
+      <div class="cartao crm-so-principal" id="scCartao">
+        <h2>Lembrete de cobrança por SMS</h2>
+        <p class="ajuda" style="margin-top:0">5 dias antes do vencimento, no dia e 5 dias depois, com o link de pagamento. Respeita "Já paguei", nova data e avisos pausados, igual aos lembretes do WhatsApp. Sai às 10h. O link só funciona depois que a GTI liberar o seu site.</p>
+        <label class="wa-fn-chk" style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="scAtivo"> <b>Mandar lembrete de cobrança por SMS</b></label>
+        <label class="wa-fn-chk" style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="scSoSem"> Só para quem não recebeu o lembrete pelo WhatsApp</label>
+        <div class="acoes"><button class="btn auto" type="button" id="scSalvar">Salvar</button></div>
+      </div>
       <div class="cartao">
         <h2>Últimos SMS <button class="btn peq contorno" type="button" id="smsAtualizar" style="margin-left:8px">Atualizar</button></h2>
         <p class="ajuda" id="smsResumo" style="margin-top:0"></p>
@@ -1567,25 +1596,25 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
 <script src="js/config.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/app.js"></script>
-<script src="js/whatsapp-casca.js?v=20261128d"></script>
-<script src="js/whatsapp-celular.js?v=20261128d"></script>
-<script src="js/whatsapp-tpl.js?v=20261128d"></script>
-<script src="js/whatsapp-lista.js?v=20261128d"></script>
-<script src="js/whatsapp-video.js?v=20261128d"></script>
-<script src="js/whatsapp-camp.js?v=20261128d"></script>
-<script src="js/whatsapp-funil.js?v=20261128d"></script>
-<script src="js/whatsapp-vendas.js?v=20261128d"></script>
-<script src="js/whatsapp-email.js?v=20261128d"></script>
-<script src="js/whatsapp-inscricao.js?v=20261128d"></script>
-<script src="js/whatsapp-visao.js?v=20261128d"></script>
-<script src="js/whatsapp-guia.js?v=20261128d"></script>
-<script src="js/whatsapp-auto.js?v=20261128d"></script>
-<script src="js/whatsapp.js?v=20261128d"></script>
-<script src="js/whatsapp-email-tela.js?v=20261128d"></script>
-<script src="js/whatsapp-inscricao-tela.js?v=20261128d"></script>
-<script src="js/whatsapp-visao-tela.js?v=20261128d"></script>
-<script src="js/whatsapp-guia-tela.js?v=20261128d"></script>
-<script src="js/whatsapp-avisos.js?v=20261128d"></script>
-<script src="js/whatsapp-sms.js?v=20261128d"></script>
+<script src="js/whatsapp-casca.js?v=20261128e"></script>
+<script src="js/whatsapp-celular.js?v=20261128e"></script>
+<script src="js/whatsapp-tpl.js?v=20261128e"></script>
+<script src="js/whatsapp-lista.js?v=20261128e"></script>
+<script src="js/whatsapp-video.js?v=20261128e"></script>
+<script src="js/whatsapp-camp.js?v=20261128e"></script>
+<script src="js/whatsapp-funil.js?v=20261128e"></script>
+<script src="js/whatsapp-vendas.js?v=20261128e"></script>
+<script src="js/whatsapp-email.js?v=20261128e"></script>
+<script src="js/whatsapp-inscricao.js?v=20261128e"></script>
+<script src="js/whatsapp-visao.js?v=20261128e"></script>
+<script src="js/whatsapp-guia.js?v=20261128e"></script>
+<script src="js/whatsapp-auto.js?v=20261128e"></script>
+<script src="js/whatsapp.js?v=20261128e"></script>
+<script src="js/whatsapp-email-tela.js?v=20261128e"></script>
+<script src="js/whatsapp-inscricao-tela.js?v=20261128e"></script>
+<script src="js/whatsapp-visao-tela.js?v=20261128e"></script>
+<script src="js/whatsapp-guia-tela.js?v=20261128e"></script>
+<script src="js/whatsapp-avisos.js?v=20261128e"></script>
+<script src="js/whatsapp-sms.js?v=20261128e"></script>
 </body>
 </html>
