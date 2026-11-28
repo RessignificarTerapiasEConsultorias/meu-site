@@ -1534,6 +1534,7 @@
       '<div class="wa-topo-l cv-acoes"><b class="cv-acoes-tit">Ações desta conversa</b>' + robo +
       '<details class="wa-menu" id="cvPausaMenu"><summary class="btn peq contorno">Pausar robô</summary><div class="wa-menu-lista">' +
       PAUSAS.map(function (p) { return '<button type="button" data-pausa="' + p[0] + '">' + p[1] + "</button>"; }).join("") + "</div></details>" +
+      '<button type="button" class="btn peq contorno" id="cvSmsBtn">Mandar SMS</button>' +
       (pausado(c) ? '<button type="button" class="btn peq" id="cvRoboVoltar">Voltar a responder</button>' : "") +
       (c.precisa_humano ? '<span class="selo off">Pediu atendimento</span>' : "") +
       (c.sem_resposta && c.sem_resposta_desde ? '<span class="selo pendente" title="A pessoa escreveu e você ainda não respondeu">Esperando sua resposta ' + esc(haEspera(c.sem_resposta_desde)) + "</span>" : "") +
@@ -3686,7 +3687,8 @@
     etiquetas: function () { return Array.from(new Set(contatos.reduce(function (a, c) { return a.concat(c.etiquetas || []); }, []))).sort(); },
     recarregarEmailDaFicha: function () { if (conversaId) emFicha(conversaId, true).catch(function () {}); },
     recarregarVisao: function () { return telaEmail(); },
-    abrirConversaDe: function (id) { conversaId = id; ancora = null; abrirAba("conversas"); abrirConversa(); } };
+    abrirConversaDe: function (id) { conversaId = id; ancora = null; abrirAba("conversas"); abrirConversa(); },
+    conversaAtual: function () { return conversaCont; }, nomeDe: function (c) { return nomeDe(c); }, foneDe: function (c) { return foneDe(c); }, wa: wa };
   $("emAtualizar").addEventListener("click", function () { telaEmail().catch(function (e) { falha(e, "Não consegui atualizar."); }); });
   $("emLojaAplicar").addEventListener("click", async function () {
     if (!confirm("Guardar na ficha o e-mail de quem comprou?\n\nIsso não autoriza marketing: esses e-mails ficam só para assuntos do pedido.")) return;
