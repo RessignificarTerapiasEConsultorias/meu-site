@@ -179,7 +179,9 @@ const maPrim = n => String(n || '').trim().split(/\s+/)[0] || '';
 const maEmail = v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(v || '').trim());
 const maDig = v => String(v || '').replace(/\D/g, '');
 const maAp = () => typeof T_A !== 'undefined' ? T_A : 'quem te atende';
-const maLink = (teste, codigo) => typeof linkTeste === 'function' ? linkTeste(teste, codigo) : location.origin + '/teste/?t=' + encodeURIComponent(window.T_SLUG || '') + '&' + MA_TESTES[teste].param + '=' + encodeURIComponent(codigo);
+const maLink = (teste, codigo, extra) => typeof linkTeste === 'function' ? linkTeste(teste, codigo, extra) : location.origin + '/teste/?t=' + encodeURIComponent(window.T_SLUG || '') + '&' + MA_TESTES[teste].param + '=' + encodeURIComponent(codigo) + (extra ? '&' + extra : '');
+/* link do convite: quem entra por ele recebe a orientação guiada do paciente (guia.js), com "Não preciso" no primeiro cartão */
+const maLinkGuia = (teste, codigo) => maLink(teste, codigo, 'guia=paciente');
 const maQuando = iso => iso ? new Date(iso).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' }) : '';
 const maData = iso => iso ? new Date(iso).toLocaleDateString('pt-BR') : '';
 const maDataCurta = iso => iso ? new Date(iso).toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit' }) : '';
@@ -679,10 +681,13 @@ function maAdminAba(q){
   if(q === 'planos' && typeof plCarregar === 'function') plCarregar();
 }
 function maConvite(cfg, primeiro, codigo, mostrar, dias){
-  const sobre = cfg.id === 'vida' ? 'Separei para você o Mapa da Vida: um check-up rápido que mostra como está cada área da sua vida hoje.'
-    : 'Separei para você o Mapa da Procrastinação: ele mostra o que está por trás do adiamento e por onde começar.';
+  const sobre = { vida:'Separei para você o Mapa da Vida: um check-up rápido que mostra como está cada área da sua vida hoje.',
+    procrastinacao:'Separei para você o Mapa da Procrastinação: ele mostra o que está por trás do adiamento e por onde começar.',
+    profissional:'Separei para você o Mapa Profissional: ele mostra os seus interesses, o seu jeito de trabalhar e como está a sua energia no trabalho.',
+    autoestima:'Separei para você o Mapa da Autoestima: ele mostra como está a sua relação com você e por onde começar.',
+    dinheiro:'Separei para você o Mapa do Dinheiro: ele mostra como está a sua relação com o dinheiro e o primeiro passo.' }[cfg.id] || ('Separei para você o ' + cfg.NOME + '.');
   return [(primeiro ? 'Olá, ' + primeiro + '!' : 'Olá!') + ' Aqui é ' + maAp() + '.', '', sobre, '',
-    'É só tocar no link abaixo. O código já vai preenchido:', maLink(cfg.id, codigo), '',
+    'É só tocar no link abaixo. O código já vai preenchido:', maLinkGuia(cfg.id, codigo), '',
     'Se o link não abrir direto, o código é: *' + codigo + '*', '',
     'Leva cerca de ' + cfg.minutos + ' minutos. Não existe resposta certa ou errada.',
     'A cada ' + dias + ' dias você responde de novo, pelo mesmo link, e a gente acompanha o que mudou.',
@@ -707,7 +712,7 @@ async function maGerar(mostrar){
       <div class="para">${nomeCli ? 'Para ' + maEsc(nomeCli) + ' · ' : ''}${maEsc(cfg.NOME)} · a cada ${dias} dias · ${mostrar ? 'a pessoa vê o resultado' : 'só você vê o resultado'}</div></div>
     <a class="btn btn-zap" href="https://wa.me/${destino}?text=${encodeURIComponent(maConvite(cfg, primeiro, codigo, mostrar, dias))}" target="_blank" rel="noopener"><span class="duas">${primeiro ? 'Enviar o link para ' + maEsc(primeiro) : 'Enviar o link pelo WhatsApp'}<small>${destino ? 'abre a conversa com a mensagem pronta' : 'você escolhe o contato na hora'}</small></span></a>
     <button class="btn btn-contorno" id="ma-copiar-link">Copiar o link com o código</button>`;
-  document.getElementById('ma-copiar-link').addEventListener('click', async e => { try{ await navigator.clipboard.writeText(maLink(cfg.id, codigo)); e.target.textContent = 'Link copiado!'; }catch(err){ e.target.textContent = 'Não consegui copiar'; } setTimeout(() => { e.target.textContent = 'Copiar o link com o código'; }, 2000); });
+  document.getElementById('ma-copiar-link').addEventListener('click', async e => { try{ await navigator.clipboard.writeText(maLinkGuia(cfg.id, codigo)); e.target.textContent = 'Link copiado!'; }catch(err){ e.target.textContent = 'Não consegui copiar'; } setTimeout(() => { e.target.textContent = 'Copiar o link com o código'; }, 2000); });
   maCarregarCodigos();
 }
 async function maCarregarCodigos(){
@@ -722,7 +727,7 @@ async function maCarregarCodigos(){
       <span class="sub">${x.usado ? 'acompanhamento encerrado' : x.usado_em ? 'última aplicação em ' + maQuando(x.usado_em) + ' · próxima em ' + maData(x.proxima_em) : 'criado em ' + maQuando(x.criado_em) + ' · ainda não respondeu'}</span></span>
       <span class="etiqueta ${x.usado ? 'usado' : 'livre'}">${x.usado ? 'encerrado' : 'ativo'}</span>
       <span style="display:flex;gap:8px;width:100%;margin-top:8px">${x.usado ? '' : `<button type="button" class="mini-btn" data-ma-link="${x.codigo}">Copiar link</button>`}</span></div>`).join('');
-  caixa.querySelectorAll('[data-ma-link]').forEach(b => b.addEventListener('click', async () => { try{ await navigator.clipboard.writeText(maLink(cfg.id, b.dataset.maLink)); b.textContent = 'Copiado!'; }catch(err){ b.textContent = 'Não consegui'; } setTimeout(() => { b.textContent = 'Copiar link'; }, 1800); }));
+  caixa.querySelectorAll('[data-ma-link]').forEach(b => b.addEventListener('click', async () => { try{ await navigator.clipboard.writeText(maLinkGuia(cfg.id, b.dataset.maLink)); b.textContent = 'Copiado!'; }catch(err){ b.textContent = 'Não consegui'; } setTimeout(() => { b.textContent = 'Copiar link'; }, 1800); }));
 }
 async function maCarregarRespostas(){
   const cfg = maAdmCfg(), caixa = document.getElementById('ma-lista-respostas'); caixa.innerHTML = '<div class="carregando">Carregando...</div>';
@@ -808,10 +813,11 @@ function maAbrirDetalhe(codigo, idApl){
       ${zap ? `<a class="btn btn-zap" href="https://wa.me/${zap}?text=${encodeURIComponent(msgZap)}" target="_blank" rel="noopener"><span class="duas">Falar com ${maEsc(prim)} no WhatsApp<small>mensagem pronta para a conversa</small></span></a>` : ''}
       <button type="button" class="btn btn-contorno" data-ma-pdf><span class="duas">Salvar em PDF ou imprimir<small>o mapa, o foco e as recomendações</small></span></button>
       <button type="button" class="btn btn-contorno" data-ma-copiar>Copiar a ficha completa</button>
-      ${cfg.id === 'vida' && typeof plNovo === 'function' ? '<button type="button" class="btn btn-argila" data-ma-plano><span class="duas">Criar Plano de Ressignificação<small>já preenchido com este Mapa da Vida</small></span></button>' : ''}
+      ${typeof plNovo === 'function' ? `<button type="button" class="btn btn-argila" data-ma-plano><span class="duas">Criar Plano de Ressignificação<small>já preenchido com este ${maEsc(cfg.NOME)}, com as 12 sessões</small></span></button>` : ''}
     </div>
     <p style="text-align:right;margin:0 0 8px"><button type="button" class="mini-btn" data-ma-excluir>Excluir esta aplicação (${x.aplicacao}ª)</button></p>
     <div class="ma-rel-tela">${s.terap ? `<div class="ma-secao ma-terap">${s.terap}</div>` : ''}${s.cuidado ? `<div class="ma-secao">${s.cuidado}</div>` : ''}<div class="ma-secao">${s.mapa}${s.leitura}</div><div class="ma-secao">${s.foco}</div>${s.evol ? `<div class="ma-secao">${s.evol}</div>` : ''}</div>
+    ${typeof maTrilha === 'function' ? `<div class="ma-secao ma-trilha-sec">${maTrilhaHTML(maTrilha(cfg.id, calc))}</div>` : ''}
     <p class="ma-nota-peq">${MA_NAO_DIAG}</p>
     <details class="ma-resp tc-respostas"><summary>As respostas desta aplicação</summary><table><thead><tr><th>Pergunta</th><th>Resposta</th></tr></thead><tbody>${respostas}</tbody></table>
       ${cfg.id === 'procrastinacao' ? '<p class="ma-nota-peq">Respostas como a pessoa marcou. No cálculo, as perguntas 27, 28, 29, 31, 32, 33, 34 e 35 são invertidas (10 menos a resposta).</p>' : ''}</details>`;
@@ -820,7 +826,7 @@ function maAbrirDetalhe(codigo, idApl){
   raiz.querySelectorAll('[data-ma-apl]').forEach(b => b.addEventListener('click', () => maAbrirDetalhe(codigo, b.dataset.maApl)));
   raiz.querySelector('[data-ma-pdf]').addEventListener('click', () => maImprimir(cfg, r));
   raiz.querySelector('[data-ma-copiar]').addEventListener('click', async e => { const b = e.currentTarget; try{ await navigator.clipboard.writeText(resumo); b.textContent = 'Ficha copiada!'; }catch(err){ b.textContent = 'Não consegui copiar'; } setTimeout(() => { b.textContent = 'Copiar a ficha completa'; }, 2200); });
-  const bp = raiz.querySelector('[data-ma-plano]'); if(bp) bp.addEventListener('click', () => plNovo({ cliente:x.nome, whatsapp:d.whatsapp || '', codigos:{ vida:codigo } }));
+  const bp = raiz.querySelector('[data-ma-plano]'); if(bp) bp.addEventListener('click', () => plNovo({ cliente:x.nome, whatsapp:d.whatsapp || '', codigos:{ [cfg.id]:codigo } }));
   const recarregar = async () => { await maCarregarRespostas(); maAbrirDetalhe(codigo, x.id); };
   raiz.querySelector('[data-ma-excluir]').addEventListener('click', async e => {
     if(!confirm('Excluir a ' + x.aplicacao + 'ª aplicação de ' + x.nome + '?\n\nEla some do acompanhamento e não dá para recuperar depois.')) return;
