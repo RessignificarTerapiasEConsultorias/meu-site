@@ -244,3 +244,20 @@ html.crm.noite .ia-temp.morno { background: #45350f; color: #fde68a; }
 html.crm.noite .ia-temp.frio { background: #1e2a4a; color: #bfdbfe; }
 .ia-qual { border: 1px solid var(--c-borda); border-radius: 12px; padding: 10px 12px; margin: 10px 0; font-size: 14px; }
 .ia-qual p { margin: 4px 0 0; }
+/* painel de créditos da IA */
+.ia-g-topo { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.ia-g-num { font-size: 28px; font-variant-numeric: tabular-nums; }
+.ia-g-pct { font-size: 20px; font-variant-numeric: tabular-nums; }
+.ia-g-barra { height: 14px; border-radius: 8px; background: var(--c-neutro-bg); overflow: hidden; margin-top: 8px; }
+.ia-g-barra i { display: block; height: 100%; width: 0; border-radius: 8px; background: var(--c-ouro); transition: width .6s ease; }
+.ia-g-barra.alerta i { background: #d97706; }
+.ia-g-barra.critico i { background: var(--c-erro); }
+.ia-g-graf { position: relative; margin-top: 12px; }
+.ia-g-graf svg { width: 100%; height: auto; display: block; }
+.ia-g-graf .eixo { stroke: var(--c-borda); stroke-width: 1; }
+.ia-g-graf text { fill: var(--c-apoio, currentColor); font-size: 11px; }
+.ia-g-graf .barra { fill: var(--c-ouro); }
+.ia-g-graf .barra.futuro { fill: var(--c-neutro-bg); }
+.ia-g-graf .barra:hover, .ia-g-graf .alvo:hover + .barra { opacity: .8; }
+.ia-g-graf .teto { stroke: var(--c-erro); stroke-width: 2; stroke-dasharray: 6 4; }
+.ia-g-dica { position: absolute; pointer-events: none; background: var(--c-card); border: 1px solid var(--c-borda); border-radius: 8px; padding: 6px 8px; font-size: 12.5px; box-shadow: 0 4px 14px rgba(0,0,0,.15); white-space: nowrap; transform: translate(-50%, -110%); }

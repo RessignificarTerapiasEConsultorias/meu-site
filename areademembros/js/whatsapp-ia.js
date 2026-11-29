@@ -252,7 +252,61 @@
     /* a qualificação muda a cada 10 minutos: relê de vez em quando com a aba aberta */
     setInterval(function () { if (document.hidden) return; var ids = Object.keys(quals); quals = {}; if (ids.length) lerQuals(ids); }, 5 * 60e3);
 
-    window.WaIa = { abrir: async function () { await carregar(); await Promise.all([regras(), perguntas()]); } };
+    /* ---------- painel de créditos da IA (só o master) ---------- */
+    var usd = function (v) { return "US$ " + Number(v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: Number(v) < 1 ? 4 : 2 }); };
+    var gasto = null;
+    function desenharGasto() {
+      var g = gasto; if (!g) return;
+      var orc = Number(g.orcamento || 120), total = Number(g.total || 0), pct = orc ? total * 100 / orc : 0;
+      $("iaGNum").textContent = usd(total); $("iaGDe").textContent = " de " + usd(orc).replace(/,(\d{2})\d+$/, ",$1");
+      $("iaGPct").textContent = (pct < 1 && pct > 0 ? pct.toFixed(2) : Math.round(pct)).toString().replace(".", ",") + "%";
+      var barra = $("iaGBarra"); barra.setAttribute("aria-valuenow", String(Math.min(100, Math.round(pct))));
+      barra.classList.toggle("alerta", pct >= 70 && pct < 90); barra.classList.toggle("critico", pct >= 90);
+      $("iaGBarraI").style.width = Math.min(100, pct > 0 ? Math.max(pct, 0.6) : 0) + "%";
+      var dias = g.dias || [], nDias = Number(g.dias_no_mes || 30), passados = dias.length || 1;
+      var proj = total / passados * nDias;
+      $("iaGProj").textContent = total > 0 ? "No ritmo atual, o mês fecha em cerca de " + usd(proj) + " (" + Math.round(proj * 100 / orc) + "% do orçamento). Em reais: cerca de R$ " + (total * 5.5).toFixed(2).replace(".", ",") + " até agora." : "Nenhum uso da IA neste mês ainda.";
+      if (!document.activeElement || document.activeElement.id !== "iaGOrc") $("iaGOrc").value = orc;
+      var T = { classificar: "qualificação", auto: "resposta automática", sugestao: "sugestões", resumo: "resumos", proximo: "próximo passo" };
+      var pt = g.por_tipo || {}; $("iaGTipos").textContent = Object.keys(pt).length ? "Onde foi gasto: " + Object.keys(pt).sort(function (a, b) { return pt[b] - pt[a]; }).map(function (k) { return (T[k] || k) + " " + usd(pt[k]); }).join(" · ") + "." : "";
+      /* gráfico: gasto acumulado por dia do mês (as barras sobem); linha tracejada = orçamento, quando cabe na escala */
+      var W = 640, H = 200, L = 44, R = 8, TOP = 12, B = 26, pw = W - L - R, ph = H - TOP - B;
+      var acum = [], soma = 0; dias.forEach(function (d) { soma += Number(d.usd || 0); acum.push({ dia: d.dia, usd: Number(d.usd || 0), n: d.n, acum: soma }); });
+      var topo = Math.max(soma * 1.25, proj * 0.5, 0.01), tetoVisivel = orc <= topo * 1.6;
+      if (tetoVisivel) topo = Math.max(topo, orc * 1.08);
+      var y = function (v) { return TOP + ph - (v / topo) * ph; }, slot = pw / nDias, bw = Math.max(4, slot - 2);
+      var h = '<line class="eixo" x1="' + L + '" x2="' + (W - R) + '" y1="' + (TOP + ph) + '" y2="' + (TOP + ph) + '"></line>';
+      [0, 0.5, 1].forEach(function (f) { var v = topo * f; h += '<text x="' + (L - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + esc(v === 0 ? "$0" : v >= 1 ? "$" + v.toFixed(0) : "$" + v.toFixed(v >= 0.1 ? 2 : 3)) + "</text>"; });
+      for (var i = 0; i < nDias; i++) {
+        var x = L + i * slot + (slot - bw) / 2, a2 = acum[i];
+        if (a2) {
+          var yy = y(a2.acum), alt = Math.max(TOP + ph - yy, a2.acum > 0 ? 2 : 0);
+          h += '<rect class="alvo" data-i="' + i + '" x="' + (L + i * slot) + '" y="' + TOP + '" width="' + slot + '" height="' + ph + '" fill="transparent"></rect>';
+          h += '<rect class="barra" x="' + x.toFixed(1) + '" y="' + (TOP + ph - alt).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + alt.toFixed(1) + '" rx="' + Math.min(4, bw / 2) + '"></rect>';
+        } else h += '<rect class="barra futuro" x="' + x.toFixed(1) + '" y="' + (TOP + ph - 2) + '" width="' + bw.toFixed(1) + '" height="2" rx="1"></rect>';
+        if (i === 0 || (i + 1) % 5 === 0 || i === nDias - 1) h += '<text x="' + (L + i * slot + slot / 2) + '" y="' + (H - 8) + '" text-anchor="middle">' + (i + 1) + "</text>";
+      }
+      if (tetoVisivel) h += '<line class="teto" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(orc) + '" y2="' + y(orc) + '"></line><text x="' + (W - R) + '" y="' + (y(orc) - 5) + '" text-anchor="end">orçamento ' + esc(usd(orc)) + "</text>";
+      var svg = $("iaGGraf"); svg.innerHTML = h; svg._acum = acum;
+    }
+    $("iaGGraf").addEventListener("mousemove", function (ev) {
+      var r = ev.target.closest(".alvo"), dica = $("iaGDica"); if (!r) { dica.hidden = true; return; }
+      var a = this._acum[Number(r.dataset.i)]; if (!a) return;
+      var box = this.getBoundingClientRect(), x = (Number(r.getAttribute("x")) + Number(r.getAttribute("width")) / 2) / 640 * box.width;
+      dica.innerHTML = "<b>Dia " + esc(String(a.dia).slice(8, 10)) + "/" + esc(String(a.dia).slice(5, 7)) + "</b><br>No dia: " + esc(usd(a.usd)) + " (" + esc(a.n) + " usos)<br>Acumulado: " + esc(usd(a.acum));
+      dica.style.left = x + "px"; dica.style.top = (ev.clientY - box.top) + "px"; dica.hidden = false;
+    });
+    $("iaGGraf").addEventListener("mouseleave", function () { $("iaGDica").hidden = true; });
+    async function carregarGasto() {
+      if (!(window.CrmConta && window.CrmConta.master && window.CrmConta.principal)) return;
+      try { gasto = await P.ler(supa().rpc("crm_admin_ia_gasto")); $("iaGastoCartao").hidden = false; desenharGasto(); } catch (e) { /* sem painel */ }
+    }
+    $("iaGSalvar").addEventListener("click", async function () {
+      var v = Number($("iaGOrc").value); if (!(v >= 1)) return aviso("Escreva o orçamento em dólares (ex.: 120).", true);
+      try { var r = await P.ler(supa().rpc("crm_admin_ia_orcamento", { p_usd: v })); if (r && r.ok === false) return aviso(r.erro, true); aviso("Orçamento salvo."); await carregarGasto(); } catch (e) { P.falha(e); }
+    });
+
+    window.WaIa = { abrir: async function () { await carregar(); await Promise.all([regras(), perguntas(), carregarGasto()]); } };
     carregar();
   }
   if (window.WaPainel) iniciar(); else document.addEventListener("wa-painel-pronto", iniciar, { once: true });
