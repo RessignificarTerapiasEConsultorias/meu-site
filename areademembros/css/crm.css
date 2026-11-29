@@ -219,3 +219,7 @@ html:not([data-sms="on"]) #cvSmsBtn { display: none !important; }
 .js-previa { white-space: pre-wrap; background: var(--c-neutro-bg); border: 1px solid var(--c-borda); border-radius: 12px; padding: 10px 12px; margin-top: 6px; font-size: 15px; min-height: 44px; }
 .sms-linha { display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--c-borda); }
 .sms-linha p { margin: 2px 0 0; overflow-wrap: anywhere; }
+.sms-inst { margin: 18px 0 4px; font-size: 16px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.sms-guia { margin: 6px 0 10px; }
+.sms-guia summary { cursor: pointer; font-weight: 700; min-height: 36px; display: flex; align-items: center; }
+.sms-entrada { background: var(--c-neutro-bg); border-radius: 10px; padding-left: 8px; padding-right: 8px; }

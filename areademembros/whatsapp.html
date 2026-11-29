@@ -15,9 +15,9 @@
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/estilo.css">
-<link rel="stylesheet" href="css/crm.css?v=20261128e">
-<link rel="stylesheet" href="css/crm-noite.css?v=20261128e">
-<link rel="stylesheet" href="css/crm-celular.css?v=20261128e">
+<link rel="stylesheet" href="css/crm.css?v=20261129a">
+<link rel="stylesheet" href="css/crm-noite.css?v=20261129a">
+<link rel="stylesheet" href="css/crm-celular.css?v=20261129a">
 <script>(function(){var t="dia";try{t=localStorage.getItem("crm_tema")||"dia"}catch(e){}document.documentElement.classList.add("crm",t==="noite"?"noite":"dia")})()</script>
 <style>
 .wa-conv{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;align-items:start}
@@ -881,18 +881,43 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
 
     <section data-painel="sms" hidden>
       <div class="cartao" id="smsCartao">
-        <h2>SMS <span class="selo" id="smsSitu">Conferindo...</span></h2>
-        <p class="ajuda">Envio de SMS pela GTI SMS (gtisms.com), com a sua conta de lá. Cada SMS sai de um número da GTI (não do seu), sem acento e com até 160 letras. Quem recebe não consegue responder pelo SMS: para continuar a conversa, use um link do seu WhatsApp ou do grupo.</p>
+        <h2>SMS</h2>
+        <p class="ajuda">Duas formas de enviar, e você escolhe na hora de cada envio. Em todas, o SMS vai sem acento e com até 160 letras.</p>
         <div class="f">
+          <h3 class="sms-inst">1. Pela GTI <span class="selo" id="smsSitu">Conferindo...</span></h3>
+          <p class="ajuda" style="margin-top:0">Sai de um número da GTI (não do seu), pago por SMS. Quem recebe não consegue responder: use um link do WhatsApp para a conversa continuar.</p>
           <div class="grade g2">
             <div><label for="smsToken">Chave da API da GTI</label><input id="smsToken" type="password" autocomplete="off" placeholder="cole aqui a chave (painel da GTI, menu API)"><small id="smsTokenInfo">Fica guardada só no servidor. Depois de salva, nem você vê de novo.</small></div>
             <div><label for="smsAssin">Assinatura no começo de cada SMS</label><input id="smsAssin" maxlength="30" placeholder="Ressignificar"><small>Fica assim: "Ressignificar: sua mensagem". Vazio = sem assinatura.</small></div>
             <div><label for="smsLimite">Máximo de SMS por dia</label><input id="smsLimite" type="number" min="1" max="100000"><small>Proteção contra gasto sem querer.</small></div>
             <div class="grade g2"><div><label for="smsHi">Enviar a partir das (hora)</label><input id="smsHi" type="number" min="0" max="23"></div><div><label for="smsHf">Até as (hora)</label><input id="smsHf" type="number" min="1" max="24"></div></div>
           </div>
-          <label class="wa-fn-chk" style="display:flex;gap:8px;align-items:center;min-height:44px;margin-top:8px"><input type="checkbox" id="smsAtivo"> <b>Ligar o SMS nesta conta</b></label>
-          <div class="acoes"><button class="btn auto" type="button" id="smsSalvar">Salvar</button><button class="btn auto contorno" type="button" id="smsSaldoBtn">Ver saldo</button></div>
-          <div class="wa-copia" style="margin-top:8px"><input id="smsTesteFone" inputmode="tel" placeholder="seu celular com DDD, para o teste"><button class="btn peq contorno" type="button" id="smsTesteBtn">Mandar SMS de teste</button></div>
+          <label class="wa-fn-chk" style="display:flex;gap:8px;align-items:center;min-height:44px;margin-top:8px"><input type="checkbox" id="smsAtivo"> <b>Ligar o SMS pela GTI</b></label>
+
+          <h3 class="sms-inst">2. Pelo seu chip (celular Android) <span class="selo" id="smsAndSitu">Desligado</span></h3>
+          <p class="ajuda" style="margin-top:0">Sai do seu próprio número, pelo seu plano (sem custo por SMS), através de um celular Android com o app grátis <b>SMS Gateway for Android</b>. Quem responder aparece aqui no CRM. Cuidado: muito SMS igual pelo chip pode fazer a operadora bloquear a linha; prefira um chip só para isso e poucos por dia.</p>
+          <details class="sms-guia"><summary>Como ligar o celular Android (passo a passo)</summary>
+            <ol class="wa-passos">
+              <li>No celular Android que vai ficar com o chip, abra a <b>Play Store</b> e instale <b>SMS Gateway for Android</b> (de capcom6). É grátis.</li>
+              <li>Abra o app, aceite as permissões de <b>SMS</b> e de <b>telefone</b>.</li>
+              <li>Ligue a opção <b>Servidor na nuvem</b> (Cloud server) e toque em <b>Iniciar</b> (Start). O app cria um <b>usuário</b> e uma <b>senha</b>: copie os dois para os campos abaixo.</li>
+              <li>No app, vá em <b>Configurações, Webhooks</b> e copie a <b>Chave de assinatura</b> (Signing key) para o campo abaixo. É ela que protege as respostas.</li>
+              <li>Ainda em Configurações, em <b>Mensagens</b>, coloque um intervalo entre mensagens (por exemplo, 30 a 60 segundos).</li>
+              <li>Deixe o celular na tomada, com internet, e tire o app da economia de bateria.</li>
+              <li>Clique em <b>Salvar</b> aqui embaixo e mande um SMS de teste escolhendo "Pelo seu chip".</li>
+            </ol>
+          </details>
+          <div class="grade g2">
+            <div><label for="smsAndUser">Usuário do app</label><input id="smsAndUser" autocomplete="off" placeholder="aparece no app, em Servidor na nuvem"></div>
+            <div><label for="smsAndSenha">Senha do app</label><input id="smsAndSenha" type="password" autocomplete="off" placeholder="aparece no app, em Servidor na nuvem"></div>
+            <div><label for="smsAndChave">Chave de assinatura (Webhooks)</label><input id="smsAndChave" type="password" autocomplete="off" placeholder="no app: Configurações, Webhooks, Signing key"><small id="smsAndInfo">Usuário, senha e chave ficam só no servidor.</small></div>
+            <div><label for="smsAndLimite">Máximo de SMS por dia pelo chip</label><input id="smsAndLimite" type="number" min="1" max="5000"><small>Comece com pouco (50 a 100) para a operadora não bloquear.</small></div>
+          </div>
+          <label class="wa-fn-chk" style="display:flex;gap:8px;align-items:center;min-height:44px;margin-top:8px"><input type="checkbox" id="smsAndAtivo"> <b>Ligar o SMS pelo seu chip</b></label>
+
+          <div class="grade g2" style="margin-top:8px"><div><label for="smsPadrao">Por onde saem os SMS das automações e da cobrança</label><select id="smsPadrao"><option value="gti">Pela GTI</option><option value="android">Pelo seu chip</option></select></div></div>
+          <div class="acoes"><button class="btn auto" type="button" id="smsSalvar">Salvar</button><button class="btn auto contorno" type="button" id="smsSaldoBtn">Ver saldo da GTI</button></div>
+          <div class="wa-copia" style="margin-top:8px"><input id="smsTesteFone" inputmode="tel" placeholder="seu celular com DDD, para o teste"><select id="smsTesteProv" aria-label="Por onde enviar o teste" style="max-width:190px"><option value="gti">Pela GTI</option><option value="android">Pelo seu chip</option></select><button class="btn peq contorno" type="button" id="smsTesteBtn">Mandar SMS de teste</button></div>
           <p class="ajuda" id="smsRes" aria-live="polite" style="margin-top:10px"></p>
         </div>
       </div>
@@ -910,7 +935,8 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
           <p class="ajuda" style="margin:6px 0 0"><b id="sdConta">0 de 160</b> · Vai chegar assim (exemplo):</p>
           <div id="sdPrevia" class="js-previa"></div>
           <div class="grade g2" style="margin-top:12px">
-            <div><label for="sdIntervalo">Intervalo entre um SMS e outro</label><select id="sdIntervalo"><option value="10" selected>10 segundos (100 pessoas em ~17 min)</option><option value="30">30 segundos (100 pessoas em ~50 min)</option><option value="60">1 minuto (100 pessoas em ~1h40)</option></select></div>
+            <div><label for="sdProv">Enviar</label><select id="sdProv"><option value="gti">Pela GTI (número da GTI, pago por SMS)</option><option value="android">Pelo seu chip (seu número, sem custo por SMS)</option></select></div>
+            <div><label for="sdIntervalo">Intervalo entre um SMS e outro</label><select id="sdIntervalo"><option value="10" selected>10 segundos (100 pessoas em ~17 min)</option><option value="30">30 segundos (100 pessoas em ~50 min)</option><option value="60">1 minuto (100 pessoas em ~1h40)</option><option value="120">2 minutos (100 pessoas em ~3h20)</option></select></div>
           </div>
           <div class="acoes"><button class="btn auto contorno" type="button" id="sdConferir">Conferir</button><button class="btn auto contorno" type="button" id="sdTeste">Mandar teste para mim</button><button class="btn auto" type="button" id="sdEnviar" disabled>Criar e começar o disparo</button></div>
           <div id="sdRes" class="ajuda" aria-live="polite"></div>
@@ -1141,6 +1167,7 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
   <h2 id="jsTitulo">Mandar SMS</h2>
   <div class="f">
     <p class="ajuda" id="jsPara" style="margin-top:0"></p>
+    <div id="jsProvBox" style="margin-bottom:10px"><label for="jsProv">Enviar</label><select id="jsProv"><option value="gti">Pela GTI (número da GTI)</option><option value="android">Pelo seu chip (seu número)</option></select></div>
     <label for="jsTexto">Mensagem</label>
     <textarea id="jsTexto" rows="4" maxlength="400" placeholder="Ex.: Oi, Maria! Sua aula comeca amanha as 20h. Entre no grupo: https://chat.whatsapp.com/..."></textarea>
     <p class="ajuda" style="margin:6px 0 0"><b id="jsConta">0 de 160</b> · Vai chegar assim:</p>
@@ -1596,25 +1623,25 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
 <script src="js/config.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/app.js"></script>
-<script src="js/whatsapp-casca.js?v=20261128e"></script>
-<script src="js/whatsapp-celular.js?v=20261128e"></script>
-<script src="js/whatsapp-tpl.js?v=20261128e"></script>
-<script src="js/whatsapp-lista.js?v=20261128e"></script>
-<script src="js/whatsapp-video.js?v=20261128e"></script>
-<script src="js/whatsapp-camp.js?v=20261128e"></script>
-<script src="js/whatsapp-funil.js?v=20261128e"></script>
-<script src="js/whatsapp-vendas.js?v=20261128e"></script>
-<script src="js/whatsapp-email.js?v=20261128e"></script>
-<script src="js/whatsapp-inscricao.js?v=20261128e"></script>
-<script src="js/whatsapp-visao.js?v=20261128e"></script>
-<script src="js/whatsapp-guia.js?v=20261128e"></script>
-<script src="js/whatsapp-auto.js?v=20261128e"></script>
-<script src="js/whatsapp.js?v=20261128e"></script>
-<script src="js/whatsapp-email-tela.js?v=20261128e"></script>
-<script src="js/whatsapp-inscricao-tela.js?v=20261128e"></script>
-<script src="js/whatsapp-visao-tela.js?v=20261128e"></script>
-<script src="js/whatsapp-guia-tela.js?v=20261128e"></script>
-<script src="js/whatsapp-avisos.js?v=20261128e"></script>
-<script src="js/whatsapp-sms.js?v=20261128e"></script>
+<script src="js/whatsapp-casca.js?v=20261129a"></script>
+<script src="js/whatsapp-celular.js?v=20261129a"></script>
+<script src="js/whatsapp-tpl.js?v=20261129a"></script>
+<script src="js/whatsapp-lista.js?v=20261129a"></script>
+<script src="js/whatsapp-video.js?v=20261129a"></script>
+<script src="js/whatsapp-camp.js?v=20261129a"></script>
+<script src="js/whatsapp-funil.js?v=20261129a"></script>
+<script src="js/whatsapp-vendas.js?v=20261129a"></script>
+<script src="js/whatsapp-email.js?v=20261129a"></script>
+<script src="js/whatsapp-inscricao.js?v=20261129a"></script>
+<script src="js/whatsapp-visao.js?v=20261129a"></script>
+<script src="js/whatsapp-guia.js?v=20261129a"></script>
+<script src="js/whatsapp-auto.js?v=20261129a"></script>
+<script src="js/whatsapp.js?v=20261129a"></script>
+<script src="js/whatsapp-email-tela.js?v=20261129a"></script>
+<script src="js/whatsapp-inscricao-tela.js?v=20261129a"></script>
+<script src="js/whatsapp-visao-tela.js?v=20261129a"></script>
+<script src="js/whatsapp-guia-tela.js?v=20261129a"></script>
+<script src="js/whatsapp-avisos.js?v=20261129a"></script>
+<script src="js/whatsapp-sms.js?v=20261129a"></script>
 </body>
 </html>

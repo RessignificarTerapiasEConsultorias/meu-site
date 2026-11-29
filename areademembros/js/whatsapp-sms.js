@@ -24,9 +24,25 @@
     async function fn(corpo) { return P.wa(corpo, "crm-sms"); }
 
     /* ---------- cartão da Configuração ---------- */
+    function algumAtivo() { return !!(cfg && (cfg.ativo || cfg.android_ativo)); }
+    /* escolha da instância: só aparece quando as duas estão ligadas; senão, vai pela que estiver ligada */
+    function ajustarEscolha(sel) {
+      var g = !!(cfg && cfg.ativo), a = !!(cfg && cfg.android_ativo);
+      Array.prototype.forEach.call(sel.options, function (o) { o.disabled = (o.value === "gti" && !g) || (o.value === "android" && !a); });
+      if (sel.selectedOptions[0] && sel.selectedOptions[0].disabled || !sel.value) sel.value = g && a ? (cfg.padrao || "gti") : a ? "android" : "gti";
+      return g && a;
+    }
     function pintar() {
       var c = cfg || {};
-      H.dataset.sms = c.ativo ? "on" : "off";
+      H.dataset.sms = algumAtivo() ? "on" : "off";
+      var as = $("smsAndSitu");
+      as.className = "selo " + (c.android_ativo ? "ok" : c.android_configurado ? "pendente" : "");
+      as.textContent = c.android_ativo ? "Ligado" + (c.android_respostas ? " · respostas chegando aqui" : "") : c.android_configurado ? "Login salvo, desligado" : "Desligado";
+      $("smsAndInfo").textContent = c.android_configurado ? "Login salvo no servidor" + (c.android_respostas ? " e respostas ligadas." : ", mas o aviso de respostas não foi criado: salve de novo.") + " Para trocar, cole novos dados." : "Usuário, senha e chave ficam só no servidor.";
+      $("smsAndLimite").value = c.android_limite_dia || 100;
+      $("smsAndAtivo").checked = !!c.android_ativo;
+      $("smsPadrao").value = c.padrao || "gti";
+      ajustarEscolha($("smsTesteProv")); ajustarEscolha($("sdProv")); ajustarIntervalo();
       var situ = $("smsSitu");
       situ.className = "selo " + (c.ativo ? "ok" : c.token_configurado ? "pendente" : "");
       situ.textContent = c.ativo ? "Ligado" + (c.saldo != null ? " · " + Number(c.saldo).toLocaleString("pt-BR") + " créditos" : "") : c.token_configurado ? "Chave salva, desligado" : "Desligado";
@@ -47,12 +63,16 @@
       var b = this; b.disabled = true; $("smsRes").textContent = "Salvando...";
       try {
         var corpo = { acao: "salvar_config", assinatura: $("smsAssin").value, limite_dia: Number($("smsLimite").value),
-          hora_inicio: Number($("smsHi").value), hora_fim: Number($("smsHf").value), ativo: $("smsAtivo").checked };
+          hora_inicio: Number($("smsHi").value), hora_fim: Number($("smsHf").value), ativo: $("smsAtivo").checked,
+          android_ativo: $("smsAndAtivo").checked, android_limite_dia: Number($("smsAndLimite").value), padrao: $("smsPadrao").value };
         var tk = $("smsToken").value.trim(); if (tk) corpo.token = tk;
+        var au = $("smsAndUser").value.trim(), asn = $("smsAndSenha").value.trim(), ak = $("smsAndChave").value.trim();
+        if (au || asn) { corpo.android_usuario = au; corpo.android_senha = asn; }
+        if (ak) corpo.android_chave = ak;
         var r = await fn(corpo);
         if (!r.ok) { $("smsRes").textContent = r.erro || "Não deu certo."; aviso(r.erro || "Não deu certo.", true); return; }
-        $("smsToken").value = ""; await carregar(); lista();
-        $("smsRes").textContent = "Salvo." + (tk ? " A GTI aceitou a chave." : "") + (r.saldo != null ? " Saldo: " + Number(r.saldo).toLocaleString("pt-BR") + " créditos." : "");
+        $("smsToken").value = ""; $("smsAndUser").value = ""; $("smsAndSenha").value = ""; $("smsAndChave").value = ""; await carregar(); lista();
+        $("smsRes").textContent = "Salvo." + (tk ? " A GTI aceitou a chave." : "") + (au ? " O app do celular aceitou o login" + (r.android_respostas ? " e as respostas vão chegar aqui." : ", mas não consegui ligar as respostas.") : "") + (r.saldo != null ? " Saldo da GTI: " + Number(r.saldo).toLocaleString("pt-BR") + " créditos." : "");
         aviso("SMS salvo.");
       } finally { b.disabled = false; }
     });
@@ -64,10 +84,11 @@
     $("smsTesteBtn").addEventListener("click", async function () {
       var fone = $("smsTesteFone").value.trim();
       if (String(fone).replace(/\D/g, "").length < 10) return aviso("Escreva o seu celular com DDD.", true);
-      if (!confirm("Mandar 1 SMS de teste para " + fone + "? Gasta 1 crédito da GTI.")) return;
+      var prov = $("smsTesteProv").value;
+      if (!confirm("Mandar 1 SMS de teste para " + fone + (prov === "android" ? " pelo seu chip?" : " pela GTI? Gasta 1 crédito."))) return;
       var b = this; b.disabled = true;
       try {
-        var r = await fn({ acao: "enviar", telefone: fone, origem: "teste", texto: "Teste de SMS do CRM. Se chegou, esta tudo certo." });
+        var r = await fn({ acao: "enviar", telefone: fone, origem: "teste", provedor: prov, texto: "Teste de SMS do CRM" + (prov === "android" ? " pelo seu chip" : "") + ". Se chegou, esta tudo certo." });
         $("smsRes").textContent = r.ok ? "Enviado: \"" + r.texto + "\". Deve chegar em até 1 minuto." : (r.erro || "Não deu certo.");
         if (r.ok) aviso("SMS de teste enviado."); else aviso(r.erro || "Não deu certo.", true);
       } finally { b.disabled = false; }
@@ -84,8 +105,8 @@
     }
     async function historico(id) {
       try {
-        var r = await supa().from("crm_sms").select("texto,status,erro,criado_em,origem").eq("contato_id", id).order("criado_em", { ascending: false }).limit(10);
-        var ROT = { fila: "na fila", enviando: "enviando", enviado: "enviado", entregue: "entregue", falhou: "falhou" };
+        var r = await supa().from("crm_sms").select("texto,status,erro,criado_em,origem,direcao,provedor").eq("contato_id", id).order("criado_em", { ascending: false }).limit(10);
+        var ROT = { fila: "na fila", enviando: "enviando", enviado: "enviado", entregue: "entregue", falhou: "falhou", recebido: "a pessoa respondeu" };
         $("jsHist").innerHTML = (r.data || []).map(function (s) {
           return '<p style="margin:6px 0"><b>' + esc(P.dataBR ? P.dataBR(s.criado_em) : s.criado_em) + " · " + esc(ROT[s.status] || s.status) + "</b><br>" + esc(s.texto) + (s.erro ? '<br><span style="color:var(--c-erro)">' + esc(s.erro) + "</span>" : "") + "</p>";
         }).join("") || "Nenhum SMS ainda.";
@@ -94,11 +115,13 @@
     document.addEventListener("click", function (ev) {
       if (!ev.target.closest("#cvSmsBtn")) return;
       var c = P.conversaAtual && P.conversaAtual(); if (!c) return;
-      if (!cfg || !cfg.ativo) return aviso("Ligue o SMS em Configuração, cartão SMS.", true);
+      if (!algumAtivo()) return aviso("Ligue o SMS na aba SMS.", true);
       if (c.sms_sair_em) return aviso("Esta pessoa pediu para não receber SMS.", true);
       alvo = c;
       $("jsTitulo").textContent = "Mandar SMS para " + P.nomeDe(c);
-      $("jsPara").textContent = "Para " + P.foneDe(c) + ". Gasta 1 crédito da GTI.";
+      $("jsPara").textContent = "Para " + P.foneDe(c) + ".";
+      $("jsProv").value = (cfg && cfg.padrao) || "gti";
+      $("jsProvBox").hidden = !ajustarEscolha($("jsProv"));
       $("jsTexto").value = ""; contar(); historico(c.id);
       $("jSms").showModal(); $("jsTexto").focus();
     });
@@ -107,28 +130,32 @@
       if (!alvo) return;
       var b = this; b.disabled = true;
       try {
-        var r = await fn({ acao: "enviar", contato_id: alvo.id, origem: "avulso", texto: $("jsTexto").value });
+        var r = await fn({ acao: "enviar", contato_id: alvo.id, origem: "avulso", provedor: $("jsProv").value, texto: $("jsTexto").value });
         if (!r.ok) { aviso(r.erro || "Não deu certo.", true); return; }
         aviso("SMS enviado."); $("jsTexto").value = ""; contar(); historico(alvo.id);
       } finally { contar(); }
     });
 
     /* ---------- aba SMS: os últimos envios da conta ---------- */
-    var ROT = { fila: "Na fila", enviando: "Enviando", enviado: "Enviado", entregue: "Entregue", falhou: "Falhou" };
-    var COR = { entregue: "ok", falhou: "erro", enviado: "pendente", enviando: "pendente", fila: "pendente" };
-    var ORIG = { avulso: "Avulso", teste: "Teste", automacao: "Automação", cobranca: "Cobrança", disparo: "Disparo" };
+    var ROT = { fila: "Na fila", enviando: "Enviando", enviado: "Enviado", entregue: "Entregue", falhou: "Falhou", recebido: "Resposta" };
+    var COR = { entregue: "ok", falhou: "erro", enviado: "pendente", enviando: "pendente", fila: "pendente", recebido: "ok" };
+    var ORIG = { avulso: "Avulso", teste: "Teste", automacao: "Automação", cobranca: "Cobrança", disparo: "Disparo", resposta: "Recebido" };
+    var PROV = { gti: "GTI", android: "Seu chip" };
     function quando(iso) { return iso ? new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : ""; }
     async function lista() {
       try {
-        var r = await supa().from("crm_sms").select("telefone,texto,status,erro,origem,criado_em,contato_id,wa_contatos(nome)").order("criado_em", { ascending: false }).limit(50);
+        var r = await supa().from("crm_sms").select("telefone,texto,status,erro,origem,criado_em,contato_id,direcao,provedor,wa_contatos(nome)").order("criado_em", { ascending: false }).limit(50);
         var l = r.data || [], hoje = new Date().toDateString();
-        var nHoje = l.filter(function (s) { return new Date(s.criado_em).toDateString() === hoje && s.status !== "falhou"; }).length;
-        $("smsResumo").textContent = "Hoje: " + nHoje + " de " + ((cfg && cfg.limite_dia) || 300) + " SMS." + (cfg && cfg.saldo != null ? " Saldo na GTI: " + Number(cfg.saldo).toLocaleString("pt-BR") + " créditos." : "");
+        var conta = function (p) { return l.filter(function (s) { return new Date(s.criado_em).toDateString() === hoje && s.status !== "falhou" && s.direcao !== "entrada" && (s.provedor || "gti") === p; }).length; };
+        var resp = l.filter(function (s) { return s.direcao === "entrada" && new Date(s.criado_em).toDateString() === hoje; }).length;
+        $("smsResumo").textContent = "Hoje: " + conta("gti") + " de " + ((cfg && cfg.limite_dia) || 300) + " pela GTI"
+          + (cfg && (cfg.android_ativo || cfg.android_configurado) ? " · " + conta("android") + " de " + (cfg.android_limite_dia || 100) + " pelo seu chip · " + resp + " resposta(s)" : "") + "."
+          + (cfg && cfg.saldo != null ? " Saldo na GTI: " + Number(cfg.saldo).toLocaleString("pt-BR") + " créditos." : "");
         $("smsLista").innerHTML = l.map(function (s) {
           var nome = s.wa_contatos && s.wa_contatos.nome;
-          return '<div class="sms-linha"><div><b>' + esc(nome || s.telefone) + "</b>" + (nome ? ' <small class="vazio">' + esc(s.telefone) + "</small>" : "")
+          return '<div class="sms-linha' + (s.direcao === "entrada" ? " sms-entrada" : "") + '"><div><b>' + (s.direcao === "entrada" ? "↩ " : "") + esc(nome || s.telefone) + "</b>" + (nome ? ' <small class="vazio">' + esc(s.telefone) + "</small>" : "")
             + "<p>" + esc(s.texto) + "</p>" + (s.erro ? '<p style="color:var(--c-erro)">' + esc(s.erro) + "</p>" : "") + "</div>"
-            + '<div style="text-align:right"><span class="selo ' + (COR[s.status] || "") + '">' + esc(ROT[s.status] || s.status) + '</span><br><small class="vazio">' + esc(ORIG[s.origem] || s.origem) + " · " + esc(quando(s.criado_em)) + "</small></div></div>";
+            + '<div style="text-align:right"><span class="selo ' + (COR[s.status] || "") + '">' + esc(ROT[s.status] || s.status) + '</span><br><small class="vazio">' + esc(ORIG[s.origem] || s.origem) + " · " + esc(PROV[s.provedor] || "GTI") + " · " + esc(quando(s.criado_em)) + "</small></div></div>";
         }).join("") || '<p class="vazio">Nenhum SMS enviado ainda.</p>';
       } catch (e) { $("smsLista").innerHTML = '<p class="aviso">Não consegui ler os SMS.</p>'; }
     }
@@ -149,6 +176,12 @@
       $("sdConta").style.color = passou ? "var(--c-erro)" : "";
       $("sdPrevia").textContent = ex || "(a mensagem aparece aqui)";
     }
+    function ajustarIntervalo() {
+      var chip = $("sdProv").value === "android", sel = $("sdIntervalo");
+      Array.prototype.forEach.call(sel.options, function (o) { o.disabled = chip && Number(o.value) < 30; o.hidden = o.disabled; });
+      if (chip && Number(sel.value) < 30) sel.value = "60";
+    }
+    $("sdProv").addEventListener("change", function () { ajustarIntervalo(); conferido = null; $("sdEnviar").disabled = true; $("sdRes").textContent = ""; });
     $("sdTexto").addEventListener("input", contarSd);
     $("sdLista").addEventListener("change", function () { conferido = null; $("sdEnviar").disabled = true; $("sdRes").textContent = ""; });
     function inserir(txt) {
@@ -185,7 +218,10 @@
           + (passou ? '<p style="color:var(--c-erro)"><b>Com o nome mais comprido da lista (' + esc(r.maior_nome) + ") a mensagem passa de 160 letras (" + maior.length + "). Encurte o texto.</b></p>" : "")
           + (ex ? "<p>Como chega para 3 pessoas da lista:</p><ul>" + ex + "</ul>" : "")
           + (!r.ativo ? '<p style="color:var(--c-erro)">O SMS está desligado: ligue acima.</p>' : "");
-        conferido = (!passou && r.vao > 0 && r.ativo) ? { etiqueta: et, vao: r.vao } : null;
+        var chip = $("sdProv").value === "android", ligado = chip ? r.android_ativo : r.ativo;
+        if (chip) $("sdRes").innerHTML = $("sdRes").innerHTML.replace(/<p>Créditos:[\s\S]*?<\/p>/, "<p>Pelo seu chip: sem custo por SMS. Limite de " + (r.android_limite_dia || 100) + " por dia" + (r.vao > (r.android_limite_dia || 100) ? ": <b>o resto continua nos próximos dias</b>" : "") + ".</p>").replace(/<p style="color:var\(--c-erro\)">O SMS está desligado: ligue acima.<\/p>/, "");
+        if (!ligado) $("sdRes").innerHTML += '<p style="color:var(--c-erro)">O SMS ' + (chip ? "pelo seu chip" : "pela GTI") + " está desligado: ligue acima.</p>";
+        conferido = (!passou && r.vao > 0 && ligado) ? { etiqueta: et, vao: r.vao } : null;
         $("sdEnviar").disabled = !conferido;
       } catch (e) { $("sdRes").textContent = "Não consegui conferir: " + (e && e.message ? e.message : e); }
     });
@@ -194,17 +230,18 @@
       if (!fone) return; $("smsTesteFone").value = fone;
       var texto = personalizar($("sdTexto").value, "Maria");
       if (textoSms(texto).length < 2) return aviso("Escreva a mensagem.", true);
-      if (!confirm("Mandar o teste para " + fone + ' (com o nome "Maria" no lugar do nome)? Gasta 1 crédito.')) return;
-      var r = await fn({ acao: "enviar", telefone: fone, origem: "teste", texto: texto });
+      var prov = $("sdProv").value;
+      if (!confirm("Mandar o teste para " + fone + ' (com o nome "Maria" no lugar do nome) ' + (prov === "android" ? "pelo seu chip?" : "pela GTI? Gasta 1 crédito."))) return;
+      var r = await fn({ acao: "enviar", telefone: fone, origem: "teste", provedor: prov, texto: texto });
       if (r.ok) aviso("Teste enviado: confira no celular."); else aviso(r.erro || "Não deu certo.", true);
     });
     $("sdEnviar").addEventListener("click", async function () {
       if (!conferido) return;
       var nome = $("sdNome").value.trim() || ("SMS " + new Date().toLocaleDateString("pt-BR"));
-      if (!confirm("Começar o disparo \"" + nome + "\" para " + conferido.vao + " pessoas agora?\n\nSai um SMS a cada " + $("sdIntervalo").value + " segundos, só no horário configurado. Dá para pausar ou cancelar a qualquer momento.")) return;
+      if (!confirm("Começar o disparo \"" + nome + "\" " + ($("sdProv").value === "android" ? "pelo seu chip" : "pela GTI") + " para " + conferido.vao + " pessoas agora?\n\nSai um SMS a cada " + $("sdIntervalo").value + " segundos, só no horário configurado. Dá para pausar ou cancelar a qualquer momento.")) return;
       var b = this; b.disabled = true;
       try {
-        var c = await P.ler(supa().rpc("crm_sms_disparo_criar", { p_nome: nome, p_etiqueta: conferido.etiqueta, p_texto: $("sdTexto").value, p_intervalo: Number($("sdIntervalo").value) }));
+        var c = await P.ler(supa().rpc("crm_sms_disparo_criar", { p_nome: nome, p_etiqueta: conferido.etiqueta, p_texto: $("sdTexto").value, p_intervalo: Number($("sdIntervalo").value), p_provedor: $("sdProv").value }));
         if (!c.ok) { aviso(c.erro || "Não deu certo.", true); b.disabled = false; return; }
         var a = await P.ler(supa().rpc("crm_sms_disparo_acao", { p_id: c.id, p_acao: "iniciar" }));
         if (!a.ok) { aviso(a.erro || "Criado, mas não começou.", true); }
@@ -225,7 +262,7 @@
             : d.status === "pausado" ? '<button class="btn peq" type="button" data-sd="retomar" data-id="' + esc(d.id) + '">Retomar</button>' : "";
           if (["pronto", "enviando", "pausado"].indexOf(d.status) > -1) bts += '<button class="btn peq contorno" type="button" data-sd="cancelar" data-id="' + esc(d.id) + '">Cancelar</button>';
           return '<div class="sms-linha"><div><b>' + esc(d.nome) + '</b> <span class="selo ' + (SCOR[d.status] || "") + '">' + esc(SIT[d.status] || d.status) + "</span>"
-            + "<p>" + feitos + " de " + d.total + " (" + pct + "%) · " + d.enviados + " enviados · " + d.falhas + " com falha" + (d.pulados ? " · " + d.pulados + " ficaram de fora" : "") + " · lista: " + esc(String(d.publico).replace(/^lista:/, "")) + "</p>"
+            + "<p>" + feitos + " de " + d.total + " (" + pct + "%) · " + d.enviados + " enviados · " + d.falhas + " com falha" + (d.pulados ? " · " + d.pulados + " ficaram de fora" : "") + " · lista: " + esc(String(d.publico).replace(/^lista:/, "")) + " · " + esc(PROV[d.provedor] || "GTI") + "</p>"
             + (d.aviso ? '<p class="ajuda" style="margin:2px 0 0">' + esc(d.aviso) + "</p>" : "")
             + '<p class="ajuda" style="margin:2px 0 0">' + esc(d.texto) + "</p></div>"
             + '<div class="acoes" style="margin:0">' + bts + "</div></div>";
