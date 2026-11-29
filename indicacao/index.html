@@ -138,7 +138,7 @@ input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--erro)}
           <div class="campo-erro" id="e-area" aria-live="polite"></div>
 
           <label for="indicador">Quem te convidou?
-            <span class="dica">Escreva o nome de quem te enviou o link. Se entrou sozinha(o), escreva “ninguém”.</span>
+            <span class="dica">Escreva o nome de quem te enviou o link. Se ninguém te convidou, escreva “ninguém”.</span>
           </label>
           <input type="text" id="indicador" name="indicador" maxlength="60" autocomplete="off" required>
           <div class="campo-erro" id="e-indicador" aria-live="polite"></div>
@@ -157,7 +157,7 @@ input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--erro)}
           <button class="btn" id="enviar" type="submit">Confirmar minha entrada</button>
           <div id="aviso" role="alert"></div>
         </form>
-        <p class="privacidade">Seus dados ficam guardados com a equipe e não aparecem no ranking. Quem é indicado(a) aparece só pelo primeiro nome e a inicial do sobrenome. <a href="../politica-de-privacidade.html">Política de privacidade</a>.</p>
+        <p class="privacidade">Seus dados ficam guardados com a equipe e não aparecem no ranking. No ranking, quem indica aparece só pelo primeiro nome e a inicial do sobrenome. <a href="../politica-de-privacidade.html">Política de privacidade</a>.</p>
       </div>
 
       <div class="sucesso" id="bloco-ok" hidden>
@@ -202,7 +202,7 @@ input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--erro)}
     { n: 10, t: "5 posts + legendas, 5 stories e 1 Reels estratégico para vendas" },
     { n: 15, t: "9 posts + legendas, 9 stories e 1 Reels estratégico para vendas" },
     { n: 20, t: "12 posts + legendas, 12 stories e 2 Reels estratégicos para vendas" },
-    { n: 30, t: "PRÊMIO MÁXIMO: 25 posts + legendas, 30 stories, 5 Reels, identidade visual e 1 mês de acompanhamento de marketing digital", max: true }
+    { n: 30, t: "PRÊMIO MÁXIMO: 25 posts + legendas, 30 stories, 5 Reels e identidade visual. É 1 mês de acompanhamento de marketing digital gratuito!", max: true }
   ];
 
   var $ = function (id) { return document.getElementById(id); };
