@@ -256,7 +256,7 @@ html.crm.noite .ia-temp.frio { background: #1e2a4a; color: #bfdbfe; }
 .ia-g-graf svg { width: 100%; height: auto; display: block; }
 .ia-g-graf .eixo { stroke: var(--c-borda); stroke-width: 1; }
 .ia-g-graf text { fill: var(--c-apoio, currentColor); font-size: 11px; }
-.ia-g-graf .barra { fill: var(--c-ouro); }
+.ia-g-graf .barra { fill: var(--c-ouro); pointer-events: none; }
 .ia-g-graf .barra.futuro { fill: var(--c-neutro-bg); }
 .ia-g-graf .barra:hover, .ia-g-graf .alvo:hover + .barra { opacity: .8; }
 .ia-g-graf .teto { stroke: var(--c-erro); stroke-width: 2; stroke-dasharray: 6 4; }
