@@ -2677,7 +2677,7 @@ function htmlBlocoTrava(l, pos, modo){
   }else if(l.nivel==='media'){
     acao = `<div class="caixa" style="background:var(--media-clara);color:#7A5A00;font-weight:600"><b>Atenção:</b> ela não domina o seu dia, mas aparece sempre que a vida aperta. Tratada agora, não vira uma trava alta.</div>`;
   }else{
-    acao = `<div class="caixa caixa-parabens"><b>Parabéns!</b> Ponto de força: aqui você já se sustenta bem. Essa é a base que ${T_A} vai usar para destravar as outras.</div>`;
+    acao = `<div class="caixa caixa-parabens"><b>Parabéns!</b> Ponto de força: aqui você já se sustenta bem. Essa é a base que ${T_A} vai usar para fortalecer as outras.</div>`;
   }
   const selo = l.nivel==='alta' ? `<span class="selo-prioridade">Prioridade ${pos}</span>` : '';
   const altos = l.altos || [], nAt = altos.length;
@@ -2710,7 +2710,7 @@ function htmlInsight(res, forte, modo){
   let tit, txt;
   if(res.altas >= 3){
     tit = 'O seu mapa pede cuidado agora';
-    txt = `${res.altas} das suas 10 travas estão em nível alto. Isso mostra que esses padrões estão pesando no seu dia a dia, e dificilmente se desfazem sozinhos. Um acompanhamento com ${T_A} é o caminho mais seguro para destravar com orientação.`;
+    txt = `${res.altas} das suas 10 travas estão em nível alto. Isso mostra que esses padrões estão pesando no seu dia a dia, e dificilmente se desfazem sozinhos. Um acompanhamento com ${T_A} é o caminho mais seguro para avançar com orientação.`;
   }else if(res.altas >= 1){
     tit = 'Há pontos que pedem a sua atenção';
     txt = `${res.altas === 1 ? 'Uma das suas travas está' : res.altas + ' das suas travas estão'} em nível alto. Tratar isso agora, com acompanhamento, evita que o padrão se repita e se aprofunde.`;
@@ -4097,7 +4097,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--f-cor);outline-o
     <div class="inc"><label class="check"><input type="checkbox" id="i-whats" checked><span><b>Contato por WhatsApp durante a semana</b> <span class="opc">(trabalho à parte: o valor é obrigatório)</span></span></label>
       <div class="linha"><div class="campo"><label for="t-whats">Como funciona <span class="opc">(opcional)</span></label><input type="text" id="t-whats" placeholder="Ex.: dias úteis, até 18h"></div>
       <div class="campo"><label for="v-whats">Valor</label><input type="number" id="v-whats" min="0" step="0.01" placeholder="R$"></div></div></div>
-    <div class="inc"><label class="check"><input type="checkbox" id="i-audio"><span><b>Áudio de destrave</b> <span class="opc">(opcional)</span></span></label>
+    <div class="inc"><label class="check"><input type="checkbox" id="i-audio"><span><b>Áudio guiado</b> <span class="opc">(opcional)</span></span></label>
       <div id="c-audio" class="oculto"><div class="campo"><label for="t-audio">Descrição <span class="opc">(opcional)</span></label><input type="text" id="t-audio" placeholder="Ex.: 15 minutos para ouvir à noite"></div>
         <div class="linha"><div class="campo"><label for="q-audio">Quantos áudios</label><input type="number" id="q-audio" min="1" max="30" value="1"></div>
         <div class="campo"><label for="v-audio">Valor de cada áudio</label><input type="number" id="v-audio" min="0" step="0.01" placeholder="R$"></div></div></div></div>
@@ -4220,7 +4220,7 @@ const OBJECOES = {
 let LEAD = null;
 /* vocabulário da apresentação: Teste de Travas (padrão) ou Teste de Traços de Caráter (vem do site) */
 const VOC_PADRAO = { pct:false, teste:'Teste de Travas Mentais', item:'trava', itens:'travas',
-  capaTit:'o seu mapa e o caminho para destravar.', capaSub:'Plano para trabalhar as travas que mais pesam em você hoje.',
+  capaTit:'o seu mapa e o caminho para avançar.', capaSub:'Plano para trabalhar as travas que mais pesam em você hoje.',
   mapaTit:'As suas 10 travas', caminhoTit:'Como vamos trabalhar as suas travas',
   fase1:'Começamos pela trava que mais pesa. Como trabalhamos: ', fase2:'Seguimos para as próximas travas em destaque, com os mesmos recursos. Como trabalhamos: ',
   evol:'Cada teste mostra, em números, se as travas altas estão baixando.',
@@ -4241,7 +4241,7 @@ function aplicarVoc(){
 /* ============================ ajuda "?" (toque no celular, passar o mouse no computador) ============================ */
 const AJUDA = {
  lead:['Resultado do teste','É de quem será esta apresentação. No site de verdade você abre o resultado da pessoa e toca em "Gerar apresentação"; este campo já vem preenchido. Tudo o que aparece (travas, notas, pontos de atenção) vem do teste dela.'],
- pacote:['Nome do pacote','É o título do acompanhamento na apresentação, na página do plano e na de valores. Use um nome curto e claro.\nEx.: "Jornada Destrava 12" ou "Acompanhamento de 12 sessões".'],
+ pacote:['Nome do pacote','É o título do acompanhamento na apresentação, na página do plano e na de valores. Use um nome curto e claro.\nEx.: "Jornada 12 Encontros" ou "Acompanhamento de 12 sessões".'],
  desc:['Descreva o acompanhamento','Escreva uma ideia por linha (toque Enter para pular de linha). Cada linha vira um item na página "O acompanhamento". Fale com a pessoa, em linguagem simples e sem prometer cura.\nEx.: "Sessões individuais com foco nas suas travas mais fortes."'],
  ajustar:['Ajustar as minhas frases','Marcada: o sistema arruma maiúsculas, pontuação, espaços e abreviações comuns ("vc", "q", "pq"). Ele não coloca acento em qualquer palavra, então releia antes de apresentar.\nDesmarcada: usamos exatamente o que você escreveu.'],
  modal:['Como serão as sessões','Marque online, presencial ou homecare (atendimento na casa da pessoa). Pode marcar mais de uma. Aparece no quadro "Formato" da apresentação.'],
@@ -4256,7 +4256,7 @@ const AJUDA = {
  whats:['Contato por WhatsApp','É um trabalho à parte (tempo de resposta e acompanhamento entre as sessões). Por isso é contado no valor e aparece na apresentação com o valor. O valor é obrigatório quando esta opção está marcada; se você não oferece esse contato, desmarque.'],
  twhats:['Como funciona o WhatsApp','Combine as regras para evitar mal-entendidos: dias, horários e tipo de contato.\nEx.: "dias úteis, até 18h, para dúvidas e apoio entre as sessões".\nNão é plantão: em situação de emergência, a pessoa deve procurar um serviço de urgência.'],
  vwhats:['Valor do WhatsApp','Quanto esse acompanhamento entre sessões vale dentro do pacote. Escreva o total do pacote (não por mês). Entra no valor de referência.'],
- audio:['Áudio de destrave','Marque se você entrega um áudio (meditação, orientação guiada ou outro) para a pessoa ouvir em casa. É algo que ela leva consigo, por isso conta no valor. Opcional.'],
+ audio:['Áudio guiado','Marque se você entrega um áudio (meditação, orientação guiada ou outro) para a pessoa ouvir em casa. É algo que ela leva consigo, por isso conta no valor. Opcional.'],
  qaudio:['Quantos áudios','Quantos áudios a pessoa recebe no pacote. Esse número multiplica o valor de cada áudio.'],
  vaudio:['Valor de cada áudio','Quanto vale cada áudio dentro do pacote. A apresentação mostra quantidade × valor. Em branco, aparece como "incluso".'],
  taudio:['Descrição do áudio','Uma frase simples sobre o áudio.\nEx.: "Áudio de 15 minutos para ouvir à noite e soltar a tensão do dia." Opcional.'],
@@ -4478,7 +4478,7 @@ function lerForm(){
   if($('#i-testes').checked){ const q = Math.max(1, parseInt($('#q-testes').value)||3);
     inc.push({k:'testes', nome:VOC.teste, detalhe:(q===3 ? '3 aplicações: no início, no meio e no fim' : q+(q===1?' aplicação':' aplicações')+' ao longo do processo'), qtd:q, unit:num($('#v-testes').value)}); }
   if($('#i-whats').checked) inc.push({k:'whats', nome:'Contato por WhatsApp durante a semana', detalhe:$('#t-whats').value.trim(), qtd:1, unit:num($('#v-whats').value)});
-  if($('#i-audio').checked){ const q = Math.max(1, parseInt($('#q-audio').value)||1); inc.push({k:'audio', nome:'Áudio de destrave', detalhe:$('#t-audio').value.trim(), qtd:q, unit:num($('#v-audio').value)}); }
+  if($('#i-audio').checked){ const q = Math.max(1, parseInt($('#q-audio').value)||1); inc.push({k:'audio', nome:'Áudio guiado', detalhe:$('#t-audio').value.trim(), qtd:q, unit:num($('#v-audio').value)}); }
   estado.testes.filter(t=>t.nome.trim()).forEach(t=>{ const q = Math.max(1, parseInt(t.qtd)||qAuto(t.quando, sess));
     inc.push({k:'outrot', nome:t.nome.trim(), detalhe:q+(q===1?' aplicação':' aplicações')+(QT[t.quando]?' · '+QT[t.quando]:''), qtd:q, unit:num(t.valor)}); });
   const tecnicas = estado.tecnicas.filter(t=>t.nome.trim()).map(t=>({nome:t.nome.trim(), desc:t.desc.trim(), qtd:1, unit:num(t.valor)}));
@@ -4671,7 +4671,7 @@ function montarSlides(d){
     const linhaV = (a, qtd, unit) => ({a, det:(qtd>1 && unit) ? `${qtd} × ${brl(unit)}` : '', v:(unit||0)*(qtd||1)});
     const linhasV = [];
     if(d.avulsa && pac.sess) linhasV.push(linhaV(`${pac.sess} sessões individuais`, pac.sess, d.avulsa));
-    const nomeV = i => i.k==='testes' || i.k==='outrot' ? `${i.qtd} ${i.qtd===1?'aplicação':'aplicações'} · ${i.nome}` : i.k==='audio' ? `${i.qtd} ${i.qtd===1?'áudio':'áudios'} de destrave` : i.nome;
+    const nomeV = i => i.k==='testes' || i.k==='outrot' ? `${i.qtd} ${i.qtd===1?'aplicação':'aplicações'} · ${i.nome}` : i.k==='audio' ? `${i.qtd} ${i.qtd===1?'áudio guiado':'áudios guiados'}` : i.nome;
     const porK = k => d.inc.filter(i=>i.k===k);
     porK('testes').forEach(i=>linhasV.push(linhaV(nomeV(i), i.qtd, i.unit)));
     d.tecnicas.forEach(t=>linhasV.push(linhaV('Técnica · '+t.nome, 1, t.unit)));

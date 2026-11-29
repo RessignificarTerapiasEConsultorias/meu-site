@@ -37,7 +37,7 @@
     chamar({ acao: "preco", produto: PRODUTO, oferta: token ? "" : OFERTA }, token).then(function (j) {
       if (!j || !j.ok) return;
       if (token) { quemUpgrade = j.pode_upgrade ? "pode" : j.ja_vitalicio ? "ja" : "nao"; ajustarUpgrade(); }
-      if (j.precisa_travas) avisar("Esta conta ainda não tem o Teste de Travas. Entre com a conta do seu teste ou fale com o Mauricio pelo WhatsApp.");
+      if (j.precisa_travas) avisar("Esta conta ainda não tem uma página de testes. Entre com a conta do seu teste ou fale com o Mauricio pelo WhatsApp.");
       if (!j.especial) return;
       var txt = (j.preco_centavos / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" }) + (j.anual ? "/ano" : "/mês");
       rotuloAnual = "Assinar agora · " + txt;

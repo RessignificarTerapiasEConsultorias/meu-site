@@ -83,7 +83,7 @@ Acabei de finalizar o *Teste de Identificação de Travas Mentais* e já vi o me
 
 {resultado}
 
-Fiquei com vontade de entender o que isso diz sobre a minha história e como posso me destravar. Quando podemos conversar sobre a minha devolutiva? 🤍`,
+Fiquei com vontade de entender o que isso diz sobre a minha história e como posso avançar. Quando podemos conversar sobre a minha devolutiva? 🤍`,
     serena: `Oi, Miralene! Aqui é {nome}. 🌿
 
 Acabei de finalizar o *Termômetro Emocional Feminino* e já vi o meu Termômetro.
