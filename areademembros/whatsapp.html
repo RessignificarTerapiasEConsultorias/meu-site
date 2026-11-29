@@ -15,9 +15,9 @@
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/estilo.css">
-<link rel="stylesheet" href="css/crm.css?v=20261129b">
-<link rel="stylesheet" href="css/crm-noite.css?v=20261129b">
-<link rel="stylesheet" href="css/crm-celular.css?v=20261129b">
+<link rel="stylesheet" href="css/crm.css?v=20261129c">
+<link rel="stylesheet" href="css/crm-noite.css?v=20261129c">
+<link rel="stylesheet" href="css/crm-celular.css?v=20261129c">
 <script>(function(){var t="dia";try{t=localStorage.getItem("crm_tema")||"dia"}catch(e){}document.documentElement.classList.add("crm",t==="noite"?"noite":"dia")})()</script>
 <style>
 .wa-conv{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;align-items:start}
@@ -1074,6 +1074,33 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
           <p class="ajuda" id="iaRes" aria-live="polite"></p>
         </div>
       </div>
+      <div class="cartao" id="iaPergCartao">
+        <h2>Perguntas da IA <span class="selo" id="iaPergSitu">0</span></h2>
+        <p class="ajuda" style="margin-top:0">Quando a IA não sabe responder, ela pergunta aqui. Responda uma vez e ela aprende para todas as próximas conversas. Você também é avisado no celular (e, na sua conta, no WhatsApp de alertas: responda começando com o código, por exemplo P12).</p>
+        <div id="iaPergLista"><p class="vazio">Carregando...</p></div>
+      </div>
+      <div class="cartao" id="iaAutoCartao">
+        <h2>Resposta automática <span class="selo" id="iaAutoSitu">Desligada</span></h2>
+        <p class="ajuda" style="margin-top:0">A IA responde sozinha no WhatsApp, com o contexto e as regras da empresa. Quando não souber, quando o cliente pedir uma pessoa ou reclamar, ela avisa o cliente e passa para a equipe (a conversa vai para "Pediu atendimento"). Ela fica quieta quando a equipe assume, quando o robô está pausado e quando alguém da equipe falou há pouco.</p>
+        <div class="f">
+          <label class="wa-fn-chk" style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="iaAutoAtivo"> <b>Deixar a IA responder sozinha</b></label>
+          <div class="grade g2">
+            <div><label for="iaAutoModo">Quando a IA responde</label><select id="iaAutoModo"><option value="fora_horario">Só fora do horário da equipe</option><option value="sempre">Sempre (a equipe acompanha e assume quando quiser)</option></select></div>
+            <div><label>Horário da equipe</label><div class="grade g2"><input id="iaAutoIni" type="number" min="0" max="23" aria-label="Começa às (hora)"><input id="iaAutoFim" type="number" min="1" max="24" aria-label="Termina às (hora)"></div><small>Das (hora) até as (hora).</small></div>
+          </div>
+          <fieldset class="ia-dias" style="border:0;padding:0;margin:8px 0"><legend style="font-weight:700;margin-bottom:6px">Dias com equipe atendendo</legend>
+            <label><input type="checkbox" data-ia-dia="1"> Seg</label><label><input type="checkbox" data-ia-dia="2"> Ter</label><label><input type="checkbox" data-ia-dia="3"> Qua</label><label><input type="checkbox" data-ia-dia="4"> Qui</label><label><input type="checkbox" data-ia-dia="5"> Sex</label><label><input type="checkbox" data-ia-dia="6"> Sáb</label><label><input type="checkbox" data-ia-dia="7"> Dom</label>
+          </fieldset>
+          <div class="grade g2">
+            <div><label for="iaAutoLimite">Máximo de respostas da IA por dia</label><input id="iaAutoLimite" type="number" min="1" max="100000"></div>
+            <div><label for="iaAutoEspera">Ficar quieta por (minutos) depois que alguém da equipe falar</label><input id="iaAutoEspera" type="number" min="0" max="1440"></div>
+          </div>
+          <label for="iaAutoMsg" style="margin-top:10px">Mensagem quando a IA passa para a equipe</label>
+          <textarea id="iaAutoMsg" rows="2" maxlength="500"></textarea>
+          <div class="acoes"><button class="btn auto" type="button" id="iaAutoSalvar">Salvar resposta automática</button></div>
+          <p class="ajuda" id="iaAutoRes" aria-live="polite"></p>
+        </div>
+      </div>
       <div class="cartao" id="iaRegrasCartao">
         <h2>Regras aprendidas</h2>
         <p class="ajuda" style="margin-top:0">A IA segue estas regras em todas as sugestões. Crie aqui ou, na conversa, salve uma correção como regra.</p>
@@ -1663,26 +1690,26 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
 <script src="js/config.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/app.js"></script>
-<script src="js/whatsapp-casca.js?v=20261129b"></script>
-<script src="js/whatsapp-celular.js?v=20261129b"></script>
-<script src="js/whatsapp-tpl.js?v=20261129b"></script>
-<script src="js/whatsapp-lista.js?v=20261129b"></script>
-<script src="js/whatsapp-video.js?v=20261129b"></script>
-<script src="js/whatsapp-camp.js?v=20261129b"></script>
-<script src="js/whatsapp-funil.js?v=20261129b"></script>
-<script src="js/whatsapp-vendas.js?v=20261129b"></script>
-<script src="js/whatsapp-email.js?v=20261129b"></script>
-<script src="js/whatsapp-inscricao.js?v=20261129b"></script>
-<script src="js/whatsapp-visao.js?v=20261129b"></script>
-<script src="js/whatsapp-guia.js?v=20261129b"></script>
-<script src="js/whatsapp-auto.js?v=20261129b"></script>
-<script src="js/whatsapp.js?v=20261129b"></script>
-<script src="js/whatsapp-email-tela.js?v=20261129b"></script>
-<script src="js/whatsapp-inscricao-tela.js?v=20261129b"></script>
-<script src="js/whatsapp-visao-tela.js?v=20261129b"></script>
-<script src="js/whatsapp-guia-tela.js?v=20261129b"></script>
-<script src="js/whatsapp-avisos.js?v=20261129b"></script>
-<script src="js/whatsapp-sms.js?v=20261129b"></script>
-<script src="js/whatsapp-ia.js?v=20261129b"></script>
+<script src="js/whatsapp-casca.js?v=20261129c"></script>
+<script src="js/whatsapp-celular.js?v=20261129c"></script>
+<script src="js/whatsapp-tpl.js?v=20261129c"></script>
+<script src="js/whatsapp-lista.js?v=20261129c"></script>
+<script src="js/whatsapp-video.js?v=20261129c"></script>
+<script src="js/whatsapp-camp.js?v=20261129c"></script>
+<script src="js/whatsapp-funil.js?v=20261129c"></script>
+<script src="js/whatsapp-vendas.js?v=20261129c"></script>
+<script src="js/whatsapp-email.js?v=20261129c"></script>
+<script src="js/whatsapp-inscricao.js?v=20261129c"></script>
+<script src="js/whatsapp-visao.js?v=20261129c"></script>
+<script src="js/whatsapp-guia.js?v=20261129c"></script>
+<script src="js/whatsapp-auto.js?v=20261129c"></script>
+<script src="js/whatsapp.js?v=20261129c"></script>
+<script src="js/whatsapp-email-tela.js?v=20261129c"></script>
+<script src="js/whatsapp-inscricao-tela.js?v=20261129c"></script>
+<script src="js/whatsapp-visao-tela.js?v=20261129c"></script>
+<script src="js/whatsapp-guia-tela.js?v=20261129c"></script>
+<script src="js/whatsapp-avisos.js?v=20261129c"></script>
+<script src="js/whatsapp-sms.js?v=20261129c"></script>
+<script src="js/whatsapp-ia.js?v=20261129c"></script>
 </body>
 </html>

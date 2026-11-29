@@ -231,3 +231,7 @@ html:not([data-ia="on"]) .cv-ia { display: none !important; }
 .ia-cota-barra { flex: 1; height: 10px; border-radius: 6px; background: var(--c-neutro-bg); overflow: hidden; }
 .ia-cota-barra i { display: block; height: 100%; width: 0; background: var(--c-ouro); }
 .ia-sug { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 6px; font-size: 13px; }
+.ia-dias { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.ia-dias label { display: flex; gap: 6px; align-items: center; min-height: 36px; }
+.ia-perg { border: 1px solid var(--c-borda); border-radius: 12px; padding: 10px 12px; margin: 0 0 10px; }
+.ia-perg textarea { width: 100%; margin-top: 6px; }

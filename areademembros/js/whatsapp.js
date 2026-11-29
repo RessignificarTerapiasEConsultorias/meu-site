@@ -1498,8 +1498,8 @@
           '<div class="meta"><span>' + esc(d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })) + "</span></div></div>";
         return;
       }
-      const cls = m.direcao === "saida" ? "saida" + (m.origem === "robo" ? " robo" : "") : "";
-      const quem = m.direcao === "saida" ? ({ robo: "Robô", disparo: "Disparo", painel: "Você" }[m.origem] || "") : "";
+      const cls = m.direcao === "saida" ? "saida" + (m.origem === "robo" || m.origem === "ia" ? " robo" : "") : "";
+      const quem = m.direcao === "saida" ? ({ robo: "Robô", disparo: "Disparo", painel: "Você", ia: "✨ IA" }[m.origem] || "") : "";
       const midia = midiaHtml(m);
       let texto = String(m.texto || "");
       if (midia) {

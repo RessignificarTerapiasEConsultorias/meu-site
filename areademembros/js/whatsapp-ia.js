@@ -29,8 +29,64 @@
       var ctx = p.contexto || {};
       Object.keys(CAMPOS).forEach(function (k) { var el = $(CAMPOS[k]); if (el && document.activeElement !== el) el.value = ctx[k] || ""; el.readOnly = !p.dono; });
       $("iaAtivo").disabled = !p.dono; $("iaSalvar").hidden = !p.dono;
-      $("iaExemplos").textContent = Number(p.exemplos || 0) ? "A IA já aprendeu com " + Number(p.exemplos).toLocaleString("pt-BR") + " resposta(s) que você aprovou." : "Quando você enviar uma sugestão da IA (do jeito dela ou corrigida), ela guarda como exemplo para as próximas.";
+      $("iaExemplos").textContent = Number(p.exemplos || 0) || Number(p.regras || 0) ? "A IA já aprendeu " + Number(p.exemplos || 0).toLocaleString("pt-BR") + " resposta(s) aprovada(s) e segue " + Number(p.regras || 0).toLocaleString("pt-BR") + " regra(s)." : "Quando você enviar uma sugestão da IA (do jeito dela ou corrigida), ela guarda como exemplo para as próximas.";
+      /* perguntas: selo no menu e na aba */
+      var n = Number(p.perguntas_abertas || 0), ps = $("iaPergSitu");
+      ps.textContent = n ? n + " esperando" : "Nenhuma"; ps.className = "selo " + (n ? "pendente" : "ok");
+      var aba = document.querySelector('#abas .aba[data-aba="ia"]');
+      if (aba) { var bd = aba.querySelector(".ia-bd"); if (!bd) { bd = document.createElement("b"); bd.className = "crm-bd ia-bd"; aba.appendChild(bd); } bd.textContent = n; bd.hidden = !n; }
+      /* resposta automática */
+      var a = p.auto || {};
+      var as = $("iaAutoSitu"); as.className = "selo " + (a.ativo ? "ok" : ""); as.textContent = a.ativo ? "Ligada · " + Number(a.hoje || 0) + " hoje" : "Desligada";
+      $("iaAutoAtivo").checked = !!a.ativo; $("iaAutoModo").value = a.modo || "fora_horario";
+      $("iaAutoIni").value = a.inicio != null ? a.inicio : 8; $("iaAutoFim").value = a.fim != null ? a.fim : 18;
+      var dias = Array.isArray(a.dias) ? a.dias : [1, 2, 3, 4, 5];
+      Array.prototype.forEach.call(document.querySelectorAll("[data-ia-dia]"), function (c) { c.checked = dias.indexOf(Number(c.dataset.iaDia)) > -1; });
+      $("iaAutoLimite").value = a.limite || 200; $("iaAutoEspera").value = a.espera != null ? a.espera : 30;
+      if (document.activeElement !== $("iaAutoMsg")) $("iaAutoMsg").value = a.msg || "";
+      Array.prototype.forEach.call(document.querySelectorAll("#iaAutoCartao input, #iaAutoCartao select, #iaAutoCartao textarea"), function (el) { el.disabled = !p.dono; });
+      $("iaAutoSalvar").hidden = !p.dono;
     }
+    async function perguntas() {
+      try {
+        var r = await supa().from("crm_ia_perguntas").select("id,pergunta,cliente,vezes,criado_em,atualizado_em").eq("status", "aberta").order("atualizado_em", { ascending: false }).limit(50);
+        var dono = painel && painel.dono;
+        $("iaPergLista").innerHTML = (r.data || []).map(function (q) {
+          return '<div class="ia-perg" data-perg="' + esc(q.id) + '"><b>P' + esc(q.id) + " · " + esc(q.pergunta) + "</b>"
+            + (q.vezes > 1 ? ' <span class="selo pendente">' + esc(q.vezes) + " clientes perguntaram</span>" : "")
+            + (q.cliente ? '<p class="ajuda" style="margin:4px 0 0">O cliente escreveu: "' + esc(String(q.cliente).slice(0, 240)) + '"</p>' : "")
+            + (dono ? '<textarea rows="2" maxlength="2000" placeholder="Sua resposta (a IA vai usar nas próximas conversas)"></textarea>'
+              + '<div class="acoes" style="margin:6px 0 0"><button class="btn peq" type="button" data-perg-acao="faq">Ensinar a IA</button><button class="btn peq contorno" type="button" data-perg-acao="regra">Salvar como regra</button><button class="btn peq contorno" type="button" data-perg-acao="ignorar">Ignorar</button></div>'
+              : '<p class="ajuda">Peça ao dono da conta para responder.</p>') + "</div>";
+        }).join("") || '<p class="vazio">Nenhuma pergunta esperando. Quando a IA não souber algo, a pergunta aparece aqui.</p>';
+      } catch (e) { $("iaPergLista").innerHTML = '<p class="aviso">Não consegui ler as perguntas.</p>'; }
+    }
+    $("iaPergLista").addEventListener("click", async function (ev) {
+      var b = ev.target.closest("[data-perg-acao]"); if (!b) return;
+      var caixa = b.closest("[data-perg]"), id = Number(caixa.dataset.perg), ac = b.dataset.pergAcao;
+      try {
+        var r;
+        if (ac === "ignorar") { if (!confirm("Ignorar esta pergunta? A IA continua sem saber a resposta.")) return; r = await P.ler(supa().rpc("crm_ia_pergunta_ignorar", { p_id: id })); }
+        else {
+          var txt = caixa.querySelector("textarea").value.trim();
+          if (txt.length < 2) return aviso("Escreva a resposta.", true);
+          r = await P.ler(supa().rpc("crm_ia_pergunta_responder", { p_id: id, p_resposta: txt, p_como: ac }));
+        }
+        if (r && r.ok === false) return aviso(r.erro || "Não deu certo.", true);
+        aviso(ac === "ignorar" ? "Pergunta ignorada." : "Aprendido: a IA já usa nas próximas conversas.");
+        await carregar(); await perguntas(); if (ac === "regra") await regras();
+      } catch (e) { P.falha(e); }
+    });
+    $("iaAutoSalvar").addEventListener("click", async function () {
+      var dias = Array.prototype.filter.call(document.querySelectorAll("[data-ia-dia]"), function (c) { return c.checked; }).map(function (c) { return Number(c.dataset.iaDia); });
+      if ($("iaAutoAtivo").checked && !confirm("A IA vai responder sozinha os clientes no WhatsApp, " + ($("iaAutoModo").value === "sempre" ? "a qualquer hora" : "fora do horário da equipe") + ".\n\nEla usa só o contexto e as regras da empresa e passa para a equipe quando não souber. Ligar?")) return;
+      try {
+        var r = await P.ler(supa().rpc("crm_ia_auto_salvar", { p_ativo: $("iaAutoAtivo").checked, p_modo: $("iaAutoModo").value, p_inicio: Number($("iaAutoIni").value), p_fim: Number($("iaAutoFim").value),
+          p_dias: dias, p_limite: Number($("iaAutoLimite").value), p_espera: Number($("iaAutoEspera").value), p_msg: $("iaAutoMsg").value }));
+        if (r && r.ok === false) { $("iaAutoRes").textContent = r.erro || "Não deu certo."; return aviso(r.erro || "Não deu certo.", true); }
+        $("iaAutoRes").textContent = "Salvo."; aviso("Resposta automática salva."); await carregar();
+      } catch (e) { P.falha(e); }
+    });
     async function carregar() {
       try { painel = await P.ler(supa().rpc("crm_ia_painel")); } catch (e) { painel = null; }
       pintar();
@@ -94,6 +150,7 @@
           if (tx.value.trim() && !confirm("Trocar o que você já escreveu pela sugestão da IA?")) return;
           tx.value = r.texto; tx.dispatchEvent(new Event("input", { bubbles: true })); tx.focus();
           pendente = { contato: c.id, sugestao: r.texto }; barra(true);
+          if (r.falta) { aviso("A IA não sabia tudo e deixou uma pergunta na aba Assistente IA: " + r.falta); carregar(); }
         } else {
           $("jiTitulo").textContent = modo === "resumo" ? "Resumo da conversa" : "Próximo passo sugerido";
           $("jiTexto").textContent = r.texto;
@@ -126,7 +183,7 @@
     new MutationObserver(function () { var c = P.conversaAtual && P.conversaAtual(); if (pendente && (!c || c.id !== pendente.contato)) { pendente = null; barra(false); } })
       .observe(document.body, { childList: true, subtree: false });
 
-    window.WaIa = { abrir: async function () { await carregar(); await regras(); } };
+    window.WaIa = { abrir: async function () { await carregar(); await Promise.all([regras(), perguntas()]); } };
     carregar();
   }
   if (window.WaPainel) iniciar(); else document.addEventListener("wa-painel-pronto", iniciar, { once: true });

@@ -233,7 +233,9 @@
         { id: "nunca", alvo: "#iaNunca", texto: "Escreva o que a IA nunca deve dizer ou prometer.", opcional: true, feito: function (t) { return tam(t, "#iaNunca", 5); } },
         { id: "ligar", alvo: "#iaAtivo", texto: 'Marque "Ligar o assistente de IA nesta conta".', feito: function (t) { return t.marcado("#iaAtivo"); } },
         { id: "salvar", alvo: "#iaSalvar", texto: 'Toque em "Salvar".', feito: function (t) { return /Ligado/.test(t.texto("#iaSitu")); } },
-        { id: "regras", alvo: "#iaRegraNova", info: true, opcional: true, texto: "Se quiser, crie regras que a IA deve seguir sempre. Também dá para ensinar uma regra direto na conversa." }
+        { id: "regras", alvo: "#iaRegraNova", info: true, opcional: true, texto: "Se quiser, crie regras que a IA deve seguir sempre. Também dá para ensinar uma regra direto na conversa." },
+        { id: "perguntas", alvo: "#iaPergCartao h2", info: true, opcional: true, texto: "Aqui aparecem as Perguntas da IA: o que ela não soube responder. Responda uma vez e ela aprende para as próximas conversas. Você também é avisado no celular." },
+        { id: "auto", alvo: "#iaAutoAtivo", info: true, opcional: true, texto: 'Quando as sugestões estiverem boas, ligue a "Resposta automática": a IA responde sozinha (fora do horário da equipe ou sempre) e passa para a equipe quando não souber.' }
       ]
     }
   };
