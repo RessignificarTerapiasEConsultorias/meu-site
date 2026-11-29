@@ -23,7 +23,7 @@
   const testes = d.testes || [];
   $("listaTestes").innerHTML = testes.length ? testes.map(function (x) {
     const feito = !!x.feito_em, nome = (NOME[x.teste] || "Teste") + (x.modalidade === "casal" ? " (em casal)" : "");
-    const link = "/teste/?t=" + encodeURIComponent(t.slug) + "&meu=" + encodeURIComponent(x.codigo);
+    const link = "/teste/?t=" + encodeURIComponent(x.slug || t.slug) + "&meu=" + encodeURIComponent(x.codigo);
     let acao;
     if (!feito) acao = "";   // o botão "Fazer agora" entra logo abaixo
     else if (COM_RESULTADO[x.teste] && x.modalidade !== "casal") acao = '<a class="btn peq" href="' + link + '">Ver o meu resultado</a>';
@@ -37,7 +37,7 @@
     const pastas = { travas: "teste-de-travas", tracos: "tracos-de-carater", mpcc: "mpcc", disc: "disc", ansiedade: "teste-de-ansiedade" };
     const caixa = $("listaTestes").children[i]; if (!caixa) return;
     const a = document.createElement("a"); a.className = "btn peq"; a.textContent = "Fazer agora";
-    a.href = "/" + encodeURIComponent(t.slug) + "/" + (pastas[x.teste] || "teste-de-travas") + "/?c=" + encodeURIComponent(x.codigo);
+    a.href = "/" + encodeURIComponent(x.slug || t.slug) + "/" + (pastas[x.teste] || "teste-de-travas") + "/?c=" + encodeURIComponent(x.codigo);
     caixa.lastElementChild.innerHTML = ""; caixa.lastElementChild.appendChild(a);
   });
 

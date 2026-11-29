@@ -8,6 +8,17 @@
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/estilo.css?v=202611130100">
+<style>
+  .sg-lista{display:grid;gap:10px;margin-top:12px}
+  .sg-item{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:14px 16px}
+  .sg-item.bloq{border-style:dashed;background:rgba(255,255,255,.04)}
+  .sg-item b{display:block;font-size:17px;color:#fff}
+  .sg-item span.t{display:block;font-size:14px;line-height:1.45;color:rgba(255,255,255,.78);margin-top:3px;max-width:520px}
+  .sg-item .sg-n{display:block;color:var(--gold2);font-weight:700;margin-top:6px;font-size:14.5px}
+  .sg-chip{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 9px;border-radius:999px;margin-left:8px;vertical-align:middle}
+  .sg-chip.ok{background:#E7F4EC;color:#1D5B37}.sg-chip.bq{background:rgba(255,255,255,.18);color:#fff}
+  .sg-acoes{display:flex;gap:8px;flex-wrap:wrap}
+</style>
 </head>
 <body>
 <div class="carregando" id="carregando">Carregando...</div>
@@ -57,6 +68,12 @@
       <p class="ce-info">Este é o link que você envia para os seus clientes. Na sua área do teste você gera os códigos e vê as respostas.</p>
       <div class="link-teste ce-link"><input type="text" id="travasLink" readonly aria-label="Link do seu teste"><button type="button" class="btn peq" id="travasCopiar">Copiar</button></div>
       <div class="ce-rodape" style="justify-content:flex-start"><a class="ce-btn" id="travasArea" href="#">Abrir minha área do teste →</a><a class="ce-btn ce-btn-sec" id="travasVer" href="#" target="_blank" rel="noopener">Ver como o cliente vê</a></div>
+    </div>
+    <div class="cartao cartao-escuro" id="cartaoSistema" hidden>
+      <h2 class="ce-olho">Seu sistema de gestão</h2>
+      <p class="ce-titulo">Clínica, DRE e CRM</p>
+      <p class="ce-info">O que você já tem fica liberado. O resto aparece aqui, bloqueado, e abre assim que você contratar.</p>
+      <div class="sg-lista" id="sgLista"></div>
     </div>
     <div class="cartao cartao-escuro" id="cartaoClinicaOt" hidden>
       <h2 class="ce-olho">Clínica Otimizada</h2>
@@ -278,6 +295,33 @@
       document.getElementById("cartaoTravas").hidden = false;
     }
   } catch (e) { /* sem teste, sem problema */ }
+
+  /* ---------- terapeuta: o sistema de gestão (Clínica, DRE e CRM). O que ainda não foi contratado aparece bloqueado, com a chamada para contratar ---------- */
+  try {
+    const rr = await supa().rpc("terapeuta_resumo"), R = rr.data;
+    if (R && R.ok && R.eh_terapeuta) {
+      const P = R.produtos || {};
+      try { const re = await supa().from("empresas").select("id").limit(1); if (re.data && re.data.length) P.dre = true; } catch (e3) {}   // quem já usa a DRE por uma empresa liberada não vê a DRE bloqueada
+      let zapM = "";
+      try { const m = await supa().rpc("travas_pagina_publica", { p_slug: "mauricio" }); zapM = String((m.data && m.data.dados && m.data.dados.whatsapp) || "").replace(/\D/g, ""); } catch (e2) {}
+      const zapLink = function (assunto) { return zapM ? "https://wa.me/" + zapM + "?text=" + encodeURIComponent("Oi, Mauricio! Vi o " + assunto + " no meu painel e quero entender como funciona e como contratar.") : ""; };
+      const ITENS = [
+        { k: "clinica", nome: "Clínica Otimizada", txt: "Os seus clientes, sessões, valores e anotações em um só lugar. Inclui o sistema de terapia: você libera para cada cliente o que ele pode ver.", abrir: "minha-clinica.html", contratar: "../produtos/clinica/" },
+        { k: "dre", nome: "DRE Financeira", txt: "A DRE do seu consultório pronta: entradas, saídas e o resultado do mês, em gráficos.", abrir: "#cartaoEmpresas", contratar: "../produtos/dre/" },
+        { k: "crm", nome: "CRM com WhatsApp oficial", txt: "Conversas, funil, disparos e robô do WhatsApp da sua empresa, num só lugar.", abrir: "whatsapp.html", contratar: zapLink("CRM com WhatsApp oficial") }
+      ];
+      if (ITENS.some(function (x) { return !P[x.k]; })) {
+        document.getElementById("sgLista").innerHTML = ITENS.map(function (x) {
+          const tem = !!P[x.k];
+          const n = (!tem && x.k === "clinica" && R.pessoas > 0) ? '<span class="sg-n">👥 ' + R.pessoas + (R.pessoas === 1 ? " pessoa já fez" : " pessoas já fizeram") + " o seu teste. Contrate para ver quem " + (R.pessoas === 1 ? "é" : "são") + ".</span>" : "";
+          const botoes = tem ? '<a class="ce-btn" href="' + x.abrir + '">Abrir →</a>'
+            : (x.contratar ? '<a class="ce-btn" href="' + x.contratar + '"' + (x.contratar.indexOf("http") === 0 ? ' target="_blank" rel="noopener"' : "") + ">Quero contratar</a>" : "") + (x.k !== "crm" && zapLink(x.nome) ? '<a class="ce-btn ce-btn-sec" href="' + zapLink(x.nome) + '" target="_blank" rel="noopener">Falar com o Mauricio</a>' : "");
+          return '<div class="sg-item' + (tem ? "" : " bloq") + '"><div><b>' + (tem ? "" : "🔒 ") + esc(x.nome) + '<span class="sg-chip ' + (tem ? "ok" : "bq") + '">' + (tem ? "Ativo" : "Bloqueado") + '</span></b><span class="t">' + esc(x.txt) + "</span>" + n + '</div><div class="sg-acoes">' + botoes + "</div></div>";
+        }).join("");
+        document.getElementById("cartaoSistema").hidden = false;
+      }
+    }
+  } catch (e) { console.log("sistema de gestão", e); }
 
   /* ---------- ofertas (catálogo de produtos): só a chamada curta + "Saber mais", que leva à página do produto ---------- */
   try {

@@ -663,6 +663,19 @@ function dvLinkCliente(){
   const t = (new URLSearchParams(location.search).get('t') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 80);
   return '/areademembros/entrar.html' + (t ? '?t=' + encodeURIComponent(t) : '');
 }
+/* área da terapeuta: faixa do sistema de terapia. Com a Clínica, leva as pessoas para lá; sem ela, mostra quantas pessoas fizeram o teste (sem nomes) e a chamada para contratar */
+async function dvBannerClinica(){
+  if(document.getElementById('dv-clinica')) return;
+  const cab = document.querySelector('#painel-admin .cabecalho-admin'); if(!cab) return;
+  let R = null; try{ const r = await clienteMembros().rpc('terapeuta_resumo'); R = r.data; }catch(e){}
+  if(!R || !R.ok || !R.eh_terapeuta || document.getElementById('dv-clinica')) return;
+  const tem = !!(R.produtos && R.produtos.clinica), n = R.pessoas || 0;
+  const html = tem
+    ? `<div class="dv-clinica" id="dv-clinica"><div><b>Sistema de terapia</b><span>Leve quem respondeu para a sua Clínica: sessões, valores e o acompanhamento de cada cliente.</span></div><a class="dv-clinica-btn" href="/areademembros/minha-clinica.html#testes">Levar para a Clínica →</a></div>`
+    : `<div class="dv-clinica bloq" id="dv-clinica"><div><b>🔒 Sistema de terapia</b><span>${n > 0 ? '<strong>' + n + (n === 1 ? ' pessoa já fez' : ' pessoas já fizeram') + ' os seus testes.</strong> ' : ''}Para ver quem ${n === 1 ? 'é' : 'são'}, levar ${n === 1 ? 'a' : 'cada'} pessoa para o seu consultório e acompanhar sessões, valores e anamnese, contrate a Clínica Otimizada.</span></div><a class="dv-clinica-btn" href="/areademembros/minha-clinica.html">Conhecer a Clínica Otimizada</a></div>`;
+  const ancora = document.querySelector('#painel-admin .dv-editar-linha') || cab;
+  ancora.insertAdjacentHTML('afterend', html);
+}
 function dvBotaoArea(capa){
   const la = document.getElementById('link-admin');
   const lc = document.getElementById('link-cliente'); if(lc) lc.href = dvLinkCliente();

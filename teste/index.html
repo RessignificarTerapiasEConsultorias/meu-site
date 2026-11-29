@@ -2467,6 +2467,7 @@ function entrarNoPainel(){
   $('#campo-senha').value=''; $('#btn-senha').disabled=true; $('#btn-senha').textContent='Digite a senha';
   $('#porta-admin').style.display='none';
   $('#painel-admin').classList.add('ver');
+  if(typeof dvBannerClinica === 'function') dvBannerClinica();
   $('#aviso-modo-local').style.display = modoLocal() ? 'block':'none';
   resetarAbas();
   carregarRespostas(); carregarCodigos();

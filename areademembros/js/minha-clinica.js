@@ -7,6 +7,22 @@
   if (eu.papel === "master") $("voltar").href = "painel-master.html";
   else if (eu.papel === "profissional") $("voltar").href = "painel-profissional.html";
 
+  /* sem a Clínica: a pessoa vê o que existe e quantas pessoas já fizeram o teste dela, mas não quem são */
+  async function desenharBloqueada() {
+    const box = $("semAcesso");
+    let n = 0, vendas = 0, zap = "";
+    try { const r = await supa().rpc("terapeuta_resumo"); if (r.data && r.data.ok) { n = r.data.pessoas || 0; vendas = r.data.vendas || 0; } } catch (e) {}
+    try { const m = await supa().rpc("travas_pagina_publica", { p_slug: "mauricio" }); zap = String((m.data && m.data.dados && m.data.dados.whatsapp) || "").replace(/\D/g, ""); } catch (e) {}
+    const fantasma = '<div class="mc-fant" aria-hidden="true">' + [0, 1, 2].map(function () { return '<div class="mc-fant-l"><i></i><span><u></u><u></u></span><em>🔒</em></div>'; }).join("") + "</div>";
+    box.innerHTML = "<h2>A Clínica Otimizada ainda não está na sua conta</h2>" +
+      (n > 0 ? '<p class="mc-fant-n"><b>' + n + "</b> " + (n === 1 ? "pessoa já fez o seu teste" : "pessoas já fizeram os seus testes") + ".</p>" : "") +
+      '<p class="ajuda">' + (n > 0 ? "Para ver quem " + (n === 1 ? "é" : "são") + ", levar cada " + (n === 1 ? "uma" : "uma") + " para o seu consultório e acompanhar sessões, valores e anotações, contrate a Clínica Otimizada." : "Com ela você organiza os seus clientes, as sessões, os pagamentos e as anotações em um só lugar, e traz quem respondeu o seu teste como cliente ativo.") + "</p>" + fantasma +
+      '<ul class="mc-lista-ganha"><li>Quem são os seus clientes e o histórico de cada um</li><li>Sessões, valores e pagamentos de cada atendimento</li><li>Anamnese e acompanhamento, que você libera para cada cliente ver na área dele</li></ul>' +
+      '<div class="acoes"><a class="btn auto" href="../produtos/clinica/">Conhecer a Clínica Otimizada</a>' +
+      (zap ? '<a class="btn auto contorno" target="_blank" rel="noopener" href="https://wa.me/' + zap + "?text=" + encodeURIComponent("Oi, Mauricio! Vi na minha área que a Clínica Otimizada está bloqueada" + (n > 0 ? " e que " + n + (n === 1 ? " pessoa já fez" : " pessoas já fizeram") + " o meu teste" : "") + ". Quero entender como funciona e como contratar.") + '">Falar com o Mauricio</a>' : "") + "</div>";
+    box.hidden = false;
+  }
+
   /* acesso: comprou a Clínica Otimizada (ou é o master) */
   let liberado = eu.papel === "master";
   if (!liberado) {
@@ -22,7 +38,7 @@
       box.hidden = false; return;
     }
   }
-  if (!liberado) { $("semAcesso").hidden = false; return; }
+  if (!liberado) { await desenharBloqueada(); return; }
   $("area").hidden = false;
 
   const hoje = hojeISO();
