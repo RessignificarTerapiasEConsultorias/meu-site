@@ -29,6 +29,8 @@
       var ctx = p.contexto || {};
       Object.keys(CAMPOS).forEach(function (k) { var el = $(CAMPOS[k]); if (el && document.activeElement !== el) el.value = ctx[k] || ""; el.readOnly = !p.dono; });
       $("iaAtivo").disabled = !p.dono; $("iaSalvar").hidden = !p.dono;
+      $("iaQualif").checked = p.qualificar !== false; $("iaQualif").disabled = !p.dono;
+      $("iaQualifInfo").textContent = Number(p.qualificados || 0) ? "(" + Number(p.qualificados).toLocaleString("pt-BR") + " leads qualificados, " + Number(p.quentes || 0).toLocaleString("pt-BR") + " quentes; não gasta as respostas do mês)" : "(quente, morno ou frio, interesse e próximo passo; não gasta as respostas do mês)";
       $("iaExemplos").textContent = Number(p.exemplos || 0) || Number(p.regras || 0) ? "A IA já aprendeu " + Number(p.exemplos || 0).toLocaleString("pt-BR") + " resposta(s) aprovada(s) e segue " + Number(p.regras || 0).toLocaleString("pt-BR") + " regra(s)." : "Quando você enviar uma sugestão da IA (do jeito dela ou corrigida), ela guarda como exemplo para as próximas.";
       /* perguntas: selo no menu e na aba */
       var n = Number(p.perguntas_abertas || 0), ps = $("iaPergSitu");
@@ -182,6 +184,73 @@
     /* trocou de conversa: a sugestão pendente não vale mais */
     new MutationObserver(function () { var c = P.conversaAtual && P.conversaAtual(); if (pendente && (!c || c.id !== pendente.contato)) { pendente = null; barra(false); } })
       .observe(document.body, { childList: true, subtree: false });
+
+    $("iaQualif").addEventListener("change", async function () {
+      try { var r = await P.ler(supa().rpc("crm_ia_qualificar_salvar", { p_ativo: this.checked })); if (r && r.ok === false) return aviso(r.erro || "Não deu certo.", true); aviso(this.checked ? "A IA vai qualificar os leads sozinha." : "Qualificação desligada."); }
+      catch (e) { P.falha(e); }
+    });
+
+    /* ---------- fase 2: temperatura do lead na lista e na ficha ---------- */
+    var TEMP = { quente: "🔥 Quente", morno: "Morno", frio: "Frio" };
+    var ETAPA = { novo: "Novo", em_conversa: "Em conversa", interessado: "Interessado", proposta: "Proposta", cliente: "Cliente", perdido: "Perdido" };
+    var quals = {}, lendo = false;
+    async function lerQuals(ids) {
+      if (!ids.length || lendo) return; lendo = true;
+      try { var r = await supa().from("crm_ia_qualificacao").select("contato_id,temperatura,interesse,objecoes,etapa_sugerida,resumo,proximo_passo,atualizado_em").in("contato_id", ids.slice(0, 200));
+        ids.slice(0, 200).forEach(function (id) { quals[id] = null; });
+        (r.data || []).forEach(function (q) { quals[q.contato_id] = q; }); } catch (e) { /* sem qualificação */ }
+      lendo = false; marcarLista(); marcarFicha();
+    }
+    function marcarLista() {
+      Array.prototype.forEach.call(document.querySelectorAll("#cvLista .wa-item[data-cv]"), function (it) {
+        var q = quals[it.dataset.cv], b = it.querySelector(".l1 b"); if (!b) return;
+        var tag = b.querySelector(".ia-temp");
+        if (!q) { if (tag) tag.remove(); return; }
+        var cls = "ia-temp " + q.temperatura, txt = q.temperatura === "quente" ? "🔥" : TEMP[q.temperatura];
+        if (tag && tag.className === cls && tag.textContent === txt) return;          // sem mudança: não mexe (evita laço com o observador)
+        if (!tag) { tag = document.createElement("span"); b.appendChild(tag); }
+        tag.className = cls; tag.textContent = txt; tag.title = "IA: lead " + q.temperatura + (q.interesse ? " · " + q.interesse : "");
+      });
+    }
+    function marcarFicha() {
+      var f = $("cvFicha"), c = P.conversaAtual && P.conversaAtual(); if (!f || f.hidden || !c) return;
+      var topo = f.querySelector(".wa-fc-topo"); if (!topo) return;
+      var q = quals[c.id], box = f.querySelector("#fcIaQual");
+      if (!q) { if (box) box.remove(); return; }
+      var chave = q.contato_id + q.atualizado_em; if (box && box.dataset.k === chave) return;
+      if (!box) { box = document.createElement("div"); box.id = "fcIaQual"; box.className = "ia-qual"; topo.insertAdjacentElement("afterend", box); }
+      box.dataset.k = chave;
+      box.innerHTML = "<b>✨ IA</b> <span class=\"ia-temp " + esc(q.temperatura) + "\">" + esc(TEMP[q.temperatura] || q.temperatura) + "</span>"
+        + (q.resumo ? "<p>" + esc(q.resumo) + "</p>" : "")
+        + (q.interesse ? "<p><b>Interesse:</b> " + esc(q.interesse) + "</p>" : "")
+        + (q.objecoes ? "<p><b>Objeções:</b> " + esc(q.objecoes) + "</p>" : "")
+        + (q.proximo_passo ? "<p><b>Próximo passo:</b> " + esc(q.proximo_passo) + "</p>" : "")
+        + (q.etapa_sugerida && q.etapa_sugerida !== c.etapa ? '<p><b>Etapa sugerida:</b> ' + esc(ETAPA[q.etapa_sugerida] || q.etapa_sugerida) + ' <button type="button" class="btn peq contorno" data-ia-etapa="' + esc(q.etapa_sugerida) + '">Mover para ' + esc(ETAPA[q.etapa_sugerida] || q.etapa_sugerida) + "</button></p>" : "");
+    }
+    document.addEventListener("click", async function (ev) {
+      var b = ev.target.closest("[data-ia-etapa]"); if (!b) return;
+      var c = P.conversaAtual && P.conversaAtual(); if (!c) return;
+      var r = await supa().from("wa_contatos").update({ etapa: b.dataset.iaEtapa }).eq("id", c.id).select("id");
+      if (r.error || !(r.data && r.data.length)) return aviso("Não consegui mudar a etapa.", true);
+      c.etapa = b.dataset.iaEtapa; aviso("Etapa atualizada para " + (ETAPA[b.dataset.iaEtapa] || b.dataset.iaEtapa) + "."); marcarFicha();
+    });
+    var obsT = null;
+    function observar() {
+      var lista = $("cvLista"), ficha = $("cvFicha");
+      var mo = new MutationObserver(function () {
+        clearTimeout(obsT);
+        obsT = setTimeout(function () {
+          var ids = Array.prototype.map.call(document.querySelectorAll("#cvLista .wa-item[data-cv]"), function (it) { return it.dataset.cv; });
+          var faltam = ids.filter(function (id) { return !(id in quals); });
+          if (faltam.length) lerQuals(faltam); else { marcarLista(); marcarFicha(); }
+        }, 150);
+      });
+      if (lista) mo.observe(lista, { childList: true, subtree: true });
+      if (ficha) mo.observe(ficha, { childList: true, attributes: true, attributeFilter: ["hidden"] });
+    }
+    observar();
+    /* a qualificação muda a cada 10 minutos: relê de vez em quando com a aba aberta */
+    setInterval(function () { if (document.hidden) return; var ids = Object.keys(quals); quals = {}; if (ids.length) lerQuals(ids); }, 5 * 60e3);
 
     window.WaIa = { abrir: async function () { await carregar(); await Promise.all([regras(), perguntas()]); } };
     carregar();

@@ -235,3 +235,12 @@ html:not([data-ia="on"]) .cv-ia { display: none !important; }
 .ia-dias label { display: flex; gap: 6px; align-items: center; min-height: 36px; }
 .ia-perg { border: 1px solid var(--c-borda); border-radius: 12px; padding: 10px 12px; margin: 0 0 10px; }
 .ia-perg textarea { width: 100%; margin-top: 6px; }
+.ia-temp { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 1px 8px; margin-left: 6px; vertical-align: middle; }
+.ia-temp.quente { background: #fde2e1; color: #9b1c1c; }
+.ia-temp.morno { background: #fef3c7; color: #8a5a00; }
+.ia-temp.frio { background: #e0ecff; color: #1e429f; }
+html.crm.noite .ia-temp.quente { background: #4a1d1d; color: #fecaca; }
+html.crm.noite .ia-temp.morno { background: #45350f; color: #fde68a; }
+html.crm.noite .ia-temp.frio { background: #1e2a4a; color: #bfdbfe; }
+.ia-qual { border: 1px solid var(--c-borda); border-radius: 12px; padding: 10px 12px; margin: 10px 0; font-size: 14px; }
+.ia-qual p { margin: 4px 0 0; }

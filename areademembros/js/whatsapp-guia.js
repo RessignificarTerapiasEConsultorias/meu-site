@@ -234,6 +234,7 @@
         { id: "ligar", alvo: "#iaAtivo", texto: 'Marque "Ligar o assistente de IA nesta conta".', feito: function (t) { return t.marcado("#iaAtivo"); } },
         { id: "salvar", alvo: "#iaSalvar", texto: 'Toque em "Salvar".', feito: function (t) { return /Ligado/.test(t.texto("#iaSitu")); } },
         { id: "regras", alvo: "#iaRegraNova", info: true, opcional: true, texto: "Se quiser, crie regras que a IA deve seguir sempre. Também dá para ensinar uma regra direto na conversa." },
+        { id: "qualificar", alvo: "#iaQualif", info: true, opcional: true, texto: 'Com "Qualificar os leads sozinha" marcado, a IA marca cada conversa como quente, morna ou fria e sugere o próximo passo. Aparece na lista de conversas (🔥) e na ficha.' },
         { id: "perguntas", alvo: "#iaPergCartao h2", info: true, opcional: true, texto: "Aqui aparecem as Perguntas da IA: o que ela não soube responder. Responda uma vez e ela aprende para as próximas conversas. Você também é avisado no celular." },
         { id: "auto", alvo: "#iaAutoAtivo", info: true, opcional: true, texto: 'Quando as sugestões estiverem boas, ligue a "Resposta automática": a IA responde sozinha (fora do horário da equipe ou sempre) e passa para a equipe quando não souber.' }
       ]
