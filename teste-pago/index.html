@@ -109,6 +109,17 @@ body.tema-terapeuta .tp-lista li::before{color:var(--navy)}
     <div class="tp-codigo" id="oCodigo"></div>
     <a class="btn" id="oAbrir" href="#">Fazer o meu teste agora</a>
     <p class="tp-seguro">Também mandamos o link para o seu e-mail (<span id="oEmail"></span>). O código vale para uma vez.</p>
+    <div id="oConta" style="margin-top:22px;padding-top:18px;border-top:1.4px solid var(--borda,#e5ddd0);text-align:left">
+      <h2 style="font-size:19px;margin:0 0 6px;text-align:center">Quer rever o resultado quando quiser?</h2>
+      <p class="tp-seguro" style="text-align:center;margin:0 0 12px">Crie uma senha agora. O seu e-mail de acesso é <b id="oEmail2"></b>.</p>
+      <form id="fConta" novalidate>
+        <label style="display:block;font-weight:600;font-size:14.5px;margin-bottom:6px" for="cSenha">Escolha uma senha (8 ou mais caracteres)</label>
+        <input id="cSenha" type="password" autocomplete="new-password" minlength="8" maxlength="72" style="width:100%;padding:13px;border-radius:10px;border:1.5px solid var(--borda,#cfc6b3);font-size:16px;box-sizing:border-box">
+        <div id="cAviso" class="tp-seguro" style="min-height:20px;margin:8px 0 0;color:#a33"></div>
+        <button class="btn" id="cSalvar" type="submit" style="margin-top:8px;width:100%">Criar a minha senha</button>
+      </form>
+      <p id="cPronto" class="tp-seguro" style="display:none;text-align:center;color:#1d5b37;font-weight:600"></p>
+    </div>
   </section>
 
   <!-- ainda não pago / erro -->
@@ -174,6 +185,30 @@ body.tema-terapeuta .tp-lista li::before{color:var(--navy)}
     var b = $("cPagar"); if (!b.disabled) b.textContent = "Ir para o pagamento · " + reais(f.total_centavos);
   }
 
+  var SLUG_OK = "";
+  /* senha do cliente: a conta nasce quando o pagamento é confirmado; aqui a pessoa escolhe a senha uma única vez */
+  $("fConta").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var senha = $("cSenha").value, av = $("cAviso"), bt = $("cSalvar"), tent = 0;
+    av.textContent = "";
+    if (senha.length < 8) { av.textContent = "Use 8 ou mais caracteres."; return; }
+    bt.disabled = true; bt.textContent = "Salvando...";
+    var tentar = function () {
+      fetch("https://gobjhepmnijoceirwgow.supabase.co/functions/v1/paciente-conta", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ acao: "definir_senha", token: token, senha: senha }) })
+        .then(function (r) { return r.json().then(function (j) { return { s: r.status, j: j }; }); })
+        .then(function (x) {
+          if (x.s === 409 && x.j.aguarde && tent < 6) { tent++; setTimeout(tentar, 2500); return; }   // a conta ainda está sendo criada
+          bt.disabled = false; bt.textContent = "Criar a minha senha";
+          if (x.j && x.j.ok) {
+            $("fConta").style.display = "none";
+            $("cPronto").style.display = "block";
+            $("cPronto").innerHTML = "Pronto! Depois de fazer o teste, entre quando quiser em <a href=\"/areademembros/entrar.html?t=" + encodeURIComponent(SLUG_OK) + "\">a sua área</a> com o e-mail e a senha que você criou.";
+          } else { av.textContent = (x.j && x.j.erro) || "Não consegui salvar agora. Tente de novo."; }
+        }).catch(function () { bt.disabled = false; bt.textContent = "Criar a minha senha"; av.textContent = "Não consegui salvar agora. Tente de novo."; });
+    };
+    tentar();
+  });
+
   if (token) {   // voltou do pagamento
     var tentativas = 0;
     var conferir = function () {
@@ -182,7 +217,8 @@ body.tema-terapeuta .tp-lista li::before{color:var(--navy)}
         if (!j || !j.ok) { $("eTit").textContent = "Pedido não encontrado"; $("eTxt").textContent = "Confira o link ou fale com quem te enviou o teste."; mostrar("eEspera"); return; }
         if (j.status === "liberado" && j.link) {
           $("oNome").textContent = j.nome || ""; $("oCodigo").textContent = j.codigo;
-          if (j.nome_teste) $("oAbrir").textContent = "Fazer o meu " + j.nome_teste; $("oAbrir").href = j.link; $("oEmail").textContent = j.email || "";
+          if (j.nome_teste) $("oAbrir").textContent = "Fazer o meu " + j.nome_teste; $("oAbrir").href = j.link; $("oEmail").textContent = j.email || ""; $("oEmail2").textContent = j.email || "";
+          SLUG_OK = j.slug || slug;
           mostrar("eOk"); return;
         }
         if (j.status === "cancelado") { $("eTit").textContent = "Este pagamento não foi concluído"; $("eTxt").textContent = "Você pode começar de novo pela página do teste."; mostrar("eEspera"); return; }

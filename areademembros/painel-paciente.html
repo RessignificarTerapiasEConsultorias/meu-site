@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Minha área | Meus testes</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilo.css?v=202611130100">
+<style>
+  .pa-hero{display:flex;gap:16px;align-items:center;background:var(--navy);color:#fff;border-radius:18px;padding:20px;margin-bottom:18px}
+  .pa-foto{width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);flex-shrink:0;background:#fff}
+  .pa-ini{width:72px;height:72px;border-radius:50%;background:var(--gold);color:var(--deep);display:flex;align-items:center;justify-content:center;font:600 30px var(--serif);flex-shrink:0}
+  .pa-hero h1{color:#fff;font-size:26px;margin:0 0 4px}
+  .pa-hero p{margin:0;color:rgba(255,255,255,.82);font-size:15px;line-height:1.45}
+  .pa-teste{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px}
+  .pa-teste b{display:block;color:var(--navy);font-size:17px}
+  .pa-teste small{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
+  .pa-selo{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#E7F4EC;color:#1D5B37;margin-left:6px;vertical-align:middle}
+  .pa-selo.pend{background:#FFF1BF;color:#5C4500}
+  .pa-trava{display:grid;gap:12px;grid-template-columns:1fr}
+  @media(min-width:720px){.pa-trava{grid-template-columns:1fr 1fr}}
+  .pa-bloq{position:relative;background:#F4F1EA;border:1.5px dashed #CFC6B3;border-radius:14px;padding:16px 16px 16px 54px;color:#6B6558}
+  .pa-bloq::before{content:"🔒";position:absolute;left:16px;top:14px;font-size:22px}
+  .pa-bloq b{display:block;color:var(--navy);font-size:16px;margin-bottom:3px}
+  .pa-bloq span{font-size:14px;line-height:1.45;display:block;filter:blur(.4px)}
+  .pa-cta{background:linear-gradient(135deg,var(--navy),var(--deep));color:#fff;border-radius:18px;padding:22px;margin-top:18px}
+  .pa-cta h2{color:#fff;margin:0 0 6px}
+  .pa-cta p{margin:0 0 14px;color:rgba(255,255,255,.85);line-height:1.5}
+  .pa-cta .acoes{display:flex;flex-wrap:wrap;gap:10px}
+  .pa-cta a.ce-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border-radius:999px;background:var(--gold);color:var(--deep);font-weight:700;text-decoration:none}
+  .pa-cta a.ce-btn.sec{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.5)}
+</style>
+</head>
+<body>
+<div class="carregando" id="carregando">Carregando...</div>
+<div id="painel" hidden>
+  <header class="topo-painel">
+    <div class="marca"><img src="img/logo.png" alt=""><b>Ressignificar</b></div>
+    <div class="usuario">
+      <span data-nome-usuario></span>
+      <button class="sair" data-sair>Sair</button>
+    </div>
+  </header>
+  <main class="conteudo-painel largo">
+    <div class="cartao erro-pagina" id="falha" hidden><h2>Não foi possível abrir</h2><p class="ajuda" id="falhaMsg"></p></div>
+    <div id="area" hidden>
+      <div class="pa-hero" id="hero"></div>
+
+      <div class="cartao">
+        <h2>Meus testes</h2>
+        <p class="ajuda">Os testes que você fez. Dá para rever o resultado sempre que quiser.</p>
+        <div id="listaTestes"></div>
+      </div>
+
+      <div class="cartao">
+        <h2>Meu processo terapêutico</h2>
+        <p class="ajuda">É assim que o acompanhamento funciona aqui dentro. Estas áreas abrem quando a sua terapeuta liberar.</p>
+        <div class="pa-trava" id="bloqueados"></div>
+      </div>
+
+      <div class="pa-cta">
+        <h2>Quer ser acompanhado(a) assim?</h2>
+        <p id="ctaTexto">Pergunte como funciona. É só chamar.</p>
+        <div class="acoes" id="ctaBotoes"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js?v=202611120412"></script>
+<script src="js/auth.js?v=202611120412"></script>
+<script src="js/painel-paciente.js?v=202611291"></script>
+</body>
+</html>

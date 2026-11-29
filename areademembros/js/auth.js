@@ -7,7 +7,8 @@ const PAINEL_DO_PAPEL = {
   suporte: "painel-suporte.html",
   cliente: "painel-cliente.html",
   vendedor: "painel-vendedor.html",
-  profissional: "painel-profissional.html"
+  profissional: "painel-profissional.html",
+  paciente: "painel-paciente.html"
 };
 
 /* SEGURANÇA: o login fica guardado só na aba aberta (sessionStorage).
@@ -125,5 +126,5 @@ async function botaoMeusTestes(perfil) {
 }
 
 function rotuloPapel(papel) {
-  return { master: "Master", suporte: "Suporte", cliente: "Cliente", vendedor: "Vendedor(a)" }[papel] || papel;
+  return { master: "Master", suporte: "Suporte", cliente: "Cliente", vendedor: "Vendedor(a)", paciente: "Paciente" }[papel] || papel;
 }

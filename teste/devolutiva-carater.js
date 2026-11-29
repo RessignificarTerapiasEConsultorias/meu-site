@@ -658,13 +658,20 @@ function dvBotaoEditar(){
   const cab = document.querySelector('#painel-admin .cabecalho-admin'); if(!cab) return;
   cab.insertAdjacentHTML('afterend', '<div class="dv-editar-linha nao-imprimir"><a class="dv-editar" id="dv-editar" href="/teste/editar/">✎ Editar minha página <small>texto, foto e cores</small></a></div>');
 }
+/* quem já fez o teste entra na área dele (e-mail e senha), na tela com a foto e as cores desta terapeuta */
+function dvLinkCliente(){
+  const t = (new URLSearchParams(location.search).get('t') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 80);
+  return '/areademembros/entrar.html' + (t ? '?t=' + encodeURIComponent(t) : '');
+}
 function dvBotaoArea(capa){
   const la = document.getElementById('link-admin');
+  const lc = document.getElementById('link-cliente'); if(lc) lc.href = dvLinkCliente();
   if(!capa || !la || document.getElementById('cv-area')) return;
   const rot = la.textContent.trim() || 'Área da terapeuta';
-  capa.insertAdjacentHTML('afterbegin', `<div class="cv-topo"><a href="#" class="cv-area" id="cv-area" aria-label="${escV(rot)}: entrar com a senha">${CV_CADEADO}<span>${escV(rot)}</span><small>Entrar</small></a></div>`);
+  capa.insertAdjacentHTML('afterbegin', `<div class="cv-topo"><a href="${dvLinkCliente()}" class="cv-area cv-cliente" id="cv-cliente" aria-label="Já fiz um teste: entrar na minha área"><span>Minha área</span><small>Entrar</small></a><a href="#" class="cv-area" id="cv-area" aria-label="${escV(rot)}: entrar com a senha">${CV_CADEADO}<span>${escV(rot)}</span><small>Entrar</small></a></div>`);
   document.getElementById('cv-area').addEventListener('click', e => { e.preventDefault(); la.click(); });
 }
+(function(){ const ligar = () => { const lc = document.getElementById('link-cliente'); if(lc) lc.href = dvLinkCliente(); }; ligar(); document.addEventListener('DOMContentLoaded', ligar); })();
 const CV_ZAP_SVG ='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.8 14.2c-.2.7-1.4 1.3-2 1.4-.5.1-1.2.1-1.9-.1a17 17 0 0 1-1.8-.7c-3.1-1.3-5.1-4.5-5.3-4.7-.2-.2-1.3-1.7-1.3-3.2 0-1.5.8-2.3 1.1-2.6.3-.3.6-.4.8-.4h.6c.2 0 .4 0 .7.5l1 2.3c.1.2.1.4 0 .6l-.4.6-.5.5c-.2.2-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.4 2.6 1.6.3.1.5.1.7-.1l.9-1.1c.2-.3.4-.2.7-.1l2.2 1c.3.2.5.2.6.4.1.1.1.7-.1 1.3z"/></svg>';
 const mpJuntar = itens => { itens = itens.filter(Boolean); return itens.length > 1 ? itens.slice(0, -1).join(', ') + ' e ' + itens[itens.length - 1] : (itens[0] || ''); };
 /* ============================================================================

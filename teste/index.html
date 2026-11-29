@@ -666,6 +666,7 @@ html.t-erro .t-girar{display:none}
     <a id="link-zap-rodape" href="#" target="_blank" rel="noopener">Falar no WhatsApp</a>
     &nbsp;·&nbsp;
     <a href="#" id="link-admin">Área {{DA}}</a>
+    <div style="margin-top:12px"><a href="/areademembros/entrar.html" id="link-cliente">Já fiz um teste: entrar na minha área</a></div>
   </div>
 </section>
 
@@ -2246,21 +2247,8 @@ function calcular(){
     baixas:linhas.filter(l=>l.nivel==='baixa').length};
 }
 
-async function finalizar(){
-  const r = calcular(); estado.resultado = r;
-  const primeiro = estado.nome.split(' ')[0];
-  /* conversao do trafego pago (Meta Pixel): a pessoa concluiu o teste. So conta uma vez por codigo. */
-  if(window.pxLead) window.pxLead('travas-' + (estado.codigo || (estado.acesso && estado.acesso.exibicao) || estado.email || 'x'));
-
-  if(!estado.mostrarResultado){
-    const primeiroNome = estado.nome.split(' ')[0];
-    $('#titulo-obrigada').textContent = T_OBRIGADA + ', ' + primeiroNome + '!';
-    $('#btn-zap-obrigada').href = 'https://wa.me/' + CONFIG.whatsappNumero + '?text=' + encodeURIComponent(mensagemCliente(r, false));
-    $('#zap-sub-obrigada').textContent = 'abre a conversa com ' + CONFIG.whatsappVisivel;
-    mostrarTela('#tela-obrigada');
-    await enviarResultado(r);
-    return;
-  }
+/* desenha a tela de resultado do cliente (usada logo depois do teste e também quando a pessoa reabre o resultado na área dela) */
+function pintarResultado(r, primeiro){
   $('#titulo-resultado').textContent = primeiro + ', aqui está o seu mapa';
   $('#intro-resultado').textContent = r.altas > 0
     ? 'Você tem ' + r.altas + (r.altas===1 ? ' trava no vermelho. É ela que está te segurando com mais força hoje.' : ' travas no vermelho. São elas que estão te segurando com mais força hoje.')
@@ -2287,6 +2275,24 @@ async function finalizar(){
   $('#zap-sub').textContent = 'abre a conversa com ' + CONFIG.whatsappVisivel;
 
   mostrarTela('#tela-resultado');
+}
+
+async function finalizar(){
+  const r = calcular(); estado.resultado = r;
+  const primeiro = estado.nome.split(' ')[0];
+  /* conversao do trafego pago (Meta Pixel): a pessoa concluiu o teste. So conta uma vez por codigo. */
+  if(window.pxLead) window.pxLead('travas-' + (estado.codigo || (estado.acesso && estado.acesso.exibicao) || estado.email || 'x'));
+
+  if(!estado.mostrarResultado){
+    const primeiroNome = estado.nome.split(' ')[0];
+    $('#titulo-obrigada').textContent = T_OBRIGADA + ', ' + primeiroNome + '!';
+    $('#btn-zap-obrigada').href = 'https://wa.me/' + CONFIG.whatsappNumero + '?text=' + encodeURIComponent(mensagemCliente(r, false));
+    $('#zap-sub-obrigada').textContent = 'abre a conversa com ' + CONFIG.whatsappVisivel;
+    mostrarTela('#tela-obrigada');
+    await enviarResultado(r);
+    return;
+  }
+  pintarResultado(r, primeiro);
   await enviarResultado(r);
 }
 
@@ -3827,6 +3833,48 @@ async function tcDetalheCasal(codigo){
     const t = (new URLSearchParams(location.search).get('ct') || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 9);
     if(t) tcAbrirCapa(t);
   }catch(e){}
+})();
+
+/* ---- 10. ÁREA DO CLIENTE: ?t=terapeuta&meu=CÓDIGO reabre, para quem fez login, o resultado que ele já fez (Travas e Traços) ---- */
+(function(){
+  const cod = (new URLSearchParams(location.search).get('meu') || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 12);
+  if(!cod) return;
+  const slug = (new URLSearchParams(location.search).get('t') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 80);
+  const cobre = document.createElement('div');
+  cobre.style.cssText = 'position:fixed;inset:0;z-index:9999;background:var(--papel,#fff);display:flex;align-items:center;justify-content:center;font:600 18px sans-serif;color:var(--tinta,#333);text-align:center;padding:24px';
+  cobre.textContent = 'Abrindo o seu resultado...';
+  document.body.appendChild(cobre);
+  const sair = msg => { cobre.innerHTML = '<div><p style="margin:0 0 14px">' + escV(msg) + '</p><a class="btn btn-primario" style="text-decoration:none;display:inline-block" href="/areademembros/painel-paciente.html">Voltar para a minha área</a></div>'; };
+  (async () => {
+    try{
+      const c = clienteMembros(), { data:sess } = await c.auth.getSession();
+      if(!sess || !sess.session){ location.replace('/areademembros/entrar.html?t=' + encodeURIComponent(slug)); return; }
+      const { data:r, error } = await c.rpc('paciente_resultado', { p_codigo:cod });
+      if(error || !r || r.ok !== true){ sair(r && r.motivo === 'ainda_nao_feito' ? 'Você ainda não fez este teste. Volte para a sua área e toque em “Fazer agora”.' : 'Não encontrei este resultado na sua área.'); return; }
+      const d = r.dados || {};
+      const volta = '<p style="margin:0 0 14px"><a class="btn btn-contorno" style="text-decoration:none;display:inline-block" href="/areademembros/painel-paciente.html">← Voltar para a minha área</a></p>';
+      if(r.teste === 'travas'){
+        const lista = Array.isArray(d.respostas) ? d.respostas : [];
+        estado.nome = d.nome || r.nome || ''; estado.genero = d.genero || ''; estado.idade = d.idade || ''; estado.dor = d.dor || ''; estado.motivo = d.motivo || ''; estado.profissao = d.profissao || '';
+        estado.codigo = r.codigo; estado.mostrarResultado = true;
+        estado.respostas = PERGUNTAS.map((p, i) => { const x = lista.find(y => +y.n === i + 1) || lista[i]; return x ? +x.valor || 1 : 1; });
+        const calc = calcular(); estado.resultado = calc;
+        pintarResultado(calc, String(estado.nome || '').split(' ')[0]);
+        const tela = $('#tela-resultado'); tela.insertAdjacentHTML('afterbegin', volta);
+      } else if(r.teste === 'tracos'){
+        const calc = Array.isArray(d.respostas) && d.respostas.length === 40 ? tcCalcular(d.respostas) : tcDeNotas(d.tracos);
+        const prim = tcPrim(d.nome || r.nome || '');
+        $('#tc-resultado').innerHTML = volta + `<span class="selo">${escV(TC_NOME)}</span>
+          <h1 class="tc-h1">${escV(prim)}, esta é a sua devolutiva</h1>
+          <p style="color:var(--tinta-suave)">Os traços de caráter mostram como o seu corpo e a sua mente aprenderam a se proteger. Eles não são defeitos: são defesas inteligentes que também deram origem aos seus maiores talentos.</p>
+          ${dvBarra(false)}
+          ${dvIndividual({ nome:d.nome || r.nome, genero:d.genero, data:String(r.criado_em || '').slice(0, 10), calc })}`;
+        mostrarTela('#tela-tc-resultado'); window.scrollTo({ top:0, behavior:'auto' });
+        tcLigarTeia($('#tc-resultado'), tcSeries1(calc)); dvLigar($('#tc-resultado'));
+      } else { sair('Este resultado ainda não pode ser aberto por aqui.'); return; }
+      cobre.remove();
+    }catch(e){ console.log('meu resultado', e); sair('Não consegui abrir agora. Tente de novo em instantes.'); }
+  })();
 })();
 /* página inicial: fala dos testes que a terapeuta tem e vira página de vendas
    (só Travas, só Traços de Caráter ou os dois; desliga com dados.capa_vendas = false) */
