@@ -15,9 +15,9 @@
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/estilo.css">
-<link rel="stylesheet" href="css/crm.css?v=20261129a">
-<link rel="stylesheet" href="css/crm-noite.css?v=20261129a">
-<link rel="stylesheet" href="css/crm-celular.css?v=20261129a">
+<link rel="stylesheet" href="css/crm.css?v=20261129b">
+<link rel="stylesheet" href="css/crm-noite.css?v=20261129b">
+<link rel="stylesheet" href="css/crm-celular.css?v=20261129b">
 <script>(function(){var t="dia";try{t=localStorage.getItem("crm_tema")||"dia"}catch(e){}document.documentElement.classList.add("crm",t==="noite"?"noite":"dia")})()</script>
 <style>
 .wa-conv{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;align-items:start}
@@ -432,6 +432,7 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
       <button class="aba" type="button" data-aba="robo" aria-selected="false">Robô</button>
       <button class="aba" type="button" data-aba="fluxos" aria-selected="false">Fluxos</button>
       <button class="aba" type="button" data-aba="automacoes" aria-selected="false">Automações</button>
+      <button class="aba" type="button" data-aba="ia" aria-selected="false">Assistente IA</button>
       <button class="aba" type="button" data-aba="inscricoes" aria-selected="false">Inscrições</button>
       <button class="aba" type="button" data-aba="email" aria-selected="false">E-mail</button>
       <button class="aba" type="button" data-aba="sms" aria-selected="false">SMS</button>
@@ -1048,6 +1049,39 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
       </div>
     </section>
 
+    <section data-painel="ia" hidden>
+      <div class="cartao" id="iaCartao">
+        <h2>Assistente de IA <span class="selo" id="iaSitu">Conferindo...</span></h2>
+        <p class="ajuda" style="margin-top:0">Na conversa, a IA sugere a resposta, resume e indica o próximo passo. Você revisa e envia: nada sai sozinho. A cada resposta que você aprova, ela aprende o seu jeito para as próximas conversas parecidas.</p>
+        <div class="f">
+          <label class="wa-fn-chk" style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="iaAtivo"> <b>Ligar o assistente de IA nesta conta</b></label>
+          <div class="grade g2">
+            <div><label for="iaNivel">Nível da IA</label><select id="iaNivel"><option value="basico">Básico (rápido)</option><option value="medio">Médio (mais cuidadoso)</option><option value="avancado">Avançado (o mais inteligente)</option></select><small id="iaNivelInfo"></small></div>
+            <div><label>Respostas de IA neste mês</label><div class="ia-cota"><div class="ia-cota-barra"><i id="iaCotaBarra"></i></div><b id="iaCotaTxt">0 de 0</b></div><small id="iaCusto"></small></div>
+          </div>
+          <h3 class="sms-inst">Contexto da sua empresa</h3>
+          <p class="ajuda" style="margin-top:0">Quanto mais completo, melhores as sugestões. A IA nunca inventa preço ou condição: se não estiver aqui, ela deixa para você completar.</p>
+          <div class="grade g2">
+            <div><label for="iaEmpresa">Sobre a empresa</label><textarea id="iaEmpresa" rows="4" maxlength="12000" placeholder="O que a empresa faz, para quem, há quanto tempo, cidade..."></textarea></div>
+            <div><label for="iaProdutos">Produtos e serviços</label><textarea id="iaProdutos" rows="4" maxlength="12000" placeholder="Cada produto ou serviço e para quem ele serve"></textarea></div>
+            <div><label for="iaPrecos">Preços e condições</label><textarea id="iaPrecos" rows="4" maxlength="12000" placeholder="Valores, formas de pagamento, parcelamento, links de pagamento"></textarea></div>
+            <div><label for="iaTom">Tom de voz</label><textarea id="iaTom" rows="4" maxlength="12000" placeholder="Ex.: acolhedor, direto, trata por você, usa o primeiro nome, poucos emojis"></textarea></div>
+            <div><label for="iaPerguntas">Perguntas frequentes e respostas</label><textarea id="iaPerguntas" rows="5" maxlength="12000" placeholder="Pergunta: ...&#10;Resposta: ..."></textarea></div>
+            <div><label for="iaNunca">O que nunca dizer ou fazer</label><textarea id="iaNunca" rows="5" maxlength="12000" placeholder="Ex.: nunca prometer resultado, nunca dar desconto sem falar comigo"></textarea></div>
+            <div><label for="iaOutros">Outras informações</label><textarea id="iaOutros" rows="4" maxlength="12000" placeholder="Horários, endereço, links úteis, agenda..."></textarea></div>
+          </div>
+          <div class="acoes"><button class="btn auto" type="button" id="iaSalvar">Salvar</button></div>
+          <p class="ajuda" id="iaRes" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="cartao" id="iaRegrasCartao">
+        <h2>Regras aprendidas</h2>
+        <p class="ajuda" style="margin-top:0">A IA segue estas regras em todas as sugestões. Crie aqui ou, na conversa, salve uma correção como regra.</p>
+        <div id="iaRegras"><p class="vazio">Carregando...</p></div>
+        <div class="cc-add" style="margin-top:8px"><input id="iaRegraNova" maxlength="500" placeholder="Ex.: quando perguntarem o preço da aula, mandar o link da agenda"><button class="btn peq" type="button" id="iaRegraAdd">Adicionar regra</button></div>
+        <p class="ajuda" id="iaExemplos" style="margin-top:12px"></p>
+      </div>
+    </section>
     <section data-painel="fluxos" hidden>
       <div class="cartao" id="auCartao">
         <div class="empresa-titulo"><h2>Segurança das automações</h2><button class="btn peq perigo" type="button" id="auPausar">Pausar todas as automações</button></div>
@@ -1163,6 +1197,12 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
 </div>
 
 <!-- janelas -->
+<dialog class="janela" id="jIa">
+  <h2 id="jiTitulo">Assistente de IA</h2>
+  <div id="jiTexto" class="js-previa" style="white-space:pre-wrap"></div>
+  <p class="ajuda" id="jiInfo"></p>
+  <div class="acoes"><button class="btn auto contorno" type="button" id="jiCopiar">Copiar</button><button class="btn auto contorno" type="button" data-fechar="jIa">Fechar</button></div>
+</dialog>
 <dialog class="janela" id="jSms">
   <h2 id="jsTitulo">Mandar SMS</h2>
   <div class="f">
@@ -1623,25 +1663,26 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
 <script src="js/config.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/app.js"></script>
-<script src="js/whatsapp-casca.js?v=20261129a"></script>
-<script src="js/whatsapp-celular.js?v=20261129a"></script>
-<script src="js/whatsapp-tpl.js?v=20261129a"></script>
-<script src="js/whatsapp-lista.js?v=20261129a"></script>
-<script src="js/whatsapp-video.js?v=20261129a"></script>
-<script src="js/whatsapp-camp.js?v=20261129a"></script>
-<script src="js/whatsapp-funil.js?v=20261129a"></script>
-<script src="js/whatsapp-vendas.js?v=20261129a"></script>
-<script src="js/whatsapp-email.js?v=20261129a"></script>
-<script src="js/whatsapp-inscricao.js?v=20261129a"></script>
-<script src="js/whatsapp-visao.js?v=20261129a"></script>
-<script src="js/whatsapp-guia.js?v=20261129a"></script>
-<script src="js/whatsapp-auto.js?v=20261129a"></script>
-<script src="js/whatsapp.js?v=20261129a"></script>
-<script src="js/whatsapp-email-tela.js?v=20261129a"></script>
-<script src="js/whatsapp-inscricao-tela.js?v=20261129a"></script>
-<script src="js/whatsapp-visao-tela.js?v=20261129a"></script>
-<script src="js/whatsapp-guia-tela.js?v=20261129a"></script>
-<script src="js/whatsapp-avisos.js?v=20261129a"></script>
-<script src="js/whatsapp-sms.js?v=20261129a"></script>
+<script src="js/whatsapp-casca.js?v=20261129b"></script>
+<script src="js/whatsapp-celular.js?v=20261129b"></script>
+<script src="js/whatsapp-tpl.js?v=20261129b"></script>
+<script src="js/whatsapp-lista.js?v=20261129b"></script>
+<script src="js/whatsapp-video.js?v=20261129b"></script>
+<script src="js/whatsapp-camp.js?v=20261129b"></script>
+<script src="js/whatsapp-funil.js?v=20261129b"></script>
+<script src="js/whatsapp-vendas.js?v=20261129b"></script>
+<script src="js/whatsapp-email.js?v=20261129b"></script>
+<script src="js/whatsapp-inscricao.js?v=20261129b"></script>
+<script src="js/whatsapp-visao.js?v=20261129b"></script>
+<script src="js/whatsapp-guia.js?v=20261129b"></script>
+<script src="js/whatsapp-auto.js?v=20261129b"></script>
+<script src="js/whatsapp.js?v=20261129b"></script>
+<script src="js/whatsapp-email-tela.js?v=20261129b"></script>
+<script src="js/whatsapp-inscricao-tela.js?v=20261129b"></script>
+<script src="js/whatsapp-visao-tela.js?v=20261129b"></script>
+<script src="js/whatsapp-guia-tela.js?v=20261129b"></script>
+<script src="js/whatsapp-avisos.js?v=20261129b"></script>
+<script src="js/whatsapp-sms.js?v=20261129b"></script>
+<script src="js/whatsapp-ia.js?v=20261129b"></script>
 </body>
 </html>

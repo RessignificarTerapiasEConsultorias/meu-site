@@ -18,6 +18,7 @@
   const T = {
     valor: function (sel) { const e = q(sel); return e ? String(e.value === undefined || e.value === null ? "" : e.value).trim() : ""; },
     attr: function (sel, nome) { const e = q(sel); return e ? e.getAttribute(nome) : null; },
+    marcado: function (sel) { const e = q(sel); return !!(e && e.checked); },
     classe: function (sel, nome) { const e = q(sel); return !!e && e.classList.contains(nome); },
     conta: function (sel) { try { return document.querySelectorAll(sel).length; } catch (e) { return 0; } },
     texto: function (sel) { const e = q(sel); return e ? String(e.textContent || "").trim() : ""; },
@@ -138,7 +139,7 @@
   }
 
   /* ---------- tela "O que você quer fazer?" ---------- */
-  const ICONE = { conectar: "config", contatos: "contatos", robo: "robo", email: "email", avisos: "conversas", automacao: "automacoes", responder: "conversas", template: "templates", disparo: "disparos", inscricao: "inscricoes", vendas: "vendas", funil: "relogio" };
+  const ICONE = { conectar: "config", contatos: "contatos", robo: "robo", email: "email", avisos: "conversas", automacao: "automacoes", responder: "conversas", template: "templates", disparo: "disparos", inscricao: "inscricoes", vendas: "vendas", funil: "relogio", ia: "ia", sms: "sms" };
   function desenharTarefas() {
     const cx = $("cgTarefas"); if (!cx) return;
     let grupo = null;

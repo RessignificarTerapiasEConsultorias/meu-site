@@ -1535,6 +1535,8 @@
       '<details class="wa-menu" id="cvPausaMenu"><summary class="btn peq contorno">Pausar robô</summary><div class="wa-menu-lista">' +
       PAUSAS.map(function (p) { return '<button type="button" data-pausa="' + p[0] + '">' + p[1] + "</button>"; }).join("") + "</div></details>" +
       '<button type="button" class="btn peq contorno" id="cvSmsBtn">Mandar SMS</button>' +
+      '<button type="button" class="btn peq contorno cv-ia" id="cvIaResumo">✨ Resumir</button>' +
+      '<button type="button" class="btn peq contorno cv-ia" id="cvIaProximo">✨ Próximo passo</button>' +
       (pausado(c) ? '<button type="button" class="btn peq" id="cvRoboVoltar">Voltar a responder</button>' : "") +
       (c.precisa_humano ? '<span class="selo off">Pediu atendimento</span>' : "") +
       (c.sem_resposta && c.sem_resposta_desde ? '<span class="selo pendente" title="A pessoa escreveu e você ainda não respondeu">Esperando sua resposta ' + esc(haEspera(c.sem_resposta_desde)) + "</span>" : "") +
@@ -1579,6 +1581,7 @@
       '<button type="button" id="cvGravar" title="Gravar um áudio agora" aria-label="Gravar áudio">🎙</button>' +
       '<button type="button" id="cvProntosBtn" title="Arquivos prontos (vídeos já compactados)" aria-label="Arquivos prontos">📚</button>' +
       '<button type="button" id="cvRapBtn" title="Respostas prontas" aria-label="Respostas prontas">/</button>' +
+      '<button type="button" id="cvIaBtn" class="cv-ia" title="Sugerir resposta com IA" aria-label="Sugerir resposta com IA">✨</button>' +
       '<span class="vazio wa-dica">Digite / para respostas prontas · Ctrl + Enter envia · cole ou arraste uma foto</span>' +
       '<input type="file" id="cvFoto" hidden accept="image/*"><input type="file" id="cvArquivo" hidden accept="' + ACEITA.todos + '"></div>' +
       '<div class="chat-form"><textarea id="cvTexto" rows="2" maxlength="4000" placeholder="Escreva sua resposta..." aria-label="Mensagem"></textarea><button class="btn auto" type="button" id="cvEnviar">Enviar</button></div></div>';
@@ -4354,7 +4357,7 @@
   /* ---------- abas e atualização automática ---------- */
   const abrirAba = ligarAbas($("abas"), function (nome) {
     abaAtual = nome;
-    const f = { visao: function () { return window.WaVisaoTela ? window.WaVisaoTela.abrir() : Promise.resolve(); }, conversas: telaConversas, funil: telaFunil, vendas: telaVendas, email: telaEmail, sms: function () { return window.WaSms ? window.WaSms.abrir() : Promise.resolve(); }, inscricoes: function () { return window.WaInscricaoTela ? window.WaInscricaoTela.abrir() : Promise.resolve(); }, contatos: telaContatos, disparos: telaDisparos, bloqueio: telaBloqueio, templates: telaTemplates, robo: telaRobo, automacoes: telaAutomacoes, fluxos: function () { auAtualizar().catch(function () {}); return telaFluxos(); }, config: telaConfig }[nome];
+    const f = { visao: function () { return window.WaVisaoTela ? window.WaVisaoTela.abrir() : Promise.resolve(); }, conversas: telaConversas, funil: telaFunil, vendas: telaVendas, email: telaEmail, ia: function () { return window.WaIa ? window.WaIa.abrir() : Promise.resolve(); }, sms: function () { return window.WaSms ? window.WaSms.abrir() : Promise.resolve(); }, inscricoes: function () { return window.WaInscricaoTela ? window.WaInscricaoTela.abrir() : Promise.resolve(); }, contatos: telaContatos, disparos: telaDisparos, bloqueio: telaBloqueio, templates: telaTemplates, robo: telaRobo, automacoes: telaAutomacoes, fluxos: function () { auAtualizar().catch(function () {}); return telaFluxos(); }, config: telaConfig }[nome];
     f().catch(function (e) { falha(e); });
   });
   setInterval(function () {
@@ -4402,6 +4405,7 @@
     const ccDesenhar = function () {
       const PAP = { dono: "Dono", atendente: "Atendente" };
       $("ccLista").innerHTML = cc.contas.map(function (c) {
+        const ia = (cc.ia && cc.ia[c.id]) || {};
         const situ = '<span class="selo' + (SITU_COR[c.motivo] ? " " + SITU_COR[c.motivo] : "") + '">' + esc(situTexto(c)) + "</span>";
         const num = c.tem_numero ? (c.tem_token ? "Número ligado" : "Número sem token") : "Ainda sem número";
         return '<div class="cc-conta" data-cc="' + esc(c.id) + '"><header><div><b>' + esc(c.nome) + "</b> " + situ + '<br><small class="vazio">' + esc(c.empresa || "sem empresa") + " · " + esc(num) + " · " + Number(c.contatos || 0).toLocaleString("pt-BR") + " contatos</small></div>"
@@ -4416,6 +4420,9 @@
             + '<div class="grade g3"><div><label>Teste grátis até</label><input type="date" data-cc-teste value="' + esc(c.teste_ate || "") + '"></div>'
             + '<div><label>Pessoas na conta</label><input type="number" min="1" max="100" data-cc-lu value="' + esc(c.limite_usuarios) + '"></div>'
             + '<div><label>Contatos</label><input type="number" min="10" max="1000000" data-cc-lc value="' + esc(c.limite_contatos) + '"></div></div>'
+            + '<div class="grade g3"><div><label>IA: nível do plano</label><select data-cc-ianivel>' + ["basico", "medio", "avancado"].map(function (n) { return '<option value="' + n + '"' + ((ia.nivel_max || "basico") === n ? " selected" : "") + ">" + { basico: "Básico", medio: "Médio", avancado: "Avançado" }[n] + "</option>"; }).join("") + "</select></div>"
+            + '<div><label>IA: respostas por mês</label><input type="number" min="0" max="1000000" data-cc-iacota value="' + esc(ia.cota_mes != null ? ia.cota_mes : 1000) + '"></div>'
+            + '<div><label>IA neste mês</label><p class="ajuda" style="margin:10px 0 0">' + Number(ia.usadas_mes || 0).toLocaleString("pt-BR") + " respostas · US$ " + Number(ia.custo_mes_usd || 0).toFixed(2) + (ia.ativo ? "" : " · desligada") + "</p></div></div>"
             + '<div class="acoes"><button type="button" class="btn peq" data-cc-plano>Salvar plano</button></div></details>')
           + "</div>";
       }).join("") || '<p class="vazio">Nenhuma conta.</p>';
@@ -4424,7 +4431,9 @@
     };
     const ccCarregar = async function () {
       const r = await Promise.all([ler(supa().rpc("crm_admin_contas")), ler(supa().from("empresas").select("id,nome").eq("tipo", "empresa").order("nome"))]);
-      cc.contas = r[0] || []; cc.empresas = r[1] || []; ccDesenhar();
+      cc.contas = r[0] || []; cc.empresas = r[1] || [];
+      try { cc.ia = await ler(supa().rpc("crm_admin_ia_resumo")); } catch (e) { cc.ia = {}; }
+      ccDesenhar();
     };
     $("ccLista").addEventListener("click", async function (ev) {
       const caixa = ev.target.closest("[data-cc]"); if (!caixa) return;
@@ -4439,6 +4448,10 @@
         const teste = caixa.querySelector("[data-cc-teste]").value || null, lu = parseInt(caixa.querySelector("[data-cc-lu]").value, 10), lc = parseInt(caixa.querySelector("[data-cc-lc]").value, 10);
         if (!(lu >= 1 && lu <= 100)) return aviso("Pessoas na conta: de 1 a 100.", true);
         if (!(lc >= 10 && lc <= 1000000)) return aviso("Contatos: de 10 a 1.000.000.", true);
+        const iaN = caixa.querySelector("[data-cc-ianivel]").value, iaC = parseInt(caixa.querySelector("[data-cc-iacota]").value, 10);
+        if (!(iaC >= 0 && iaC <= 1000000)) return aviso("Respostas de IA por mês: de 0 a 1.000.000.", true);
+        try { const ri = await ler(supa().rpc("crm_admin_ia", { p_conta: conta, p_nivel_max: iaN, p_cota: iaC })); if (ri && ri.ok === false) return aviso(ri.erro || "Não consegui salvar a IA.", true); }
+        catch (e) { return falha(e); }
         return ccRpc("crm_admin_conta_plano", { p_conta: conta, p_teste_ate: teste, p_limite_usuarios: lu, p_limite_contatos: lc }, "Plano salvo.");
       }
       const ti = ev.target.closest("[data-cc-tirar]");

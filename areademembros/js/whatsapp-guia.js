@@ -207,6 +207,34 @@
           feito: function (t) { return /^Ligados/.test(t.texto("#avSituacao")); } },
         { id: "teste", alvo: "#avTestar", info: true, opcional: true, texto: 'Toque em "Mandar um aviso de teste". Ele chega em alguns segundos.', quando: function (t) { return /^Ligados/.test(t.texto("#avSituacao")); } }
       ]
+    },
+    sms: {
+      id: "sms", aba: "sms", titulo: "Ligar o envio de SMS",
+      fim: 'Pronto. Para mandar SMS para uma pessoa, abra a conversa e toque em "Mandar SMS". Para uma lista, use "Disparo de SMS" nesta mesma tela.',
+      passos: [
+        { id: "aba", alvo: '#abas .aba[data-aba="sms"]', texto: 'Abra "SMS" no menu, logo abaixo de E-mail (no celular, toque em "Mais").', feito: function (t) { return abaAberta(t, "sms"); } },
+        { id: "duas", alvo: "#smsCartao h2", info: true, texto: "Há duas formas de enviar: pela GTI (sai de um número da GTI, pago por SMS) e pelo seu chip (sai do seu número, num celular Android). Pode ligar uma ou as duas." },
+        { id: "chave", alvo: "#smsToken", texto: 'Para a GTI: no painel da GTI (sms.gtisms.com), abra "API", toque em "Copiar" no API Token e cole aqui. Nunca mande essa chave para ninguém.', opcional: true, feito: function (t) { return tam(t, "#smsToken", 20) || /Ligado|Chave salva/.test(t.texto("#smsSitu")); } },
+        { id: "assinatura", alvo: "#smsAssin", texto: "Escreva o nome da empresa. Ele vai no começo de cada SMS, assim a pessoa sabe quem mandou.", exemplo: "Ressignificar", opcional: true, feito: function (t) { return tam(t, "#smsAssin", 2); } },
+        { id: "chip", alvo: ".sms-guia summary", info: true, opcional: true, texto: 'Para usar o seu chip, abra "Como ligar o celular Android" e siga os passos. Comece com poucos SMS por dia para a operadora não bloquear a linha.' },
+        { id: "ligar", alvo: "#smsAtivo", texto: 'Marque "Ligar o SMS pela GTI" (e/ou "Ligar o SMS pelo seu chip", mais abaixo).', feito: function (t) { return t.marcado("#smsAtivo") || t.marcado("#smsAndAtivo"); } },
+        { id: "salvar", alvo: "#smsSalvar", texto: 'Toque em "Salvar".', feito: function (t) { return /Ligado/.test(t.texto("#smsSitu")) || /Ligado/.test(t.texto("#smsAndSitu")); } },
+        { id: "teste", alvo: "#smsTesteBtn", info: true, opcional: true, texto: 'Escreva o seu celular ao lado, escolha por onde enviar e toque em "Mandar SMS de teste".' }
+      ]
+    },
+    ia: {
+      id: "ia", aba: "ia", titulo: "Ligar o assistente de IA",
+      fim: 'Pronto. Na conversa, toque em ✨ ao lado das respostas prontas para a IA sugerir a resposta. Revise e envie: cada resposta aprovada ensina a IA.',
+      passos: [
+        { id: "aba", alvo: '#abas .aba[data-aba="ia"]', texto: 'Abra "Assistente IA" no menu, em Automatizar (no celular, toque em "Mais").', feito: function (t) { return abaAberta(t, "ia"); } },
+        { id: "empresa", alvo: "#iaEmpresa", texto: "Conte o que a empresa faz e para quem. Quanto mais claro, melhores as sugestões.", feito: function (t) { return tam(t, "#iaEmpresa", 20); } },
+        { id: "precos", alvo: "#iaPrecos", texto: "Coloque os preços e as condições. A IA nunca inventa valores: o que não estiver aqui, ela deixa para você completar.", opcional: true, feito: function (t) { return tam(t, "#iaPrecos", 5); } },
+        { id: "tom", alvo: "#iaTom", texto: "Diga como a empresa fala com os clientes.", exemplo: "acolhedor, direto, trata por você e usa o primeiro nome", opcional: true, feito: function (t) { return tam(t, "#iaTom", 5); } },
+        { id: "nunca", alvo: "#iaNunca", texto: "Escreva o que a IA nunca deve dizer ou prometer.", opcional: true, feito: function (t) { return tam(t, "#iaNunca", 5); } },
+        { id: "ligar", alvo: "#iaAtivo", texto: 'Marque "Ligar o assistente de IA nesta conta".', feito: function (t) { return t.marcado("#iaAtivo"); } },
+        { id: "salvar", alvo: "#iaSalvar", texto: 'Toque em "Salvar".', feito: function (t) { return /Ligado/.test(t.texto("#iaSitu")); } },
+        { id: "regras", alvo: "#iaRegraNova", info: true, opcional: true, texto: "Se quiser, crie regras que a IA deve seguir sempre. Também dá para ensinar uma regra direto na conversa." }
+      ]
     }
   };
 
@@ -218,6 +246,8 @@
     { id: "robo", grupo: "Para começar", titulo: "Configurar o robô", texto: "Respostas automáticas para palavras como link e preço.", aba: "robo", roteiro: "robo" },
     { id: "email", grupo: "Para começar", titulo: "Configurar o e-mail", texto: "Quem envia, o rodapé e o aviso de entrega.", aba: "email", filtro: "config", roteiro: "email" },
     { id: "avisos", grupo: "Para começar", titulo: "Ligar avisos no celular", texto: "O celular avisa quando alguém escreve.", aba: "config", roteiro: "avisos" },
+    { id: "ia", grupo: "Para começar", titulo: "Ligar o assistente de IA", texto: "A IA sugere respostas com o contexto da sua empresa e aprende com você.", aba: "ia", roteiro: "ia" },
+    { id: "sms", grupo: "Para começar", titulo: "Ligar o envio de SMS", texto: "Pela GTI ou pelo seu próprio chip, para quem não está no WhatsApp.", aba: "sms", roteiro: "sms" },
     { id: "responder", grupo: "No dia a dia", titulo: "Responder quem escreveu", texto: "Veja as conversas que estão esperando você.", aba: "conversas", filtro: "sem_resposta" },
     { id: "disparo", grupo: "No dia a dia", titulo: "Mandar para várias pessoas", texto: "A mesma mensagem para uma lista, com conferência antes (disparo).", aba: "disparos", roteiro: "disparo" },
     { id: "automacao", grupo: "No dia a dia", titulo: "Criar uma automação", texto: "Mensagens que saem sozinhas quando algo acontece.", aba: "automacoes", roteiro: "automacao" },

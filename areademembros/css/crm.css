@@ -198,6 +198,7 @@ html[data-crm-papel="atendente"] .aba[data-aba="robo"],
 html[data-crm-papel="atendente"] .aba[data-aba="automacoes"],
 html[data-crm-papel="atendente"] .aba[data-aba="bloqueio"],
 html[data-crm-papel="atendente"] .aba[data-aba="sms"],
+html[data-crm-papel="atendente"] .aba[data-aba="ia"],
 html[data-crm-papel="atendente"] .cg-tarefa[data-cg-ir="disparos"],
 html[data-crm-papel="atendente"] .cg-tarefa[data-cg-ir="templates"],
 html[data-crm-papel="atendente"] .cg-tarefa[data-cg-ir="robo"],
@@ -223,3 +224,10 @@ html:not([data-sms="on"]) #cvSmsBtn { display: none !important; }
 .sms-guia { margin: 6px 0 10px; }
 .sms-guia summary { cursor: pointer; font-weight: 700; min-height: 36px; display: flex; align-items: center; }
 .sms-entrada { background: var(--c-neutro-bg); border-radius: 10px; padding-left: 8px; padding-right: 8px; }
+/* Assistente de IA */
+html:not([data-ia="on"]) .cv-ia { display: none !important; }
+.cv-ia.carregando { opacity: .55; pointer-events: none; }
+.ia-cota { display: flex; gap: 10px; align-items: center; min-height: 44px; }
+.ia-cota-barra { flex: 1; height: 10px; border-radius: 6px; background: var(--c-neutro-bg); overflow: hidden; }
+.ia-cota-barra i { display: block; height: 100%; width: 0; background: var(--c-ouro); }
+.ia-sug { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 4px 0 6px; font-size: 13px; }
