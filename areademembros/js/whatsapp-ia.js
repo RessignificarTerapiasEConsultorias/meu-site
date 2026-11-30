@@ -166,8 +166,21 @@
       if (t.closest("#cvIaBtn")) return pedir("sugestao", t.closest("#cvIaBtn"));
       if (t.closest("#cvIaResumo")) return pedir("resumo", t.closest("#cvIaResumo"));
       if (t.closest("#cvIaProximo")) return pedir("proximo", t.closest("#cvIaProximo"));
+      if (t.closest("#cvIaRecomecar")) return recomecar(t.closest("#cvIaRecomecar"));
       if (t.closest("#cvIaRegra")) { var g = prompt("Que regra a IA deve seguir sempre? Ex.: quando perguntarem o preço da aula, mandar o link da agenda"); if (g) novaRegra(g); return; }
     });
+    /* começa do zero: a IA ignora mensagens, anotações, SMS e qualificação de antes deste momento (etiquetas e horários marcados continuam) */
+    async function recomecar(botao) {
+      var c = P.conversaAtual && P.conversaAtual(); if (!c) return;
+      if (!confirm("Recomeçar o contexto da IA nesta conversa?\n\nA IA passa a ignorar tudo o que veio antes (mensagens, anotações, SMS e a qualificação). As etiquetas e os horários marcados continuam. O histórico continua aparecendo para você.")) return;
+      botao.classList.add("carregando");
+      try {
+        var r = await P.ler(supa().rpc("crm_ia_recomecar", { p_contato: c.id }));
+        if (!r || r.ok === false) return aviso((r && r.erro) || "Não deu certo.", true);
+        pendente = null; barra(false); c.precisa_humano = false;
+        aviso("Pronto: a IA recomeça do zero nesta conversa.");
+      } catch (e) { P.falha(e); } finally { botao.classList.remove("carregando"); }
+    }
     $("jiCopiar").addEventListener("click", async function () {
       try { await navigator.clipboard.writeText($("jiTexto").textContent); aviso("Copiado."); } catch (e) { aviso("Não consegui copiar.", true); }
     });
