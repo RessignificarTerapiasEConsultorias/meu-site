@@ -1537,6 +1537,7 @@
       '<button type="button" class="btn peq contorno" id="cvSmsBtn">Mandar SMS</button>' +
       '<button type="button" class="btn peq contorno cv-ia" id="cvIaResumo">✨ Resumir</button>' +
       '<button type="button" class="btn peq contorno cv-ia" id="cvIaProximo">✨ Próximo passo</button>' +
+      '<button type="button" class="btn peq contorno cv-ia" id="cvIaRecomecar" title="A IA passa a ignorar tudo o que veio antes nesta conversa (use ao começar um assunto ou produto novo)">✨ Recomeçar contexto da IA</button>' +
       (pausado(c) ? '<button type="button" class="btn peq" id="cvRoboVoltar">Voltar a responder</button>' : "") +
       (c.precisa_humano ? '<span class="selo off">Pediu atendimento</span>' : "") +
       (c.sem_resposta && c.sem_resposta_desde ? '<span class="selo pendente" title="A pessoa escreveu e você ainda não respondeu">Esperando sua resposta ' + esc(haEspera(c.sem_resposta_desde)) + "</span>" : "") +
