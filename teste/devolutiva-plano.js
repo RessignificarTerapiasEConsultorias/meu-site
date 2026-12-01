@@ -224,6 +224,9 @@ function plImprimir(){
   document.body.appendChild(caixa); document.body.classList.add('pl-imprimindo');
   const fim = () => { document.body.classList.remove('pl-imprimindo'); caixa.remove(); window.removeEventListener('afterprint', fim); };
   window.addEventListener('afterprint', fim);
-  setTimeout(() => { window.print(); setTimeout(() => { if(document.getElementById('pl-impressao')) fim(); }, 1500); }, 250);
+  setTimeout(() => { pdfTitulo('Plano de Ressignificação'); window.print(); setTimeout(() => { if(document.getElementById('pl-impressao')) fim(); }, 1500); }, 250);
 }
 window.plNovo = plNovo; window.plMontar = plMontar; window.plCarregar = plCarregar;
+
+/* nome do PDF: o arquivo salvo leva o nome desta análise (e o da terapeuta), nunca o de outro teste da página */
+function pdfTitulo(nome){ const antes = document.title; document.title = String(nome || '').replace(/\s+/g, ' ').trim() + (window.T_NOME ? ' · ' + window.T_NOME : ''); const volta = () => { document.title = antes; window.removeEventListener('afterprint', volta); }; window.addEventListener('afterprint', volta); setTimeout(volta, 4000); }

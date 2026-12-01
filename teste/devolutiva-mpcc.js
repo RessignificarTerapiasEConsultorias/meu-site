@@ -279,7 +279,7 @@ function mpImprimir(r, href){
   document.body.appendChild(caixa); document.body.classList.add('mp-imprimindo');
   const fim = () => { document.body.classList.remove('mp-imprimindo'); caixa.remove(); window.removeEventListener('afterprint', fim); };
   window.addEventListener('afterprint', fim);
-  const img = caixa.querySelector('img.mp-radar-img'), rodar = () => setTimeout(() => { window.print(); setTimeout(() => { if(document.getElementById('mp-impressao')) fim(); }, 1500); }, 150);
+  const img = caixa.querySelector('img.mp-radar-img'), rodar = () => setTimeout(() => { pdfTitulo('MPCC · Perfil Comportamental e Competências'); window.print(); setTimeout(() => { if(document.getElementById('mp-impressao')) fim(); }, 1500); }, 150);
   if(img && !img.complete) img.addEventListener('load', rodar); else rodar();
 }
 
@@ -728,3 +728,6 @@ function mpAjustarTestes(ativos){
   document.title = ativos.map(k => MP_ROTULOS[k]).join(' · ') + (window.T_NOME ? ' · ' + T_NOME : '');
   mpSeletor(ativos);
 }
+
+/* nome do PDF: o arquivo salvo leva o nome desta análise (e o da terapeuta), nunca o de outro teste da página */
+function pdfTitulo(nome){ const antes = document.title; document.title = String(nome || '').replace(/\s+/g, ' ').trim() + (window.T_NOME ? ' · ' + window.T_NOME : ''); const volta = () => { document.title = antes; window.removeEventListener('afterprint', volta); }; window.addEventListener('afterprint', volta); setTimeout(volta, 4000); }

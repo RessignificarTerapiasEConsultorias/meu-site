@@ -66,7 +66,7 @@ async function dcImprimir(r){
   document.body.appendChild(caixa); document.body.classList.add('dc-imprimindo');
   const fim = () => { document.body.classList.remove('dc-imprimindo'); caixa.remove(); window.removeEventListener('afterprint', fim); };
   window.addEventListener('afterprint', fim);
-  setTimeout(() => { window.print(); setTimeout(() => { if(document.getElementById('dc-impressao')) fim(); }, 1500); }, 250);
+  setTimeout(() => { pdfTitulo('Análise DISC Comportamental'); window.print(); setTimeout(() => { if(document.getElementById('dc-impressao')) fim(); }, 1500); }, 250);
 }
 /* baixa o relatório direto como arquivo PDF (sem abrir a janela de impressão); se não der, abre a impressão */
 function dcCarregarLib(src, ms){ return new Promise((ok, falha) => {
@@ -563,3 +563,6 @@ function dcAjustarTestes(ativos){
   document.title = ativos.map(k => ROT[k] || k).join(' · ') + (window.T_NOME ? ' · ' + T_NOME : '');
 }
 window.dcEntrar = dcEntrar; window.dcAjustarTestes = dcAjustarTestes; window.dcAbrirCapa = dcAbrirCapa;
+
+/* nome do PDF: o arquivo salvo leva o nome desta análise (e o da terapeuta), nunca o de outro teste da página */
+function pdfTitulo(nome){ const antes = document.title; document.title = String(nome || '').replace(/\s+/g, ' ').trim() + (window.T_NOME ? ' · ' + window.T_NOME : ''); const volta = () => { document.title = antes; window.removeEventListener('afterprint', volta); }; window.addEventListener('afterprint', volta); setTimeout(volta, 4000); }

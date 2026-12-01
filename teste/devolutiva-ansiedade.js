@@ -188,7 +188,7 @@ function anImprimir(r){
   document.body.appendChild(caixa); document.body.classList.add('an-imprimindo');
   const fim = () => { document.body.classList.remove('an-imprimindo'); caixa.remove(); window.removeEventListener('afterprint', fim); };
   window.addEventListener('afterprint', fim);
-  setTimeout(() => { window.print(); setTimeout(() => { if(document.getElementById('an-impressao')) fim(); }, 1500); }, 250);
+  setTimeout(() => { pdfTitulo('Análise de Ansiedade'); window.print(); setTimeout(() => { if(document.getElementById('an-impressao')) fim(); }, 1500); }, 250);
 }
 
 /* ---- 3. TELAS DA PESSOA ---- */
@@ -727,3 +727,6 @@ function anAjustarTestes(ativos){
   document.title = ativos.map(k => ROT[k] || k).join(' · ') + (window.T_NOME ? ' · ' + T_NOME : '');
 }
 window.anEntrar = anEntrar; window.anAjustarTestes = anAjustarTestes; window.anAbrirCapa = anAbrirCapa;
+
+/* nome do PDF: o arquivo salvo leva o nome desta análise (e o da terapeuta), nunca o de outro teste da página */
+function pdfTitulo(nome){ const antes = document.title; document.title = String(nome || '').replace(/\s+/g, ' ').trim() + (window.T_NOME ? ' · ' + window.T_NOME : ''); const volta = () => { document.title = antes; window.removeEventListener('afterprint', volta); }; window.addEventListener('afterprint', volta); setTimeout(volta, 4000); }
