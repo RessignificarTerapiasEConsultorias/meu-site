@@ -77,6 +77,9 @@ input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--erro)}
 .lista li:nth-child(1) .pos{background:var(--gold);color:var(--deep)}
 .lista li:nth-child(2) .pos{background:#D7DBE3;color:var(--deep)}
 .lista li:nth-child(3) .pos{background:#E2B98C;color:var(--deep)}
+.coroa{width:48px;height:44px;flex:0 0 48px;position:relative;display:grid;place-items:end center}
+.coroa svg{position:absolute;inset:0;width:48px;height:44px;filter:drop-shadow(0 2px 3px rgba(11,22,48,.25))}
+.coroa b{position:relative;font:800 15px var(--sans);color:#0b1630;margin-bottom:5px}
 .quem b{display:block;font-size:17px}
 .quem span{display:block;font-size:13.5px;color:var(--goldtxt);font-weight:600}
 .total{font:600 28px/1 var(--serif);color:var(--navy);text-align:right}
@@ -240,6 +243,7 @@ input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--erro)}
   }
 
   /* ---------- ranking (sempre com textContent: nada digitado vira HTML) ---------- */
+  var CORES_COROA = { 1: ["#E6C97E", "#B8902F"], 2: ["#E3E6EC", "#9AA3B2"], 3: ["#E7B48A", "#A86A3C"] };
   function carregarRanking() {
     var ol = $("lista");
     rpc("ranking_indicacoes", {}).then(function (linhas) {
@@ -254,7 +258,16 @@ input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--erro)}
       linhas.forEach(function (l) {
         var li = document.createElement("li");
         var pos = document.createElement("div");
-        pos.className = "pos"; pos.textContent = String(l.posicao);
+        var cor = CORES_COROA[l.posicao];
+        if (cor) {                                   // 1º ouro, 2º prata, 3º bronze: coroa com o número
+          pos.className = "coroa";
+          pos.setAttribute("aria-label", l.posicao + "º lugar");
+          pos.innerHTML = '<svg viewBox="0 0 48 44" aria-hidden="true"><path d="M5 34 L8 11 L17 21 L24 5 L31 21 L40 11 L43 34 Z" fill="' + cor[0] + '" stroke="' + cor[1] + '" stroke-width="2" stroke-linejoin="round"/>'
+            + '<rect x="5" y="33" width="38" height="8" rx="2" fill="' + cor[1] + '"/><circle cx="8" cy="10" r="3" fill="' + cor[1] + '"/><circle cx="24" cy="4" r="3" fill="' + cor[1] + '"/><circle cx="40" cy="10" r="3" fill="' + cor[1] + '"/></svg>';
+          var nb = document.createElement("b"); nb.textContent = String(l.posicao); pos.appendChild(nb);
+        } else {
+          pos.className = "pos"; pos.textContent = String(l.posicao);
+        }
         var q = document.createElement("div");
         q.className = "quem";
         var nome = document.createElement("b"); nome.textContent = l.nome;
