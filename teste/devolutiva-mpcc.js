@@ -802,7 +802,7 @@ function mpInit(){
 /* chamado pelo modelo quando a terapeuta tem o MPCC: ativos = lista dos testes dela */
 function mpAjustarTestes(ativos){
   mpInit();
-  document.title = ativos.map(k => MP_ROTULOS[k]).join(' · ') + (window.T_NOME ? ' · ' + T_NOME : '');
+  document.title = (ativos.filter(k => k !== 'travas').map(k => MP_ROTULOS[k] || k).join(' · ') + (window.T_NOME ? ' · ' + T_NOME : '')).replace(/^ · /, '') || 'Ressignificar';
   mpSeletor(ativos);
 }
 

@@ -743,7 +743,7 @@ function dvCapaDoisTestes(){
   const ul = lt.querySelector('.lista-leve');
   if(ul) ul.innerHTML = '<li>Teste de Travas Mentais: a maioria termina em cerca de 7 minutos</li><li>Teste de Traços de Caráter: a maioria termina em cerca de 7 minutos, individual ou casal</li>' +
     '<li>O código que você recebeu já abre o teste certo</li><li>O resultado vai direto para ' + escV(quem) + ', para vocês conversarem a partir dele</li>';
-  document.title = 'Teste de Travas Mentais e Teste de Traços de Caráter' + (window.T_NOME ? ' · ' + T_NOME : '');
+  document.title = 'Teste de Traços de Caráter' + (window.T_NOME ? ' · ' + T_NOME : '');
 }
 
 

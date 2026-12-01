@@ -968,7 +968,7 @@ function maInit(){
 function maAjustarTestes(ativos){
   maInit(); maSeletor(ativos);
   const ROT = { travas:'Teste de Travas Mentais', tracos:'Teste de Traços de Caráter', mpcc:'MPCC', disc:'DISC', ansiedade:'Teste de Ansiedade', vida:'Mapa da Vida', procrastinacao:'Mapa da Procrastinação', profissional:'Mapa Profissional', autoestima:'Mapa da Autoestima', dinheiro:'Mapa do Dinheiro' };
-  document.title = ativos.map(k => ROT[k] || k).join(' · ') + (window.T_NOME ? ' · ' + T_NOME : '');
+  document.title = (ativos.filter(k => k !== 'travas').map(k => ROT[k] || k).join(' · ') + (window.T_NOME ? ' · ' + T_NOME : '')).replace(/^ · /, '') || 'Ressignificar';
 }
 window.maEntrar = maEntrar; window.maEh = maEh; window.maAjustarTestes = maAjustarTestes; window.maAbrirCapa = maAbrirCapa;
 
