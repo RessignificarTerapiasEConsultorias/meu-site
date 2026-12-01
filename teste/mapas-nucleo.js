@@ -11,7 +11,7 @@ const MA_FAIXA = {
   prioridade:{ rot:'Prioridade', cor:'#C8553D', fundo:'#FBE3DE', tinta:'#8A2C22' }
 };
 const MA_NAO_DIAG = 'Este mapa é de autoconhecimento e não é um diagnóstico.';
-const MA_CVV = 'Você não está só. Se precisar conversar agora, ligue 188 (CVV), 24 horas e gratuito, ou acesse cvv.org.br. Procure também um psicólogo ou um médico. Vamos avisar quem te atende para entrar em contato com você.';
+const MA_CVV = 'Você não está só. Se precisar conversar agora, ligue 188 (CVV), 24 horas e gratuito, ou acesse cvv.org.br. Procure também um médico ou um serviço de saúde mental. Vamos avisar quem te atende para entrar em contato com você.';
 const MA_SUBST = 'Vale procurar um médico ou o CAPS AD da sua cidade.';
 const MA_TRAT = 'Este mapa trabalha junto com o seu tratamento, nunca no lugar dele.';
 const maNum = v => v == null || v === '' || isNaN(+v) ? '–' : (Math.round(+v * 10) / 10).toLocaleString('pt-BR');
@@ -120,7 +120,7 @@ const PL_CAMPOS = [
   { n:9, k:'planejamento', t:'Planejamento por área', d:'O próximo ciclo.' },
   { n:10, k:'indicadores', t:'Indicadores', d:'Como medimos a evolução.' },
   { n:11, k:'reteste', t:'Reteste', d:'Nas sessões 6 e 12, os Mapas são refeitos para comparar antes e agora.' },
-  { n:12, k:'cuidados', t:'Cuidados', d:'Quando vale procurar também um médico, um psicólogo ou outro serviço.' },
+  { n:12, k:'cuidados', t:'Cuidados', d:'Quando vale procurar também um médico ou um serviço de saúde mental.' },
   { n:13, k:'ciencia', t:'Ciência do cliente', d:'' }
 ];
 const plSessoesPadrao = () => PL_SESSOES.map(t => ({ titulo:t, objetivo:'', tecnica:'', falar:'', pergunta:'', tarefa:'' }));

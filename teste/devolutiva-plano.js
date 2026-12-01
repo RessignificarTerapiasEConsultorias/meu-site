@@ -18,7 +18,7 @@ const PL_TEXTO_CAMPO = {
   passos:'As tarefas da semana, uma por linha.',
   planejamento:'O próximo ciclo (Passo 6): quais áreas vêm depois.',
   indicadores:'A nota de impacto de hoje e a meta, e o que mais for medir a evolução.',
-  cuidados:'Alertas que pedem médico, psicólogo ou outro serviço.'
+  cuidados:'Alertas que pedem médico ou um serviço de saúde mental.'
 };
 const pl = { id:null, cliente:'', whatsapp:'', codigos:{}, dados:{}, etapa:1, token:null, ciente_em:null, ciente_nome:null, atualizado_em:null, H:{}, U:{} };
 let plLista = [], plCods = {};
@@ -111,7 +111,7 @@ function plSugestoes(){
     const t3 = v.top3 || []; if(t3.length > 1) o.planejamento = t3.slice(1, 3).map(a => a.nome).join(', depois ');
     if(v.impacto != null) o.indicadores = 'Impacto ' + maNum(v.impacto) + '/10 hoje · meta __/10';
     const cu = v.cuidado || {};
-    if(cu.pensamentos) cuid.push('Você não está só. Se precisar conversar agora, ligue 188 (CVV), 24 horas e gratuito, ou acesse cvv.org.br. Procure também um psicólogo ou um médico.');
+    if(cu.pensamentos) cuid.push('Você não está só. Se precisar conversar agora, ligue 188 (CVV), 24 horas e gratuito, ou acesse cvv.org.br. Procure também um médico ou um serviço de saúde mental.');
     if(cu.substancias) cuid.push('Vale procurar um médico ou o CAPS AD da sua cidade.');
     if(cu.tratamento) cuid.push('Este trabalho acontece junto com o seu tratamento médico ou psiquiátrico, nunca no lugar dele.');
   }
