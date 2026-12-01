@@ -602,10 +602,10 @@ html.t-erro .t-girar{display:none}
 
 </style>
 <script src="ddi.js"></script>
-<link rel="stylesheet" href="roteiro.css">
-<script src="roteiro-nucleo.js"></script>
+<link rel="stylesheet" href="roteiro.css?v=20261201b">
+<script src="roteiro-nucleo.js?v=20261201b"></script>
 <link rel="stylesheet" href="devolutiva-carater.css">
-<script src="devolutiva-carater.js"></script>
+<script src="devolutiva-carater.js?v=20261201b"></script>
 <link rel="stylesheet" href="devolutiva-mpcc.css">
 <link rel="stylesheet" href="devolutiva-miralene.css">
 <link rel="stylesheet" href="devolutiva-disc.css">
@@ -1214,7 +1214,7 @@ html.t-erro .t-girar{display:none}
     if (!mods.length) ligar();
     else {
       var faltam = mods.length, foi = false, fim = function () { if (!foi && --faltam <= 0) { foi = true; ligar(); } };
-      mods.forEach(function (src) { var s = document.createElement("script"); s.src = src; s.async = false; s.onload = fim; s.onerror = fim; document.head.appendChild(s); });
+      mods.forEach(function (src) { var s = document.createElement("script"); s.src = src + "?v=20261201b"; s.async = false; s.onload = fim; s.onerror = fim; document.head.appendChild(s); });
       setTimeout(function () { if (!foi) { foi = true; ligar(); } }, 20000);
     }
   }).catch(function () { falha("Não foi possível abrir o teste agora. Verifique a internet e tente de novo."); });
