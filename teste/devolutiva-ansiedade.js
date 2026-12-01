@@ -21,7 +21,7 @@ const AN = {
     minima:{ rot:'Poucos sinais no momento', cor:'#3F8A62', faixa:'0 a 4', txt:'Os sinais de ansiedade das últimas 2 semanas estão baixos. É um bom momento para cuidar do que já está funcionando.' },
     leve:{ rot:'Alguns sinais de atenção', cor:'#B8901F', faixa:'5 a 9', txt:'Há sinais de ansiedade que merecem atenção. Cuidar agora evita que eles cresçam e passem a comandar o seu dia a dia.' },
     moderada:{ rot:'Sinais que pedem cuidado', cor:'#C9702F', faixa:'10 a 14', txt:'A ansiedade já está interferindo na sua rotina, no seu corpo ou no seu sono. Um acompanhamento faz muita diferença nesse ponto.' },
-    grave:{ rot:'Muitos sinais: cuide disso agora', cor:'#B5432E', faixa:'15 a 21', txt:'A ansiedade está muito presente na sua vida. Converse com quem te atende o quanto antes e, se precisar, procure também um médico ou psicólogo.' }
+    grave:{ rot:'Muitos sinais: cuide disso agora', cor:'#B5432E', faixa:'15 a 21', txt:'A ansiedade está muito presente na sua vida. Converse com quem te atende o quanto antes e, se precisar, procure também um médico ou um serviço de saúde mental.' }
   },
   NIVEL:{ baixo:{ rot:'Tranquilo', cor:'#5E9E7A' }, moderado:{ rot:'Atenção', cor:'#D9A93A' }, alto:{ rot:'Prioridade', cor:'#C8553D' } },
   AREAS:[
@@ -794,7 +794,7 @@ window.CV_EXTRA = Object.assign(window.CV_EXTRA || {}, { ansiedade:{
   descobre:'<b>como a ansiedade está pesando na sua vida e como ela muda com o cuidado</b>',
   recebe:q => 'No Teste de Ansiedade, o seu nível de ansiedade, o mapa das 6 áreas e a sua evolução a cada 15 dias',
   tempo:'o Teste de Ansiedade, cerca de 7 minutos',
-  faq:q => ['O Teste de Ansiedade é um diagnóstico?', 'Não. É uma ferramenta de autoconhecimento e acompanhamento, com uma escala validada (GAD-7) e perguntas sobre o corpo, a mente, o sono, a rotina e os seus recursos. Quem interpreta o resultado é ' + q + '. Se a ansiedade estiver muito forte, procure também um médico ou psicólogo.']
+  faq:q => ['O Teste de Ansiedade é um diagnóstico?', 'Não. É uma ferramenta de autoconhecimento e acompanhamento, com uma escala validada (GAD-7) e perguntas sobre o corpo, a mente, o sono, a rotina e os seus recursos. Quem interpreta o resultado é ' + q + '. Se a ansiedade estiver muito forte, procure também um médico ou um serviço de saúde mental.']
 } });
 function anInit(){
   if(anInit.feito) return; anInit.feito = true;

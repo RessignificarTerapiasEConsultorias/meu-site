@@ -3209,7 +3209,7 @@ function tcHtmlIndividual(calc){
     ${tcHtmlCard(o[0].id, o[0].pct, 1)}${tcHtmlCard(o[1].id, o[1].pct, 2)}
     <h2 class="secao-titulo">Traços de suporte</h2>
     ${o.slice(2).map((x, i) => `<div class="linha-item" style="cursor:default"><span class="esq"><span class="nome">${i + 3}º ${escV(x.nome)} · ${tcPct(x.pct)}</span><span class="sub" style="white-space:normal">${escV(tcTraco(x.id).recurso)}</span></span></div>`).join('')}
-    <div class="aviso-clinico tc-alerta"><b class="tc-alerta-tit">⚠️ Isto não é um diagnóstico</b>${escV(TC_ALINHAMENTO)} Todo mundo tem um pouco de cada traço. Este teste é uma ferramenta de autoconhecimento e não substitui diagnóstico nem acompanhamento profissional: diagnóstico clínico só com um médico ou um psicólogo. Se tiver dúvida sobre o resultado, peça explicação ao seu terapeuta.</div>`;
+    <div class="aviso-clinico tc-alerta"><b class="tc-alerta-tit">⚠️ Isto não é um diagnóstico</b>${escV(TC_ALINHAMENTO)} Todo mundo tem um pouco de cada traço. Este teste é uma ferramenta de autoconhecimento e não substitui diagnóstico nem acompanhamento profissional: diagnóstico clínico só com um médico ou outro profissional de saúde habilitado. Se tiver dúvida sobre o resultado, peça explicação ao seu terapeuta.</div>`;
 }
 function tcHtmlCasal(n1, n2, k){
   const a = escV(n1), b = escV(n2), topo = Math.max(30, Math.ceil((Math.max(...k.serie1, ...k.serie2) + 3) / 5) * 5);
@@ -3232,7 +3232,7 @@ function tcHtmlCasal(n1, n2, k){
     <h2 class="secao-titulo">O traço mais forte de cada um</h2>
     ${tcHtmlCard(k.p1.ordem[0].id, k.p1.ordem[0].pct, 1).replace('<span class="tc-pos">', `<span class="tc-pos">${a} · `)}
     ${tcHtmlCard(k.p2.ordem[0].id, k.p2.ordem[0].pct, 1).replace('<span class="tc-pos">', `<span class="tc-pos">${b} · `)}
-    <div class="aviso-clinico tc-alerta"><b class="tc-alerta-tit">⚠️ Isto não é um diagnóstico</b>${escV(TC_ALINHAMENTO)} Todo mundo tem um pouco de cada traço. Este teste é uma ferramenta de autoconhecimento e não substitui diagnóstico nem acompanhamento profissional: diagnóstico clínico só com um médico ou um psicólogo. Quem lê e interpreta o resultado de vocês é ${escV(T_A)}, na devolutiva.</div>`;
+    <div class="aviso-clinico tc-alerta"><b class="tc-alerta-tit">⚠️ Isto não é um diagnóstico</b>${escV(TC_ALINHAMENTO)} Todo mundo tem um pouco de cada traço. Este teste é uma ferramenta de autoconhecimento e não substitui diagnóstico nem acompanhamento profissional: diagnóstico clínico só com um médico ou outro profissional de saúde habilitado. Quem lê e interpreta o resultado de vocês é ${escV(T_A)}, na devolutiva.</div>`;
 }
 const tcSeries1 = calc => [{ valores:TC_TRACOS.map(t => calc.tracos.find(x => x.id === t.id).pct), linha:'#6B3316', fundo:'rgba(107,51,22,.16)' }];
 const tcSeries2 = k => [{ valores:k.serie1, linha:TC_COR[1].linha, fundo:TC_COR[1].fundo }, { valores:k.serie2, linha:TC_COR[2].linha, fundo:TC_COR[2].fundo, tracejado:true }];
