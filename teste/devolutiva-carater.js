@@ -1788,4 +1788,4 @@ function dvNomeTesteAplicar(raiz){
 })();
 
 /* nome do PDF: o arquivo salvo leva o nome desta análise (e o da terapeuta), nunca o de outro teste da página */
-function pdfTitulo(nome){ const antes = document.title; document.title = String(nome || '').replace(/\s+/g, ' ').trim() + (window.T_NOME ? ' · ' + window.T_NOME : ''); const volta = () => { document.title = antes; window.removeEventListener('afterprint', volta); }; window.addEventListener('afterprint', volta); setTimeout(volta, 4000); }
+function pdfTitulo(nome){ /* fixa o nome do PDF e não volta atrás: no iPhone o arquivo só é gerado quando a pessoa toca em salvar/compartilhar, e aí o título antigo voltava */ document.title = String(nome || '').replace(/\s+/g, ' ').trim() + (window.T_NOME ? ' · ' + window.T_NOME : ''); }
