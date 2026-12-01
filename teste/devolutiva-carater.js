@@ -334,6 +334,150 @@ function dvLeituraClinica(resps, nome, calc){
 }
 
 /* ---------------------------------------------------------------------------- */
+/* JORNADA 12 ENCONTROS (só para quem atende): o roteiro sessão por sessão a partir dos traços mais fortes e dos percentuais.
+   Individual: sessão 3 = o traço mais forte, 4 = o segundo e o equilíbrio do perfil; Caminho = 2 práticas do 1º traço, 2 do 2º,
+   1 do traço que aparece menos (como recurso a desenvolver) e a integração do pico duplo. Casal: o ciclo entre os traços mais
+   fortes de cada um. Texto neutro (sem "o(a)"); os nomes dos traços são do modelo de caráter e não são diagnóstico. */
+const TC_RT = {
+  esquizoide:{ sinal:'ir para dentro, pensar muito e falar pouco, guardar as ideias e se afastar quando o ambiente pesa', recurso:'criatividade, análise e visão do todo',
+    perg:['Quando você sente vontade de se recolher, o que acabou de acontecer?', 'Que ideia sua está guardada esperando o momento perfeito?'],
+    meta:'apresentar __ ideias ou projetos a outras pessoas e ter __ conversas de verdade por semana',
+    a:{ titulo:'Presença no corpo', objetivo:'Trazer a atenção do pensamento para o corpo e para o aqui e agora.', falar:'Você pensa muito bem. Agora vamos ensinar o corpo a ficar presente também, sem pressa.',
+      perguntas:['Em que momento do dia você mais sente que saiu do corpo e foi para a cabeça?', 'O que muda quando você sente os pés no chão?'], tarefa:'10 minutos por dia de caminhada, alongamento ou respiração, prestando atenção nos pés no chão; dar uma nota de 0 a 10 para a presença.' },
+    b:{ titulo:'Colocar as ideias no mundo', objetivo:'Mostrar uma ideia de cada vez a uma pessoa de confiança, sem esperar a versão perfeita.', falar:'O mundo precisa das suas ideias. Vamos começar pequeno: uma ideia, uma pessoa, uma conversa.',
+      perguntas:['Qual ideia você gostaria de mostrar primeiro?', 'O que você teme que aconteça se mostrar, e o que costuma acontecer de fato?'], tarefa:'Apresentar uma ideia por semana a uma pessoa de confiança e anotar a reação real.' },
+    r:{ titulo:'Pausa para criar', objetivo:'Usar o recurso do Esquizoide, que aparece pouco hoje: parar, olhar de fora e criar outras saídas.', falar:'Antes de decidir no automático, vamos abrir espaço para olhar de fora e enxergar outros caminhos.',
+      perguntas:['Que decisão você toma sempre do mesmo jeito?', 'Se você olhasse de fora, que outro caminho veria?'], tarefa:'Antes de uma decisão importante, reservar 15 minutos para listar 3 caminhos diferentes.' } },
+  oral:{ sinal:'buscar vínculo e afeto, dar muito e esperar receber, sentir falta de apoio e ter dificuldade de agir sem companhia', recurso:'calor humano, empatia e comunicação',
+    perg:['Quando você dá mais do que recebe, o que espera em troca?', 'Do que você precisa hoje e ainda não pediu?'],
+    meta:'fazer pedidos claros em __ de 7 dias e manter uma rotina de autocuidado que não depende de ninguém',
+    a:{ titulo:'Pedir com clareza', objetivo:'Trocar a espera de que o outro adivinhe por pedidos claros e diretos.', falar:'Você cuida muito bem das pessoas. Agora vamos treinar o outro lado: pedir, com clareza, o que você precisa.',
+      perguntas:['O que você gostaria de receber e ainda não pediu?', 'Como você costuma pedir: direto ou por sinais?'], tarefa:'Fazer um pedido claro por dia, em uma frase ("eu preciso de..."), e anotar a resposta.' },
+    b:{ titulo:'Nutrir-se por dentro', objetivo:'Criar fontes próprias de cuidado, para não depender só do outro para se sentir bem.', falar:'O cuidado que você dá também pode ser seu. Vamos montar a sua lista de autocuidado.',
+      perguntas:['O que te nutre quando ninguém está por perto?', 'Quando você se sentiu bem na própria companhia?'], tarefa:'Escolher um gesto de autocuidado por dia (descanso, algo gostoso, uma pausa) e fazer sem esperar ninguém.' },
+    r:{ titulo:'Vínculo como recurso', objetivo:'Usar o recurso do Oral, que aparece pouco hoje: aproximar, pedir apoio e dividir o que pesa.', falar:'Força não é fazer tudo sem ajuda. Vamos abrir espaço para pedir apoio.',
+      perguntas:['Com quem você pode dividir algo que está pesando?', 'O que acontece com você quando aceita ajuda?'], tarefa:'Uma vez na semana, contar a alguém de confiança algo que está pesando.' } },
+  psicopata:{ sinal:'tomar a frente, liderar e negociar; sob pressão, controlar pessoas e situações e evitar mostrar fragilidade', recurso:'liderança, estratégia e poder de decisão',
+    perg:['Em que situação da semana você sentiu necessidade de controlar?', 'O que você teme que aconteça se mostrar que algo está difícil?'],
+    meta:'delegar __ responsabilidades combinando só o resultado e mostrar o que sente a pelo menos uma pessoa de confiança',
+    a:{ titulo:'Confiar e delegar', objetivo:'Delegar uma responsabilidade de verdade, combinando só o resultado esperado.', falar:'Você sabe conduzir. O próximo passo é confiar sem precisar controlar cada detalhe.',
+      perguntas:['O que você poderia entregar a outra pessoa nesta semana?', 'O que precisa estar combinado para você confiar?'], tarefa:'Delegar uma tarefa, combinar o resultado e não interferir no caminho; anotar o que sentiu.' },
+    b:{ titulo:'Força com vulnerabilidade', objetivo:'Mostrar um sentimento ou uma dificuldade a alguém de confiança, sem estratégia.', falar:'Mostrar o que sente também é força. Vamos treinar isso num lugar seguro: aqui.',
+      perguntas:['Para quem seria mais fácil mostrar uma dificuldade?', 'O que você ganha quando não precisa se defender?'], tarefa:'Uma vez na semana, dizer diretamente o que sente e o que pede, sem indiretas.' },
+    r:{ titulo:'Decidir e se posicionar', objetivo:'Usar o recurso do Psicopata, que aparece pouco hoje: tomar a frente e negociar o que é importante.', falar:'Vamos treinar o seu lugar de decisão: dizer o que você quer e negociar.',
+      perguntas:['Em que conversa você costuma ceder antes da hora?', 'O que você quer de fato nessa situação?'], tarefa:'Escolher uma situação da semana para se posicionar e negociar, com uma frase preparada.' } },
+  masoquista:{ sinal:'aguentar firme, carregar muito e guardar o que sente; dificuldade de dizer não e tensão acumulada no corpo', recurso:'estrutura, lealdade e capacidade de sustentar',
+    perg:['O que você está carregando que não é só seu?', 'Para quem é mais difícil dizer não?'],
+    meta:'dizer não sem culpa em __ de 7 dias e ter um momento por semana para falar do que pesa',
+    a:{ titulo:'Dizer não com respeito', objetivo:'Ensaiar limites pequenos, sem culpa e sem agressividade.', falar:'Dizer não para algo é dizer sim para você. Vamos ensaiar aqui antes.',
+      perguntas:['Que pedido você aceitou nesta semana querendo recusar?', 'O que você imagina que acontece se disser não?'], tarefa:'Dizer um não pequeno por dia e anotar a reação real da outra pessoa.' },
+    b:{ titulo:'Soltar o que está guardado', objetivo:'Dar saída ao que fica guardado nas emoções e no corpo.', falar:'O que fica guardado pesa no corpo. Vamos achar um jeito seguro de colocar para fora.',
+      perguntas:['Onde, no corpo, você sente o peso do que guarda?', 'O que ficaria mais leve se fosse dito?'], tarefa:'Escrever, 3 vezes na semana, o que está pesando e ler em voz alta; incluir um movimento que solte o corpo.' },
+    r:{ titulo:'Constância e estrutura', objetivo:'Usar o recurso do Masoquista, que aparece pouco hoje: sustentar uma rotina simples até o fim.', falar:'Vamos usar a força da constância: pouca coisa, todos os dias.',
+      perguntas:['O que você começa e não sustenta?', 'Qual seria a versão mínima que dá para manter?'], tarefa:'Escolher um compromisso pequeno e cumpri-lo todos os dias da semana, marcando no calendário.' } },
+  rigido:{ sinal:'focar no desempenho, cobrar muito de si, acelerar e ter dificuldade de relaxar e de mostrar o que sente', recurso:'foco, energia e excelência na execução',
+    perg:['Para quem você ainda sente que precisa provar o seu valor?', 'O que acontece em você quando algo sai bom, mas não perfeito?'],
+    meta:'encerrar o dia no horário combinado em __ de 7 dias e entregar na versão "boa o suficiente" sem atrasar',
+    a:{ titulo:'Feito antes de perfeito', objetivo:'Trocar a régua do perfeito por metas mínimas que dá para entregar.', falar:'Excelência é constância, não perfeição. Vamos treinar entregar a versão boa o suficiente.',
+      perguntas:['O que está parado esperando ficar perfeito?', 'Como seria a versão boa o suficiente disso?'], tarefa:'Entregar uma coisa na versão mínima e anotar o que de fato aconteceu.' },
+    b:{ titulo:'Pausa sem culpa', objetivo:'Incluir descanso e prazer na agenda como compromisso.', falar:'Descansar também faz parte do resultado. Vamos colocar a pausa na agenda.',
+      perguntas:['Quando foi a última vez que você descansou sem culpa?', 'O que você sente quando para?'], tarefa:'Definir um horário para encerrar o dia e uma pausa diária inegociável; anotar como o corpo responde.' },
+    r:{ titulo:'Foco e execução', objetivo:'Usar o recurso do Rígido, que aparece pouco hoje: escolher uma meta e executar com foco.', falar:'Vamos usar a energia da execução: uma meta clara e o primeiro passo hoje.',
+      perguntas:['O que você quer muito fazer e ainda não começou?', 'Qual é o primeiro passo de 15 minutos?'], tarefa:'Escolher uma meta da semana, dividir em 3 passos e cumprir o primeiro em até 2 dias.' } }
+};
+/* no casal: o que cada traço busca, como reage sob estresse, do que precisa e uma prática para a relação */
+const TC_RT_CASAL = {
+  esquizoide:{ busca:'espaço e tranquilidade', reage:'se recolhe e sai da conversa', precisa:'ter o próprio espaço sem perder o vínculo',
+    pratica:{ titulo:'Avisar antes de se afastar', tarefa:'Quando precisar de um tempo, avisar ("preciso de 20 minutos e já volto") e voltar para a conversa.' } },
+  oral:{ busca:'proximidade e afeto', reage:'pede mais presença e se magoa quando não recebe', precisa:'pedir com clareza e receber cuidado',
+    pratica:{ titulo:'Pedir em vez de esperar', tarefa:'Fazer ao outro um pedido claro por dia, em uma frase.' } },
+  psicopata:{ busca:'segurança e lealdade', reage:'tenta controlar e evita mostrar fragilidade', precisa:'confiar e sentir que pode baixar a guarda',
+    pratica:{ titulo:'Dizer o que sente sem estratégia', tarefa:'Uma vez por dia, dizer ao outro o que sente e o que pede, de forma direta e sem indiretas.' } },
+  masoquista:{ busca:'harmonia e estabilidade', reage:'engole o que sente e vai acumulando', precisa:'falar do que incomoda antes que pese',
+    pratica:{ titulo:'Falar no pequeno', tarefa:'Trazer um incômodo pequeno por dia, no dia em que aconteceu, com calma.' } },
+  rigido:{ busca:'reconhecimento e admiração', reage:'acelera, se defende e aponta o que falta', precisa:'sentir que tem valor sem precisar provar',
+    pratica:{ titulo:'Trocar a crítica por um pedido', tarefa:'Trocar uma crítica por um pedido e reconhecer, todo dia, um gesto do outro.' } }
+};
+const tcRtProt = id => rtMin(TC_PROTECAO[id] || '');
+/* afirmações sensíveis com resposta alta (Frequentemente ou Sempre) */
+function tcRtSensiveis(resps){
+  if(!Array.isArray(resps) || resps.length !== 40) return 0;
+  return DV_SENSIVEIS.filter(n => ((resps.find(x => x.n === n) || {}).valor || 0) >= 4).length;
+}
+function tcRoteiro(o){
+  if(typeof rtJornada !== 'function' || !o || !o.calc || !o.calc.ordem) return null;
+  const ord = o.calc.ordem, p1 = ord[0], p2 = ord[1], fraco = ord[4], r1 = TC_RT[p1.id], r2 = TC_RT[p2.id], rf = TC_RT[fraco.id], par = DV_PARES[dvPar(p1.id, p2.id)] || {};
+  const pc = x => x.nome + ' (' + tcPct(x.pct) + ')', sup = ord.slice(2).map(x => x.nome);
+  const avisos = [], sens = tcRtSensiveis(o.respostas);
+  if(sens) avisos.push(sens + (sens === 1 ? ' afirmação sensível veio alta' : ' afirmações sensíveis vieram altas') + ' (Frequentemente ou Sempre; veja a leitura para a terapeuta). Na sessão 1, pergunte com cuidado como a pessoa está e, se houver sofrimento intenso, encaminhe para acompanhamento profissional adequado.');
+  avisos.push('Os nomes dos traços são do modelo de caráter e descrevem jeitos de se proteger, não diagnósticos: explique isso antes de falar dos percentuais.');
+  const cm = (x, extra) => Object.assign({}, x, { perguntas:[RT_REVISAO].concat(x.perguntas).slice(0, 3) }, extra || {});
+  return rtJornada({ id:'tracos', nome:'Análise de Traços de Caráter', curto:'a análise',
+    base:'Traço mais forte: ' + pc(p1) + ' · 2º: ' + pc(p2) + ' · pico duplo ' + tcPct(o.calc.pico) + (par.arquetipo ? ' (' + par.arquetipo + ')' : '') + ' · o que aparece menos: ' + pc(fraco) + '.',
+    resumo:'que os traços ' + p1.nome + ' (' + tcPct(p1.pct) + ') e ' + p2.nome + ' (' + tcPct(p2.pct) + ') aparecem com mais força: ' + tcRtProt(p1.id) + ' e ' + tcRtProt(p2.id),
+    virada:{ obj:'Antes dos percentuais, explicar que os nomes dos traços não são doenças nem diagnósticos e que todo mundo tem um pouco de cada um.',
+      perg:'Lembrando que todo mundo tem um pouco de cada traço: o que você achou dos nomes e dos percentuais?' },
+    destino:{ exemplo:r1.meta, recurso:r1.recurso, medida:'uma nota semanal de 0 a 10 e a reaplicação da análise nas sessões 6 e 12' },
+    mapa:[
+      { titulo:'O que o resultado mostra: o traço ' + pc(p1), objetivo:'Ler com a pessoa o traço que aparece com mais força hoje, ' + tcRtProt(p1.id) + ', como um jeito de se proteger e não como rótulo: o recurso que ele traz (' + r1.recurso + ') e o custo quando pesa.',
+        falar:'O traço mais forte hoje é o ' + p1.nome + ': ' + tcRtProt(p1.id) + '. Ele traz ' + r1.recurso + '. Quando pesa, costuma aparecer como ' + r1.sinal + '. Você se reconhece nisso?',
+        perguntas:r1.perg.concat(['Em que situação da última semana isso apareceu?']), tarefa:'Registrar por 7 dias quando esse jeito de se proteger apareceu: a situação, o que sentiu e o que fez.' },
+      { titulo:'No dia a dia: o ' + p2.nome + ' (' + tcPct(p2.pct) + ') e o equilíbrio do perfil', objetivo:'Ver como o segundo traço (' + tcRtProt(p2.id) + ') se soma ao primeiro, o que esse jeito de se proteger evita e quais traços complementares já ajudam (' + rtLista(sup) + '). Levantar, sem buscar culpados, de onde ele pode vir. Fechar o mês com o caminho do mês 2.',
+        falar:'Ninguém vive de um traço só. O ' + p2.nome + ' se soma ao ' + p1.nome + ' e, juntos, formam o seu jeito de responder à vida hoje. O que esse jeito protege em você?',
+        perguntas:[r2.perg[0], 'O que esse jeito de se proteger evita que aconteça?', 'Quando você aprendeu que precisava se proteger assim?'], tarefa:'Escrever uma lembrança ou frase da sua história que ecoa nesse padrão, sem julgar, e trazer para a sessão.' }],
+    caminho:[cm(r1.a), cm(r2.a), cm(r1.b), cm(rf.r), cm(r2.b),
+      { titulo:'Integrar os dois jeitos: ' + p1.nome + ' e ' + p2.nome, objetivo:'Perceber quando os dois traços mais fortes se ajudam e quando se atrapalham' + (par.arquetipo ? ' (o perfil de ' + par.arquetipo + ')' : '') + ', e escolher uma resposta nova.',
+        falar:'Os seus dois traços mais fortes podem trabalhar juntos. Vamos ver quando um puxa para um lado e o outro para o outro.',
+        perguntas:[RT_REVISAO, 'Em que situação os dois aparecem juntos?', 'Quando eles se ajudam, o que você consegue fazer?'], tarefa:'Anotar uma situação por dia em que percebeu os dois jeitos de se proteger e o que escolheu fazer.' }],
+    reaplicar6:'gerar um novo código, reaplicar a Análise de Traços de Caráter', reaplicar12:'reaplicar a Análise de Traços de Caráter (novo código)',
+    proximo:'o traço que aparece menos (' + fraco.nome + ') como recurso a desenvolver e, se fizer sentido, um dos Mapas (Vida, Autoestima ou Procrastinação)', avisos });
+}
+function tcRoteiroCasal(o){
+  if(typeof rtJornada !== 'function' || !o || !o.a || !o.b) return null;
+  const A = o.a, B = o.b, nA = tcPrim(A.nome) || 'Pessoa 1', nB = tcPrim(B.nome) || 'Pessoa 2', pa = A.calc.ordem[0], pb = B.calc.ordem[0], ca = TC_RT_CASAL[pa.id], cb = TC_RT_CASAL[pb.id];
+  const mesmo = pa.id === pb.id, k = o.k || {}, dif = (k.diferencas || []).map(l => l.nome + ' (' + nA + ' ' + tcPct(l.p1) + ', ' + nB + ' ' + tcPct(l.p2) + ')');
+  const ciclo = mesmo ? 'os dois têm o ' + pa.nome + ' como traço mais forte: sob estresse, ambos ' + ca.reage + ', e a distância cresce'
+    : 'quando ' + nA + ' busca ' + ca.busca + ', ' + nB + ' ' + cb.reage + '; e quando ' + nB + ' busca ' + cb.busca + ', ' + nA + ' ' + ca.reage;
+  const pr = (n, c, x) => ({ titulo:n + ': ' + rtMin(c.pratica.titulo), objetivo:'Praticar, na relação, o que o traço mais forte de ' + n + ' (' + x.nome + ') pede: ' + c.precisa + '.',
+    falar:'Hoje o foco é em ' + n + '. Cada um cuida da própria parte na dança de vocês.', perguntas:[RT_REVISAO, 'Para ' + n + ': do que você precisa quando a tensão sobe?', 'Para o outro: como você pode ajudar ' + n + ' nisso?'], tarefa:c.pratica.tarefa });
+  return rtJornada({ id:'tracos-casal', nome:'Análise de Traços de Caráter do casal', curto:'a análise',
+    base:nA + ': ' + pa.nome + ' (' + tcPct(pa.pct) + ') + ' + A.calc.ordem[1].nome + ' · ' + nB + ': ' + pb.nome + ' (' + tcPct(pb.pct) + ') + ' + B.calc.ordem[1].nome + (dif.length ? ' · onde mais se diferenciam: ' + dif.join('; ') : '') + '.',
+    resumo:'que ' + ciclo,
+    virada:{ obj:'Com os dois presentes: explicar que os nomes dos traços não são diagnósticos e que a análise mostra a dança do casal, não quem está certo.',
+      falar:'Este mapa mostra como os traços de cada um se encontram na relação. Não é sobre quem está certo: é sobre entender a dança de vocês. Faz sentido para vocês?',
+      perg:'O que cada um espera desta jornada, e o que vocês já têm de bom e querem preservar?', tarefa:'Cada um anota 3 momentos da semana em que se sentiu perto do outro e 3 em que se sentiu longe, com uma nota de 0 a 10.' },
+    destino:{ ponto:'Uma meta do casal e uma meta de cada um.', exemplo:'retomar as conversas difíceis em até 24 horas, com pausa combinada, e ter um tempo a dois por semana', medida:'a nota semanal de 0 a 10 de cada um para "me senti perto"' },
+    mapa:[
+      { titulo:'O ciclo de vocês', objetivo:'Mostrar o ciclo que se repete: ' + ciclo + '. Ver o ciclo como algo dos dois, sem culpados.',
+        falar:'Toda relação tem uma dança. Na de vocês, ' + ciclo + '. Vamos olhar para isso juntos, sem culpados.',
+        perguntas:['Em que briga recente vocês reconhecem esse ciclo?', 'O que cada um sente quando o ciclo começa?', 'Quem percebe primeiro, e o que costuma fazer?'], tarefa:'Cada um anota, quando o ciclo começar, o que sentiu e o que fez, sem acusar o outro.' },
+      { titulo:'O que cada um precisa', objetivo:'Dar nome às necessidades por trás das reações: ' + nA + ' precisa ' + ca.precisa + '; ' + nB + ' precisa ' + cb.precisa + '.',
+        falar:'Por trás de cada reação existe uma necessidade. Quando ela é dita, o outro consegue cuidar.',
+        perguntas:['Do que você precisa quando o conflito começa?', 'O que você ouviu do outro que não sabia?', 'Como cada um pode pedir isso de um jeito que o outro escute?'], tarefa:'Cada um escreve um pedido claro ao outro, ligado à própria necessidade, e entrega na semana.' }],
+    caminho:[
+      { titulo:'Conversa em 4 passos', objetivo:'Treinar as conversas difíceis em 4 passos: o que observei, o que senti, do que preciso e o que peço.', falar:'Vamos treinar um jeito de falar que o outro consegue ouvir sem se defender.',
+        perguntas:[RT_REVISAO, 'Qual assunto vocês evitam porque sempre vira briga?', 'Como ficaria esse assunto nos 4 passos?'], tarefa:'Ter uma conversa por semana nos 4 passos, sobre um tema pequeno.' },
+      { titulo:'Pausa combinada', objetivo:'Combinar um sinal de pausa para quando a conversa esquentar e o compromisso de retomar o assunto em até 24 horas.', falar:'Pausar não é fugir: é voltar melhor. Vamos combinar o sinal e a volta.',
+        perguntas:[RT_REVISAO, 'Qual é o sinal de que a conversa passou do ponto?'], tarefa:'Usar o sinal de pausa quando precisar e retomar o assunto em até 24 horas.' },
+      pr(nA, ca, pa), pr(nB, cb, pb),
+      { titulo:'Tempo a dois', objetivo:'Cultivar a intimidade com momentos a dois, sem telas e sem as pautas da casa.', falar:'A relação também precisa de tempo bom, não só de resolver problemas.',
+        perguntas:[RT_REVISAO, 'O que vocês gostavam de fazer juntos e deixaram de lado?', 'Que horário da semana é possível?'], tarefa:'Marcar um encontro a dois por semana, sem telas e sem falar de contas ou tarefas.' },
+      { titulo:'Reconhecimento e papéis', objetivo:'Trocar a cobrança pelo reconhecimento e alinhar a divisão das tarefas da casa.', falar:'O que é reconhecido cresce. Vamos treinar o agradecimento específico e combinar quem faz o quê.',
+        perguntas:[RT_REVISAO, 'Que gesto do outro passou sem ser notado nesta semana?', 'Que tarefa pesa mais e pode ser redistribuída?'], tarefa:'No fim de cada dia, agradecer um gesto específico do outro; combinar por escrito a divisão de 2 tarefas.' }],
+    reaplicar6:'gerar novos códigos e reaplicar a análise com os dois', reaplicar12:'reaplicar a análise com os dois (novos códigos)',
+    proximo:'o acordo de engajamento desta devolutiva (o que se manteve e o que precisa ser renovado)',
+    s:{ 1:{ perguntas:['O que aconteceu na vida de vocês que fez os dois buscarem ajuda agora?', 'Quando leram o resultado, o que mais chamou a atenção de cada um?', 'O que cada um espera desta jornada, e o que vocês já têm de bom e querem preservar?'] },
+      2:{ objetivo:'Transformar o que o casal quer numa meta de 90 dias concreta, que dê para ver no dia a dia e medir: uma meta do casal e uma meta de cada um. Exemplo a partir do resultado: retomar as conversas difíceis em até 24 horas, com pausa combinada, e ter um tempo a dois por semana.',
+        falar:'Vamos combinar aonde vocês querem chegar em 90 dias: uma meta que dê para ver na rotina, e não só sentir.',
+        perguntas:['Daqui a 90 dias, o que vai estar diferente na rotina de vocês para saberem que valeu a pena?', 'De 0 a 10, onde cada um está hoje nisso? E aonde quer chegar?', 'O que pode atrapalhar, e o que vocês já têm a favor?'] },
+      11:{ falar:'Estamos chegando ao fim desta jornada. Vamos olhar o que vocês conquistaram e decidir, juntos, como seguir.', perguntas:['Olhando para a meta do casal, de 0 a 10, onde cada um está hoje?', 'Que práticas vocês querem manter, e com que frequência?', 'O que ainda pede atenção na relação?'] },
+      12:{ falar:'Vamos comparar o antes e o agora. Os números ajudam, mas o que mais importa é o que vocês percebem de diferente na relação.', perguntas:['O que mudou entre a primeira aplicação e agora, nos números e no dia a dia?', 'O que vocês levam desta jornada e não querem perder?', 'Qual é o próximo passo do casal: um novo destino, manutenção ou alta?'] } },
+    avisos:['Os nomes dos traços são do modelo de caráter e descrevem jeitos de se proteger, não diagnósticos.'],
+    seguranca:['Se houver sinais de violência na relação, não faça sessões de casal: atenda separadamente e acione a rede de proteção e, em emergência, a polícia (190).'] });
+}
+function tcRoteiroSecao(j){ return j ? `<section class="dv-roteiro"><h2 class="dv-h2">Para quem atende: o caminho das sessões</h2>${rtHTML(j, { semTitulo:false })}</section>` : ''; }
+
+/* ---------------------------------------------------------------------------- */
 /* DEVOLUTIVA INDIVIDUAL. o = { nome, genero, data, calc, respostas, terapeuta:true|false } */
 function dvIndividual(o){ return _dvIndividual(o).replace(/(<article[^>]*>)/, '$1' + tcAlertaHtml(!!(o && o.terapeuta))); }
 function _dvIndividual(o){
@@ -375,6 +519,7 @@ function _dvIndividual(o){
   <div class="dv-final"><p><b>${dvQuerido(g)} ${escV(prim)},</b> você possui ${V(d1.talento)} e ${V(d2.talento)}. Lembre-se de que ${V(d1.lembrete)}. Permita-se ${V(d2.permissao)}, confie no valor da sua presença e aproveite a sua jornada com equilíbrio, orgulho e leveza!</p>
     <p class="dv-ass">${escV(dvAssinatura())}</p></div>
   ${dvCta('Esta devolutiva é propositalmente resumida.')}
+  ${o.terapeuta ? tcRoteiroSecao(tcRoteiro(o)) : ''}
   ${o.terapeuta ? dvLeituraClinica(o.respostas, o.nome, c) : ''}
 </article>`;
 }
@@ -458,6 +603,7 @@ function _dvCasal(o){
     <div class="dv-assinaturas">${dvCelAssinatura(o, 1, A.nome)}${dvCelAssinatura(o, 2, B.nome)}</div></div>
   <p class="dv-ass">${escV(dvAssinatura())}</p>
   ${dvCta('Esta devolutiva do casal é propositalmente resumida.')}
+  ${o.terapeuta ? tcRoteiroSecao(tcRoteiroCasal(o)) : ''}
   ${o.terapeuta ? `<div class="dv-2col dv-sem-print">${dvLeituraClinica(A.respostas, A.nome, A.calc).replace('Leitura para a terapeuta', 'Leitura para a terapeuta · ' + escV(nA))}${dvLeituraClinica(B.respostas, B.nome, B.calc).replace('Leitura para a terapeuta', 'Leitura para a terapeuta · ' + escV(nB))}</div>` : ''}
 </article>`;
 }
@@ -476,6 +622,7 @@ function dvImprimir(raiz){
   const orig = dv.querySelectorAll('canvas'), cop = copia.querySelectorAll('canvas');
   cop.forEach((cv, i) => { try{ const img = new Image(); img.src = orig[i].toDataURL('image/png'); img.className = 'dv-teia-img'; cv.replaceWith(img); }catch(e){} });
   copia.removeAttribute('contenteditable'); copia.querySelectorAll('[contenteditable]').forEach(x => x.removeAttribute('contenteditable'));
+  if(typeof rtParaImpressao === 'function') rtParaImpressao(copia);   // o roteiro das sessões (só no PDF de quem atende) vai todo aberto
   const caixa = document.createElement('div'); caixa.id = 'dv-impressao'; caixa.appendChild(copia);
   document.body.appendChild(caixa); document.body.classList.add('dv-imprimindo');
   const fim = () => { document.body.classList.remove('dv-imprimindo'); caixa.remove(); window.removeEventListener('afterprint', fim); };

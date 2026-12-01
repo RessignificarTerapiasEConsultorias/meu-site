@@ -1,0 +1,67 @@
+/* ============================================================================
+   JORNADA 12 ENCONTROS · roteiro sessão por sessão (roteiro-nucleo.js), igual nas 10 análises
+   Um painel claro (papel), legível também no tema escuro da área; no PDF (.rt-print), tudo aberto em 2 colunas.
+   ============================================================================ */
+.rt-roteiro{--rt-tinta:#16203A;--rt-suave:#4C5670;--rt-borda:#E3DCCD;--rt-ouro:#7A4A1E;background:#FFFDF8;color:var(--rt-tinta);border:1px solid var(--rt-borda);border-radius:16px;padding:16px;margin:14px 0;text-align:left;font-size:15px;line-height:1.45}
+.rt-roteiro *{box-sizing:border-box}
+.rt-roteiro .rt-tit{font-size:21px;line-height:1.25;margin:0 0 6px;color:var(--rt-tinta);border:0;padding:0;background:none}
+.rt-roteiro .rt-nota{margin:0 0 4px;font-size:13.5px;font-weight:700;color:var(--rt-ouro)}
+.rt-roteiro .rt-passos{margin:0 0 8px;font-size:13.5px;color:var(--rt-suave)}
+.rt-roteiro .rt-base{margin:0 0 10px;font-size:14px;color:var(--rt-tinta);background:#F4F0E7;border-radius:10px;padding:8px 11px}
+.rt-roteiro .rt-base b{color:var(--rt-tinta)}
+.rt-roteiro .rt-seg{background:#FFF6DA;border:1px solid #EAD48A;color:#5C4300;border-radius:12px;padding:9px 12px;font-size:13.5px;margin:8px 0}
+.rt-roteiro .rt-seg b{color:#5C4300}
+.rt-roteiro .rt-alerta{background:#FBE3DE;border:2px solid #C8553D;color:#8A2C22;border-radius:14px;padding:12px 14px;margin:10px 0}
+.rt-roteiro .rt-alerta .rt-alerta-tit{display:block;font-size:17px;text-transform:uppercase;letter-spacing:.04em;margin:0 0 4px;color:#8A2C22}
+.rt-roteiro .rt-alerta ul{margin:0;padding-left:20px}
+.rt-roteiro .rt-alerta li{margin:4px 0;font-weight:700;line-height:1.45;color:#8A2C22}
+.rt-roteiro .rt-alerta p{margin:8px 0 0;font-size:13.5px;color:#8A2C22}
+.rt-roteiro .rt-aviso{background:#F1F5F4;border:1px solid #C9DAD6;color:#1E4A45;border-radius:12px;padding:8px 12px;font-size:13.5px;margin:8px 0}
+.rt-roteiro .rt-mes{border:1px solid var(--rt-borda);border-radius:14px;margin:10px 0;background:#fff}
+.rt-roteiro .rt-mes summary,.rt-roteiro .rt-mes-tit{cursor:pointer;list-style:none;padding:12px 14px;font-weight:800;font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--rt-tinta);margin:0}
+.rt-roteiro .rt-mes summary::-webkit-details-marker{display:none}
+.rt-roteiro .rt-mes summary::after{content:"+";font-size:20px;line-height:1;color:var(--rt-ouro)}
+.rt-roteiro details.rt-mes[open] summary::after{content:"–"}
+.rt-roteiro .rt-mes small{font-weight:600;font-size:12.5px;color:#6B7486;margin-left:auto}
+.rt-roteiro .rt-lista{list-style:none;margin:0;padding:0 10px 10px}
+.rt-roteiro .rt-s{background:#fff;border:1px solid #EEE7D8;border-left:4px solid #1E4A45;border-radius:12px;padding:10px 12px;margin:8px 0;color:var(--rt-tinta)}
+.rt-roteiro .rt-s.rt-virada{border-left-color:#A8542B}.rt-roteiro .rt-s.rt-destino{border-left-color:#2C6E8A}.rt-roteiro .rt-s.rt-mapa{border-left-color:#7A5AA6}
+.rt-roteiro .rt-s.rt-caminho{border-left-color:#1E4A45}.rt-roteiro .rt-s.rt-acordo{border-left-color:#B8901F}.rt-roteiro .rt-s.rt-cuidado{border-left-color:#C8553D}
+.rt-roteiro .rt-s-topo{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rt-roteiro .rt-n{font-size:11.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--rt-ouro)}
+.rt-roteiro .rt-etapa{font-size:11px;font-weight:800;border-radius:999px;padding:2px 9px;background:#EEF3F2;color:#1E4A45;white-space:nowrap}
+.rt-roteiro .rt-virada .rt-etapa{background:#F8E9E1;color:#8A4220}.rt-roteiro .rt-destino .rt-etapa{background:#E3F0F6;color:#1F5670}
+.rt-roteiro .rt-mapa .rt-etapa{background:#EFE8F7;color:#5B3F86}.rt-roteiro .rt-acordo .rt-etapa{background:#FBF1D6;color:#6B4D00}
+.rt-roteiro .rt-s h4{font-size:16px;line-height:1.3;margin:3px 0 6px;color:var(--rt-tinta)}
+.rt-roteiro .rt-s dl{margin:0;display:grid;gap:5px}
+.rt-roteiro .rt-l dt{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#6B7486;margin:0}
+.rt-roteiro .rt-l dd{margin:0;font-size:14.5px;line-height:1.45;color:var(--rt-tinta)}
+.rt-roteiro .rt-l dd ul{margin:2px 0 0;padding-left:18px}
+.rt-roteiro .rt-l dd li{margin:1px 0;color:var(--rt-tinta)}
+.rt-roteiro .rt-cuid{margin:8px 0 0;background:#FBE3DE;color:#8A2C22;border-radius:10px;padding:7px 10px;font-size:13.5px;font-weight:700}
+
+/* PDF e impressão: tudo aberto, 2 colunas, letra menor (cabe bem no A4) */
+.rt-roteiro.rt-print{border:0;border-radius:0;padding:0;margin:0;background:#fff;font-size:11px;line-height:1.35}
+.rt-print .rt-tit{font-size:17px}
+.rt-print .rt-nota,.rt-print .rt-passos,.rt-print .rt-base,.rt-print .rt-seg,.rt-print .rt-aviso,.rt-print .rt-alerta p{font-size:10.5px}
+.rt-print .rt-base,.rt-print .rt-seg,.rt-print .rt-aviso{padding:6px 9px;margin:5px 0}
+.rt-print .rt-alerta{padding:8px 10px}.rt-print .rt-alerta .rt-alerta-tit{font-size:13px}.rt-print .rt-alerta li{font-size:11px}
+.rt-print .rt-mes{border:0;border-radius:0;margin:6px 0 0;background:none}
+.rt-print .rt-mes summary,.rt-print .rt-mes-tit{cursor:default;padding:4px 0;font-size:13px;border-bottom:2px solid var(--rt-borda);margin:0 0 6px;pointer-events:none}
+.rt-print .rt-mes summary::after{content:none!important}
+.rt-print .rt-mes small{font-size:10px}
+.rt-print .rt-lista{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0}
+.rt-print .rt-s{margin:0;padding:6px 8px;break-inside:avoid;page-break-inside:avoid}
+.rt-print .rt-s h4{font-size:12px;margin:2px 0 4px}
+.rt-print .rt-s dl{gap:3px}
+.rt-print .rt-l dt{font-size:8.5px}
+.rt-print .rt-l dd{font-size:10.5px;line-height:1.33}
+.rt-print .rt-n{font-size:9px}.rt-print .rt-etapa{font-size:9px;padding:1px 7px}
+.rt-print .rt-cuid{font-size:10px;padding:4px 7px;margin-top:5px}
+@media print{
+  .rt-roteiro{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .rt-roteiro .rt-s,.rt-roteiro .rt-alerta,.rt-roteiro .rt-seg{break-inside:avoid;page-break-inside:avoid}
+  .rt-roteiro .rt-mes summary,.rt-roteiro .rt-mes-tit,.rt-roteiro .rt-tit{break-after:avoid;page-break-after:avoid}
+}
+@media (max-width:560px){ .rt-roteiro{padding:12px 10px}.rt-roteiro .rt-lista{padding:0 6px 8px} }
+.rt-roteiro.rt-solto{background:none;border:0;padding:0;margin:8px 0}

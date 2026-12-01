@@ -216,3 +216,9 @@ html.tp .ma-opcoes button.on .ma-letra{background:#1A1405;color:#F6E3AE}
 html.tp .tela:not(#tela-admin) .ma-chips span,html.tp.p3d #tela-admin .ma-chips span{background:rgba(201,162,74,.14);color:var(--ouro2,#E8CB7E)}
 .ma-opcoes-1 button{display:flex;align-items:center}
 .ma-opcoes-1 .ma-letra{flex:none}
+
+/* Plano: campo 7 (as 12 sessões) */
+#pl-editor .pl-sess details summary{cursor:pointer;font-size:13px;font-weight:700;color:#6B7486;margin:2px 0}
+#pl-editor .pl-sess details textarea{margin-top:6px}
+#pl-editor .pl-sess label.pl-rot{font-size:12px;font-weight:700;color:#6B7486;margin:0}
+html.tp.p3d #tela-admin #pl-editor .pl-sess details summary,html.tp.p3d #tela-admin #pl-editor .pl-sess label.pl-rot{color:#A7B0C3}

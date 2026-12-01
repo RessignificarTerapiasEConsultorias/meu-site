@@ -13,7 +13,7 @@ const PL_TEXTO_CAMPO = {
   queixa:'O que a pessoa trouxe na anamnese da sessão 1, com as palavras dela.',
   motivo:'Por que resolver isso agora (Passo 1).',
   objetivo:'Uma meta mensurável para os 90 dias, combinada com o cliente (Passo 2).',
-  bloqueio:'O que trava (Passo 3).',
+  bloqueio:'O que bloqueia (Passo 3).',
   causa:'Hipótese da causa raiz (Passo 4). Pistas: Mapa do Caráter, Raízes em Família e a entrevista.',
   passos:'As tarefas da semana, uma por linha.',
   planejamento:'O próximo ciclo (Passo 6): quais áreas vêm depois.',
@@ -31,7 +31,7 @@ function plMontar(){
   abas.insertAdjacentHTML('beforeend', '<button type="button" data-ma-aba="planos">Planos</button>');
   abas.querySelector('[data-ma-aba=planos]').addEventListener('click', () => maAdminAba('planos'));
   det.insertAdjacentHTML('beforebegin', `<div id="ma-aba-planos" style="display:none">
-      <p class="secao-sub">O Plano de Ressignificação reúne, em 13 campos, o caminho das 12 sessões. Ele puxa os dados do Mapa da Vida e do Mapa da Procrastinação, e o cliente lê e confirma por um link.</p>
+      <p class="secao-sub">O Plano de Ressignificação reúne, em 13 campos, o caminho das 12 sessões. Ele puxa os dados dos Mapas vinculados (inclusive o roteiro das 12 sessões), e o cliente lê e confirma por um link.</p>
       <button type="button" class="btn btn-argila" id="pl-novo">Novo Plano</button>
       <h3 style="font-size:19px;margin:22px 0 12px">Planos criados</h3>
       <div id="pl-lista"><div class="vazio">Nenhum plano ainda.</div></div></div>`);
@@ -87,6 +87,22 @@ async function plVinculos(){
   const res = await Promise.all(MA_PLANO_TESTES.map(um));
   pl.H = {}; pl.U = {}; MA_PLANO_TESTES.forEach((t, i) => { pl.H[t] = res[i][0]; pl.U[t] = res[i][1]; });
 }
+/* campo 7: de qual Mapa vem o roteiro das 12 sessões. Prioridade: o Mapa da área que a pessoa mais quer resolver
+   (foco do Mapa da Vida), se estiver vinculado; senão Procrastinação, Autoestima, Dinheiro, Profissional; senão o Mapa da Vida. */
+const PL_MAPA_DO_FOCO = { foco:'procrastinacao', autoestima:'autoestima', dinheiro:'dinheiro', carreira:'profissional', energia:'profissional' };
+function plTrilhaFonte(){
+  const U = pl.U || {}, v = U.vida, f = v && PL_MAPA_DO_FOCO[v.foco];
+  if(f && U[f]) return f;
+  return ['procrastinacao', 'autoestima', 'dinheiro', 'profissional', 'vida'].find(t => U[t]) || null;
+}
+function plTrilha(){
+  const t = plTrilhaFonte(); if(!t || typeof maTrilha !== 'function') return null;
+  const v = (pl.U || {}).vida;
+  return maTrilha(t, pl.U[t], t === 'vida' ? {} : { cuidado:v && v.cuidado, vida:v || null });
+}
+/* as 12 sessões ainda são as do modelo (nada escrito além dos títulos padrão)? */
+const plSessoesVazias = ss => !Array.isArray(ss) || ss.length !== 12 || ss.every((x, i) => !['objetivo', 'tecnica', 'falar', 'pergunta', 'tarefa'].some(k => String(x[k] || '').trim()) && (!String(x.titulo || '').trim() || x.titulo === PL_SESSOES[i]));
+function plUsarTrilha(tr){ pl.dados.sessoes = maTrilhaPlano(tr); pl.dados.sessoes_fonte = tr.teste; }
 /* o que vem dos Mapas: só preenche o que ainda está vazio */
 function plSugestoes(){
   const U = pl.U || {}, v = U.vida, p = U.procrastinacao, o = {}, bloq = [], cuid = [];
@@ -116,6 +132,7 @@ function plSugestoes(){
 function plPreencher(){
   const o = plSugestoes(); let n = 0;
   Object.keys(o).forEach(k => { if(!String(pl.dados[k] || '').trim()){ pl.dados[k] = o[k]; n++; } });
+  const tr = plTrilha(); if(tr && plSessoesVazias(pl.dados.sessoes)){ plUsarTrilha(tr); n++; }   // campo 7: o roteiro do Mapa, só se as sessões ainda não foram escritas
   return n;
 }
 function plOpcoes(teste){
@@ -128,10 +145,18 @@ function plDesenhar(msg){
   const campo = c => {
     let corpo;
     if(c.k === 'mapa') corpo = plBloco('mapa', pl, pl.H);
-    else if(c.k === 'sessoes') corpo = PL_MESES.map(([m, rot]) => `<p class="pl-sess-n" style="margin:12px 0 2px">${rot}</p>` + d.sessoes.slice((m - 1) * 4, m * 4).map((x, j) => { const i = (m - 1) * 4 + j;
-        return `<div class="pl-sess"><span class="pl-sess-n">Sessão ${i + 1}</span><input type="text" data-pl-s="${i}" data-c="titulo" value="${maEsc(x.titulo || '')}" aria-label="Título da sessão ${i + 1}">
-          <textarea data-pl-s="${i}" data-c="tecnica" rows="2" placeholder="Objetivo e técnica da sessão" aria-label="Objetivo e técnica da sessão ${i + 1}">${maEsc(x.tecnica || '')}</textarea></div>`; }).join('')).join('')
+    else if(c.k === 'sessoes'){
+      const tr = plTrilha(), fonte = d.sessoes_fonte && PL_NOMES[d.sessoes_fonte];
+      const sa = (i, k, rot, linhas, ph) => `<label class="pl-rot" for="pl-s${i}-${k}">${rot}</label><textarea id="pl-s${i}-${k}" data-pl-s="${i}" data-c="${k}" rows="${linhas}" placeholder="${maEsc(ph)}">${maEsc(d.sessoes[i][k] || '')}</textarea>`;
+      corpo = `<div class="pl-trilha-campo"><p class="pl-dica">${fonte ? 'Roteiro sugerido a partir do ' + maEsc(fonte) + '. Ajuste ao seu cliente: tudo aqui é editável.' : 'As 12 sessões do método. Vincule um Mapa e use “Preencher pelos Mapas” para receber o roteiro personalizado.'}</p>
+        ${tr && tr.alerta.length ? `<div class="rt-roteiro rt-solto"><div class="rt-alerta" role="alert"><b class="rt-alerta-tit">Antes de tudo</b><ul>${tr.alerta.map(t => '<li>' + maEsc(t) + '</li>').join('')}</ul></div></div>` : ''}
+        ${tr ? `<button type="button" class="mini-btn" id="pl-usar-trilha">Usar o roteiro do ${maEsc(tr.nome)} (troca as 12 sessões)</button>` : ''}
+        ${PL_MESES.map(([m, rot]) => `<p class="pl-sess-n" style="margin:12px 0 2px">${rot}</p>` + d.sessoes.slice((m - 1) * 4, m * 4).map((x, j) => { const i = (m - 1) * 4 + j;
+          return `<div class="pl-sess"><span class="pl-sess-n">Sessão ${i + 1}</span><input type="text" data-pl-s="${i}" data-c="titulo" value="${maEsc(x.titulo || '')}" aria-label="Título da sessão ${i + 1}">
+            ${sa(i, 'objetivo', 'Objetivo', 2, 'O objetivo da sessão')}${sa(i, 'tecnica', 'Técnica', 2, 'A técnica da sessão')}
+            <details><summary>O que falar, perguntas e tarefa da semana</summary>${sa(i, 'falar', 'O que falar', 2, 'Uma ou duas frases para a sessão')}${sa(i, 'pergunta', 'Perguntas', 2, 'As perguntas da sessão')}${sa(i, 'tarefa', 'Tarefa da semana', 2, 'A tarefa da semana')}</details></div>`; }).join('')).join('')}</div>`
         + `<label class="pl-dica" for="pl-sug">Sugestões pelo Mapa da Procrastinação (aparecem para o cliente)</label><textarea id="pl-sug" data-pl="sugestao" rows="2">${maEsc(d.sugestao || '')}</textarea>`;
+    }
     else if(c.k === 'reteste') corpo = `<div class="pl-duas"><label>Reteste da sessão 6<input type="date" data-pl="reteste6" value="${maEsc(d.reteste6 || '')}"></label><label>Reteste da sessão 12<input type="date" data-pl="reteste12" value="${maEsc(d.reteste12 || '')}"></label></div>
         <p class="pl-dica">Ao salvar, a próxima aplicação dos Mapas vinculados fica marcada para essas datas.</p>
         ${MA_PLANO_TESTES.map(t => maRetesteHTML(MA_BASE[t], pl.H[t], MA_BASE[t].NOME)).join('') || '<p class="pl-vazio">O gráfico de antes e agora aparece a partir da segunda aplicação de um Mapa vinculado.</p>'}`;
@@ -166,6 +191,10 @@ function plDesenhar(msg){
     plMostrarEditor('<div class="carregando">Buscando o Mapa...</div>'); await plVinculos(); plDesenhar(); };
   ed.querySelectorAll('[data-pl-cod]').forEach(x => x.addEventListener('change', trocar(x.dataset.plCod)));
   document.getElementById('pl-preencher').addEventListener('click', () => { plLer(); const n = plPreencher(); plDesenhar(n ? n + (n === 1 ? ' campo preenchido' : ' campos preenchidos') + ' pelos Mapas. Revise antes de salvar.' : 'Nada para preencher: os campos que vêm dos Mapas já têm texto (ou não há Mapa vinculado).'); });
+  const ut = document.getElementById('pl-usar-trilha');
+  if(ut) ut.addEventListener('click', () => { plLer(); const tr = plTrilha(); if(!tr) return;
+    if(!plSessoesVazias(pl.dados.sessoes) && !confirm('Trocar as 12 sessões pelo roteiro sugerido pelo ' + tr.nome + '?\n\nO que você escreveu nas sessões será substituído.')) return;
+    plUsarTrilha(tr); plDesenhar('As 12 sessões agora seguem o roteiro do ' + tr.nome + '. Revise antes de salvar.'); });
   document.getElementById('pl-salvar').addEventListener('click', plSalvar);
   document.getElementById('pl-pdf').addEventListener('click', () => { plLer(); plImprimir(); });
   const ex = document.getElementById('pl-excluir'); if(ex) ex.addEventListener('click', plExcluir);
@@ -217,7 +246,7 @@ function plImprimir(){
   const html = `<div class="pl-rel"><header class="pl-rel-topo">${foto}<div><h1>Plano de Ressignificação</h1>
       <p><b>${maEsc(pl.cliente || '')}</b> · ${PL_ETAPAS[pl.etapa] || ''} · ${new Date().toLocaleDateString('pt-BR')}</p>
       <p>${maEsc((window.T_NOME || '') + (titulo ? ' · ' + titulo : ''))}</p></div></header>
-    ${plVerHTML(pl, pl.H)}
+    ${plVerHTML(pl, pl.H, { pdf:true })}
     <p class="ma-nota-peq">${maEsc(PL_CIENCIA)}</p>
     <div class="pl-rel-rodape">Plano de Ressignificação · Mapas Ressignificar</div></div>`;
   const caixa = document.createElement('div'); caixa.id = 'pl-impressao'; caixa.innerHTML = html;
