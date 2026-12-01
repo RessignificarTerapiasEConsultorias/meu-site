@@ -602,13 +602,14 @@ html.t-erro .t-girar{display:none}
 
 </style>
 <script src="ddi.js"></script>
+<script src="pdf-baixar.js?v=20261201c"></script>
 <link rel="stylesheet" href="roteiro.css?v=20261201b">
 <script src="roteiro-nucleo.js?v=20261201b"></script>
 <link rel="stylesheet" href="devolutiva-carater.css">
-<script src="devolutiva-carater.js?v=20261201b"></script>
+<script src="devolutiva-carater.js?v=20261201c"></script>
 <link rel="stylesheet" href="devolutiva-mpcc.css">
 <link rel="stylesheet" href="devolutiva-miralene.css">
-<link rel="stylesheet" href="devolutiva-disc.css">
+<link rel="stylesheet" href="devolutiva-disc.css?v=20261201c">
 <link rel="stylesheet" href="campanha.css">
 <script src="campanha.js"></script>
 <link rel="stylesheet" href="devolutiva-ansiedade.css">
@@ -621,7 +622,7 @@ html.t-erro .t-girar{display:none}
 <script src="painel-3d.js"></script>
 <script src="links-testes.js"></script>
 <script src="senha-olho.js" defer></script>
-<script src="guia.js?v=2" defer></script>
+<script src="guia.js?v=20261201c" defer></script>
 </head>
 <body>
 <div id="t-estado" role="status"><div class="t-girar" aria-hidden="true"></div><p>Carregando o teste…</p></div>
@@ -1214,7 +1215,7 @@ html.t-erro .t-girar{display:none}
     if (!mods.length) ligar();
     else {
       var faltam = mods.length, foi = false, fim = function () { if (!foi && --faltam <= 0) { foi = true; ligar(); } };
-      mods.forEach(function (src) { var s = document.createElement("script"); s.src = src + "?v=20261201b"; s.async = false; s.onload = fim; s.onerror = fim; document.head.appendChild(s); });
+      mods.forEach(function (src) { var s = document.createElement("script"); s.src = src + "?v=20261201c"; s.async = false; s.onload = fim; s.onerror = fim; document.head.appendChild(s); });
       setTimeout(function () { if (!foi) { foi = true; ligar(); } }, 20000);
     }
   }).catch(function () { falha("Não foi possível abrir o teste agora. Verifique a internet e tente de novo."); });
@@ -3809,7 +3810,7 @@ async function tcDetalheCasal(codigo){
   const desenharDvC = (ga, gb) => {
     g1 = ga; g2 = gb;
     const area = $('#dv-area');
-    area.innerHTML = `<div class="dv-barra dv-sem-print"><button type="button" class="mini-btn" data-dv-pdf>Baixar em PDF</button><button type="button" class="mini-btn" data-dv-editar>Editar o texto</button>
+    area.innerHTML = `<div class="dv-barra dv-sem-print">${pdfBotoes('mini-btn', 'data-dv-pdf')}<button type="button" class="mini-btn" data-dv-editar>Editar o texto</button>
       <label class="dv-trat">${escV(n1)} <select data-dv-ga><option value="">neutro</option><option value="f"${ga === 'f' ? ' selected' : ''}>feminino</option><option value="m"${ga === 'm' ? ' selected' : ''}>masculino</option></select></label>
       <label class="dv-trat">${escV(n2)} <select data-dv-gb><option value="">neutro</option><option value="f"${gb === 'f' ? ' selected' : ''}>feminino</option><option value="m"${gb === 'm' ? ' selected' : ''}>masculino</option></select></label></div>`
       + dvCasal({ a:{ nome:p1.nome, genero:ga, calc:k.p1, respostas:p1.dados && p1.dados.respostas }, b:{ nome:p2.nome, genero:gb, calc:k.p2, respostas:p2.dados && p2.dados.respostas }, k, data:String(data.concluido_em || '').slice(0, 10), terapeuta:true,

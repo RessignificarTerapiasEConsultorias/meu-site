@@ -349,14 +349,11 @@ function mpResumoTexto(nome, calc){
     ...calc.dims.map(x => x.nome + ': ' + mpNum(x.media) + ' · ' + x.faixa.nome), '',
     'Principais recursos: ' + mpLista(calc.topo.map(x => x.nome)), 'Oportunidades de desenvolvimento: ' + mpLista(calc.baixo.map(x => x.nome))].join('\n');
 }
-function mpImprimir(r, href){
-  const html = mpHtmlRelatorio(r, mpRadarImagem(r.calc.dims), href);
-  const caixa = document.createElement('div'); caixa.id = 'mp-impressao'; caixa.innerHTML = html;
-  document.body.appendChild(caixa); document.body.classList.add('mp-imprimindo');
-  const fim = () => { document.body.classList.remove('mp-imprimindo'); caixa.remove(); window.removeEventListener('afterprint', fim); };
-  window.addEventListener('afterprint', fim);
-  const img = caixa.querySelector('img.mp-radar-img'), rodar = () => setTimeout(() => { pdfTitulo('MPCC · Perfil Comportamental e Competências'); window.print(); setTimeout(() => { if(document.getElementById('mp-impressao')) fim(); }, 1500); }, 150);
-  if(img && !img.complete) img.addEventListener('load', rodar); else rodar();
+/* PDF: modo "cliente" sem o roteiro das sessões; modo "terapeuta" com a Jornada 12 Encontros. Arquivo: "MPCC - <cliente>" */
+function mpImprimir(r, href, modo, botao){
+  const ter = modo === 'terapeuta' && !!r.terapeuta;
+  const html = mpHtmlRelatorio(Object.assign({}, r, { terapeuta:ter }), mpRadarImagem(r.calc.dims), href);
+  pdfBaixar({ nome:pdfNomeArquivo('MPCC', r.nome, ter), id:'mp-impressao', classe:'mp-imprimindo', html, botao });
 }
 
 /* ---- 5. TELAS DO CLIENTE ---- */
@@ -551,7 +548,7 @@ function mpResultadoCliente(r){
     <p class="mp-nota-peq">${escV(MP_OBS)}</p></div>`;
   mostrarTela('#tela-mp-resultado'); window.scrollTo({ top:0, behavior:'auto' });
   const raiz = document.getElementById('mp-resultado'); mpLigarRadar(raiz, r.calc.dims);
-  raiz.querySelectorAll('[data-mp-pdf]').forEach(b => b.addEventListener('click', () => mpImprimir(r, href)));
+  raiz.querySelectorAll('[data-mp-pdf]').forEach(b => b.addEventListener('click', () => mpImprimir(r, href, 'cliente', b)));
 }
 function mpZapTerNum(t){ return typeof dvZapNum === 'function' ? dvZapNum(t) : mpDig(t); }
 
@@ -750,7 +747,7 @@ function mpAbrirDetalhe(x){
       ${d.email ? `<button type="button" class="btn btn-contorno" data-mp-email="cliente"><span class="duas">Enviar para ${escV(prim)}<small>${escV(d.email)}</small></span></button>` : ''}
       <button type="button" class="btn btn-argila" data-mp-apres><span class="duas">Gerar apresentação<small>plano de acompanhamento para ${escV(prim)}</small></span></button>
       <button type="button" class="btn btn-contorno" data-mp-copiar>Copiar a ficha completa</button>
-      <button type="button" class="btn btn-contorno" data-mp-pdf><span class="duas">Salvar em PDF ou imprimir<small>relatório com capa + 5 páginas e o roteiro das 12 sessões</small></span></button>
+      ${pdfBotoes('btn btn-contorno', 'data-mp-pdf', { cliente:'relatório com capa e 5 páginas, para enviar ao cliente', terapeuta:'o relatório e a Jornada 12 Encontros, sessão por sessão' })}
     </div>
     <div class="mp-rel-tela">${(() => { const s = mpSecoes(calc); return `<div class="mp-secao">${s.visao}</div><div class="mp-secao">${s.grafico}</div><div class="mp-secao">${s.destaques}</div><div class="mp-secao">${s.desen}</div><div class="mp-secao">${s.reco}</div>`; })()}</div>
     ${typeof rtHTML === 'function' ? rtHTML(mpRoteiro(r, d)) : ''}
@@ -759,7 +756,8 @@ function mpAbrirDetalhe(x){
       ${(d.respostas || []).map(z => `<tr><td>${z.n}</td><td>${escV(z.afirmacao)}</td><td>${escV((MP_DIM.find(m => m.id === z.dimensao) || {}).nome || z.dimensao)}</td><td>${z.valor} · ${escV(MP_ESCALA[z.valor - 1] || '')}</td><td>${z.pontos}${z.invertida ? ' <small>(invertida)</small>' : ''}</td></tr>`).join('')}
     </tbody></table></details>`;
   const raiz = document.getElementById('mp-detalhe-conteudo'); mpLigarRadar(raiz, calc.dims); window.scrollTo({ top:0, behavior:'auto' });
-  raiz.querySelector('[data-mp-pdf]').addEventListener('click', () => mpImprimir(r, zap ? 'https://wa.me/' + (CONFIG.whatsappNumero || '') + '?text=' + encodeURIComponent('Oi, ' + T_PRIM + '! Quero agendar a minha devolutiva do ' + MP.SIGLA + '.') : mpZapTer('Quero agendar a minha devolutiva do ' + MP.SIGLA + '.')));
+  const hrefPdf = zap ? 'https://wa.me/' + (CONFIG.whatsappNumero || '') + '?text=' + encodeURIComponent('Oi, ' + T_PRIM + '! Quero agendar a minha devolutiva do ' + MP.SIGLA + '.') : mpZapTer('Quero agendar a minha devolutiva do ' + MP.SIGLA + '.');
+  raiz.querySelectorAll('[data-mp-pdf]').forEach(b => b.addEventListener('click', () => mpImprimir(r, hrefPdf, b.dataset.pdfModo, b)));
   raiz.querySelector('[data-mp-copiar]').addEventListener('click', async e => { const b = e.currentTarget; try{ await navigator.clipboard.writeText(resumo); b.textContent = 'Ficha copiada!'; }catch(err){ b.textContent = 'Não consegui copiar'; } setTimeout(() => { b.textContent = 'Copiar a ficha completa'; }, 2200); });
   raiz.querySelector('[data-mp-apres]').addEventListener('click', () => mpApresentar(x));
   raiz.querySelectorAll('[data-mp-email]').forEach(b => b.addEventListener('click', () => {
@@ -806,5 +804,3 @@ function mpAjustarTestes(ativos){
   mpSeletor(ativos);
 }
 
-/* nome do PDF: o arquivo salvo leva o nome desta análise (e o da terapeuta), nunca o de outro teste da página */
-function pdfTitulo(nome){ /* fixa o nome do PDF e não volta atrás: no iPhone o arquivo só é gerado quando a pessoa toca em salvar/compartilhar, e aí o título antigo voltava */ document.title = String(nome || '').replace(/\s+/g, ' ').trim() + (window.T_NOME ? ' · ' + window.T_NOME : ''); }

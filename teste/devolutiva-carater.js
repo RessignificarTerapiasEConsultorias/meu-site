@@ -491,7 +491,7 @@ function _dvIndividual(o){
   const plano = ord[0].pct - ord[4].pct < 4 ? ' Os seus cinco traços estão bem distribuídos, o que mostra flexibilidade: você transita entre estilos diferentes conforme a situação.' : '';
   const acoes = [par.acao, d1.acoes[0], d2.acoes[0], d1.acoes[1], DV[sup[0].id].recurso, DV[sup[1].id].recurso, DV[sup[2].id].recurso];
   const perguntas = [par.pergunta, d1.perguntas[0], d2.perguntas[0], d1.perguntas[1]];
-  return `<article class="dv" data-dv>
+  return `<article class="dv" data-dv data-pdf-nome="${escV(o.nome)}">
   <header class="dv-topo">
     <div><h1>Relatório de Devolutiva Terapêutica</h1><p>Mapeamento de Perfil Corporal &amp; Comportamental</p></div>
     <dl><dt>Cliente:</dt><dd>${escV(o.nome)}</dd><dt>Data:</dt><dd>${escV(dvData(o.data))} · Terapeuta: ${escV(dvTerapeuta())}</dd>
@@ -550,7 +550,7 @@ function _dvCasal(o){
     ? `<p><b>Onde vocês se encontram:</b> ${k.emComum.map(l => escV(l.nome)).join(' e ')} ${k.emComum.length > 1 ? 'estão' : 'está'} entre os dois traços mais fortes de cada um. Vocês se reconhecem nesse jeito de funcionar e também tendem a reforçar a mesma defesa um no outro.</p>`
     : '<p><b>Picos diferentes:</b> os dois traços mais fortes de vocês não se repetem. Cada um enxerga e reage ao mundo de um jeito, o que complementa, mas também pede tradução.</p>';
   const dif = `<p><b>Onde vocês mais se diferenciam:</b> ${k.diferencas.map(l => `${escV(l.nome)} (${escV(nA)} ${tcPct(l.p1)}, ${escV(nB)} ${tcPct(l.p2)})`).join('; ')}.</p>`;
-  return `<article class="dv dv-casal" data-dv>
+  return `<article class="dv dv-casal" data-dv data-pdf-casal="1" data-pdf-nome="${escV(A.nome + ' e ' + B.nome)}">
   <header class="dv-topo">
     <div><span class="dv-olho">Mapa do casal</span><h1>Devolutiva Terapêutica de Casal</h1></div>
     <dl><dt>Casal:</dt><dd>${escV(A.nome)} &amp; ${escV(B.nome)}</dd><dt>Data:</dt><dd>${escV(dvData(o.data))} · Terapeuta: ${escV(dvTerapeuta())}</dd>
@@ -611,27 +611,34 @@ function _dvCasal(o){
 /* ---- barra de ações: PDF, editar o texto e tratamento ---- */
 function dvBarra(terapeuta, genero){
   return `<div class="dv-barra dv-sem-print">
-    <button type="button" class="mini-btn" data-dv-pdf>Baixar em PDF</button>
+    ${terapeuta ? pdfBotoes('mini-btn', 'data-dv-pdf') : '<button type="button" class="mini-btn" data-dv-pdf>Baixar em PDF</button>'}
     ${terapeuta ? `<button type="button" class="mini-btn" data-dv-editar>Editar o texto</button>
     <label class="dv-trat">Tratamento <select data-dv-genero><option value="">neutro</option><option value="f"${genero === 'f' ? ' selected' : ''}>feminino</option><option value="m"${genero === 'm' ? ' selected' : ''}>masculino</option></select></label>` : ''}
   </div>`;
 }
-function dvImprimir(raiz){
+/* PDF: modo "cliente" = a devolutiva sem o roteiro das sessões e sem os blocos só de quem atende (o aviso de cuidado fica);
+   modo "terapeuta" = tudo, com a Jornada 12 Encontros aberta e a leitura para a terapeuta. O nome do arquivo é a análise + o cliente. */
+function dvImprimir(raiz, modo, botao){
   const dv = raiz.querySelector('[data-dv]'); if(!dv) return;
+  const ter = modo === 'terapeuta', casal = !!dv.dataset.pdfCasal;
   const copia = dv.cloneNode(true);
   const orig = dv.querySelectorAll('canvas'), cop = copia.querySelectorAll('canvas');
   cop.forEach((cv, i) => { try{ const img = new Image(); img.src = orig[i].toDataURL('image/png'); img.className = 'dv-teia-img'; cv.replaceWith(img); }catch(e){} });
-  copia.removeAttribute('contenteditable'); copia.querySelectorAll('[contenteditable]').forEach(x => x.removeAttribute('contenteditable'));
-  if(typeof rtParaImpressao === 'function') rtParaImpressao(copia);   // o roteiro das sessões (só no PDF de quem atende) vai todo aberto
-  const caixa = document.createElement('div'); caixa.id = 'dv-impressao'; caixa.appendChild(copia);
-  document.body.appendChild(caixa); document.body.classList.add('dv-imprimindo');
-  const fim = () => { document.body.classList.remove('dv-imprimindo'); caixa.remove(); window.removeEventListener('afterprint', fim); };
-  window.addEventListener('afterprint', fim);
-  setTimeout(() => { pdfTitulo('Análise de Traços de Caráter'); window.print(); setTimeout(() => { if(document.getElementById('dv-impressao')) fim(); }, 1500); }, 150);
+  copia.removeAttribute('contenteditable'); copia.classList.remove('dv-editando'); copia.querySelectorAll('[contenteditable]').forEach(x => x.removeAttribute('contenteditable'));
+  if(ter){
+    if(typeof rtParaImpressao === 'function') rtParaImpressao(copia);   // o roteiro das sessões vai todo aberto
+    copia.querySelectorAll('.dv-clinica').forEach(x => { x.classList.remove('dv-sem-print'); const p = x.parentElement; if(p && p !== copia && p.classList.contains('dv-2col')) p.classList.remove('dv-sem-print'); });
+  } else {
+    copia.querySelectorAll('.dv-roteiro, .rt-roteiro, .dv-clinica').forEach(x => x.remove());
+    copia.querySelectorAll('.dv-2col').forEach(x => { if(!x.children.length) x.remove(); });
+    const al = copia.querySelector('.tc-alerta');
+    if(al && /terapeuta/i.test(al.querySelector('.tc-alerta-tit') ? al.querySelector('.tc-alerta-tit').textContent : '') && typeof tcAlertaHtml === 'function') al.outerHTML = tcAlertaHtml(false);
+  }
+  pdfBaixar({ nome:pdfNomeArquivo(casal ? 'Traços de Caráter do Casal' : 'Traços de Caráter', dv.dataset.pdfNome || '', ter), id:'dv-impressao', classe:'dv-imprimindo', no:copia, botao });
 }
 /* liga os botões da barra; aoTrocarGenero(g) redesenha a devolutiva com o novo tratamento */
 function dvLigar(raiz, aoTrocarGenero){
-  const pdf = raiz.querySelector('[data-dv-pdf]'); if(pdf) pdf.addEventListener('click', () => dvImprimir(raiz));
+  raiz.querySelectorAll('[data-dv-pdf]').forEach(b => b.addEventListener('click', () => dvImprimir(raiz, b.dataset.pdfModo === 'terapeuta' ? 'terapeuta' : 'cliente', b)));
   const ed = raiz.querySelector('[data-dv-editar]');
   if(ed) ed.addEventListener('click', () => {
     const dv = raiz.querySelector('[data-dv]'), on = dv.getAttribute('contenteditable') !== 'true';
@@ -695,7 +702,7 @@ function dvAcoes(el, o){
   h += `<button type="button" class="btn btn-argila" data-dv-email="eu"><span class="duas">Enviar para o meu e-mail<small>${escV(CONFIG.emailTerapeuta || '')}</small></span></button>`;
   ps.forEach((p, i) => { if(p.email) h += `<button type="button" class="btn btn-contorno" data-dv-email="${i}"><span class="duas">Enviar para ${escV(prim(p))}<small>${escV(p.email)}</small></span></button>`; });
   ps.forEach((p, i) => { h += `<button type="button" class="btn btn-argila" data-dv-apres="${i}"><span class="duas">Gerar apresentação<small>plano de acompanhamento para ${escV(prim(p))}</small></span></button>`; });
-  h += '<button type="button" class="btn btn-contorno" data-dv-copiar>Copiar a ficha completa</button><button type="button" class="btn btn-contorno" data-dv-imprimir>Salvar em PDF ou imprimir</button></div>';
+  h += '<button type="button" class="btn btn-contorno" data-dv-copiar>Copiar a ficha completa</button>' + pdfBotoes('btn btn-contorno', 'data-dv-imprimir') + '</div>';
   el.innerHTML = h;
   const nomes = ps.map(p => p.nome).join(' e ');
   el.querySelectorAll('[data-dv-zap]').forEach(a => {
@@ -726,7 +733,7 @@ function dvAcoes(el, o){
     try{ await navigator.clipboard.writeText(dvTexto(o.area, true)); cp.textContent = 'Ficha copiada!'; }catch(e){ cp.textContent = 'Não consegui copiar'; }
     setTimeout(() => { cp.textContent = 'Copiar a ficha completa'; }, 2200);
   });
-  el.querySelector('[data-dv-imprimir]').addEventListener('click', () => dvImprimir(o.area));
+  el.querySelectorAll('[data-dv-imprimir]').forEach(b => b.addEventListener('click', () => dvImprimir(o.area, b.dataset.pdfModo, b)));
 }
 
 /* ============================================================================
@@ -1787,5 +1794,3 @@ function dvNomeTesteAplicar(raiz){
   let n = 0; const t = setInterval(() => { if(ligar() || ++n > 120) clearInterval(t); }, 250);
 })();
 
-/* nome do PDF: o arquivo salvo leva o nome desta análise (e o da terapeuta), nunca o de outro teste da página */
-function pdfTitulo(nome){ /* fixa o nome do PDF e não volta atrás: no iPhone o arquivo só é gerado quando a pessoa toca em salvar/compartilhar, e aí o título antigo voltava */ document.title = String(nome || '').replace(/\s+/g, ' ').trim() + (window.T_NOME ? ' · ' + window.T_NOME : ''); }

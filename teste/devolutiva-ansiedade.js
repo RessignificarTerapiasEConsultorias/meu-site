@@ -252,7 +252,10 @@ function anRoteiro(r){
     reaplicar12:'reaplicar a Análise de Ansiedade pelo mesmo link',
     proximo:(v(a3.k) >= 30 ? a3.nome + ' (' + v(a3.k) + '), ' : '') + 'as áreas que ainda estiverem em atenção na última aplicação e, se fizer sentido, o Mapa da Vida' });
 }
-function anImprimir(r){
+/* PDF: modo "cliente" sem o roteiro das sessões; modo "terapeuta" com a Jornada 12 Encontros. Arquivo: "Ansiedade - <cliente>" */
+function anImprimir(r, modo, botao){
+  const ter = modo === 'terapeuta' && !!r.terapeuta;
+  r = Object.assign({}, r, { terapeuta:ter });
   const s = anSecoes(r.calc, r.hist), d = r.dados || {}, ab = d.abertas || {};
   const abertas = AN.ABERTAS.filter(([k]) => ab[k]).map(([k, q]) => `<p><b>${escV(q)}</b>${escV(ab[k])}</p>`).join('');
   const html = `<div class="an-rel">
@@ -264,11 +267,7 @@ function anImprimir(r){
     ${s.evol ? `<section class="an-pag">${s.evol}</section>` : ''}
     <section class="an-pag">${s.leitura}${abertas ? '<h2 style="margin-top:16px">Nas suas palavras</h2><div class="an-abertas">' + abertas + '</div>' : ''}<p class="an-nota-peq">${escV(AN.AVISO)}</p></section>
     ${r.terapeuta && typeof rtHTML === 'function' ? `<section class="an-pag">${rtHTML(anRoteiro(r), { print:true })}</section>` : ''}</div>`;
-  const caixa = document.createElement('div'); caixa.id = 'an-impressao'; caixa.innerHTML = html;
-  document.body.appendChild(caixa); document.body.classList.add('an-imprimindo');
-  const fim = () => { document.body.classList.remove('an-imprimindo'); caixa.remove(); window.removeEventListener('afterprint', fim); };
-  window.addEventListener('afterprint', fim);
-  setTimeout(() => { pdfTitulo('Análise de Ansiedade'); window.print(); setTimeout(() => { if(document.getElementById('an-impressao')) fim(); }, 1500); }, 250);
+  pdfBaixar({ nome:pdfNomeArquivo('Ansiedade', r.nome, ter), id:'an-impressao', classe:'an-imprimindo', html, botao });
 }
 
 /* ---- 3. TELAS DA PESSOA ---- */
@@ -507,7 +506,7 @@ function anResultadoPessoa(r){
     </div></div>
     <p class="an-nota-peq">${escV(AN.AVISO)}</p></div>`;
   mostrarTela('#tela-an-resultado'); window.scrollTo({ top:0, behavior:'auto' });
-  document.querySelectorAll('#an-resultado [data-an-pdf]').forEach(b => b.addEventListener('click', () => anImprimir(r)));
+  document.querySelectorAll('#an-resultado [data-an-pdf]').forEach(b => b.addEventListener('click', () => anImprimir(r, 'cliente', b)));
 }
 
 /* ---- 4. ÁREA DA TERAPEUTA ---- */
@@ -725,7 +724,7 @@ function anAbrirDetalhe(codigo, idApl){
       <button type="button" class="btn btn-argila" data-an-apres><span class="duas">Gerar apresentação<small>proposta de acompanhamento para ${escV(prim)}</small></span></button>
       <button type="button" class="btn btn-argila" data-an-email="eu"><span class="duas">Enviar para o meu e-mail<small>${escV(CONFIG.emailTerapeuta || '')}</small></span></button>
       ${d.email ? `<button type="button" class="btn btn-contorno" data-an-email="pessoa"><span class="duas">Enviar para ${escV(prim)}<small>${escV(d.email)}</small></span></button>` : ''}
-      <button type="button" class="btn btn-contorno" data-an-pdf><span class="duas">Salvar em PDF ou imprimir<small>nível, mapa, evolução, leitura das áreas e o roteiro das 12 sessões</small></span></button>
+      ${pdfBotoes('btn btn-contorno', 'data-an-pdf', { cliente:'nível, mapa, evolução e leitura das áreas, para enviar ao cliente', terapeuta:'tudo isso e a Jornada 12 Encontros, sessão por sessão' })}
       <button type="button" class="btn btn-contorno" data-an-copiar>Copiar a ficha completa</button>
     </div>
     <p style="text-align:right;margin:0 0 8px"><button type="button" class="mini-btn" data-an-excluir>Excluir esta aplicação (${x.aplicacao}ª)</button></p>
@@ -738,7 +737,7 @@ function anAbrirDetalhe(codigo, idApl){
   window.scrollTo({ top:0, behavior:'auto' });
   const raiz = document.getElementById('an-detalhe-conteudo');
   raiz.querySelectorAll('[data-an-apl]').forEach(b => b.addEventListener('click', () => anAbrirDetalhe(codigo, b.dataset.anApl)));
-  raiz.querySelector('[data-an-pdf]').addEventListener('click', () => anImprimir(r));
+  raiz.querySelectorAll('[data-an-pdf]').forEach(b => b.addEventListener('click', () => anImprimir(r, b.dataset.pdfModo, b)));
   raiz.querySelector('[data-an-apres]').addEventListener('click', () => anApresentar(x));
   raiz.querySelector('[data-an-copiar]').addEventListener('click', async e => { const b = e.currentTarget; try{ await navigator.clipboard.writeText(resumo); b.textContent = 'Ficha copiada!'; }catch(err){ b.textContent = 'Não consegui copiar'; } setTimeout(() => { b.textContent = 'Copiar a ficha completa'; }, 2200); });
   raiz.querySelectorAll('[data-an-email]').forEach(b => b.addEventListener('click', () => {
@@ -809,5 +808,3 @@ function anAjustarTestes(ativos){
 }
 window.anEntrar = anEntrar; window.anAjustarTestes = anAjustarTestes; window.anAbrirCapa = anAbrirCapa;
 
-/* nome do PDF: o arquivo salvo leva o nome desta análise (e o da terapeuta), nunca o de outro teste da página */
-function pdfTitulo(nome){ /* fixa o nome do PDF e não volta atrás: no iPhone o arquivo só é gerado quando a pessoa toca em salvar/compartilhar, e aí o título antigo voltava */ document.title = String(nome || '').replace(/\s+/g, ' ').trim() + (window.T_NOME ? ' · ' + window.T_NOME : ''); }

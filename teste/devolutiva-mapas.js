@@ -312,7 +312,10 @@ function maResumoTexto(cfg, nome, calc, hist, apl, terapeuta){
   if(terapeuta && al.length) l.push('', 'Alertas: ' + al.map(a => a.texto).join(' '));
   return l.join('\n');
 }
-function maImprimir(cfg, r){
+/* PDF: modo "cliente" = o que a pessoa vê (sem "Para quem atende" e sem o roteiro); modo "terapeuta" = tudo, com a Jornada 12 Encontros.
+   Arquivo: "<nome do Mapa> - <cliente>" */
+function maImprimir(cfg, r, modo, botao){
+  r = Object.assign({}, r, { terapeuta:modo === 'terapeuta' && !!r.terapeuta });
   const s = maSecoes(cfg, r.calc, r.hist, r.terapeuta);
   /* o PDF de quem atende leva a Jornada 12 Encontros (o roteiro sessão por sessão); o da pessoa, não */
   const tr = r.terapeuta && typeof maTrilha === 'function' ? maTrilha(cfg.id, r.calc) : null, trilha = tr ? `<section class="ma-pag">${maTrilhaHTML(tr, { print:true })}</section>` : '';
@@ -322,11 +325,7 @@ function maImprimir(cfg, r){
       <p style="margin-top:26px">${maEsc((window.T_NOME || '') + (window.T_NOME ? ' · ' : '') + 'Ressignificar')}</p></div></section>
     <section class="ma-pag">${s.cuidado}${s.mapa}</section>
     <section class="ma-pag">${s.foco}${s.terap || ''}${s.evol}<p class="ma-nota-peq">${MA_NAO_DIAG}</p></section>${trilha}</div>`;
-  const caixa = document.createElement('div'); caixa.id = 'ma-impressao'; caixa.innerHTML = html;
-  document.body.appendChild(caixa); document.body.classList.add('ma-imprimindo');
-  const fim = () => { document.body.classList.remove('ma-imprimindo'); caixa.remove(); window.removeEventListener('afterprint', fim); };
-  window.addEventListener('afterprint', fim);
-  setTimeout(() => { pdfTitulo(((document.querySelector('#ma-impressao h1, #ma-impressao h2') || {}).textContent || 'Mapa de autoconhecimento').trim()); window.print(); setTimeout(() => { if(document.getElementById('ma-impressao')) fim(); }, 1500); }, 250);
+  pdfBaixar({ nome:pdfNomeArquivo(cfg.NOME, r.nome, r.terapeuta), id:'ma-impressao', classe:'ma-imprimindo', html, botao });
 }
 
 /* ---- 3. TELAS DA PESSOA ---- */
@@ -619,7 +618,7 @@ function maResultadoPessoa(r){
     </div></div>
     <p class="ma-nota ma-nota-diag">${MA_NAO_DIAG} Quem lê e interpreta o seu resultado é ${maEsc(maAp())}.</p></div>`;
   mostrarTela('#tela-ma-resultado'); window.scrollTo({ top:0, behavior:'auto' });
-  document.querySelectorAll('#ma-resultado [data-ma-pdf]').forEach(b => b.addEventListener('click', () => maImprimir(c, Object.assign({ terapeuta:false }, r))));
+  document.querySelectorAll('#ma-resultado [data-ma-pdf]').forEach(b => b.addEventListener('click', () => maImprimir(c, Object.assign({}, r, { terapeuta:false }), 'cliente', b)));
 }
 
 /* ---- 4. ÁREA DA TERAPEUTA ---- */
@@ -813,7 +812,7 @@ function maAbrirDetalhe(codigo, idApl){
       ${zap && !info.usado && liberada ? `<a class="btn btn-contorno" href="https://wa.me/${zap}?text=${encodeURIComponent(msgLembra)}" target="_blank" rel="noopener"><span class="duas">Lembrar ${maEsc(prim)} da nova aplicação<small>mensagem pronta com o link</small></span></a>` : ''}</div>
     <div class="ma-acoes">
       ${zap ? `<a class="btn btn-zap" href="https://wa.me/${zap}?text=${encodeURIComponent(msgZap)}" target="_blank" rel="noopener"><span class="duas">Falar com ${maEsc(prim)} no WhatsApp<small>mensagem pronta para a conversa</small></span></a>` : ''}
-      <button type="button" class="btn btn-contorno" data-ma-pdf><span class="duas">Salvar em PDF ou imprimir<small>o mapa, o foco e o roteiro das 12 sessões</small></span></button>
+      ${pdfBotoes('btn btn-contorno', 'data-ma-pdf', { cliente:'o mapa e o foco, para enviar ao cliente', terapeuta:'o mapa, o foco, a parte de quem atende e a Jornada 12 Encontros' })}
       <button type="button" class="btn btn-contorno" data-ma-copiar>Copiar a ficha completa</button>
       ${typeof plNovo === 'function' ? `<button type="button" class="btn btn-argila" data-ma-plano><span class="duas">Criar Plano de Ressignificação<small>já preenchido com este ${maEsc(cfg.NOME)}, com as 12 sessões</small></span></button>` : ''}
     </div>
@@ -826,7 +825,7 @@ function maAbrirDetalhe(codigo, idApl){
   window.scrollTo({ top:0, behavior:'auto' });
   const raiz = document.getElementById('ma-detalhe-conteudo');
   raiz.querySelectorAll('[data-ma-apl]').forEach(b => b.addEventListener('click', () => maAbrirDetalhe(codigo, b.dataset.maApl)));
-  raiz.querySelector('[data-ma-pdf]').addEventListener('click', () => maImprimir(cfg, r));
+  raiz.querySelectorAll('[data-ma-pdf]').forEach(b => b.addEventListener('click', () => maImprimir(cfg, r, b.dataset.pdfModo, b)));
   raiz.querySelector('[data-ma-copiar]').addEventListener('click', async e => { const b = e.currentTarget; try{ await navigator.clipboard.writeText(resumo); b.textContent = 'Ficha copiada!'; }catch(err){ b.textContent = 'Não consegui copiar'; } setTimeout(() => { b.textContent = 'Copiar a ficha completa'; }, 2200); });
   const bp = raiz.querySelector('[data-ma-plano]'); if(bp) bp.addEventListener('click', () => plNovo({ cliente:x.nome, whatsapp:d.whatsapp || '', codigos:{ [cfg.id]:codigo } }));
   const recarregar = async () => { await maCarregarRespostas(); maAbrirDetalhe(codigo, x.id); };
@@ -972,5 +971,3 @@ function maAjustarTestes(ativos){
 }
 window.maEntrar = maEntrar; window.maEh = maEh; window.maAjustarTestes = maAjustarTestes; window.maAbrirCapa = maAbrirCapa;
 
-/* nome do PDF: o arquivo salvo leva o nome desta análise (e o da terapeuta), nunca o de outro teste da página */
-function pdfTitulo(nome){ /* fixa o nome do PDF e não volta atrás: no iPhone o arquivo só é gerado quando a pessoa toca em salvar/compartilhar, e aí o título antigo voltava */ document.title = String(nome || '').replace(/\s+/g, ' ').trim() + (window.T_NOME ? ' · ' + window.T_NOME : ''); }

@@ -142,56 +142,12 @@ function dcHtmlRelatorio(r, img){
     <section class="dc-pag"><h2>Gráficos</h2>${graf}</section>
     <section class="dc-pag">${s.laudo}<p class="dc-nota-peq">${escV(DC.AVISO)}</p></section>${dcRoteiroPaginas(r)}</div>`;
 }
-async function dcImprimir(r){
-  let img = {};
-  try{ img = await DISC.imagens(r.calc); }catch(e){}
-  const caixa = document.createElement('div'); caixa.id = 'dc-impressao'; caixa.innerHTML = dcHtmlRelatorio(r, img);
-  document.body.appendChild(caixa); document.body.classList.add('dc-imprimindo');
-  const fim = () => { document.body.classList.remove('dc-imprimindo'); caixa.remove(); window.removeEventListener('afterprint', fim); };
-  window.addEventListener('afterprint', fim);
-  setTimeout(() => { pdfTitulo('Análise DISC Comportamental'); window.print(); setTimeout(() => { if(document.getElementById('dc-impressao')) fim(); }, 1500); }, 250);
-}
-/* baixa o relatório direto como arquivo PDF (sem abrir a janela de impressão); se não der, abre a impressão */
-function dcCarregarLib(src, ms){ return new Promise((ok, falha) => {
-  const s = document.createElement('script'); s.src = src;
-  const t = setTimeout(() => falha(new Error('demorou')), ms || 15000);     // sem isto, uma conexão lenta deixa o botão preso para sempre
-  s.onload = () => { clearTimeout(t); ok(); };
-  s.onerror = () => { clearTimeout(t); falha(new Error('lib')); };
-  document.head.appendChild(s);
-}); }
-/* nenhuma espera pode ser eterna: passou do prazo, seguimos (ou caímos na impressão) */
-function dcPrazo(promessa, ms, motivo){ return Promise.race([promessa, new Promise((_, f) => setTimeout(() => f(new Error(motivo || 'demorou')), ms))]); }
-async function dcBaixarPDF(r, botao){
-  const rotulo = botao ? botao.innerHTML : '';
-  if(botao){ botao.disabled = true; botao.innerHTML = '<span class="duas">Gerando o PDF...<small>só um instante</small></span>'; }
-  let caixa = null;
-  try{
-    if(!window.html2canvas) await dcCarregarLib('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
-    if(!(window.jspdf && window.jspdf.jsPDF)) await dcCarregarLib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
-    let img = {}; try{ img = await dcPrazo(DISC.imagens(r.calc), 15000, 'graficos'); }catch(e){ console.log('graficos do PDF', e); }
-    caixa = document.createElement('div'); caixa.id = 'dc-pdf-box'; caixa.innerHTML = dcHtmlRelatorio(r, img); document.body.appendChild(caixa);
-    /* imagem que não carrega nem dá erro travava tudo: espera no máximo 8 segundos e segue */
-    await dcPrazo(Promise.all([...caixa.querySelectorAll('img')].map(i => i.complete ? 1 : new Promise(ok => { i.onload = i.onerror = ok; }))), 8000).catch(() => {});
-    const pdf = new window.jspdf.jsPDF({ unit:'mm', format:'a4', orientation:'portrait' });
-    const L = 210, A = 297; let primeira = true;
-    for(const pag of caixa.querySelectorAll('.dc-pag')){
-      const cv = await dcPrazo(window.html2canvas(pag, { scale:2, backgroundColor:'#ffffff', useCORS:true, logging:false }), 25000, 'html2canvas');
-      const altura = cv.height * L / cv.width;
-      for(let y = 0; y < altura - 0.5; y += A){
-        const fatia = document.createElement('canvas'); fatia.width = cv.width; fatia.height = Math.min(cv.height - Math.round(y * cv.width / L), Math.round(A * cv.width / L));
-        fatia.getContext('2d').drawImage(cv, 0, Math.round(y * cv.width / L), cv.width, fatia.height, 0, 0, cv.width, fatia.height);
-        if(!primeira) pdf.addPage(); primeira = false;
-        pdf.addImage(fatia.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, L, fatia.height * L / cv.width);
-      }
-    }
-    const nome = String(r.nome || 'perfil').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'perfil';
-    pdf.save('DISC-' + nome + '.pdf');
-  }catch(e){
-    console.log('dcBaixarPDF', e); dcImprimir(r);
-  }finally{
-    if(caixa) caixa.remove();
-    if(botao){ botao.disabled = false; botao.innerHTML = rotulo; }
-  }
+/* PDF baixado direto (pdf-baixar.js): modo "cliente" sem o roteiro das sessões; modo "terapeuta" com a Jornada 12 Encontros.
+   Arquivo: "DISC - <cliente>.pdf" (ou "... (terapeuta).pdf") */
+function dcBaixarPDF(r, botao, modo){
+  const ter = modo === 'terapeuta' && !!r.terapeuta, rr = Object.assign({}, r, { terapeuta:ter });
+  pdfBaixar({ nome:pdfNomeArquivo('DISC', r.nome, ter), id:'dc-impressao', classe:'dc-imprimindo', botao,
+    preparar:async () => { let img = {}; try{ img = await pdfPrazo(DISC.imagens(r.calc), 15000, 'graficos'); }catch(e){ console.log('graficos do PDF', e); } return { html:dcHtmlRelatorio(rr, img) }; } });
 }
 
 /* ---- 2. TELAS DA PESSOA ---- */
@@ -401,7 +357,7 @@ function dcResultadoPessoa(r){
     <p class="dc-nota-peq">${escV(DC.AVISO)}</p></div>`;
   mostrarTela('#tela-dc-resultado'); window.scrollTo({ top:0, behavior:'auto' });
   DISC.graficos(document.getElementById('dc-grafs-pessoa'), r.calc).catch(() => {});
-  document.querySelectorAll('#dc-resultado [data-dc-pdf]').forEach(b => b.addEventListener('click', () => dcBaixarPDF(r, b)));
+  document.querySelectorAll('#dc-resultado [data-dc-pdf]').forEach(b => b.addEventListener('click', () => dcBaixarPDF(r, b, 'cliente')));
 }
 
 /* ---- 3. ÁREA DO DONO DO TESTE ---- */
@@ -582,7 +538,7 @@ function dcAbrirDetalhe(x){
       <button type="button" class="btn btn-argila" data-dc-apres><span class="duas">Gerar apresentação<small>proposta de desenvolvimento para ${escV(prim)}</small></span></button>
       <button type="button" class="btn btn-argila" data-dc-email="eu"><span class="duas">Enviar para o meu e-mail<small>${escV(CONFIG.emailTerapeuta || '')}</small></span></button>
       ${d.email ? `<button type="button" class="btn btn-contorno" data-dc-email="pessoa"><span class="duas">Enviar para ${escV(prim)}<small>${escV(d.email)}</small></span></button>` : ''}
-      <button type="button" class="btn btn-argila" data-dc-pdf><span class="duas">Baixar relatório em PDF<small>capa, perfis, gráficos, laudo e o roteiro das 12 sessões</small></span></button>
+      ${pdfBotoes('btn btn-argila', 'data-dc-pdf', { cliente:'capa, perfis, gráficos e laudo, para enviar ao cliente', terapeuta:'tudo isso e a Jornada 12 Encontros, sessão por sessão' })}
       <button type="button" class="btn btn-contorno" data-dc-copiar>Copiar a ficha completa</button>
     </div>
     <div class="dc-rel-tela"><div class="dc-secao">${s.topo}</div><div class="dc-secao"><h2>Os 3 perfis</h2><div id="dc-grafs-det"></div>${s.tabela}</div><div class="dc-secao">${s.laudo}</div></div>
@@ -592,7 +548,7 @@ function dcAbrirDetalhe(x){
   window.scrollTo({ top:0, behavior:'auto' });
   DISC.graficos(document.getElementById('dc-grafs-det'), calc).catch(() => {});
   const raiz = document.getElementById('dc-detalhe-conteudo');
-  raiz.querySelector('[data-dc-pdf]').addEventListener('click', e => dcBaixarPDF(r, e.currentTarget));
+  raiz.querySelectorAll('[data-dc-pdf]').forEach(b => b.addEventListener('click', () => dcBaixarPDF(r, b, b.dataset.pdfModo)));
   raiz.querySelector('[data-dc-apres]').addEventListener('click', () => dcApresentar(x));
   raiz.querySelector('[data-dc-copiar]').addEventListener('click', async e => { const b = e.currentTarget; try{ await navigator.clipboard.writeText(resumo); b.textContent = 'Ficha copiada!'; }catch(err){ b.textContent = 'Não consegui copiar'; } setTimeout(() => { b.textContent = 'Copiar a ficha completa'; }, 2200); });
   raiz.querySelectorAll('[data-dc-email]').forEach(b => b.addEventListener('click', () => {
@@ -648,5 +604,3 @@ function dcAjustarTestes(ativos){
 }
 window.dcEntrar = dcEntrar; window.dcAjustarTestes = dcAjustarTestes; window.dcAbrirCapa = dcAbrirCapa;
 
-/* nome do PDF: o arquivo salvo leva o nome desta análise (e o da terapeuta), nunca o de outro teste da página */
-function pdfTitulo(nome){ /* fixa o nome do PDF e não volta atrás: no iPhone o arquivo só é gerado quando a pessoa toca em salvar/compartilhar, e aí o título antigo voltava */ document.title = String(nome || '').replace(/\s+/g, ' ').trim() + (window.T_NOME ? ' · ' + window.T_NOME : ''); }
