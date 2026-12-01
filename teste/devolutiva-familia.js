@@ -421,18 +421,15 @@ function fmMostrarResultado(calc, cad, feito){
   caixa.innerHTML = fmResultadoHTML(calc, cad, { outro:!!feito });
   mostrarTela('#tela-fm-resultado'); window.scrollTo({ top:0, behavior:'auto' }); fmSoltarTela();
   caixa.querySelectorAll('[data-fm-zap]').forEach(a => a.addEventListener('click', () => fmEvento('whatsapp')));
-  const pdf = caixa.querySelector('[data-fm-pdf]'); if(pdf) pdf.addEventListener('click', () => fmImprimir(fmResultadoHTML(calc, cad, { semAcoes:true }), cad));
+  const pdf = caixa.querySelector('[data-fm-pdf]'); if(pdf) pdf.addEventListener('click', () => fmImprimir(fmResultadoHTML(calc, cad, { semAcoes:true }), cad, '', pdfNomeArquivo('Raízes em Família', cad.nome, false), pdf));
   const o = caixa.querySelector('[data-fm-outro]'); if(o) o.addEventListener('click', () => fmOutroFilho(feito));
 }
-function fmImprimir(miolo, cad, titulo){
+/* PDF baixado direto (pdf-baixar.js); nomeArq = "Raízes em Família - <nome>" (ou "... (terapeuta)") */
+function fmImprimir(miolo, cad, titulo, nomeArq, botao){
   const foto = fmFoto();
   const html = `<div class="fm-doc"><div class="fm-doc-cab">${foto ? `<img src="${fmEsc(foto)}" alt="">` : ''}<div><b>${fmEsc(fmEspaco())}</b><span>${fmEsc(titulo || fmNome())} · ${fmEsc(new Date().toLocaleDateString('pt-BR'))}</span></div></div>
     ${miolo}<p class="fm-doc-rod">${fmEsc(FM.AVISO)}</p></div>`;
-  const caixa = document.createElement('div'); caixa.id = 'fm-impressao'; caixa.innerHTML = html;
-  document.body.appendChild(caixa); document.body.classList.add('fm-imprimindo'); document.documentElement.classList.add('fm-imprimindo');
-  const fim = () => { document.body.classList.remove('fm-imprimindo'); document.documentElement.classList.remove('fm-imprimindo'); caixa.remove(); window.removeEventListener('afterprint', fim); };
-  window.addEventListener('afterprint', fim);
-  setTimeout(() => { pdfTitulo('Raízes em Família'); window.print(); setTimeout(() => { if(document.getElementById('fm-impressao')) fim(); }, 1500); }, 300);
+  pdfBaixar({ nome:nomeArq || pdfNomeArquivo('Raízes em Família', cad && cad.nome, false), id:'fm-impressao', classe:'fm-imprimindo', raizClasse:true, html, botao });
 }
 
 /* ============================================================================
@@ -702,7 +699,7 @@ function fmAbrirFicha(id){
       <label class="fm-consent"><input type="checkbox" id="fm-aut-escola" ${x.autoriza_escola ? 'checked' : ''}><span>A família autorizou o envio do relatório para a escola${x.autoriza_escola_em ? ' (marcado em ' + fmQuando(x.autoriza_escola_em) + ')' : ''}.</span></label>
       <button class="btn btn-contorno" id="fm-rel-escola" type="button" ${x.autoriza_escola ? '' : 'disabled'}>Gerar relatório para a escola (PDF)</button></div>
     <div class="cartao"><h3>O que a família viu</h3>${fmResultadoHTML(c, cad, { semAcoes:true })}</div>
-    <div class="fm-acoes"><button class="btn btn-contorno" id="fm-pdf-ficha" type="button">Baixar a ficha em PDF (com o roteiro das 12 sessões)</button>${typeof apresAbrir === 'function' ? '<button class="btn btn-argila" id="fm-apres" type="button">Gerar apresentação (sessões e bônus)</button>' : ''}</div>`;
+    <div class="fm-acoes">${pdfBotoes('btn btn-contorno', 'data-fm-pdf-ficha', { cliente:'o resultado que a família vê, para enviar', terapeuta:'a ficha, as anotações e a Jornada 12 Encontros, sessão por sessão' })}${typeof apresAbrir === 'function' ? '<button class="btn btn-argila" id="fm-apres" type="button">Gerar apresentação (sessões e bônus)</button>' : ''}</div>`;
   dc.querySelectorAll('[data-fm-abrir]').forEach(b => b.addEventListener('click', () => fmAbrirFicha(b.dataset.fmAbrir)));
   const atualizar = async (campos, msgOk) => {
     const { data, error } = await clienteMembros().rpc('familia_atualizar', { p_id:x.id, p_campos:campos });
@@ -713,9 +710,14 @@ function fmAbrirFicha(id){
   const lib = document.getElementById('fm-liberar'); if(lib) lib.addEventListener('click', async () => { if(await atualizar({ liberado:true })){ fmAbrirFicha(x.id); fmDesenharLista(); } });
   document.getElementById('fm-obs-salvar').addEventListener('click', async e => { if(await atualizar({ observacao:document.getElementById('fm-obs').value })){ e.target.textContent = 'Salvo!'; setTimeout(() => { e.target.textContent = 'Salvar anotação'; }, 1800); } });
   document.getElementById('fm-aut-escola').addEventListener('change', async e => { if(await atualizar({ autoriza_escola:e.target.checked })) fmAbrirFicha(x.id); else e.target.checked = !e.target.checked; });
-  document.getElementById('fm-rel-escola').addEventListener('click', () => { if(!x.autoriza_escola) return; fmImprimir(fmRelatorioEscola(x), cad, 'Relatório para a escola'); });
+  document.getElementById('fm-rel-escola').addEventListener('click', e => { if(!x.autoriza_escola) return; fmImprimir(fmRelatorioEscola(x), cad, 'Relatório para a escola', pdfNomeArquivo('Raízes em Família', x.filho + ' (escola)', false), e.currentTarget); });
   const rtPdf = () => { const j = typeof rtHTML === 'function' ? fmRoteiro(x) : null; return j ? `<div class="fm-rt-pdf">${rtHTML(j, { print:true })}</div>` : ''; };   // a ficha em PDF leva o roteiro das 12 sessões
-  document.getElementById('fm-pdf-ficha').addEventListener('click', () => fmImprimir(`<h2 class="fm-doc-tit">Ficha de ${fmEsc(x.nome)} · ${fmEsc(x.filho)}</h2>${fmPlano(c)}<h3>Todos os elos</h3>${fmElosHTML(c.elos, c, 6) || '<p>Nenhum elo ativo.</p>'}${fmResultadoHTML(c, cad, { semAcoes:true })}${rtPdf()}`, cad, 'Ficha da terapeuta'));
+  const cadP = Object.assign({}, cad, { nome:cad.nome || x.nome, filho:cad.filho || x.filho });
+  const notas = () => (String(x.observacao || '').trim() ? `<h3>Anotações</h3><p style="white-space:pre-wrap">${fmEsc(x.observacao)}</p>` : '')
+    + (String(x.texto_livre || '').trim() ? `<h3>Nas palavras de ${fmEsc(fmPrim(x.nome))}</h3><p style="white-space:pre-wrap">${fmEsc(x.texto_livre)}</p>` : '');
+  dc.querySelectorAll('[data-fm-pdf-ficha]').forEach(b => b.addEventListener('click', () => b.dataset.pdfModo === 'terapeuta'
+    ? fmImprimir(`<h2 class="fm-doc-tit">Ficha de ${fmEsc(x.nome)} · ${fmEsc(x.filho)}</h2>${fmPlano(c)}${notas()}<h3>Todos os elos</h3>${fmElosHTML(c.elos, c, 6) || '<p>Nenhum elo ativo.</p>'}${fmResultadoHTML(c, cadP, { semAcoes:true })}${rtPdf()}`, cadP, 'Ficha da terapeuta', pdfNomeArquivo('Raízes em Família', x.nome, true), b)
+    : fmImprimir(fmResultadoHTML(c, cadP, { semAcoes:true }), cadP, '', pdfNomeArquivo('Raízes em Família', x.nome, false), b)));
   const mg = document.getElementById('fm-mom-gerar'); if(mg) mg.addEventListener('click', () => fmNovoMomento(x, document.getElementById('fm-mom').value));
   const ap = document.getElementById('fm-apres'); if(ap) ap.addEventListener('click', () => fmApresentar(x));
   window.scrollTo({ top:0, behavior:'auto' });
@@ -886,5 +888,3 @@ function fmInit(){
 try{ if(/[?&]f=1\b/.test(location.search)) document.documentElement.classList.add('fm-espera'); }catch(e){}
 window.fmEntrar = fmEntrar; window.FM_CALC_TEXTOS = FM;
 
-/* nome do PDF: o arquivo salvo leva o nome desta análise (e o da terapeuta), nunca o de outro teste da página */
-function pdfTitulo(nome){ /* fixa o nome do PDF e não volta atrás: no iPhone o arquivo só é gerado quando a pessoa toca em salvar/compartilhar, e aí o título antigo voltava */ document.title = String(nome || '').replace(/\s+/g, ' ').trim() + (window.T_NOME ? ' · ' + window.T_NOME : ''); }

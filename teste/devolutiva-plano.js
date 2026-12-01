@@ -180,7 +180,7 @@ function plDesenhar(msg){
       <input type="text" readonly value="${maEsc(plLinkPublico(pl.token))}" aria-label="Link do plano para o cliente">
       ${zapNumero(pl.whatsapp) ? `<a class="btn btn-zap" id="pl-zap" href="#" target="_blank" rel="noopener"><span class="duas">Enviar ao cliente pelo WhatsApp<small>mensagem pronta com o link</small></span></a>` : `<a class="btn btn-zap" id="pl-zap" href="#" target="_blank" rel="noopener"><span class="duas">Enviar pelo WhatsApp<small>você escolhe o contato na hora</small></span></a>`}
       <button type="button" class="btn btn-contorno" id="pl-copiar">Copiar o link do plano</button></div></div>` : ''}
-    <div class="pl-barra"><button type="button" class="btn btn-primario" id="pl-salvar">Salvar o plano</button><button type="button" class="btn btn-contorno" id="pl-pdf">Gerar PDF</button>
+    <div class="pl-barra"><button type="button" class="btn btn-primario" id="pl-salvar">Salvar o plano</button><span id="pl-pdf" class="pl-pdf-botoes" style="display:contents">${pdfBotoes('btn btn-contorno', 'data-pl-pdf', { cliente:'o plano como o cliente lê, para enviar', terapeuta:'o plano com o que falar, as perguntas e as tarefas de cada sessão' })}</span>
       ${pl.id ? '<button type="button" class="btn btn-contorno" id="pl-excluir">Excluir</button>' : ''}</div>`);
   const ed = document.getElementById('pl-editor');
   if(typeof mascaraTelefone === 'function') mascaraTelefone(document.getElementById('pl-whats'));
@@ -196,7 +196,7 @@ function plDesenhar(msg){
     if(!plSessoesVazias(pl.dados.sessoes) && !confirm('Trocar as 12 sessões pelo roteiro sugerido pelo ' + tr.nome + '?\n\nO que você escreveu nas sessões será substituído.')) return;
     plUsarTrilha(tr); plDesenhar('As 12 sessões agora seguem o roteiro do ' + tr.nome + '. Revise antes de salvar.'); });
   document.getElementById('pl-salvar').addEventListener('click', plSalvar);
-  document.getElementById('pl-pdf').addEventListener('click', () => { plLer(); plImprimir(); });
+  ed.querySelectorAll('[data-pl-pdf]').forEach(b => b.addEventListener('click', () => { plLer(); plImprimir(b.dataset.pdfModo, b); }));
   const ex = document.getElementById('pl-excluir'); if(ex) ex.addEventListener('click', plExcluir);
   const zap = document.getElementById('pl-zap');
   if(zap){ zap.addEventListener('click', () => { plLer(); zap.href = 'https://wa.me/' + zapNumero(pl.whatsapp) + '?text=' + encodeURIComponent(plMensagem()); }); zap.href = 'https://wa.me/' + zapNumero(pl.whatsapp) + '?text=' + encodeURIComponent(plMensagem()); }
@@ -239,23 +239,20 @@ async function plExcluir(){
   if(error || !data || !data.length){ alert('Não consegui excluir agora. Tente de novo em instantes.'); return; }
   maAdminAba('planos');
 }
-/* PDF: a mesma leitura da página do cliente, em A4, com a terapeuta no topo */
-function plImprimir(){
+/* PDF: a mesma leitura da página do cliente, em A4, com a terapeuta no topo.
+   Modo "cliente": o plano como o cliente lê (objetivo e técnica de cada sessão). Modo "terapeuta": com o que falar, as perguntas e a tarefa.
+   Arquivo: "Plano de Ressignificação - <cliente>" (ou "... (terapeuta)") */
+function plImprimir(modo, botao){
+  const ter = modo === 'terapeuta';
   const f = document.querySelector('#tela-capa .moldura img'), foto = f && f.src ? `<img src="${maEsc(f.src)}" alt="">` : '';
   const titulo = (window.__T && __T.dados && __T.dados.titulo) || '';
   const html = `<div class="pl-rel"><header class="pl-rel-topo">${foto}<div><h1>Plano de Ressignificação</h1>
       <p><b>${maEsc(pl.cliente || '')}</b> · ${PL_ETAPAS[pl.etapa] || ''} · ${new Date().toLocaleDateString('pt-BR')}</p>
       <p>${maEsc((window.T_NOME || '') + (titulo ? ' · ' + titulo : ''))}</p></div></header>
-    ${plVerHTML(pl, pl.H, { pdf:true })}
+    ${plVerHTML(pl, pl.H, ter ? { pdf:true } : {})}
     <p class="ma-nota-peq">${maEsc(PL_CIENCIA)}</p>
     <div class="pl-rel-rodape">Plano de Ressignificação · Mapas Ressignificar</div></div>`;
-  const caixa = document.createElement('div'); caixa.id = 'pl-impressao'; caixa.innerHTML = html;
-  document.body.appendChild(caixa); document.body.classList.add('pl-imprimindo');
-  const fim = () => { document.body.classList.remove('pl-imprimindo'); caixa.remove(); window.removeEventListener('afterprint', fim); };
-  window.addEventListener('afterprint', fim);
-  setTimeout(() => { pdfTitulo('Plano de Ressignificação'); window.print(); setTimeout(() => { if(document.getElementById('pl-impressao')) fim(); }, 1500); }, 250);
+  pdfBaixar({ nome:pdfNomeArquivo('Plano de Ressignificação', pl.cliente, ter), id:'pl-impressao', classe:'pl-imprimindo', html, botao });
 }
 window.plNovo = plNovo; window.plMontar = plMontar; window.plCarregar = plCarregar;
 
-/* nome do PDF: o arquivo salvo leva o nome desta análise (e o da terapeuta), nunca o de outro teste da página */
-function pdfTitulo(nome){ /* fixa o nome do PDF e não volta atrás: no iPhone o arquivo só é gerado quando a pessoa toca em salvar/compartilhar, e aí o título antigo voltava */ document.title = String(nome || '').replace(/\s+/g, ' ').trim() + (window.T_NOME ? ' · ' + window.T_NOME : ''); }

@@ -221,6 +221,45 @@
     return lista;
   }
 
+  /* ---------- terapeuta: abrir o resultado de uma análise, a Jornada 12 Encontros e os dois PDFs ----------
+     Em todas as análises, quem atende tem 2 botões: "Baixar PDF do cliente" (para enviar ao cliente, sem o roteiro)
+     e "Baixar PDF do terapeuta" (com as 12 sessões abertas, para conduzir cada sessão). Os botões levam data-pdf-modo. */
+  var CFG_RES = {
+    tc: { v: 'tracos', modo: 'modo-tc', abas: '#tc-abas', aba: 'data-tc-aba', lista: '#tc-lista-respostas', det: '#tc-detalhe-conteudo', nome: 'Traços de Caráter', abaRot: 'Respostas' },
+    an: { v: 'ansiedade', modo: 'modo-an', abas: '#an-abas', aba: 'data-an-aba', lista: '#an-lista-respostas', det: '#an-detalhe-conteudo', nome: 'Ansiedade', abaRot: 'Acompanhamentos' },
+    dc: { v: 'disc', modo: 'modo-dc', abas: '#dc-abas', aba: 'data-dc-aba', lista: '#dc-lista-respostas', det: '#dc-detalhe-conteudo', nome: 'DISC', abaRot: 'Avaliações DISC' },
+    mp: { v: 'mpcc', modo: 'modo-mp', abas: '#mp-abas', aba: 'data-mp-aba', lista: '#mp-lista-respostas', det: '#mp-detalhe-conteudo', nome: 'MPCC', abaRot: 'Avaliações' },
+    fm: { v: 'familia', modo: 'modo-fm', abas: '#fm-abas', aba: 'data-fm-aba', lista: '#fm-lista', det: '#fm-detalhe-conteudo', nome: 'Raízes em Família', abaRot: 'Respostas' }
+  };
+  var TXT_JORNADA = function (nome) { return 'A <b>Jornada 12 Encontros</b> ' + nome + ': o roteiro sessão por sessão, montado a partir deste resultado. São 12 sessões em cerca de 3 meses (Ponto de virada, Destino, Mapa, Caminho e Acordo), com objetivo, o que falar, perguntas e tarefa de cada uma. Toque em cada mês para abrir. É uma sugestão: ajuste ao seu cliente.'; };
+  var TXT_PDF_CLIENTE = '<b>Baixar PDF do cliente</b>: o resultado para você <b>enviar ao cliente</b>. Sai sem o roteiro das sessões e sem as partes só de quem atende; os avisos de cuidado continuam. O arquivo já vem com o nome da análise e o do cliente.';
+  var TXT_PDF_TERAPEUTA = '<b>Baixar PDF do terapeuta</b>: o resultado completo, com as <b>12 sessões</b> da Jornada 12 Encontros abertas e as anotações de quem atende. É o seu guia para conduzir cada sessão pelo método Ressignificar. Fica com você: não envie ao cliente.';
+  function PASSOS_PDF(det) {
+    var achar = function (m) { return function () { return primeiroVisivel(det + ' [data-pdf-modo="' + m + '"]'); }; };
+    var tem2 = function () { return !!primeiroVisivel(det + ' [data-pdf-modo]'); };
+    return [
+      { id: det.slice(1, 3) + '-pdf-cliente', so: tem2, manual: true, alvo: achar('cliente'), texto: TXT_PDF_CLIENTE },
+      { id: det.slice(1, 3) + '-pdf-terapeuta', so: tem2, manual: true, alvo: achar('terapeuta'), texto: TXT_PDF_TERAPEUTA }
+    ];
+  }
+  function PASSOS_RESULTADO(k) {
+    var C = CFG_RES[k];
+    var bt = function () { return $('#alt-teste button[data-v="' + C.v + '"]'); };
+    var escolhido = function () { return tem($('#painel-admin'), C.modo); };
+    var aberto = function () { var d = $(C.det); return !!d && visivel(d) && !!d.querySelector('[data-pdf-modo]'); };
+    return [
+      { id: k + '-res-teste', feito: escolhido, alvo: function () { var b = bt(); return b && visivel(b) ? b : null; },
+        texto: function () { return 'Toque em <b>' + (rotuloBotao(bt()) || C.nome) + '</b>, no seletor “Qual teste?”.'; } },
+      { id: k + '-res-aba', so: function () { return escolhido() && !aberto(); }, feito: function () { return aberto() || visivel($(C.lista)); }, alvo: C.abas + ' button[' + C.aba + '="respostas"]',
+        texto: function () { return 'Toque em <b>' + (rotuloBotao($(C.abas + ' button[' + C.aba + '="respostas"]')) || C.abaRot) + '</b>: aqui ficam os resultados de quem já respondeu.'; } },
+      { id: k + '-res-abrir', feito: aberto, alvo: C.lista + ' .linha-item',
+        texto: 'Toque no <b>nome da pessoa</b> para abrir o resultado completo. Se a lista estiver vazia, o resultado aparece aqui quando alguém terminar de responder.' },
+      { id: k + '-res-jornada', so: function () { return aberto() && !!primeiroVisivel(C.det + ' .rt-roteiro'); }, manual: true,
+        alvo: function () { return primeiroVisivel(C.det + ' .rt-roteiro .rt-tit') || primeiroVisivel(C.det + ' .rt-roteiro'); },
+        texto: TXT_JORNADA(k === 'tc' ? 'do Traços de Caráter (individual ou do casal)' : k === 'an' ? 'da Ansiedade' : k === 'fm' ? 'do Raízes em Família' : 'do ' + C.nome) }
+    ].concat(PASSOS_PDF(C.det));
+  }
+
   function montarPassos(tour) {
     var base = [PASSO_IR_ADMIN(), PASSO_SENHA()];
     if (tour === 'entrar') return base.concat([
@@ -246,6 +285,7 @@
     if (tour === 'paciente-an') return PASSOS_PACIENTE_AN();
     if (tour === 'paciente-ma') return PASSOS_PACIENTE_MA();
     if (tour === 'ma-codigo' || tour === 'ma-resultado' || tour === 'ma-plano') return base.concat(PASSOS_MA_TERAPEUTA(tour));
+    if (/^(tc|an|dc|mp|fm)-resultado$/.test(tour)) return base.concat(PASSOS_RESULTADO(tour.slice(0, 2)));
     if (tour === 'apresform') return PASSOS_APRESFORM();
     return base;
   }
@@ -626,8 +666,10 @@
           var lib = primeiroVisivel('#ma-detalhe-conteudo [data-ma-ciclo="liberar"]');
           return 'O <b>acompanhamento</b> (o reteste): aqui você muda o intervalo entre as aplicações' + (lib ? ' e, com <b>Liberar nova aplicação agora</b>, deixa a pessoa refazer o Mapa hoje, como no reteste das sessões 6 e 12' : '') + '. <b>Encerrar</b> fecha o código; dá para reabrir depois.';
         } },
-      { id: 'ma-pdf', so: noDet('#ma-detalhe-conteudo [data-ma-pdf]'), manual: true, alvo: '#ma-detalhe-conteudo [data-ma-pdf]',
-        texto: 'Aqui você <b>salva em PDF</b> ou imprime o resultado. Nos botões ao lado: falar com a pessoa no WhatsApp, copiar a ficha completa e criar o Plano de Ressignificação.' }]);
+      { id: 'ma-pdf-cliente', so: noDet('#ma-detalhe-conteudo [data-pdf-modo="cliente"]'), manual: true, alvo: function () { return primeiroVisivel('#ma-detalhe-conteudo [data-pdf-modo="cliente"]'); },
+        texto: TXT_PDF_CLIENTE + ' Nos botões ao lado: falar com a pessoa no WhatsApp, copiar a ficha completa e criar o Plano de Ressignificação.' },
+      { id: 'ma-pdf-terapeuta', so: noDet('#ma-detalhe-conteudo [data-pdf-modo="terapeuta"]'), manual: true, alvo: function () { return primeiroVisivel('#ma-detalhe-conteudo [data-pdf-modo="terapeuta"]'); },
+        texto: TXT_PDF_TERAPEUTA }]);
     /* ma-plano */
     return [PASSO_MA_TESTE()].concat(PASSOS_MA_ABRIR(), [
       { id: 'pl-criar', feito: editorPl, alvo: function () { return primeiroVisivel('#ma-detalhe-conteudo [data-ma-plano]') || primeiroVisivel('#pl-novo'); },
@@ -644,7 +686,8 @@
         texto: 'As <b>datas de reteste</b> das sessões 6 e 12. Ao salvar, a próxima aplicação dos Mapas vinculados fica marcada para essas datas.' },
       { id: 'pl-salvar', so: editorPl, fixo: true, feito: function () { return !!$('#pl-editor #pl-copiar'); }, alvo: '#pl-salvar',
         texto: function () { var m = textoVisivel('#pl-msg'); return (m && !/salvo|preenchid|roteiro/i.test(m) ? '<b>' + m + '</b> ' : '') + 'Toque em <b>Salvar o plano</b>. Ao salvar, nasce o link para o cliente ler e confirmar.'; } },
-      { id: 'pl-pdf', so: editorPl, manual: true, alvo: '#pl-pdf', texto: '<b>Gerar PDF</b>: o plano em A4, com a sua foto e o roteiro completo, com o que falar, as perguntas e as tarefas.' },
+      { id: 'pl-pdf', so: editorPl, manual: true, alvo: '#pl-editor [data-pdf-modo="cliente"]', texto: '<b>Baixar PDF do cliente</b>: o plano em A4, com a sua foto, como o cliente lê (objetivo e técnica de cada sessão). É este que você envia. O arquivo já vem com o nome do plano e o do cliente.' },
+      { id: 'pl-pdf-terapeuta', so: editorPl, manual: true, alvo: '#pl-editor [data-pdf-modo="terapeuta"]', texto: '<b>Baixar PDF do terapeuta</b>: o mesmo plano, com o que falar, as perguntas e a tarefa de cada uma das 12 sessões. É o seu guia para conduzir cada sessão pelo método Ressignificar.' },
       { id: 'pl-enviar', so: editorPl, feito: function () { return S.zap; }, alvo: '#pl-zap',
         texto: 'Agora toque em <b>Enviar ao cliente pelo WhatsApp</b>: vai a mensagem com o link. O cliente lê o plano, confirma que está de acordo e o aceite aparece na aba <b>Planos</b>.' }]);
   }
@@ -711,6 +754,11 @@
     'paciente-ma': { t: 'Pronto! 🎉 Você chegou ao fim. Na próxima aplicação, é só abrir o mesmo link: assim você vê o que mudou.', prox: null },
     'ma-codigo': { t: 'Link enviado! 🎉 Quando a pessoa responder, a aplicação aparece em <b>Acompanhamentos</b>, no Mapa que você escolheu. O mesmo link vale para as próximas aplicações (o reteste).', prox: 'ma-resultado', proxT: 'Ler o resultado e o roteiro' },
     'ma-resultado': { t: 'Pronto! 🎉 Agora você sabe ler o resultado, o roteiro sessão por sessão e cuidar do reteste.', prox: 'ma-plano', proxT: 'Criar o Plano de Ressignificação' },
+    'tc-resultado': { t: 'Pronto! 🎉 Agora você sabe onde está a Jornada 12 Encontros e quando usar cada PDF: o do cliente para enviar, o do terapeuta para conduzir as sessões.', prox: null },
+    'an-resultado': { t: 'Pronto! 🎉 Agora você sabe onde está a Jornada 12 Encontros e quando usar cada PDF: o do cliente para enviar, o do terapeuta para conduzir as sessões.', prox: null },
+    'dc-resultado': { t: 'Pronto! 🎉 Agora você sabe onde está a Jornada 12 Encontros e quando usar cada PDF: o do cliente para enviar, o do terapeuta para conduzir as sessões.', prox: null },
+    'mp-resultado': { t: 'Pronto! 🎉 Agora você sabe onde está a Jornada 12 Encontros e quando usar cada PDF: o do cliente para enviar, o do terapeuta para conduzir as sessões.', prox: null },
+    'fm-resultado': { t: 'Pronto! 🎉 Agora você sabe onde está a Jornada 12 Encontros e quando usar cada PDF: o do cliente para enviar, o do terapeuta para conduzir as sessões.', prox: null },
     'ma-plano': { t: 'Plano enviado! 🎉 Quando o cliente confirmar, o aceite aparece na aba <b>Planos</b>. Nas sessões 6 e 12, abra o plano, mude a etapa e atualize.', prox: null }
   };
   var TELAS = { paciente: ETAPAS, 'paciente-camp': CAMP_ETAPAS, 'paciente-tc': TC_ETAPAS, 'paciente-an': AN_ETAPAS, 'paciente-ma': ['tela-capa'].concat(MA_ETAPAS), apresform: ['tela-admin'] };
@@ -730,8 +778,13 @@
     { id: 'apres', teste: 'travas', i: '📊', t: 'Ver o resultado e gerar a apresentação', s: 'Transformar a resposta em proposta de acompanhamento' },
     { id: 'tc-codigo', teste: 'tracos', i: '🧩', t: 'Traços de Caráter: criar e enviar um código', s: 'Individual ou casal, com o link pronto no WhatsApp' },
     { id: 'an-codigo', teste: 'ansiedade', i: '🌿', t: 'Ansiedade: criar e enviar um código', s: 'O código do acompanhamento, com o link pronto no WhatsApp' },
+    { id: 'tc-resultado', teste: 'tracos', i: '📄', t: 'Traços de Caráter: resultado, Jornada e PDFs', s: 'A Jornada 12 Encontros e os PDFs do cliente e do terapeuta' },
+    { id: 'an-resultado', teste: 'ansiedade', i: '📄', t: 'Ansiedade: resultado, Jornada e PDFs', s: 'A Jornada 12 Encontros e os PDFs do cliente e do terapeuta' },
+    { id: 'dc-resultado', teste: 'disc', i: '📄', t: 'DISC: resultado, Jornada e PDFs', s: 'A Jornada 12 Encontros e os PDFs do cliente e do terapeuta' },
+    { id: 'mp-resultado', teste: 'mpcc', i: '📄', t: 'MPCC: resultado, Jornada e PDFs', s: 'A Jornada 12 Encontros e os PDFs do cliente e do terapeuta' },
+    { id: 'fm-resultado', teste: 'familia', i: '📄', t: 'Raízes em Família: resultado, Jornada e PDFs', s: 'A Jornada 12 Encontros e os PDFs do cliente e do terapeuta' },
     { id: 'ma-codigo', teste: '@mapas', i: '🗺️', t: 'Mapas: criar e enviar um código', s: 'Escolher o Mapa, gerar o código e mandar o link no WhatsApp' },
-    { id: 'ma-resultado', teste: '@mapas', i: '📍', t: 'Mapas: ler o resultado e o roteiro', s: 'Áreas mais altas, foco, sessão por sessão e reteste' },
+    { id: 'ma-resultado', teste: '@mapas', i: '📍', t: 'Mapas: ler o resultado e o roteiro', s: 'Áreas mais altas, foco, sessão por sessão, reteste e os PDFs do cliente e do terapeuta' },
     { id: 'ma-plano', teste: '@mapas', i: '📝', t: 'Mapas: Plano de Ressignificação', s: 'Criar, preencher, salvar, gerar o PDF e enviar ao cliente' }
   ];
 
