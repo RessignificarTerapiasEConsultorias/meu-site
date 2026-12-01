@@ -432,7 +432,7 @@ function fmImprimir(miolo, cad, titulo){
   document.body.appendChild(caixa); document.body.classList.add('fm-imprimindo'); document.documentElement.classList.add('fm-imprimindo');
   const fim = () => { document.body.classList.remove('fm-imprimindo'); document.documentElement.classList.remove('fm-imprimindo'); caixa.remove(); window.removeEventListener('afterprint', fim); };
   window.addEventListener('afterprint', fim);
-  setTimeout(() => { window.print(); setTimeout(() => { if(document.getElementById('fm-impressao')) fim(); }, 1500); }, 300);
+  setTimeout(() => { pdfTitulo('Raízes em Família'); window.print(); setTimeout(() => { if(document.getElementById('fm-impressao')) fim(); }, 1500); }, 300);
 }
 
 /* ============================================================================
@@ -798,3 +798,6 @@ function fmInit(){
 /* com ?f=1 (link do Família), a capa do Travas nem aparece enquanto o teste abre */
 try{ if(/[?&]f=1\b/.test(location.search)) document.documentElement.classList.add('fm-espera'); }catch(e){}
 window.fmEntrar = fmEntrar; window.FM_CALC_TEXTOS = FM;
+
+/* nome do PDF: o arquivo salvo leva o nome desta análise (e o da terapeuta), nunca o de outro teste da página */
+function pdfTitulo(nome){ const antes = document.title; document.title = String(nome || '').replace(/\s+/g, ' ').trim() + (window.T_NOME ? ' · ' + window.T_NOME : ''); const volta = () => { document.title = antes; window.removeEventListener('afterprint', volta); }; window.addEventListener('afterprint', volta); setTimeout(volta, 4000); }

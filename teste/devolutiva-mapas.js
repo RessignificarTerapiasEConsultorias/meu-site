@@ -322,7 +322,7 @@ function maImprimir(cfg, r){
   document.body.appendChild(caixa); document.body.classList.add('ma-imprimindo');
   const fim = () => { document.body.classList.remove('ma-imprimindo'); caixa.remove(); window.removeEventListener('afterprint', fim); };
   window.addEventListener('afterprint', fim);
-  setTimeout(() => { window.print(); setTimeout(() => { if(document.getElementById('ma-impressao')) fim(); }, 1500); }, 250);
+  setTimeout(() => { pdfTitulo(((document.querySelector('#ma-impressao h1, #ma-impressao h2') || {}).textContent || 'Mapa de autoconhecimento').trim()); window.print(); setTimeout(() => { if(document.getElementById('ma-impressao')) fim(); }, 1500); }, 250);
 }
 
 /* ---- 3. TELAS DA PESSOA ---- */
@@ -963,3 +963,6 @@ function maAjustarTestes(ativos){
   document.title = ativos.map(k => ROT[k] || k).join(' · ') + (window.T_NOME ? ' · ' + T_NOME : '');
 }
 window.maEntrar = maEntrar; window.maEh = maEh; window.maAjustarTestes = maAjustarTestes; window.maAbrirCapa = maAbrirCapa;
+
+/* nome do PDF: o arquivo salvo leva o nome desta análise (e o da terapeuta), nunca o de outro teste da página */
+function pdfTitulo(nome){ const antes = document.title; document.title = String(nome || '').replace(/\s+/g, ' ').trim() + (window.T_NOME ? ' · ' + window.T_NOME : ''); const volta = () => { document.title = antes; window.removeEventListener('afterprint', volta); }; window.addEventListener('afterprint', volta); setTimeout(volta, 4000); }
