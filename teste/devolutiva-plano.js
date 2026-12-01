@@ -13,7 +13,7 @@ const PL_TEXTO_CAMPO = {
   queixa:'O que a pessoa trouxe na anamnese da sessão 1, com as palavras dela.',
   motivo:'Por que resolver isso agora (Passo 1).',
   objetivo:'Uma meta mensurável para os 90 dias, combinada com o cliente (Passo 2).',
-  bloqueio:'O que trava (Passo 3).',
+  bloqueio:'O que bloqueia (Passo 3).',
   causa:'Hipótese da causa raiz (Passo 4). Pistas: Mapa do Caráter, Raízes em Família e a entrevista.',
   passos:'As tarefas da semana, uma por linha.',
   planejamento:'O próximo ciclo (Passo 6): quais áreas vêm depois.',
@@ -101,7 +101,7 @@ function plTrilha(){
   return maTrilha(t, pl.U[t], t === 'vida' ? {} : { cuidado:v && v.cuidado, vida:v || null });
 }
 /* as 12 sessões ainda são as do modelo (nada escrito além dos títulos padrão)? */
-const plSessoesVazias = ss => !Array.isArray(ss) || ss.length !== 12 || ss.every((x, i) => !['objetivo', 'tecnica', 'pergunta', 'tarefa'].some(k => String(x[k] || '').trim()) && (!String(x.titulo || '').trim() || x.titulo === PL_SESSOES[i]));
+const plSessoesVazias = ss => !Array.isArray(ss) || ss.length !== 12 || ss.every((x, i) => !['objetivo', 'tecnica', 'falar', 'pergunta', 'tarefa'].some(k => String(x[k] || '').trim()) && (!String(x.titulo || '').trim() || x.titulo === PL_SESSOES[i]));
 function plUsarTrilha(tr){ pl.dados.sessoes = maTrilhaPlano(tr); pl.dados.sessoes_fonte = tr.teste; }
 /* o que vem dos Mapas: só preenche o que ainda está vazio */
 function plSugestoes(){
@@ -149,12 +149,12 @@ function plDesenhar(msg){
       const tr = plTrilha(), fonte = d.sessoes_fonte && PL_NOMES[d.sessoes_fonte];
       const sa = (i, k, rot, linhas, ph) => `<label class="pl-rot" for="pl-s${i}-${k}">${rot}</label><textarea id="pl-s${i}-${k}" data-pl-s="${i}" data-c="${k}" rows="${linhas}" placeholder="${maEsc(ph)}">${maEsc(d.sessoes[i][k] || '')}</textarea>`;
       corpo = `<div class="pl-trilha-campo"><p class="pl-dica">${fonte ? 'Roteiro sugerido a partir do ' + maEsc(fonte) + '. Ajuste ao seu cliente: tudo aqui é editável.' : 'As 12 sessões do método. Vincule um Mapa e use “Preencher pelos Mapas” para receber o roteiro personalizado.'}</p>
-        ${tr && tr.alerta.length ? `<div class="ma-trilha-alerta" role="alert"><b>Antes de tudo</b><ul>${tr.alerta.map(t => '<li>' + maEsc(t) + '</li>').join('')}</ul></div>` : ''}
+        ${tr && tr.alerta.length ? `<div class="rt-roteiro rt-solto"><div class="rt-alerta" role="alert"><b class="rt-alerta-tit">Antes de tudo</b><ul>${tr.alerta.map(t => '<li>' + maEsc(t) + '</li>').join('')}</ul></div></div>` : ''}
         ${tr ? `<button type="button" class="mini-btn" id="pl-usar-trilha">Usar o roteiro do ${maEsc(tr.nome)} (troca as 12 sessões)</button>` : ''}
         ${PL_MESES.map(([m, rot]) => `<p class="pl-sess-n" style="margin:12px 0 2px">${rot}</p>` + d.sessoes.slice((m - 1) * 4, m * 4).map((x, j) => { const i = (m - 1) * 4 + j;
           return `<div class="pl-sess"><span class="pl-sess-n">Sessão ${i + 1}</span><input type="text" data-pl-s="${i}" data-c="titulo" value="${maEsc(x.titulo || '')}" aria-label="Título da sessão ${i + 1}">
             ${sa(i, 'objetivo', 'Objetivo', 2, 'O objetivo da sessão')}${sa(i, 'tecnica', 'Técnica', 2, 'A técnica da sessão')}
-            <details><summary>Pergunta-chave e tarefa da semana</summary>${sa(i, 'pergunta', 'Pergunta-chave', 2, 'A pergunta-chave')}${sa(i, 'tarefa', 'Tarefa da semana', 2, 'A tarefa da semana')}</details></div>`; }).join('')).join('')}</div>`
+            <details><summary>O que falar, perguntas e tarefa da semana</summary>${sa(i, 'falar', 'O que falar', 2, 'Uma ou duas frases para a sessão')}${sa(i, 'pergunta', 'Perguntas', 2, 'As perguntas da sessão')}${sa(i, 'tarefa', 'Tarefa da semana', 2, 'A tarefa da semana')}</details></div>`; }).join('')).join('')}</div>`
         + `<label class="pl-dica" for="pl-sug">Sugestões pelo Mapa da Procrastinação (aparecem para o cliente)</label><textarea id="pl-sug" data-pl="sugestao" rows="2">${maEsc(d.sugestao || '')}</textarea>`;
     }
     else if(c.k === 'reteste') corpo = `<div class="pl-duas"><label>Reteste da sessão 6<input type="date" data-pl="reteste6" value="${maEsc(d.reteste6 || '')}"></label><label>Reteste da sessão 12<input type="date" data-pl="reteste12" value="${maEsc(d.reteste12 || '')}"></label></div>

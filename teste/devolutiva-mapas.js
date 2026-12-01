@@ -314,12 +314,14 @@ function maResumoTexto(cfg, nome, calc, hist, apl, terapeuta){
 }
 function maImprimir(cfg, r){
   const s = maSecoes(cfg, r.calc, r.hist, r.terapeuta);
+  /* o PDF de quem atende leva a Jornada 12 Encontros (o roteiro sessão por sessão); o da pessoa, não */
+  const tr = r.terapeuta && typeof maTrilha === 'function' ? maTrilha(cfg.id, r.calc) : null, trilha = tr ? `<section class="ma-pag">${maTrilhaHTML(tr, { print:true })}</section>` : '';
   const html = `<div class="ma-rel">
     <section class="ma-pag ma-capa-pdf"><div><p style="letter-spacing:.12em;font-weight:700">AUTOCONHECIMENTO</p><h1>${maEsc(cfg.NOME)}</h1>
       <p style="font-size:20px;margin-top:18px"><b>${maEsc(r.nome)}</b></p><p>${maEsc(r.dataTxt || '')}${r.apl ? ' · ' + r.apl + 'ª aplicação' : ''}</p>
       <p style="margin-top:26px">${maEsc((window.T_NOME || '') + (window.T_NOME ? ' · ' : '') + 'Ressignificar')}</p></div></section>
     <section class="ma-pag">${s.cuidado}${s.mapa}</section>
-    <section class="ma-pag">${s.foco}${s.terap || ''}${s.evol}<p class="ma-nota-peq">${MA_NAO_DIAG}</p></section></div>`;
+    <section class="ma-pag">${s.foco}${s.terap || ''}${s.evol}<p class="ma-nota-peq">${MA_NAO_DIAG}</p></section>${trilha}</div>`;
   const caixa = document.createElement('div'); caixa.id = 'ma-impressao'; caixa.innerHTML = html;
   document.body.appendChild(caixa); document.body.classList.add('ma-imprimindo');
   const fim = () => { document.body.classList.remove('ma-imprimindo'); caixa.remove(); window.removeEventListener('afterprint', fim); };
@@ -811,13 +813,13 @@ function maAbrirDetalhe(codigo, idApl){
       ${zap && !info.usado && liberada ? `<a class="btn btn-contorno" href="https://wa.me/${zap}?text=${encodeURIComponent(msgLembra)}" target="_blank" rel="noopener"><span class="duas">Lembrar ${maEsc(prim)} da nova aplicação<small>mensagem pronta com o link</small></span></a>` : ''}</div>
     <div class="ma-acoes">
       ${zap ? `<a class="btn btn-zap" href="https://wa.me/${zap}?text=${encodeURIComponent(msgZap)}" target="_blank" rel="noopener"><span class="duas">Falar com ${maEsc(prim)} no WhatsApp<small>mensagem pronta para a conversa</small></span></a>` : ''}
-      <button type="button" class="btn btn-contorno" data-ma-pdf><span class="duas">Salvar em PDF ou imprimir<small>o mapa, o foco e as recomendações</small></span></button>
+      <button type="button" class="btn btn-contorno" data-ma-pdf><span class="duas">Salvar em PDF ou imprimir<small>o mapa, o foco e o roteiro das 12 sessões</small></span></button>
       <button type="button" class="btn btn-contorno" data-ma-copiar>Copiar a ficha completa</button>
       ${typeof plNovo === 'function' ? `<button type="button" class="btn btn-argila" data-ma-plano><span class="duas">Criar Plano de Ressignificação<small>já preenchido com este ${maEsc(cfg.NOME)}, com as 12 sessões</small></span></button>` : ''}
     </div>
     <p style="text-align:right;margin:0 0 8px"><button type="button" class="mini-btn" data-ma-excluir>Excluir esta aplicação (${x.aplicacao}ª)</button></p>
     <div class="ma-rel-tela">${s.terap ? `<div class="ma-secao ma-terap">${s.terap}</div>` : ''}${s.cuidado ? `<div class="ma-secao">${s.cuidado}</div>` : ''}<div class="ma-secao">${s.mapa}${s.leitura}</div><div class="ma-secao">${s.foco}</div>${s.evol ? `<div class="ma-secao">${s.evol}</div>` : ''}</div>
-    ${typeof maTrilha === 'function' ? `<div class="ma-secao ma-trilha-sec">${maTrilhaHTML(maTrilha(cfg.id, calc))}</div>` : ''}
+    ${typeof maTrilha === 'function' ? `<div class="ma-trilha-sec">${maTrilhaHTML(maTrilha(cfg.id, calc))}</div>` : ''}
     <p class="ma-nota-peq">${MA_NAO_DIAG}</p>
     <details class="ma-resp tc-respostas"><summary>As respostas desta aplicação</summary><table><thead><tr><th>Pergunta</th><th>Resposta</th></tr></thead><tbody>${respostas}</tbody></table>
       ${cfg.id === 'procrastinacao' ? '<p class="ma-nota-peq">Respostas como a pessoa marcou. No cálculo, as perguntas 27, 28, 29, 31, 32, 33, 34 e 35 são invertidas (10 menos a resposta).</p>' : ''}</details>`;

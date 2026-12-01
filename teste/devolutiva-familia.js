@@ -15,7 +15,7 @@ const FM = {
   ],
   AREAS: [
     { k:'aprendizagem', nome:'Aprendizagem', txt:{ tranquilo:'A leitura e a compreensão parecem acompanhar a idade.', atencao:'Há sinais de atenção na leitura ou na compreensão.', prioridade:'A aprendizagem pede um olhar cuidadoso agora.' },
-      plano:'Começar por uma escuta da leitura e da compreensão: como lê, o que entende do que lê e onde trava no enunciado.' },
+      plano:'Começar por uma escuta da leitura e da compreensão: como lê, o que entende do que lê e onde se perde no enunciado.' },
     { k:'rotina', nome:'Rotina de estudo', txt:{ tranquilo:'A rotina de estudo flui bem.', atencao:'Começar e persistir nas tarefas tem sido um desafio.', prioridade:'A rotina de estudo está pesada e precisa de apoio.' },
       plano:'Montar uma rotina curta e previsível de estudo, com começo, meio e fim, e treinar a autonomia aos poucos.' },
     { k:'emocoes', nome:'Emoções', txt:{ tranquilo:'Ele(a) lida bem com o erro e com as provas.', atencao:'O erro e as provas mexem com as emoções dele(a).', prioridade:'O erro e a pressão estão pesando nas emoções dele(a).' },
@@ -579,6 +579,91 @@ function fmEvolucaoSVG(momentos){
   s += '</svg><p class="fm-leg">' + FM.AREAS.map(a => `<span class="fm-dot" style="background:${cores[a.k]}"></span>${fmEsc(a.nome)} `).join('') + ' · quanto mais baixo, melhor</p>';
   return s;
 }
+/* ---- JORNADA 12 ENCONTROS (só para quem atende) ----
+   O roteiro sessão por sessão (roteiro-nucleo.js) com quem responde, a partir dos padrões encontrados: os 2 padrões do adulto
+   mais altos, as áreas da criança que mais pedem atenção, o elo mais forte, a conexão e (se respondida) a história.
+   A reaplicação usa os momentos da análise: Meio na sessão 6 e Continuidade na sessão 12. Sem culpa e sem diagnóstico. */
+const FM_RT = {
+  cobranca:{ sinal:'cobrar mais do que elogiar, de si e da família', perg:['Como era a cobrança na casa onde você cresceu?', 'O que você sente quando {F} erra?'],
+    a:{ titulo:'Elogio do esforço', objetivo:'Equilibrar exigência e acolhimento: notar e dizer o esforço, não só o resultado.', falar:'A cobrança costuma nascer do cuidado. Vamos equilibrar com o reconhecimento do esforço.',
+      perguntas:['Que esforço de {F} passou sem ser notado nesta semana?', 'O que você gostaria de ter ouvido quando era criança?'], tarefa:'Dizer a {F} um elogio de esforço por dia ("vi como você se dedicou") e anotar a reação.' },
+    b:{ titulo:'O erro como aprendizado em casa', objetivo:'Mostrar, pelo exemplo, outra relação com o erro.', falar:'As crianças aprendem a lidar com o erro olhando para os adultos. Vamos começar por você.',
+      perguntas:['Como você reage aos próprios erros na frente de {F}?', 'Que frase sobre errar você quer que {F} leve da infância?'], tarefa:'Contar a {F} um erro seu da semana e o que aprendeu com ele.' } },
+  explosao:{ sinal:'a paciência curta e a culpa depois de perder a calma', perg:['Quais são os primeiros sinais, no seu corpo, de que a paciência está acabando?', 'O que mais dispara a sua reação em casa?'],
+    a:{ titulo:'Pausa antes de reagir', objetivo:'Criar um sinal e uma pausa antes de reagir, para que a raiva não decida no seu lugar.', falar:'Perder a paciência não define quem você é como responsável. Vamos criar um jeito de pausar antes de reagir.',
+      perguntas:['Em que momento do dia a paciência acaba mais rápido?', 'O que ajuda você a se acalmar em 2 minutos?'], tarefa:'Ao perceber o primeiro sinal, sair por 2 minutos, respirar soltando o ar devagar e voltar; anotar quantas vezes conseguiu.' },
+    b:{ titulo:'Reparar depois do conflito', objetivo:'Aprender a reparar: voltar, reconhecer e reconectar depois de uma briga.', falar:'Reparar ensina mais do que nunca errar. Vamos treinar a conversa de reparo.',
+      perguntas:['Como as brigas terminavam na sua casa de origem?', 'O que você gostaria de dizer a {F} depois de um conflito?'], tarefa:'Depois de cada conflito, voltar a {F} com uma frase de reparo ("eu me exaltei, e você não merecia isso").' } },
+  distancia:{ sinal:'o cansaço e a dificuldade de demonstrar carinho criando distância', perg:['Do que {F} mais gosta de fazer com você?', 'O que dificulta estar por perto hoje?'],
+    a:{ titulo:'Tempo especial', objetivo:'Garantir um tempo curto e diário, só de vocês, sem telas e sem cobrança.', falar:'Presença não precisa ser longa: precisa ser inteira. Vamos combinar um tempo só de vocês.',
+      perguntas:['Que horário do dia é mais possível?', 'O que {F} escolheria fazer nesse tempo?'], tarefa:'15 minutos por dia de tempo especial com {F}, sem tela, com a criança escolhendo a atividade.' },
+    b:{ titulo:'Carinho em palavras e gestos', objetivo:'Ampliar as formas de demonstrar afeto.', falar:'Cada família tem o seu jeito de mostrar carinho. Vamos ampliar o seu.',
+      perguntas:['Como o carinho era demonstrado na sua infância?', 'Qual forma de carinho é mais fácil para você?'], tarefa:'Um gesto de carinho por dia (uma frase, um abraço, um bilhete) e anotar como foi.' } },
+  controle:{ sinal:'a preocupação falando mais alto que a confiança e fazer pela criança o que ela poderia tentar', perg:['O que você teme que aconteça se {F} tentar sem ajuda?', 'O que {F} já poderia fazer sem ajuda?'],
+    a:{ titulo:'Deixar tentar', objetivo:'Dar espaço para a criança tentar, errar e conseguir, com apoio por perto.', falar:'Quando a gente faz pela criança, ela aprende que não consegue. Vamos escolher o que ela pode tentar.',
+      perguntas:['Que tarefa da semana {F} pode fazer sem ajuda?', 'O que você sente quando assiste sem interferir?'], tarefa:'Escolher uma tarefa da semana que {F} faz sem ajuda; só observar e elogiar a tentativa.' },
+    b:{ titulo:'Da preocupação à confiança', objetivo:'Separar a preocupação real da preocupação que antecipa o pior.', falar:'Preocupação é cuidado, mas em excesso tira espaço da criança. Vamos olhar para os seus medos.',
+      perguntas:['Qual preocupação mais volta?', 'Que provas você tem de que {F} dá conta?'], tarefa:'Anotar cada preocupação da semana e marcar: é fato ou é medo?' } },
+  esgotamento:{ sinal:'o peso de carregar tudo e o cansaço que não passa', perg:['Quando foi a última vez que você descansou de verdade?', 'Com quem você divide o cuidado da casa?'],
+    a:{ titulo:'Cuidar de quem cuida', objetivo:'Incluir pausas e cuidado próprio na rotina, como parte do cuidado com a casa.', falar:'Quem cuida também precisa de cuidado. Cuidar de você é cuidar da casa toda.',
+      perguntas:['O que faz você se sentir com energia de novo?', 'Que momento só seu cabe no seu dia?'], tarefa:'Um momento só seu por dia, mesmo curto, e uma tarefa da casa dividida na semana.' },
+    b:{ titulo:'Dividir o peso', objetivo:'Mapear as tarefas da casa e redistribuir com a rede de apoio.', falar:'Vamos listar tudo o que você carrega e ver o que pode ser dividido.',
+      perguntas:['Quem pode ajudar e ainda não foi chamado?', 'O que você pode deixar de fazer sem grande prejuízo?'], tarefa:'Fazer a lista de tarefas da casa, escolher duas para dividir e combinar com quem.' } }
+};
+const FM_RT_AREA = {
+  aprendizagem:{ titulo:'Leitura com escuta', objetivo:'Acompanhar a leitura e a compreensão sem cobrança, para perceber onde aparece a dificuldade.', falar:'Vamos olhar a leitura de {F} com curiosidade, sem prova.',
+    perguntas:['O que você percebe quando {F} lê em voz alta?', 'O que a escola já disse sobre a leitura?'], tarefa:'Ler junto com {F} 10 minutos por dia e anotar onde aparece dificuldade.' },
+  rotina:{ titulo:'Rotina de estudo curta e previsível', objetivo:'Montar com a criança uma rotina de estudo curta, com começo, meio e fim, e treinar a autonomia aos poucos.', falar:'Rotina boa é a que a criança consegue cumprir. Vamos montar uma do tamanho de {F}.',
+    perguntas:['Como é hoje a hora da tarefa em casa?', 'Que parte {F} já consegue fazer sem ajuda?'], tarefa:'Combinar com {F} um horário fixo de estudo, uma tarefa por vez e uma pausa combinada.' },
+  emocoes:{ titulo:'Errar pode', objetivo:'Ajudar a criança a nomear o que sente diante do erro e das provas e reduzir a pressão.', falar:'O jeito como a casa recebe o erro ensina a criança a lidar com ele. Vamos tirar o peso da nota.',
+    perguntas:['Como {F} reage quando erra ou vai mal numa prova?', 'O que você costuma dizer nessa hora?'], tarefa:'Antes de uma prova ou tarefa difícil, perguntar "como você está se sentindo?" e celebrar o esforço depois, qualquer que seja a nota.' },
+  telas:{ titulo:'Combinados de tela e brincar', objetivo:'Combinar horários de tela e abrir espaço para o brincar e para as amizades.', falar:'A tela ocupa o espaço que fica vazio. Vamos encher esse espaço de outras coisas boas.',
+    perguntas:['Em que horários a tela mais aparece?', 'Do que {F} gosta de brincar quando não está na tela?'], tarefa:'Combinar com {F} os horários de tela e uma atividade por semana com outras crianças.' }
+};
+function fmRoteiro(x){
+  if(typeof rtJornada !== 'function' || !x || !x.notas || !x.notas.travas) return null;
+  const c = x.notas, cad = x.cadastro || {}, F = x.filho || 'a criança', sub = t => String(t || '').replace(/\{F\}/g, F);
+  const subS = o => o ? Object.assign({}, o, { titulo:sub(o.titulo), objetivo:sub(o.objetivo), falar:sub(o.falar), perguntas:(o.perguntas || []).map(sub), tarefa:sub(o.tarefa) }) : o;
+  const pad = FM.TRAVAS.filter(t => c.travas[t.k] != null).sort((a, b) => c.travas[b.k] - c.travas[a.k]), p1 = pad[0], p2 = pad[1];
+  const ar = FM.AREAS.filter(a => c.areas && c.areas[a.k] != null).sort((a, b) => c.areas[b.k] - c.areas[a.k]), a1 = ar[0], a2 = ar[1];
+  if(!p1) return null;
+  const fx = (k, v) => FM.FAIXA[k] ? rtMin(FM.FAIXA[k]) : '', np = t => t.nome + ' (' + c.travas[t.k] + ', ' + fx(c.travas_faixa[t.k]) + ')', na = a => a.nome + ' (' + c.areas[a.k] + ', ' + fx(c.areas_faixa[a.k]) + ')';
+  const elo = (c.elos || [])[0], de = elo ? FM.ELOS[elo.id] : null, R = t => FM_RT[t.k];
+  const usados = {}, toma = (k, q) => { const id = k + '.' + q; if(usados[id] || !FM_RT[k]) return null; usados[id] = 1; return subS(Object.assign({}, FM_RT[k][q], { perguntas:[RT_REVISAO].concat(FM_RT[k][q].perguntas) })); };
+  const area = a => { if(!a || usados['area.' + a.k]) return null; usados['area.' + a.k] = 1; const z = FM_RT_AREA[a.k]; return subS(Object.assign({}, z, { perguntas:[RT_REVISAO].concat(z.perguntas) })); };
+  const alto2 = p2 && c.travas_faixa[p2.k] !== 'tranquilo';
+  const cam = [toma(p1.k, 'a'), area(a1) || toma(p1.k, 'b'), alto2 ? toma(p2.k, 'a') : toma(p1.k, 'b'), toma('distancia', 'a') || toma('distancia', 'b'), toma(p1.k, 'b') || (p2 && toma(p2.k, 'b')) || toma('explosao', 'b'),
+    (a2 && c.areas_faixa[a2.k] !== 'tranquilo' && area(a2)) || toma('esgotamento', 'a') || toma('esgotamento', 'b')];
+  const reserva = [['esgotamento', 'a'], ['distancia', 'b'], ['explosao', 'b'], ['cobranca', 'b'], ['controle', 'b'], ['esgotamento', 'b']];
+  for(let i = 0; i < cam.length; i++) while(!cam[i] && reserva.length){ const [k, q] = reserva.shift(); cam[i] = toma(k, q); }
+  const avisos = [], seguranca = ['Se aparecerem sinais de violência, negligência ou outro risco para a criança, acione a rede de proteção (Conselho Tutelar; Disque 100).'];
+  if(c.k1 === 'muitas' || c.k1 === 'recuperacao') avisos.push('A família contou que ' + F + ' está terminando o ano ' + (c.k1 === 'muitas' ? 'com muitas dificuldades' : 'em recuperação ou com risco de repetir') + ': combine já na sessão 1 a conversa com a escola ou a avaliação pedagógica.');
+  if(c.travas_faixa && c.travas_faixa.esgotamento === 'prioridade') avisos.push('Esgotamento em prioridade: cuidar de quem cuida vem primeiro. Se o cansaço vier com sintomas que persistem (sono, apetite, desânimo), recomende também avaliação médica.');
+  const temHist = !!(c.parte2 && c.historia), altosH = temHist ? Object.keys(c.historia).filter(k => c.historia[k] >= 3).length : 0;
+  const r1 = (FM.R1.find(k => k[0] === c.r1) || [])[1];
+  const s4 = temHist
+    ? { titulo:'Raízes: o que vem da sua história', objetivo:'Olhar, sem culpa, o que se repete da infância de quem responde (' + altosH + (altosH === 1 ? ' lembrança apareceu' : ' lembranças apareceram') + ' com frequência' + (r1 ? '; em "' + fmTextoR1(cad.quem) + '", respondeu: ' + r1 : '') + ') e escolher o que levar adiante. Fechar o mês com o caminho do mês 2.',
+        falar:'O que a gente viveu costuma aparecer no jeito de cuidar. Não é culpa: é padrão, e padrão pode ser ressignificado.',
+        perguntas:['O que você repete da sua história que não gostaria de repetir?', 'O que você recebeu de bom e quer passar adiante?', fmTextoR1(cad.quem)], tarefa:'Listar 3 coisas da sua história que você leva com orgulho e 1 que escolhe deixar.' }
+    : { titulo:'No dia a dia: ' + (a2 ? a2.nome + ' e ' : '') + 'a conexão entre vocês', objetivo:'Ver como aparecem ' + (a2 ? na(a2) + ' e ' : '') + 'a conexão (' + c.conexao + ', ' + fx(c.conexao_faixa) + ') e o que já funciona em casa. Fechar o mês com o caminho do mês 2.',
+        falar:'Além do que pesa, quero entender o que já funciona entre vocês. É daí que a gente parte.',
+        perguntas:['Qual foi o melhor momento de vocês nesta semana?', 'O que você gostaria de conhecer melhor sobre a rotina de ' + F + '?', 'O que funcionava na sua casa de origem e você quer manter?'], tarefa:'Anotar, a cada dia, um bom momento com ' + F + ', por menor que seja.' };
+  return rtJornada({ id:'familia', nome:'análise ' + fmNome(), nomeCurto:fmNome(), curto:'a análise', avisos, seguranca,
+    base:'Padrões de quem responde mais altos: ' + np(p1) + (p2 ? ' e ' + np(p2) : '') + (a1 ? ' · em ' + F + ': ' + na(a1) + (a2 ? ' e ' + na(a2) : '') : '') + (de ? ' · elo mais forte: ' + de.tit : '') + ' · conexão ' + c.conexao + ' (' + fx(c.conexao_faixa) + ').',
+    resumo:'que o padrão que mais aparece em você hoje é ' + p1.nome + (a1 ? ', e que em ' + F + ' o que mais pede atenção é ' + a1.nome : '') + (de ? ' (o elo "' + de.tit + '")' : ''),
+    virada:{ obj:'Com quem respondeu: reforçar que a análise mostra padrões, não culpa, e que é um retrato de agora.', perg:'Como foi responder sobre você e sobre ' + F + '?',
+      tarefa:'Anotar 3 momentos da semana em casa em que isso pesou, com uma nota de 0 a 10 para cada um.' },
+    destino:{ ponto:'Uma meta para quem responde e uma para a convivência com ' + F + '.', exemplo:'perder a paciência menos vezes por semana (hoje __, meta __) e ter __ minutos de tempo especial com ' + F + ' por dia',
+      recurso:c.conexao_faixa === 'tranquilo' ? 'a boa conexão entre vocês' : '', medida:'a nota semanal de 0 a 10 e os momentos Meio e Continuidade da análise' },
+    mapa:[
+      { titulo:'O que o resultado mostra: ' + p1.nome + (de ? ' e o elo "' + de.tit + '"' : ''), objetivo:'Ler o padrão de quem responde que mais aparece (' + np(p1) + ': ' + R(p1).sinal + ')' + (de ? ' e o elo mais forte (' + de.tit + '): como o clima do adulto pode aparecer na criança' : '') + ', sem culpa.',
+        falar:'Estes padrões não são culpa: são jeitos de reagir que costumam aparecer juntos. O que mais aparece em você hoje é ' + p1.nome + (a1 ? ', e em ' + F + ', ' + a1.nome : '') + '. Vamos olhar com cuidado.',
+        perguntas:R(p1).perg.map(sub).concat(['Em que momento da última semana isso apareceu em casa?']), tarefa:'Registrar por 7 dias os momentos em que isso apareceu: o que aconteceu antes, o que fez e como ' + F + ' reagiu.' },
+      s4],
+    caminho:cam,
+    reaplicar6:'gerar o link do momento Meio da análise (na ficha, "Gerar link para o próximo momento")', reaplicar12:'gerar o link do momento Continuidade da análise',
+    proximo:(p2 ? 'o padrão ' + p2.nome : 'os padrões que ainda pesarem') + (a2 ? ', a área ' + a2.nome + ' de ' + F : '') + ' e, se a família autorizar e fizer sentido, o plano de apoio com as pedagogas' });
+}
 function fmAbrirFicha(id){
   const x = fmCache.find(r => r.id === id); if(!x) return;
   const momentos = fmCache.filter(r => r.crianca_id === x.crianca_id).sort((a, b) => new Date(a.criado_em) - new Date(b.criado_em));
@@ -605,6 +690,7 @@ function fmAbrirFicha(id){
       </div>
       <div class="cartao">${fmPlano(c)}</div>
     </div>
+    ${typeof rtHTML === 'function' ? rtHTML(fmRoteiro(x)) : ''}
     ${x.texto_livre ? `<div class="cartao fm-livre"><h3>Nas palavras de ${fmEsc(fmPrim(x.nome))} <span class="tag-vis">só você vê · nunca vai para a escola</span></h3><p>${fmEsc(x.texto_livre)}</p></div>` : ''}
     <div class="cartao"><h3>Todos os elos (${(c.elos || []).length})</h3>${(c.elos || []).length ? fmElosHTML(c.elos, c, 6) : '<p>Nenhum elo ativo.</p>'}</div>
     <div class="cartao"><h3>Momentos de ${fmEsc(x.filho)}</h3>
@@ -616,7 +702,7 @@ function fmAbrirFicha(id){
       <label class="fm-consent"><input type="checkbox" id="fm-aut-escola" ${x.autoriza_escola ? 'checked' : ''}><span>A família autorizou o envio do relatório para a escola${x.autoriza_escola_em ? ' (marcado em ' + fmQuando(x.autoriza_escola_em) + ')' : ''}.</span></label>
       <button class="btn btn-contorno" id="fm-rel-escola" type="button" ${x.autoriza_escola ? '' : 'disabled'}>Gerar relatório para a escola (PDF)</button></div>
     <div class="cartao"><h3>O que a família viu</h3>${fmResultadoHTML(c, cad, { semAcoes:true })}</div>
-    <div class="fm-acoes"><button class="btn btn-contorno" id="fm-pdf-ficha" type="button">Baixar a ficha em PDF</button>${typeof apresAbrir === 'function' ? '<button class="btn btn-argila" id="fm-apres" type="button">Gerar apresentação (sessões e bônus)</button>' : ''}</div>`;
+    <div class="fm-acoes"><button class="btn btn-contorno" id="fm-pdf-ficha" type="button">Baixar a ficha em PDF (com o roteiro das 12 sessões)</button>${typeof apresAbrir === 'function' ? '<button class="btn btn-argila" id="fm-apres" type="button">Gerar apresentação (sessões e bônus)</button>' : ''}</div>`;
   dc.querySelectorAll('[data-fm-abrir]').forEach(b => b.addEventListener('click', () => fmAbrirFicha(b.dataset.fmAbrir)));
   const atualizar = async (campos, msgOk) => {
     const { data, error } = await clienteMembros().rpc('familia_atualizar', { p_id:x.id, p_campos:campos });
@@ -628,7 +714,8 @@ function fmAbrirFicha(id){
   document.getElementById('fm-obs-salvar').addEventListener('click', async e => { if(await atualizar({ observacao:document.getElementById('fm-obs').value })){ e.target.textContent = 'Salvo!'; setTimeout(() => { e.target.textContent = 'Salvar anotação'; }, 1800); } });
   document.getElementById('fm-aut-escola').addEventListener('change', async e => { if(await atualizar({ autoriza_escola:e.target.checked })) fmAbrirFicha(x.id); else e.target.checked = !e.target.checked; });
   document.getElementById('fm-rel-escola').addEventListener('click', () => { if(!x.autoriza_escola) return; fmImprimir(fmRelatorioEscola(x), cad, 'Relatório para a escola'); });
-  document.getElementById('fm-pdf-ficha').addEventListener('click', () => fmImprimir(`<h2 class="fm-doc-tit">Ficha de ${fmEsc(x.nome)} · ${fmEsc(x.filho)}</h2>${fmPlano(c)}<h3>Todos os elos</h3>${fmElosHTML(c.elos, c, 6) || '<p>Nenhum elo ativo.</p>'}${fmResultadoHTML(c, cad, { semAcoes:true })}`, cad, 'Ficha da terapeuta'));
+  const rtPdf = () => { const j = typeof rtHTML === 'function' ? fmRoteiro(x) : null; return j ? `<div class="fm-rt-pdf">${rtHTML(j, { print:true })}</div>` : ''; };   // a ficha em PDF leva o roteiro das 12 sessões
+  document.getElementById('fm-pdf-ficha').addEventListener('click', () => fmImprimir(`<h2 class="fm-doc-tit">Ficha de ${fmEsc(x.nome)} · ${fmEsc(x.filho)}</h2>${fmPlano(c)}<h3>Todos os elos</h3>${fmElosHTML(c.elos, c, 6) || '<p>Nenhum elo ativo.</p>'}${fmResultadoHTML(c, cad, { semAcoes:true })}${rtPdf()}`, cad, 'Ficha da terapeuta'));
   const mg = document.getElementById('fm-mom-gerar'); if(mg) mg.addEventListener('click', () => fmNovoMomento(x, document.getElementById('fm-mom').value));
   const ap = document.getElementById('fm-apres'); if(ap) ap.addEventListener('click', () => fmApresentar(x));
   window.scrollTo({ top:0, behavior:'auto' });

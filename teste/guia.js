@@ -610,17 +610,17 @@
         texto: 'Pronto, o código foi criado! Toque no <b>botão verde</b>: o WhatsApp abre com o link e a mensagem já escritos. Quem abrir o link recebe a orientação guiada para responder (e pode dispensar). Se preferir, use <b>Copiar o link com o código</b>.' }];
     if (tour === 'ma-resultado') return [PASSO_MA_TESTE()].concat(PASSOS_MA_ABRIR(), [
       { id: 'ma-prio', so: noDet('#ma-detalhe-conteudo .ma-prioridade'), manual: true, alvo: '#ma-detalhe-conteudo .ma-prioridade',
-        texto: '<b>Prioridade.</b> A pessoa respondeu SIM para pensamentos de não querer mais viver ou de se machucar. Entre em contato hoje, passe o CVV (188) e encaminhe para psicólogo ou psiquiatra. O roteiro, mais abaixo, já vem sem regressão.' },
+        texto: '<b>Prioridade.</b> A pessoa respondeu SIM para pensamentos de não querer mais viver ou de se machucar. Entre em contato hoje, passe o CVV (188) e encaminhe para acompanhamento profissional adequado (médico ou serviço de saúde mental). O roteiro, mais abaixo, já vem sem regressão.' },
       { id: 'ma-terap', so: noDet('#ma-detalhe-conteudo .ma-terap'), manual: true, alvo: '#ma-detalhe-conteudo .ma-terap',
         texto: '<b>Para quem atende</b>: aqui ficam as áreas mais altas e o foco nas sessões de cada uma (no Mapa da Vida, também os Mapas recomendados e as perguntas de cuidado). A pessoa não vê esta parte.' },
       { id: 'ma-mapa', so: noDet('#ma-detalhe-conteudo .ma-graf, #ma-detalhe-conteudo .ma-barras'), manual: true, alvo: function () { return primeiroVisivel('#ma-detalhe-conteudo .ma-graf, #ma-detalhe-conteudo .ma-barras'); },
         texto: 'O <b>mapa da pessoa</b>, igual ao que ela vê: quanto maior, mais a área pesa hoje. Verde, amarelo e vermelho são as faixas (até 3,9 · de 4 a 6,9 · de 7 a 10).' },
       { id: 'ma-foco', so: noDet('#ma-detalhe-conteudo .ma-perfis, #ma-detalhe-conteudo .ma-impacto'), manual: true, alvo: function () { return primeiroVisivel('#ma-detalhe-conteudo .ma-perfis, #ma-detalhe-conteudo .ma-impacto'); },
         texto: 'O <b>foco</b>: a área que a pessoa mais quer resolver, o perfil predominante ou as 2 áreas mais altas (conforme o Mapa), com o impacto de 0 a 10. É o ponto de partida do Plano.' },
-      { id: 'ma-trilha-alerta', so: noDet('#ma-detalhe-conteudo .ma-trilha-alerta'), manual: true, alvo: '#ma-detalhe-conteudo .ma-trilha-alerta',
+      { id: 'ma-trilha-alerta', so: noDet('#ma-detalhe-conteudo .rt-alerta'), manual: true, alvo: '#ma-detalhe-conteudo .rt-alerta',
         texto: '<b>Antes de tudo</b>: quando o resultado pede encaminhamento, este bloco vermelho abre o roteiro, e as técnicas de regressão ficam fora do caminho até a liberação de quem acompanha a pessoa.' },
-      { id: 'ma-trilha', so: noDet('#ma-detalhe-conteudo .ma-trilha'), manual: true, alvo: '#ma-detalhe-conteudo .ma-trilha-mes summary',
-        texto: 'O <b>roteiro sessão por sessão</b>: as 12 sessões em 3 meses, com objetivo, técnica, pergunta-chave e tarefa de cada uma, escolhidas a partir do resultado. Toque em cada mês para abrir. É uma sugestão: ajuste ao seu cliente. A pessoa não vê o roteiro.' },
+      { id: 'ma-trilha', so: noDet('#ma-detalhe-conteudo .rt-roteiro'), manual: true, alvo: '#ma-detalhe-conteudo .rt-mes summary',
+        texto: 'A <b>Jornada 12 Encontros</b>, o roteiro sessão por sessão: as 12 sessões em cerca de 3 meses (Ponto de virada, Destino, Mapa, Caminho e Acordo), com objetivo, o que falar, perguntas, técnica e tarefa de cada uma, escolhidas a partir do resultado. Toque em cada mês para abrir. É uma sugestão: ajuste ao seu cliente. A pessoa não vê o roteiro; ele vai no PDF que você salva.' },
       { id: 'ma-acomp', so: noDet('#ma-detalhe-conteudo .ma-intervalo'), manual: true, alvo: '#ma-detalhe-conteudo .ma-intervalo',
         texto: function () {
           var lib = primeiroVisivel('#ma-detalhe-conteudo [data-ma-ciclo="liberar"]');
@@ -638,13 +638,13 @@
       { id: 'pl-preencher', so: editorPl, manual: true, alvo: '#pl-preencher',
         texto: '<b>Preencher pelos Mapas</b> completa só os campos vazios: motivo, bloqueio, planejamento, indicadores, cuidados e as 12 sessões. Revise tudo antes de salvar.' },
       { id: 'pl-sessoes', so: editorPl, manual: true, alvo: '#pl-editor .pl-trilha-campo .pl-dica',
-        texto: 'O campo 7 traz as <b>12 sessões</b>, com objetivo, técnica, pergunta-chave e tarefa da semana. Edite o que quiser. Se mudar os Mapas vinculados, use <b>Usar o roteiro</b> para trocar as sessões.' },
+        texto: 'O campo 7 traz as <b>12 sessões</b>, com objetivo, técnica, o que falar, perguntas e tarefa da semana. Edite o que quiser. Se mudar os Mapas vinculados, use <b>Usar o roteiro</b> para trocar as sessões.' },
       { id: 'pl-etapa', so: editorPl, manual: true, alvo: '#pl-editor .pl-etapa', texto: 'A <b>etapa</b> do plano: sessão 1 (a entrega), 6 ou 12 (as atualizações, com o reteste).' },
       { id: 'pl-reteste', so: editorPl, manual: true, alvo: '#pl-editor input[data-pl="reteste6"]',
         texto: 'As <b>datas de reteste</b> das sessões 6 e 12. Ao salvar, a próxima aplicação dos Mapas vinculados fica marcada para essas datas.' },
       { id: 'pl-salvar', so: editorPl, fixo: true, feito: function () { return !!$('#pl-editor #pl-copiar'); }, alvo: '#pl-salvar',
         texto: function () { var m = textoVisivel('#pl-msg'); return (m && !/salvo|preenchid|roteiro/i.test(m) ? '<b>' + m + '</b> ' : '') + 'Toque em <b>Salvar o plano</b>. Ao salvar, nasce o link para o cliente ler e confirmar.'; } },
-      { id: 'pl-pdf', so: editorPl, manual: true, alvo: '#pl-pdf', texto: '<b>Gerar PDF</b>: o plano em A4, com a sua foto e o roteiro completo, com as perguntas-chave e as tarefas.' },
+      { id: 'pl-pdf', so: editorPl, manual: true, alvo: '#pl-pdf', texto: '<b>Gerar PDF</b>: o plano em A4, com a sua foto e o roteiro completo, com o que falar, as perguntas e as tarefas.' },
       { id: 'pl-enviar', so: editorPl, feito: function () { return S.zap; }, alvo: '#pl-zap',
         texto: 'Agora toque em <b>Enviar ao cliente pelo WhatsApp</b>: vai a mensagem com o link. O cliente lê o plano, confirma que está de acordo e o aceite aparece na aba <b>Planos</b>.' }]);
   }
