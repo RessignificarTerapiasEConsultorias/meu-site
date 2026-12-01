@@ -176,7 +176,7 @@
   var retorno = { transaction_nsu: q.get("transaction_nsu") || "", slug: q.get("slug") || "" };
   var pedido = null, fotoDados = null, tentativas = 0;
   /* [fase 4] Mapas Ressignificar comprados sem ter página: o mesmo caminho dos testes extras */
-  var MAPAS_NOME = { vida: "Mapa da Vida", procrastinacao: "Mapa da Procrastinação", profissional: "Mapa Profissional", autoestima: "Mapa da Autoestima", dinheiro: "Mapa do Dinheiro", mapas: "Mapas Ressignificar · Completo" };
+  var MAPAS_NOME = { vida: "Mapa da Vida", procrastinacao: "Mapa da Procrastinação", profissional: "Mapa Profissional", autoestima: "Mapa da Autoestima", dinheiro: "Mapa do Dinheiro", familia: "Raízes em Família", mapas: "Mapas Ressignificar · Completo" };
   var veioDoPagamento = !!retorno.transaction_nsu;     // a InfinitePay só manda isso quando o pagamento foi feito
 
   /* paletas prontas: cada uma troca as cores do teste inteiro */
