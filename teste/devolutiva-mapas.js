@@ -667,11 +667,14 @@ function maAdminMontar(){
   document.getElementById('ma-voltar-lista').addEventListener('click', () => { const a = document.querySelector('#ma-abas button.ativa'); maAdminAba(a ? a.dataset.maAba : 'respostas'); });
   document.getElementById('ma-gerar').addEventListener('click', () => maGerar(mostrarSel));
   if(typeof plMontar === 'function') plMontar();   // aba Planos (devolutiva-plano.js)
+  if(window.CO) CO.montar({ p:'ma', btn:'ma-gerar', caixa:'ma-caixa-codigo', teste:() => maAdm.teste, nome:'ma-cod-nome', zap:'ma-cod-whats', esconderNoComp:['ma-cod-int'],
+    dicaQtd:'Cada código é de uma pessoa: ela refaz pelo mesmo link, no intervalo escolhido.' });   // mesmas opções do teste principal (codigo-opcoes.js)
 }
 function maAdminTeste(teste){
   maAdm.teste = MA_TESTES[teste] ? teste : 'vida'; maCache = []; maCodigos = [];
   document.getElementById('ma-adm-tit').textContent = maAdmCfg().NOME;
-  document.getElementById('ma-gerar').textContent = 'Gerar código do ' + maAdmCfg().NOME;
+  if(!(window.CO && CO.rotulo('ma', 'Gerar código do ' + maAdmCfg().NOME))) document.getElementById('ma-gerar').textContent = 'Gerar código do ' + maAdmCfg().NOME;
+  if(window.CO) CO.aplicar('ma');
   document.getElementById('ma-caixa-codigo').innerHTML = '';
 }
 function maAdminAba(q){
@@ -691,12 +694,15 @@ function maConvite(cfg, primeiro, codigo, mostrar, dias){
     'É só tocar no link abaixo. O código já vai preenchido:', maLinkGuia(cfg.id, codigo), '',
     'Se o link não abrir direto, o código é: *' + codigo + '*', '',
     'Leva cerca de ' + cfg.minutos + ' minutos. Não existe resposta certa ou errada.',
-    'A cada ' + dias + ' dias você responde de novo, pelo mesmo link, e a gente acompanha o que mudou.',
-    mostrar ? 'No final, você vê o seu resultado.' : 'Quando terminar, eu analiso as suas respostas e a gente conversa.'].join('\n');
+    dias ? 'A cada ' + dias + ' dias você responde de novo, pelo mesmo link, e a gente acompanha o que mudou.' : null,
+    mostrar ? 'No final, você vê o seu resultado.' : 'Quando terminar, eu analiso as suas respostas e a gente conversa.'].filter(x => x !== null).join('\n');
 }
 async function maGerar(mostrar){
   const cfg = maAdmCfg(), b = document.getElementById('ma-gerar'), nomeCli = document.getElementById('ma-cod-nome').value.trim(), zapCli = document.getElementById('ma-cod-whats').value.trim(), caixa = document.getElementById('ma-caixa-codigo');
   const dias = +document.getElementById('ma-cod-int').value || 30;
+  if(window.CO && CO.cfg.ma) return CO.gerar({ p:'ma', teste:cfg.id, base:{ mostrar_resultado:mostrar, teste:cfg.id, tipo:'individual', intervalo_dias:dias }, nome:nomeCli, zap:zapCli, mostrar,
+    resumo:CO.ler('ma').comp ? cfg.NOME : cfg.NOME + ' · a cada ' + dias + ' dias', convite:(pr, cod, comp) => maConvite(cfg, pr, cod, mostrar, comp ? 0 : dias), link:cod => maLinkGuia(cfg.id, cod), depois:maCarregarCodigos,
+    avisoComp:'Coloque <b>este link</b> no seu anúncio, post, grupo ou página. Cada pessoa que entrar ocupa uma vaga numerada ({COD}-1, {COD}-2…) e tem 30 minutos para responder. No mesmo código, cada pessoa responde uma vez: o acompanhamento com reaplicação é do código individual.' });
   const c = clienteMembros(), { data:sess } = await c.auth.getSession();
   if(!sess || !sess.session){ caixa.innerHTML = maErro('A sua sessão expirou. Saia da área e entre de novo.'); return; }
   const rot = b.textContent; b.disabled = true; b.textContent = 'Gerando...';
@@ -719,12 +725,12 @@ async function maGerar(mostrar){
 async function maCarregarCodigos(){
   const cfg = maAdmCfg(), caixa = document.getElementById('ma-lista-codigos'); caixa.innerHTML = '<div class="carregando">Carregando...</div>';
   const c = clienteMembros(), { data:sess } = await c.auth.getSession(); if(!sess || !sess.session) return;
-  const { data, error } = await c.from('travas_codigos').select('id,codigo,cliente,whatsapp,criado_em,usado,usado_por,usado_em,mostrar_resultado,intervalo_dias,proxima_em').eq('terapeuta_id', sess.session.user.id).eq('teste', cfg.id).order('criado_em', { ascending:false }).limit(300);
+  const { data, error } = await c.from('travas_codigos').select('id,codigo,cliente,whatsapp,criado_em,usado,usado_por,usado_em,mostrar_resultado,intervalo_dias,proxima_em,urgencia' + (window.CO ? CO.COLUNAS_LISTA : '')).eq('terapeuta_id', sess.session.user.id).eq('teste', cfg.id).order('criado_em', { ascending:false }).limit(300);
   if(cfg.id !== maAdm.teste) return;
   if(error){ caixa.innerHTML = maErro('Não consegui carregar os códigos agora.'); return; }
   maCodigos = data || [];
   if(!maCodigos.length){ caixa.innerHTML = '<div class="vazio">Nenhum código ainda. Gere o primeiro acima.</div>'; return; }
-  caixa.innerHTML = maCodigos.map(x => `<div class="linha-item" style="flex-wrap:wrap;cursor:default"><span class="esq"><span class="nome" style="white-space:normal">${x.codigo}${x.cliente || x.usado_por ? ' · ' + maEsc(x.usado_por || x.cliente) : ''}<span class="tag-vis">a cada ${x.intervalo_dias || 30} dias</span><span class="tag-vis">${x.mostrar_resultado === false ? 'só você vê' : 'pessoa vê'}</span></span>
+  caixa.innerHTML = maCodigos.map(x => x.compartilhado && window.CO ? CO.linhaComp(x, maLinkGuia(cfg.id, x.codigo), maQuando) : `<div class="linha-item" style="flex-wrap:wrap;cursor:default"><span class="esq"><span class="nome" style="white-space:normal">${x.codigo}${x.cliente || x.usado_por ? ' · ' + maEsc(x.usado_por || x.cliente) : ''}<span class="tag-vis">a cada ${x.intervalo_dias || 30} dias</span><span class="tag-vis">${x.mostrar_resultado === false ? 'só você vê' : 'pessoa vê'}</span></span>
       <span class="sub">${x.usado ? 'acompanhamento encerrado' : x.usado_em ? 'última aplicação em ' + maQuando(x.usado_em) + ' · próxima em ' + maData(x.proxima_em) : 'criado em ' + maQuando(x.criado_em) + ' · ainda não respondeu'}</span></span>
       <span class="etiqueta ${x.usado ? 'usado' : 'livre'}">${x.usado ? 'encerrado' : 'ativo'}</span>
       <span style="display:flex;gap:8px;width:100%;margin-top:8px">${x.usado ? '' : `<button type="button" class="mini-btn" data-ma-link="${x.codigo}">Copiar link</button>`}</span></div>`).join('');
@@ -735,7 +741,7 @@ async function maCarregarRespostas(){
   const c = clienteMembros(), { data:sess } = await c.auth.getSession(); if(!sess || !sess.session) return;
   const [rr, rc] = await Promise.all([
     c.from(cfg.tabela).select('id,codigo,aplicacao,nome,dados,criado_em,interesse,urgencia').eq('terapeuta_id', sess.session.user.id).order('criado_em', { ascending:true }).limit(2000),
-    c.from('travas_codigos').select('codigo,cliente,whatsapp,usado,usado_em,proxima_em,intervalo_dias,mostrar_resultado').eq('terapeuta_id', sess.session.user.id).eq('teste', cfg.id).limit(500)]);
+    c.from('travas_codigos').select('codigo,cliente,whatsapp,usado,usado_em,proxima_em,intervalo_dias,mostrar_resultado,urgencia').eq('terapeuta_id', sess.session.user.id).eq('teste', cfg.id).limit(500)]);
   if(cfg.id !== maAdm.teste) return;
   if(rr.error){ caixa.innerHTML = maErro('Não consegui carregar as aplicações agora.'); return; }
   maCache = rr.data || []; maCodigos = rc.data || maCodigos; maDesenharLista();
@@ -755,7 +761,10 @@ function maDesenharLista(){
   caixa.innerHTML = lista.map(gp => { const c = maCalcDe(cfg, gp.ult.dados), n = gp.apls.length, fx = maFaixaDe(cfg, c.geral);
     const ant = n > 1 ? maCalcDe(cfg, gp.apls[n - 2].dados) : null, dif = ant && ant.impacto != null && c.impacto != null ? Math.round((c.impacto - ant.impacto) * 10) / 10 : null;
     const prox = gp.info.proxima_em, vencida = prox && new Date(prox).getTime() <= agora && !gp.info.usado;
-    const alerta = cfg.id === 'vida' && c.cuidado && c.cuidado.pensamentos ? '<span class="tags-int"><span class="tag-int ma-tag-prio">Prioridade: entrar em contato</span></span>' : '';
+    const it = gp.ult.interesse || {}, dur = s => s == null ? '' : s < 60 ? Math.round(s) + ' s' : Math.floor(s / 60) + ' min';
+    const urgCod = gp.info.urgencia === true || (gp.info.urgencia === undefined && gp.ult.urgencia === true && cfg.id !== 'vida');   // na Vida, "urgencia" da resposta também marca o cuidado
+    const fim = it.whatsapp ? '<span class="tag-int zap">WhatsApp · ' + dur(it.whatsapp.segundos) + '</span>' : it.notificacao ? '<span class="tag-int notif">Notificação · ' + dur(it.notificacao.adiou_segundos) + ' depois</span>' : urgCod ? '<span class="tag-int nada">Sem ação no fim</span>' : '';
+    const alerta = (cfg.id === 'vida' && c.cuidado && c.cuidado.pensamentos ? '<span class="tags-int"><span class="tag-int ma-tag-prio">Prioridade: entrar em contato</span></span>' : '') + (fim ? '<span class="tags-int">' + fim + '</span>' : '');
     const extra = cfg.id === 'vida' ? (c.foco_nome ? ' · foco: ' + maEsc(c.foco_nome) : '') : cfg.id === 'procrastinacao' ? (c.perfis && c.perfis[0] ? ' · perfil: ' + maEsc(c.perfis[0].nome) : '')
       : cfg.id === 'profissional' ? (c.top3 && c.top3.length ? ' · ' + c.top3.map(a => maEsc(a.nome)).join(' · ') : '') : (c.top2 && c.top2[0] ? ' · mais alta: ' + maEsc(c.top2[0].nome) : '');
     return `<button type="button" class="linha-item" data-ma-cod="${maEsc(gp.codigo)}"><span class="esq"><span class="nome">${maEsc(gp.ult.nome)}</span>

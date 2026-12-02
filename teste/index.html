@@ -606,7 +606,9 @@ html.t-erro .t-girar{display:none}
 <link rel="stylesheet" href="roteiro.css?v=20261201b">
 <script src="roteiro-nucleo.js?v=20261201b"></script>
 <link rel="stylesheet" href="devolutiva-carater.css">
-<script src="devolutiva-carater.js?v=20261201c"></script>
+<script src="devolutiva-carater.js?v=20261202a"></script>
+<link rel="stylesheet" href="codigo-opcoes.css?v=20261202a">
+<script src="codigo-opcoes.js?v=20261202a"></script>
 <link rel="stylesheet" href="devolutiva-mpcc.css">
 <link rel="stylesheet" href="devolutiva-miralene.css">
 <link rel="stylesheet" href="devolutiva-disc.css?v=20261201c">
@@ -1215,7 +1217,7 @@ html.t-erro .t-girar{display:none}
     if (!mods.length) ligar();
     else {
       var faltam = mods.length, foi = false, fim = function () { if (!foi && --faltam <= 0) { foi = true; ligar(); } };
-      mods.forEach(function (src) { var s = document.createElement("script"); s.src = src + "?v=20261201c"; s.async = false; s.onload = fim; s.onerror = fim; document.head.appendChild(s); });
+      mods.forEach(function (src) { var s = document.createElement("script"); s.src = src + "?v=20261202a"; s.async = false; s.onload = fim; s.onerror = fim; document.head.appendChild(s); });
       setTimeout(function () { if (!foi) { foi = true; ligar(); } }, 20000);
     }
   }).catch(function () { falha("Não foi possível abrir o teste agora. Verifique a internet e tente de novo."); });
@@ -3658,6 +3660,8 @@ tcAlternar('#tc-alt-tipo', v => { tcTipoSel = v; $('#tc-dica-tipo').textContent 
   : 'Um código por pessoa, que vale uma única vez.'; });
 tcAlternar('#tc-alt-mostrar', v => { tcMostrarSel = v === '1'; });
 mascaraTelefone($('#tc-cod-whats'));
+if(window.CO){ if(typeof dvUrgEscolhaTracos === 'function') dvUrgEscolhaTracos();   // mesmas opções do teste principal (codigo-opcoes.js)
+  CO.montar({ p:'tc', btn:'tc-gerar', caixa:'tc-caixa-codigo', teste:() => 'tracos', nome:'tc-cod-nome', zap:'tc-cod-whats', esconderNoComp:['tc-alt-tipo'], dicaUrgExtra:'Vale para o teste individual.' }); }
 function tcConvite(primeiro, codigo, tipo, mostrar){
   const casal = tipo === 'casal';
   return [(primeiro ? 'Oi, ' + primeiro + '!' : 'Oi!') + ' Aqui é ' + T_A + '.', '',
@@ -3672,6 +3676,9 @@ function tcConvite(primeiro, codigo, tipo, mostrar){
 }
 $('#tc-gerar').addEventListener('click', async () => {
   const b = $('#tc-gerar'), nomeCli = $('#tc-cod-nome').value.trim(), zapCli = $('#tc-cod-whats').value.trim(), tipo = tcTipoSel, mostrar = tcMostrarSel;
+  if(window.CO && CO.cfg.tc){ const t = CO.ler('tc').comp ? 'individual' : tipo;   // o casal não tem "mesmo código"
+    return CO.gerar({ p:'tc', teste:'tracos', base:{ mostrar_resultado:mostrar, teste:'tracos', tipo:t }, nome:nomeCli, zap:zapCli, mostrar, semUrg:t === 'casal',
+      resumo:t === 'casal' ? 'Casal' : 'Individual', quemVe:t === 'casal' ? 'o casal' : 'a pessoa', convite:(pr, cod) => tcConvite(pr, cod, t, mostrar), link:tcLink, depois:tcCarregarCodigos }); }
   const c = clienteMembros(), { data:sess } = await c.auth.getSession();
   if(!sess || !sess.session){ $('#tc-caixa-codigo').innerHTML = tcErro('A sua sessão expirou. Saia da área e entre de novo.'); return; }
   b.disabled = true; b.textContent = 'Gerando...';
@@ -3697,7 +3704,7 @@ async function tcCarregarCodigos(){
   const caixa = $('#tc-lista-codigos'); caixa.innerHTML = '<div class="carregando">Carregando...</div>';
   const c = clienteMembros(), { data:sess } = await c.auth.getSession(); if(!sess || !sess.session) return;
   const uid = sess.session.user.id;
-  const { data, error } = await c.from('travas_codigos').select('id,codigo,cliente,criado_em,usado,usado_por,usado_em,mostrar_resultado,tipo').eq('terapeuta_id', uid).eq('teste', 'tracos').order('criado_em', { ascending:false }).limit(300);
+  const { data, error } = await c.from('travas_codigos').select('id,codigo,cliente,criado_em,usado,usado_por,usado_em,mostrar_resultado,tipo' + (window.CO ? CO.COLUNAS_LISTA : '')).eq('terapeuta_id', uid).eq('teste', 'tracos').order('criado_em', { ascending:false }).limit(300);
   if(error){ caixa.innerHTML = tcErro('Não consegui carregar os códigos agora.'); return; }
   if(!data.length){ caixa.innerHTML = '<div class="vazio">Nenhum código ainda. Gere o primeiro acima.</div>'; return; }
   const casais = {};
@@ -3707,6 +3714,7 @@ async function tcCarregarCodigos(){
   }
   caixa.innerHTML = data.map(x => {
     const vis = `<span class="tag-vis">${x.tipo === 'casal' ? 'casal' : 'individual'}</span><span class="tag-vis">${x.mostrar_resultado === false ? 'só você vê' : (x.tipo === 'casal' ? 'casal vê' : 'pessoa vê')}</span>`;
+    if(x.compartilhado && window.CO) return CO.linhaComp(x, tcLink(x.codigo), tcQuando);
     if(x.tipo !== 'casal') return `<div class="linha-item" style="flex-wrap:wrap;cursor:default"><span class="esq"><span class="nome" style="white-space:normal">${x.codigo}${x.cliente ? ' · ' + escV(x.cliente) : ''}${vis}</span>
       <span class="sub">${x.usado ? 'respondido por ' + escV(x.usado_por || 'alguém') + ' · ' + tcQuando(x.usado_em) : 'criado em ' + tcQuando(x.criado_em)}</span></span>
       <span class="etiqueta ${x.usado ? 'usado' : 'livre'}">${x.usado ? 'usado' : 'disponível'}</span>

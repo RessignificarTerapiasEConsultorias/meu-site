@@ -458,13 +458,15 @@ function fmAdminMontar(){
       <div id="fm-aba-links" style="display:none">
         <div class="cartao">
           <div class="campo"><label for="fm-l-nome">Nome do link</label><input id="fm-l-nome" type="text" placeholder="Ex.: Palestra Novembro Azul"></div>
+          <div class="campo"><label for="fm-l-pessoa">Nome da pessoa <span class="opc">(opcional)</span></label><input id="fm-l-pessoa" type="text" placeholder="Ex.: Maria Souza"></div>
+          <div class="campo"><label for="fm-l-zap">WhatsApp de quem vai receber o link <span class="opc">(opcional)</span></label><input id="fm-l-zap" type="tel" inputmode="tel" placeholder="(00) 00000-0000"></div>
           <div class="campo"><label for="fm-l-origem">Origem <span class="opc">(aparece em cada resposta e no CSV)</span></label><input id="fm-l-origem" type="text" placeholder="Ex.: palestra-enel-23-11 ou captacao-joana"></div>
           <div class="campo"><label id="fm-rot-mostrar">Quando a pessoa vê o resultado?</label>
             <div class="alternar" id="fm-alt-mostrar" role="radiogroup" aria-labelledby="fm-rot-mostrar">
               <button type="button" class="ativa" data-v="1" role="radio" aria-checked="true">Na hora<small>assim que termina</small></button>
               <button type="button" data-v="0" role="radio" aria-checked="false">Depois<small>só quando você liberar</small></button>
             </div></div>
-          <div class="campo"><label id="fm-rot-cron">Cronômetro</label>
+          <div class="campo"><label id="fm-rot-cron">Tempo para responder</label>
             <div class="alternar" id="fm-alt-cron" role="radiogroup" aria-labelledby="fm-rot-cron">
               <button type="button" class="ativa" data-v="0" role="radio" aria-checked="true">Sem cronômetro<small>sem limite de tempo</small></button>
               <button type="button" data-v="1" role="radio" aria-checked="false">Com cronômetro<small>tempo para terminar</small></button>
@@ -493,6 +495,13 @@ function fmAdminMontar(){
     document.querySelectorAll(g + ' button').forEach(x => { const on = x === b; x.classList.toggle('ativa', on); x.setAttribute('aria-checked', on); });
     if(g === '#fm-alt-cron') document.getElementById('fm-cron-min').style.display = b.dataset.v === '1' ? 'block' : 'none'; })));
   document.getElementById('fm-gerar').addEventListener('click', fmGerarLink);
+  if(typeof mascaraTelefone === 'function') mascaraTelefone(document.getElementById('fm-l-zap'));
+  /* mesmas opções do teste principal (codigo-opcoes.js). No Família o padrão continua o link para muita gente (palestra, QR code) */
+  if(window.CO) CO.montar({ p:'fm', btn:'fm-gerar', caixa:'fm-caixa-link', teste:() => 'familia', nome:'fm-l-pessoa', zap:'fm-l-zap', padraoComp:true, semLimite:true, semNomeCampanha:true,
+    palavra:'links', dicaQtd:'Cada link vale para uma pessoa, uma vez só.', rotuloComp:'Criar link com QR code',
+    dicaComp:'Sem limite: o link aceita quantas respostas vierem (palestra, QR code). Com um número, ele para de aceitar novas respostas quando chega nele.',
+    aoMudar:op => { const n = document.getElementById('fm-l-nome'); if(n) n.closest('.campo').style.display = op.comp ? '' : 'none'; } });
+  else ['fm-l-pessoa', 'fm-l-zap'].forEach(id => { document.getElementById(id).closest('.campo').style.display = 'none'; });
 }
 function fmAdminAba(q){
   document.querySelectorAll('#fm-abas button').forEach(x => x.classList.toggle('ativa', x.dataset.fmAba === q));
@@ -534,6 +543,12 @@ function fmFiltradas(){
     return true;
   });
 }
+/* o que a pessoa fez no fim (cronômetro de 60 s), como no teste principal */
+function fmTagFim(x){
+  const i = x.interesse || {}, d = s => s == null ? '' : s < 60 ? Math.round(s) + ' s' : Math.floor(s / 60) + ' min';
+  const t = i.whatsapp ? '<span class="tag-int zap">WhatsApp · ' + d(i.whatsapp.segundos) + '</span>' : i.notificacao ? '<span class="tag-int notif">Notificação · ' + d(i.notificacao.adiou_segundos) + ' depois</span>' : x.urgencia === true ? '<span class="tag-int nada">Sem ação no fim</span>' : '';
+  return t ? '<span class="tags-int">' + t + '</span>' : '';
+}
 const fmAno = a => a === 'outro' ? 'outro ano' : a ? a + 'º ano' : '';
 function fmDesenharLista(){
   const caixa = document.getElementById('fm-lista'), lista = fmFiltradas(), todas = fmCriancas();
@@ -547,7 +562,7 @@ function fmDesenharLista(){
     return `<div role="button" tabindex="0" class="linha-item fm-linha" data-fm-id="${x.id}" ${indiv ? 'data-cod="' + fmEsc(x.codigo) + '"' : ''} data-nome="${fmEsc(x.nome)}"><span class="esq">
       <span class="nome">${fmEsc(x.nome)}<span class="tag-vis">${fmEsc(x.filho)}${x.cadastro && x.cadastro.ano ? ' · ' + fmAno(x.cadastro.ano) : ''}</span></span>
       <span class="sub">${fmQuando(x.criado_em)} · ${fmEsc(x.origem || 'sem origem')} · Índice do filho ${c.indice_filho == null ? '—' : c.indice_filho}${momentos.length > 1 ? ' · ' + momentos.length + ' momentos' : ''} · ${fmEsc((FM.STATUS.find(s => s[0] === x.status) || [])[1] || '')}${x.liberado ? '' : ' · <b>resultado não liberado</b>'}</span>
-      ${ofs ? '<span class="fm-ofs">' + ofs + '</span>' : ''}</span>
+      ${ofs ? '<span class="fm-ofs">' + ofs + '</span>' : ''}${fmTagFim(x)}</span>
       <span class="etiqueta fm-prio-${x.prioridade}">${FM.PRIO[x.prioridade]}</span>
       <a class="fm-zap-mini" href="https://wa.me/${zapNumero(x.whatsapp)}" target="_blank" rel="noopener" data-fm-stop aria-label="WhatsApp de ${fmEsc(x.nome)}">WhatsApp</a></div>`; }).join('');
   caixa.querySelectorAll('[data-fm-stop]').forEach(a => a.addEventListener('click', e => e.stopPropagation()));
@@ -775,7 +790,7 @@ function fmQR(texto, cb){
   const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'; s.onload = fazer; s.onerror = () => cb(null); document.head.appendChild(s);
 }
 function fmBaixarQR(url, nome){ const a = document.createElement('a'); a.href = url; a.download = 'qr-' + (nome || 'travas-em-familia') + '.png'; document.body.appendChild(a); a.click(); a.remove(); }
-function fmOpcoesTxt(o){ o = o || {}; return (o.urgencia ? ' · cronômetro de ' + (o.duracao_min || 30) + ' min' : ' · sem cronômetro') + (o.campanha ? ' · link de anúncio' : ''); }
+function fmOpcoesTxt(o){ o = o || {}; return (o.urgencia ? ' · ' + (o.duracao_min || 30) + ' min para responder' : ' · sem limite de tempo') + (o.urgencia_fim ? ' · com cronômetro de 60 s no fim' : '') + (o.usos_max ? ' · até ' + o.usos_max + ' pessoas' : '') + (o.campanha ? ' · link de anúncio' : ''); }
 function fmCaixaLink(codigo, origem, nome, mostrar, opc){
   const link = fmLink(codigo, origem), caixa = document.getElementById('fm-caixa-link');
   caixa.innerHTML = `<div class="codigo-gerado fm-link-gerado"><div class="fm-qr" id="fm-qr"><div class="carregando">Gerando o QR code...</div></div>
@@ -789,6 +804,11 @@ function fmCaixaLink(codigo, origem, nome, mostrar, opc){
     const b = document.getElementById('fm-baixar-qr'); b.disabled = false; b.addEventListener('click', () => fmBaixarQR(url, origem || codigo)); });
   caixa.scrollIntoView({ behavior:'smooth', block:'start' });
 }
+function fmConvite(primeiro, link){
+  return [(primeiro ? 'Olá, ' + primeiro + '!' : 'Olá!') + ' Aqui é ' + (window.T_A || '') + '.', '',
+    'Separei para você o ' + fmNome() + '. Ele mostra, com carinho, como você e o seu filho estão hoje e o que vale olhar primeiro.', '',
+    'É só tocar no link abaixo:', link, '', 'Leva cerca de 8 minutos. Não existe resposta certa ou errada.'].join('\n');
+}
 async function fmGerarLink(){
   const b = document.getElementById('fm-gerar'), nome = document.getElementById('fm-l-nome').value.trim();
   const origem = document.getElementById('fm-l-origem').value.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[\s\/.]+/g, '-').replace(/[^a-z0-9_-]/g, '').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
@@ -796,6 +816,21 @@ async function fmGerarLink(){
   const valor = g => { const a = document.querySelector(g + ' button.ativa'); return a ? a.dataset.v === '1' : false; };
   const cron = valor('#fm-alt-cron'), camp = valor('#fm-alt-camp');
   const min = Math.min(120, Math.max(5, parseInt((document.getElementById('fm-l-min') || {}).value, 10) || 30));
+  if(window.CO && CO.cfg.fm){
+    const op = CO.ler('fm'), pessoa = document.getElementById('fm-l-pessoa').value.trim(), zap = document.getElementById('fm-l-zap').value.trim();
+    const opc = { urgencia:cron, duracao_min:min, campanha:camp };
+    return CO.gerar({ p:'fm', teste:'familia', campoUrg:'urgencia_fim', mostrarCaixa:false, mostrar, nome:op.comp ? nome : pessoa, zap,
+      base:Object.assign({ teste:'familia', tipo:'individual', mostrar_resultado:mostrar, origem:origem || null }, opc),
+      resumo:fmNome(), link:cod => fmLink(cod, origem), convite:(pr, cod) => fmConvite(pr, fmLink(cod, origem)),
+      depois:r => {
+        if(r.codigos.length === 1){
+          fmCaixaLink(r.codigos[0], origem, r.nome || nome, mostrar, Object.assign({ urgencia_fim:r.urg, usos_max:r.usosMax || null }, opc));
+          const pr = r.comp ? '' : String(r.nome || '').split(' ')[0], destino = zapNumero(r.zap), acoes = document.querySelector('#fm-caixa-link .fm-acoes');
+          if(acoes) acoes.insertAdjacentHTML('beforebegin', `<a class="btn btn-zap" href="https://wa.me/${destino}?text=${encodeURIComponent(fmConvite(pr, fmLink(r.codigos[0], origem)))}" target="_blank" rel="noopener"><span class="duas">${pr ? 'Enviar o link para ' + fmEsc(pr) : 'Enviar o link pelo WhatsApp'}<small>${destino ? 'abre a conversa com a mensagem pronta' : 'você escolhe o contato ou o grupo na hora'}</small></span></a>`);
+        } else CO.caixa(document.getElementById('fm-caixa-link'), { resumo:fmNome(), mostrar, link:cod => fmLink(cod, origem), convite:(pr, cod) => fmConvite(pr, fmLink(cod, origem)) }, r);
+        fmCarregarLinks();
+      } });
+  }
   const s = await fmSessao(); if(!s){ alert('A sua sessão expirou. Saia da área e entre de novo.'); return; }
   b.disabled = true; b.textContent = 'Criando...';
   let codigo = novoCodigo(), erro = null;
@@ -810,12 +845,12 @@ async function fmGerarLink(){
 async function fmCarregarLinks(){
   const caixa = document.getElementById('fm-lista-links'); caixa.innerHTML = '<div class="carregando">Carregando...</div>';
   const s = await fmSessao(); if(!s) return;
-  const { data, error } = await s.c.from('travas_codigos').select('codigo,cliente,origem,criado_em,usos,mostrar_resultado,compartilhado,momento,usado,urgencia,duracao_min,campanha').eq('terapeuta_id', s.uid).eq('teste', 'familia').order('criado_em', { ascending:false }).limit(300);
+  const { data, error } = await s.c.from('travas_codigos').select('*').eq('terapeuta_id', s.uid).eq('teste', 'familia').order('criado_em', { ascending:false }).limit(300);
   if(error){ caixa.innerHTML = '<div class="aviso ver">Não consegui carregar os links agora.</div>'; return; }
   fmLinks = data || [];
   if(!fmLinks.length){ caixa.innerHTML = '<div class="vazio">Nenhum link ainda. Crie o primeiro acima.</div>'; return; }
-  caixa.innerHTML = fmLinks.map(l => `<div class="linha-item" style="flex-wrap:wrap;cursor:default"><span class="esq"><span class="nome" style="white-space:normal">${fmEsc(l.cliente || 'Link')}<span class="tag-vis">${fmEsc(l.origem || 'sem origem')}</span><span class="tag-vis">${l.mostrar_resultado ? 'resultado na hora' : 'resultado depois'}</span>${l.urgencia ? '<span class="tag-vis">cronômetro ' + (l.duracao_min || 30) + ' min</span>' : ''}${l.campanha ? '<span class="tag-vis">anúncio</span>' : ''}${l.momento ? '<span class="tag-vis">momento ' + FM.MOMENTO[l.momento] + '</span>' : ''}</span>
-      <span class="sub">${l.codigo} · criado em ${fmQuando(l.criado_em)} · ${l.compartilhado ? (l.usos || 0) + ' ' + ((l.usos || 0) === 1 ? 'resposta' : 'respostas') : (l.usado ? 'já respondido' : 'aguardando resposta')}</span></span>
+  caixa.innerHTML = fmLinks.map(l => `<div class="linha-item" style="flex-wrap:wrap;cursor:default"><span class="esq"><span class="nome" style="white-space:normal">${fmEsc(l.cliente || 'Link')}<span class="tag-vis">${fmEsc(l.origem || 'sem origem')}</span><span class="tag-vis">${l.mostrar_resultado ? 'resultado na hora' : 'resultado depois'}</span>${l.urgencia ? '<span class="tag-vis">' + (l.duracao_min || 30) + ' min para responder</span>' : ''}${l.urgencia_fim ? '<span class="tag-vis">60 s no fim</span>' : ''}${l.campanha ? '<span class="tag-vis">anúncio</span>' : ''}${l.momento ? '<span class="tag-vis">momento ' + FM.MOMENTO[l.momento] + '</span>' : ''}</span>
+      <span class="sub">${l.codigo} · criado em ${fmQuando(l.criado_em)} · ${l.compartilhado ? (l.usos || 0) + ' ' + ((l.usos || 0) === 1 ? 'resposta' : 'respostas') + (l.usos_max ? ' de ' + l.usos_max : '') : (l.usado ? 'já respondido' : 'aguardando resposta')}</span></span>
       <span class="etiqueta ${l.compartilhado ? 'livre' : 'usado'}">${l.compartilhado ? 'aberto' : 'individual'}</span>
       <span style="display:flex;gap:8px;width:100%;margin-top:8px;flex-wrap:wrap"><button type="button" class="mini-btn" data-fm-ver="${l.codigo}">QR code e link</button></span></div>`).join('');
   caixa.querySelectorAll('[data-fm-ver]').forEach(b => b.addEventListener('click', () => { const l = fmLinks.find(z => z.codigo === b.dataset.fmVer); fmCaixaLink(l.codigo, l.origem, l.cliente, l.mostrar_resultado, l); }));
