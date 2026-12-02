@@ -20,6 +20,15 @@
     return c;
   }
   function melhorTexto(fundo) { return contraste("#FFFFFF", fundo) >= contraste("#1A1405", fundo) ? "#FFFFFF" : "#1A1405"; }
+  /* cor do botão: se nem texto branco nem escuro dão leitura (4,5:1), o tom do botão vai escurecendo (texto branco) ou clareando (texto escuro) até dar */
+  function botaoLegivel(cor) {
+    if (contraste(melhorTexto(cor), cor) >= 4.5) return cor;
+    var escura = cor, clara = cor, i;
+    for (i = 1; i <= 20 && contraste("#FFFFFF", escura) < 4.5; i++) escura = mistura(cor, "#000000", i * 0.03);
+    var passosEscura = i;
+    for (i = 1; i <= 20 && contraste("#1A1405", clara) < 4.5; i++) clara = mistura(cor, "#FFFFFF", i * 0.03);
+    return passosEscura <= i ? escura : clara;
+  }
   function rgba(h, a) { var c = rgb(h); return "rgba(" + c[0] + "," + c[1] + "," + c[2] + "," + a + ")"; }
 
   function calcular(paleta, tema) {
@@ -44,14 +53,16 @@
       v.sombra = "0 18px 34px -22px rgba(20,16,10,.45)";
     }
     v.menuOuro = garantir(ouro, escuro, 4.5);
+    acao = botaoLegivel(acao);
     v.acao = acao; v.acaoClaro = mistura(acao, "#FFFFFF", 0.38); v.acaoEscuro = mistura(acao, "#000000", 0.35); v.acaoTexto = melhorTexto(acao);
     v.escuro = escuro; v.medio = medio; v.ouroBruto = ouro;
     return v;
   }
 
-  function aplicar(paleta, tema) {
-    tema = tema === "noite" ? "noite" : "dia";
-    var v = calcular(paleta, tema), h = document.documentElement, s = h.style;
+  /* alvo: onde as cores valem (padrão: a página inteira; a página de referência usa uma caixa por paleta) */
+  function aplicar(paleta, tema, alvo) {
+    tema = tema === "dia" ? "dia" : "noite";   // padrão: Noite (decisão do dono em 02/12/2026)
+    var v = calcular(paleta, tema), h = alvo || document.documentElement, s = h.style;
     h.classList.add("tera"); h.classList.remove("dia", "noite"); h.classList.add(tema);
     var mapa = { fundo: "--t-fundo", fundo2: "--t-fundo2", texto: "--t-texto", suave: "--t-suave", titulo: "--t-titulo", ouro: "--t-ouro", ouroFundo: "--t-ouro-fundo", ouroBorda: "--t-ouro-borda",
       cartao: "--t-cartao", cartao2: "--t-cartao2", borda: "--t-borda", linha: "--t-linha", menu: "--t-menu", menuTexto: "--t-menu-texto", menuAtivo: "--t-menu-ativo", menuOuro: "--t-menu-ouro",
@@ -72,5 +83,17 @@
     return out;
   }
 
-  window.TeraCores = { aplicar: aplicar, calcular: calcular, contraste: contraste, relatorio: relatorio, PADRAO: PADRAO };
+  /* tema escolhido neste aparelho (botão ☀ Dia / ☾ Noite); sem escolha, Noite */
+  function temaSalvo(padrao) { try { var t = localStorage.getItem("tera_tema"); if (t === "dia" || t === "noite") return t; } catch (e) {} return padrao || "noite"; }
+  function salvarTema(t) { try { localStorage.setItem("tera_tema", t === "dia" ? "dia" : "noite"); } catch (e) {} }
+  /* liga os botões .t-tema da página: ao tocar, troca o tema, guarda a escolha e repinta */
+  function ligarBotaoTema(paleta) {
+    document.querySelectorAll(".t-tema").forEach(function (b) {
+      b.querySelectorAll("[data-tema]").forEach(function (x) {
+        x.addEventListener("click", function () { var t = x.dataset.tema; salvarTema(t); aplicar(paleta, t); document.querySelectorAll(".t-tema [data-tema]").forEach(function (y) { y.classList.toggle("at", y.dataset.tema === t); }); });
+      });
+    });
+  }
+
+  window.TeraCores = { aplicar: aplicar, calcular: calcular, contraste: contraste, relatorio: relatorio, temaSalvo: temaSalvo, salvarTema: salvarTema, ligarBotaoTema: ligarBotaoTema, PADRAO: PADRAO };
 })();

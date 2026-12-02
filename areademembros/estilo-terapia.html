@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="tera noite">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Componentes da terapia | Ressignificar</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/terapia-tema.css?v=202612022">
+<link rel="stylesheet" href="css/terapia-componentes.css?v=202612022">
+<style>
+  /* Página de referência (Fase B · B.9): todos os componentes, com o nome de cada um, nas 3 paletas. Só para o master. */
+  .rf{max-width:1400px;margin:0 auto;padding:20px 18px 80px}
+  .rf-topo{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .rf-topo h1{font-size:32px}
+  .rf-topo p{margin:4px 0 0;color:var(--t-suave);max-width:760px}
+  .rf-grupo{margin:30px 0 10px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .rf-grupo h2{font-size:22px}
+  .rf-grupo span{color:var(--t-suave);font-size:14px}
+  .rf-linha{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  @media(max-width:980px){.rf-linha{grid-template-columns:minmax(0,1fr)}}
+  .rf-cab{font:700 12px var(--t-sans);letter-spacing:.12em;text-transform:uppercase;color:var(--t-ouro);margin:0 0 10px}
+  .rf-it{margin:0 0 12px}
+  .rf-nome{display:block;font:600 11.5px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--t-suave);margin-top:5px;opacity:.85}
+  .rf-fila{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start}
+  .rf-fila>div{display:flex;flex-direction:column;align-items:flex-start}
+  .tera-caixa .t-cab{flex-wrap:wrap}
+  .tera-caixa .t-cab .acoes{margin-left:0}
+  .tera-caixa .t-kpis{grid-template-columns:1fr 1fr}
+  .tera-caixa .t-janela{width:100%}
+  .tera-caixa .t-menu{position:static;height:auto;border-radius:16px}
+</style>
+</head>
+<body>
+<div id="carregando" hidden></div>
+<div id="painel">
+<main class="rf">
+  <div class="rf-topo">
+    <div><h1>Componentes da terapia</h1><p>Fase B · B.9. Cada peça do visual da terapia, com o nome técnico embaixo, nas cores de três terapeutas. Quem for mexer depois usa só o que está aqui, para nenhuma tela ficar diferente.</p></div>
+    <span class="t-tema" role="group" aria-label="Tema"><span data-t="noite" class="at">☾ Noite</span><span data-t="dia">☀ Dia</span></span>
+  </div>
+  <div id="rf"></div>
+</main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js?v=202611120412"></script>
+<script src="js/auth.js?v=202611120412"></script>
+<script src="js/terapia-cores.js?v=202612022"></script>
+<script>
+const PALETAS = [
+  ["Mauricio (padrão)", {"--areia":"#F4EFE5","--borda":"#E3DCCD","--papel":"#FFFDF8","--tinta":"#16203A","--argila":"#A8832F","--salvia":"#C9A24A","--ardosia":"#0B1F3A","--tinta-suave":"#4C5670","--ardosia-escura":"#06142A"}],
+  ["Tatiana (marrom)", {"--areia":"#FBF0E8","--borda":"#EAD6CC","--papel":"#FDFBFA","--tinta":"#401F0D","--argila":"#A8542B","--salvia":"#E8BD96","--ardosia":"#6B3316","--tinta-suave":"#897469","--ardosia-escura":"#4D2510"}],
+  ["Meire (vinho)", {"--areia":"#F2E5DD","--borda":"#E6D2CC","--papel":"#FDF8F6","--tinta":"#2A1621","--argila":"#A8405E","--salvia":"#D98FA6","--ardosia":"#861E3F","--tinta-suave":"#6B4A55","--ardosia-escura":"#5E1330"}]
+];
+const it = (html, nome) => '<div class="rf-it">' + html + '<span class="rf-nome">' + nome + "</span></div>";
+const fila = itens => '<div class="rf-fila">' + itens.join("") + "</div>";
+const AREAS = ["Financeira", "Amorosa", "Família", "Saúde", "Carreira", "Autoestima", "Lazer", "Propósito"];
+function roda(ini, ag) {
+  const cx = 160, cy = 150, R = 105, n = 8, pt = (i, v) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + Math.cos(a) * R * v / 10, cy + Math.sin(a) * R * v / 10]; };
+  let g = ""; [2, 4, 6, 8, 10].forEach(v => { g += '<polygon points="' + AREAS.map((_, i) => pt(i, v).join(",")).join(" ") + '" fill="none" stroke="var(--t-linha)"/>'; });
+  AREAS.forEach((nm, i) => { const [lx, ly] = pt(i, 12.4); g += '<text x="' + lx + '" y="' + (ly + 4) + '" text-anchor="middle" font-size="11" fill="var(--t-suave)" font-family="Karla">' + nm + "</text>"; });
+  g += '<polygon points="' + ini.map((v, i) => pt(i, v).join(",")).join(" ") + '" fill="none" stroke="var(--t-suave)" stroke-dasharray="4 3" stroke-width="1.6"/>';
+  g += '<polygon points="' + ag.map((v, i) => pt(i, v).join(",")).join(" ") + '" fill="color-mix(in srgb,var(--t-ouro-bruto) 34%,transparent)" stroke="var(--t-acao)" stroke-width="2.4"/>';
+  return '<svg class="t-graf" viewBox="0 0 320 300">' + g + "</svg>";
+}
+const GRUPOS = [
+  ["Botões", "afundam ao tocar; o principal é sempre um só por tela", () => fila([
+    it('<a class="t-btn">Registrar sessão</a>', "t-btn · principal"), it('<a class="t-btn sec">Cancelar</a>', "t-btn.sec · contorno"),
+    it('<a class="t-btn zap">WhatsApp</a>', "t-btn.zap"), it('<a class="t-btn perigo">Excluir cliente</a>', "t-btn.perigo · sempre por último"),
+    it('<a class="t-btn mini">Agendar teste</a>', "t-btn.mini"), it('<a class="t-btn sec redondo">⋯</a>', "t-btn.redondo"),
+    it('<button class="t-btn" disabled>Salvar</button>', "desativado"), it('<a class="t-btn carregando">Salvando</a>', "t-btn.carregando")])],
+  ["Selos", "o significado de cada cor é fixo em todas as paletas", () => fila([
+    it('<span class="t-selo ve">👁 O cliente vê</span>', "t-selo.ve · liberado"), it('<span class="t-selo so">🔒 Só você vê</span>', "t-selo.so · sigilo"),
+    it('<span class="t-selo ok">Ativa</span>', "t-selo.ok"), it('<span class="t-selo atencao">Agendado</span>', "t-selo.atencao"),
+    it('<span class="t-selo erro">Vencido</span>', "t-selo.erro"), it('<span class="t-selo neutro">3 de 5 liberados</span>', "t-selo.neutro"),
+    it('<span class="t-n">2</span>', "t-n · contador"), it('<span class="t-n o">4</span>', "t-n.o · novidade")])],
+  ["Números", "indicador grande com comparação", () => '<div class="t-kpis">' + it('<div class="t-kpi"><small>Sessões</small><b>6</b><em>+1 este mês</em></div>', "t-kpi") + it('<div class="t-kpi"><small>Humor na última</small><b>4 → 8</b></div>', "t-kpi") + "</div>"],
+  ["Cabeçalho da ficha e abas", "o centro da área da terapeuta", () => it('<section class="t-cab"><div class="t-foto"><b>AP</b></div><div><h1 style="font-size:22px">Ana Paula Exemplo</h1><div class="sub"><span class="t-selo ok">Ativa</span> quinta, 10h</div></div><div class="acoes"><a class="t-btn mini">Registrar sessão</a><a class="t-btn zap mini">WhatsApp</a></div></section>', "t-cab · t-foto") +
+    it('<nav class="t-abas"><button class="t-aba at">Resumo</button><button class="t-aba">Anamnese<span class="ponto"></span></button><button class="t-aba">Sessões</button><button class="t-aba">O que o cliente vê</button></nav>', "t-abas · t-aba.at · ponto = novidade")],
+  ["Ações e sessões", "caixa grande de feito; linha do tempo", () => it('<div class="t-cartao"><div class="t-acao"><span class="t-caixa"></span><div><span>Caminhar 3 vezes na semana</span><small>Saúde · até sexta</small></div></div><div class="t-acao feita"><span class="t-caixa ok">✓</span><div><span>Conversar com a irmã</span><small>feito ontem</small></div></div></div>', "t-acao · t-caixa · .feita") +
+    it('<div class="t-cartao"><div class="t-tempo"><div class="t-ses"><b>28/11 · Limites no trabalho</b><small>Humor <span class="t-humor-mini">4 → 8</span></small></div><div class="t-ses"><b>21/11 · Culpa e merecimento</b><small>Humor <span class="t-humor-mini">3 → 7</span></small></div></div></div>', "t-tempo · t-ses")],
+  ["Gráfico", "roda da vida: início tracejado, agora na cor da terapeuta", () => it('<div class="t-cartao">' + roda([4, 3, 5, 6, 4, 3, 5, 4], [6, 5, 7, 7, 6, 6, 6, 5]) + "</div>", "t-graf · roda da vida")],
+  ["Campos", "com rótulo, ajuda e erro", () => it('<div class="t-campo"><label>Tema da sessão</label><input value="Limites no trabalho"></div>', "t-campo · texto") +
+    it('<div class="t-campo erro"><label>E-mail</label><input value="ana@"><div class="msg-erro">Confira o e-mail.</div></div>', "t-campo.erro") +
+    it('<div class="t-campo"><label>Como chegou (0 a 10)</label><div class="t-humor">' + Array.from({ length: 11 }, (_, i) => '<span class="' + (i === 4 ? "at" : "") + '">' + i + "</span>").join("") + "</div></div>", "t-humor · régua 0 a 10") +
+    it('<div style="display:flex;gap:16px;align-items:center"><span class="t-chave on"></span><span class="t-chave"></span></div>', "t-chave · liga/desliga") +
+    it('<div class="t-campo t-privado"><label>Notas privadas <span class="t-selo so">🔒 Só você vê</span></label><textarea>Investigar a relação com a mãe.</textarea></div>', "t-privado · notas privadas")],
+  ["Módulos da área do cliente", "liberado e bloqueado (com o brilho passando)", () => it('<div class="c-mod"><span class="ic">✅</span><h3>Minhas ações</h3><p>2 ações para esta semana.</p><span class="estado t-selo ok">Liberado</span></div>', "c-mod · liberado") +
+    it('<div class="c-mod bloq"><span class="ic">🔒</span><h3>Minha anamnese</h3><p>Conte a sua história com calma.</p><span class="estado t-selo neutro">Abre quando a terapeuta liberar</span></div>', "c-mod.bloq · bloqueado")],
+  ["Avisos, vazio e carregando", "sempre com uma frase do que fazer", () => it('<div class="t-aviso ok">✓ Sessão salva.</div>', "t-aviso.ok") + it('<div class="t-aviso atencao">Anamnese nova para ler.</div>', "t-aviso.atencao") + it('<div class="t-aviso erro">Não consegui salvar. Tente de novo.</div>', "t-aviso.erro") + it('<div class="t-aviso info">Liberado para a cliente.</div>', "t-aviso.info") +
+    it('<div class="t-vazio"><b>Nenhuma sessão ainda</b>Toque em Registrar sessão.</div>', "t-vazio") + it('<div class="t-cartao"><div class="t-esq" style="width:60%"></div><div class="t-esq"></div><div class="t-esq" style="width:80%"></div></div>', "t-esq · esqueleto enquanto carrega")],
+  ["Janela", "no celular ocupa a tela inteira; Salvar à esquerda, Cancelar à direita", () => it('<div class="t-janela"><div class="t-jcab"><h2>Agendar teste</h2><button class="x">✕</button><span class="t-selo neutro">Ana Paula</span></div><div class="t-jcorpo"><div class="t-campo"><label>Qual teste</label><select><option>Teste de Traços de Caráter</option></select></div></div><div class="t-jpe"><a class="t-btn">Agendar</a><a class="t-btn sec">Cancelar</a></div></div>', "t-janela · t-jcab · t-jcorpo · t-jpe")],
+  ["Menu", "à esquerda no computador (no celular vira a barra de baixo)", () => it('<aside class="t-menu"><div class="t-grupo">Atender</div><a class="t-item at"><span class="i">👥</span>Clientes<span class="t-n">2</span></a><a class="t-item"><span class="i">📅</span>Agenda<span class="t-n">1</span></a><div class="t-grupo">Testes</div><a class="t-item"><span class="i">🧪</span>Respostas<span class="t-n o">4</span></a></aside>', "t-menu · t-grupo · t-item.at")]
+];
+
+function montar(tema) {
+  document.getElementById("rf").innerHTML = GRUPOS.map(g => '<div class="rf-grupo"><h2>' + g[0] + "</h2><span>" + g[1] + '</span></div><div class="rf-linha">' + PALETAS.map((p, i) => '<div class="tera-caixa tera" data-i="' + i + '"><p class="rf-cab">' + p[0] + "</p>" + g[2]() + "</div>").join("") + "</div>").join("");
+  document.querySelectorAll(".tera-caixa").forEach(c => { TeraCores.aplicar(PALETAS[+c.dataset.i][1], tema, c); c.classList.add("tera-caixa"); });
+  TeraCores.aplicar(PALETAS[0][1], tema);   // a página em volta
+}
+let tema = TeraCores.temaSalvo("noite");
+document.querySelectorAll(".t-tema [data-t]").forEach(b => { b.classList.toggle("at", b.dataset.t === tema); b.addEventListener("click", () => { tema = b.dataset.t; TeraCores.salvarTema(tema); document.querySelectorAll(".t-tema [data-t]").forEach(x => x.classList.toggle("at", x.dataset.t === tema)); montar(tema); }); });
+(async function () { const eu = await protegerPagina("master"); if (!eu) return; montar(tema); })();
+</script>
+</body>
+</html>

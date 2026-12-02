@@ -23,7 +23,7 @@
 .tera .t-topo{display:none}
 .tera .t-barra{display:none}
 .tera .t-tema{display:inline-flex;gap:2px;padding:3px;border-radius:999px;border:1px solid var(--t-borda);background:var(--t-cartao);font:700 12.5px var(--t-sans)}
-.tera .t-tema span{padding:5px 11px;border-radius:999px;color:var(--t-suave)}
+.tera .t-tema span{padding:5px 11px;border-radius:999px;color:var(--t-suave);cursor:pointer;user-select:none}
 .tera .t-tema span.at{background:var(--t-acao);color:var(--t-acao-texto)}
 
 /* ---------- botões (3D: afundam ao tocar) ---------- */
@@ -148,6 +148,34 @@
 /* ---------- guia ---------- */
 .tera .t-guia{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:12px 18px;
   font:700 15px var(--t-sans);color:#F6F1E6;background:linear-gradient(180deg,#1f3b3a,#102322);box-shadow:0 5px 0 #081514,0 16px 26px -10px rgba(0,0,0,.8)}
+
+/* ---------- estados dos botões ---------- */
+.tera .t-btn[disabled],.tera .t-btn.desativado{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.tera .t-btn.carregando{position:relative;color:transparent!important;pointer-events:none}
+.tera .t-btn.carregando::after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;border:2.5px solid var(--t-acao-texto);border-right-color:transparent;animation:t-gira .7s linear infinite}
+.tera .t-btn.sec.carregando::after{border-color:var(--t-texto);border-right-color:transparent}
+@keyframes t-gira{to{transform:rotate(360deg)}}
+
+/* ---------- campo com erro ---------- */
+.tera .t-campo.erro input,.tera .t-campo.erro textarea{border-color:var(--t-erro)}
+.tera .t-campo .msg-erro{font-size:12.5px;color:var(--t-erro);font-weight:700;margin-top:4px}
+
+/* ---------- vazio, carregando (esqueleto) e avisos ---------- */
+.tera .t-vazio{text-align:center;padding:26px 16px;border:1.5px dashed var(--t-campo-borda);border-radius:var(--t-r3);color:var(--t-suave)}
+.tera .t-vazio b{display:block;font:600 18px var(--t-serif);color:var(--t-titulo);margin-bottom:4px}
+.tera .t-esq{border-radius:10px;height:14px;margin:8px 0;background:linear-gradient(90deg,var(--t-linha) 0%,color-mix(in srgb,var(--t-linha) 40%,transparent) 50%,var(--t-linha) 100%);background-size:200% 100%;animation:t-esq 1.3s ease-in-out infinite}
+@keyframes t-esq{to{background-position:-200% 0}}
+.tera .t-aviso{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:var(--t-r2);font-size:14.5px;line-height:1.45;border:1px solid transparent}
+.tera .t-aviso.ok{background:var(--t-ok-fundo);color:var(--t-ok)}
+.tera .t-aviso.atencao{background:var(--t-atencao-fundo);color:var(--t-atencao)}
+.tera .t-aviso.erro{background:var(--t-erro-fundo);color:var(--t-erro)}
+.tera .t-aviso.info{background:var(--t-ouro-fundo);color:var(--t-ouro);border-color:var(--t-ouro-borda)}
+.tera .t-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:80;padding:12px 18px;border-radius:999px;background:var(--t-so-fundo);color:#fff;font-weight:700;box-shadow:0 18px 30px -12px rgba(0,0,0,.7)}
+
+/* ---------- caixa com as cores de uma terapeuta (página de referência e prévias) ---------- */
+.tera-caixa{font-family:var(--t-sans);color:var(--t-texto);background:linear-gradient(180deg,var(--t-fundo2),var(--t-fundo));border-radius:22px;padding:18px;border:1px solid var(--t-borda)}
+.tera-caixa.noite{background:radial-gradient(600px 300px at 90% -10%,color-mix(in srgb,var(--t-medio) 85%,transparent),transparent 62%),linear-gradient(180deg,var(--t-fundo),color-mix(in srgb,var(--t-fundo) 75%,#000))}
+.tera-caixa h1,.tera-caixa h2,.tera-caixa h3,.tera-caixa h4{font-family:var(--t-serif);font-weight:600;line-height:1.15;color:var(--t-titulo);margin:0}
 
 /* ---------- celular ---------- */
 @media (max-width:860px){
