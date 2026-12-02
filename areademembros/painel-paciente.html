@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="tera noite">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -9,124 +9,60 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- área do cliente da terapeuta: usa só as peças da terapia (Fase B), com as cores da terapeuta -->
+<link rel="stylesheet" href="css/terapia-tema.css?v=202612023">
+<link rel="stylesheet" href="css/terapia-componentes.css?v=202612023">
 <style>
-  /* Área do cliente de terapeuta: mesmo visual dos testes (3D, cores da terapeuta). As cores chegam pelo JS; abaixo, o padrão. */
-  :root{--pp-escuro:#0B1F3A;--pp-medio:#1B3A66;--pp-ouro:#E3C477;--pp-argila:#C9A24A;--pp-texto:#F6F1E6;--pp-suave:rgba(246,241,230,.74);--pp-linha:rgba(255,255,255,.14)}
-  *{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
-  body{margin:0;min-height:100vh;font-family:'Karla',system-ui,sans-serif;color:var(--pp-texto);line-height:1.55;
-    background:radial-gradient(1200px 700px at 85% -10%,var(--pp-medio) 0%,transparent 60%),radial-gradient(900px 600px at -10% 40%,rgba(255,255,255,.05) 0%,transparent 60%),linear-gradient(180deg,var(--pp-escuro),color-mix(in srgb,var(--pp-escuro) 70%,#000));background-attachment:fixed}
-  h1,h2,h3{font-family:'Fraunces',Georgia,serif;font-weight:600;line-height:1.15;margin:0;color:var(--pp-texto)}
-  a{color:inherit}
-  .carregando{padding:60px 20px;text-align:center;color:var(--pp-suave)}
-  .pp-topo{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(18px,env(safe-area-inset-left));position:sticky;top:0;z-index:20;background:linear-gradient(180deg,rgba(0,0,0,.35),transparent);backdrop-filter:blur(6px)}
-  .pp-marca{display:flex;align-items:center;gap:10px;font:600 17px 'Fraunces',serif}
-  .pp-marca img{width:34px;height:34px;border-radius:50%}
-  .pp-sair{background:transparent;border:1.5px solid var(--pp-linha);color:var(--pp-texto);border-radius:999px;padding:8px 16px;font:600 14px 'Karla',sans-serif;cursor:pointer}
-  .pp-corpo{max-width:880px;margin:0 auto;padding:8px 18px 120px}
-  /* cartões de vidro com relevo */
-  .pp-card{position:relative;border-radius:22px;padding:22px;margin-bottom:18px;background:linear-gradient(150deg,rgba(255,255,255,.12),rgba(255,255,255,.035));border:1px solid var(--pp-linha);
-    box-shadow:0 34px 50px -34px rgba(0,0,0,.85),0 2px 0 rgba(255,255,255,.10) inset,0 -18px 30px -24px rgba(0,0,0,.55) inset;backdrop-filter:blur(8px)}
-  .pp-olho{font:700 12px 'Karla',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--pp-ouro);margin:0 0 6px}
-  .pp-card h2{font-size:26px}
-  .pp-sub{color:var(--pp-suave);margin:6px 0 16px;font-size:15.5px}
-  /* abertura */
-  .pp-hero{display:flex;gap:18px;align-items:center;padding:24px}
-  .pp-foto-anel{flex:none;width:92px;height:92px;border-radius:50%;padding:4px;background:conic-gradient(from 210deg,var(--pp-ouro),var(--pp-argila),var(--pp-ouro));box-shadow:0 16px 26px -12px rgba(0,0,0,.8)}
-  .pp-foto{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block;background:#fff}
-  .pp-ini{width:100%;height:100%;border-radius:50%;background:var(--pp-escuro);display:flex;align-items:center;justify-content:center;font:600 36px 'Fraunces',serif;color:var(--pp-ouro)}
-  .pp-hero h1{font-size:clamp(27px,6.5vw,38px)}
-  .pp-hero p{margin:6px 0 0;color:var(--pp-suave);font-size:15.5px}
-  /* botões em relevo */
-  .pp-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border:0;border-radius:999px;font:700 15.5px 'Karla',sans-serif;text-decoration:none;cursor:pointer;color:#1b1206;
-    background:linear-gradient(180deg,color-mix(in srgb,var(--pp-ouro) 92%,#fff),var(--pp-argila));box-shadow:0 5px 0 color-mix(in srgb,var(--pp-argila) 55%,#000),0 14px 22px -10px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.55) inset;transition:transform .12s,box-shadow .12s}
-  .pp-btn:active{transform:translateY(4px);box-shadow:0 1px 0 color-mix(in srgb,var(--pp-argila) 55%,#000),0 6px 12px -8px rgba(0,0,0,.7)}
-  .pp-btn.sec{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.05));color:var(--pp-texto);box-shadow:0 5px 0 rgba(0,0,0,.35),0 14px 22px -10px rgba(0,0,0,.7),0 1px 0 rgba(255,255,255,.25) inset;border:1px solid var(--pp-linha)}
-  .pp-btn.mini{min-height:40px;padding:0 16px;font-size:14.5px}
-  /* testes */
-  .pp-teste{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between;padding:16px;border-radius:16px;margin-bottom:12px;background:rgba(0,0,0,.22);border:1px solid var(--pp-linha);box-shadow:0 1px 0 rgba(255,255,255,.07) inset}
-  .pp-teste b{display:block;font:600 19px 'Fraunces',serif}
-  .pp-teste small{display:block;color:var(--pp-suave);margin-top:3px;font-size:14px}
-  .pp-selo{display:inline-block;font:700 11.5px 'Karla',sans-serif;padding:3px 10px;border-radius:999px;margin-left:8px;vertical-align:middle;background:rgba(95,200,140,.2);color:#9fe3bb;border:1px solid rgba(95,200,140,.4)}
-  .pp-selo.pend{background:rgba(255,200,80,.16);color:#ffd98a;border-color:rgba(255,200,80,.4)}
-  .pp-vazio{color:var(--pp-suave)}
-  /* módulos de terapia bloqueados */
-  .pp-grade{display:grid;gap:14px;grid-template-columns:1fr}
-  @media(min-width:700px){.pp-grade{grid-template-columns:1fr 1fr}}
-  .pp-mod{position:relative;overflow:hidden;border-radius:20px;padding:18px 18px 18px 72px;min-height:112px;background:linear-gradient(150deg,rgba(255,255,255,.07),rgba(0,0,0,.18));border:1px dashed rgba(255,255,255,.28);
-    box-shadow:0 20px 30px -22px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.08) inset;transform:perspective(900px) rotateX(2deg);transition:transform .25s}
-  .pp-mod:hover{transform:perspective(900px) rotateX(0) translateY(-3px)}
-  .pp-mod::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.10) 50%,transparent 65%);transform:translateX(-120%);animation:pp-brilho 5.5s ease-in-out infinite}
-  @keyframes pp-brilho{55%,100%{transform:translateX(120%)}}
-  .pp-cad{position:absolute;left:16px;top:18px;width:44px;height:50px;border-radius:14px;background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.05));display:flex;align-items:center;justify-content:center;font-size:23px;box-shadow:0 8px 14px -8px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.3) inset}
-  .pp-mod h3{font-size:20px;margin-bottom:4px}
-  .pp-mod p{margin:0;color:var(--pp-suave);font-size:14.5px;line-height:1.45}
-  .pp-mod em{display:inline-block;margin-top:8px;font:700 12px 'Karla',sans-serif;font-style:normal;letter-spacing:.06em;text-transform:uppercase;color:var(--pp-ouro)}
-  /* chamada final */
-  .pp-cta{background:linear-gradient(150deg,color-mix(in srgb,var(--pp-argila) 35%,var(--pp-escuro)),var(--pp-escuro));border-color:color-mix(in srgb,var(--pp-ouro) 40%,transparent)}
-  .pp-cta .acoes{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}
-  /* orientação guiada */
-  .pp-guia-btn{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:8px;border:0;border-radius:999px;padding:13px 18px;font:700 15px 'Karla',sans-serif;color:var(--pp-texto);cursor:pointer;
-    background:linear-gradient(180deg,#1f3b3a,#102322);box-shadow:0 6px 0 #081514,0 18px 28px -10px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.25) inset;border:1px solid rgba(255,255,255,.18)}
-  .pp-guia-btn.pulsa{animation:pp-pulsa 2s infinite}
-  @keyframes pp-pulsa{0%{box-shadow:0 6px 0 #081514,0 0 0 0 rgba(227,196,119,.55)}70%{box-shadow:0 6px 0 #081514,0 0 0 16px rgba(227,196,119,0)}100%{box-shadow:0 6px 0 #081514,0 0 0 0 rgba(227,196,119,0)}}
-  .pp-veu{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.62);display:none}
-  .pp-veu.ver{display:block}
-  .pp-foco{position:relative;z-index:75;box-shadow:0 0 0 3px var(--pp-ouro),0 0 0 9999px rgba(0,0,0,.62)!important;border-radius:22px}
-  .pp-dica{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:80;max-width:520px;margin:0 auto;padding:18px;border-radius:20px;background:linear-gradient(150deg,#fff,#f4ede0);color:#2a1d0f;box-shadow:0 30px 60px -20px rgba(0,0,0,.9);display:none}
-  .pp-dica.ver{display:block}
-  .pp-dica h3{color:#2a1d0f;font-size:21px;margin-bottom:6px}
-  .pp-dica p{margin:0 0 14px;font-size:15.5px;color:#4a3c2a}
-  .pp-dica .l{display:flex;gap:10px;align-items:center;justify-content:space-between}
-  .pp-dica .pg{font:700 13px 'Karla',sans-serif;color:#8a7a60}
-  .pp-dica button{border:0;border-radius:999px;padding:10px 18px;font:700 14.5px 'Karla',sans-serif;cursor:pointer;background:#2a1d0f;color:#fff}
-  .pp-dica button.v{background:transparent;color:#2a1d0f;border:1.5px solid #cdbf9e}
-  .pp-dica button.x{background:transparent;color:#8a7a60;padding:6px 8px}
-  @media(prefers-reduced-motion:reduce){.pp-mod::after,.pp-guia-btn.pulsa{animation:none}.pp-mod{transform:none}}
+  .c-topo .dir{display:flex;align-items:center;gap:10px}
+  #area>section,#area>div{margin-bottom:16px}
+  .t-carregando{padding:60px 20px;text-align:center;color:var(--t-suave)}
 </style>
 </head>
 <body>
-<div class="carregando" id="carregando">Carregando...</div>
+<div class="t-carregando" id="carregando">Carregando...</div>
 <div id="painel" hidden>
-  <header class="pp-topo">
-    <div class="pp-marca"><img src="img/logo.png" alt=""><span>Minha área</span></div>
-    <div style="display:flex;align-items:center;gap:12px"><span data-nome-usuario style="color:var(--pp-suave);font-size:14px"></span><button class="pp-sair" data-sair>Sair</button></div>
+  <header class="c-topo">
+    <span class="marca-txt">Minha área</span>
+    <div class="dir">
+      <span class="t-tema" role="group" aria-label="Tema"><span data-tema="noite" title="Noite">☾<i> Noite</i></span><span data-tema="dia" title="Dia">☀<i> Dia</i></span></span>
+      <button class="t-btn sec mini" type="button" data-sair>Sair</button>
+    </div>
   </header>
-  <main class="pp-corpo">
-    <div class="pp-card" id="falha" hidden><h2>Não foi possível abrir</h2><p class="pp-sub" id="falhaMsg"></p></div>
+  <main class="c-corpo">
+    <div class="t-aviso erro" id="falha" hidden><span id="falhaMsg"></span></div>
     <div id="area" hidden>
-      <section class="pp-card pp-hero" id="hero"></section>
+      <section class="t-cartao c-hero" id="hero"></section>
 
-      <section class="pp-card" id="cartaoTestes">
-        <p class="pp-olho">Meus testes</p>
-        <h2>O que você já fez</h2>
-        <p class="pp-sub">Reveja o resultado sempre que quiser.</p>
+      <section class="t-cartao" id="cartaoTestes">
+        <p class="c-olho">Meus testes</p>
+        <h2 style="font-size:24px">O que você já fez</h2>
+        <p style="color:var(--t-suave);margin:6px 0 14px">Reveja o resultado sempre que quiser.</p>
         <div id="listaTestes"></div>
       </section>
 
-      <section class="pp-card" id="cartaoProcesso">
-        <p class="pp-olho">Meu processo terapêutico</p>
-        <h2>O acompanhamento por aqui</h2>
-        <p class="pp-sub">É assim que o processo funciona dentro da plataforma. Cada área abre quando a sua terapeuta liberar.</p>
-        <div class="pp-grade" id="bloqueados"></div>
-      </section>
+      <div id="cartaoProcesso">
+        <div class="t-secao"><h2>O seu processo</h2><span class="t-selo neutro" id="seloProcesso"></span></div>
+        <p style="color:var(--t-suave);margin:-4px 0 14px">É assim que o acompanhamento funciona por aqui. Cada parte abre quando a sua terapeuta liberar.</p>
+        <div class="c-mods" id="bloqueados"></div>
+      </div>
 
-      <section class="pp-card pp-cta" id="cartaoCta">
-        <p class="pp-olho">Próximo passo</p>
-        <h2>Quer ser acompanhado(a) assim?</h2>
-        <p class="pp-sub" id="ctaTexto"></p>
-        <div class="acoes" id="ctaBotoes"></div>
+      <section class="t-cartao" id="cartaoCta">
+        <p class="c-olho">Próximo passo</p>
+        <h2 style="font-size:24px">Quer ser acompanhado(a) assim?</h2>
+        <p style="color:var(--t-suave);margin:6px 0 14px" id="ctaTexto"></p>
+        <div style="display:flex;flex-wrap:wrap;gap:12px" id="ctaBotoes"></div>
       </section>
     </div>
   </main>
-  <button type="button" class="pp-guia-btn pulsa" id="guiaBtn" hidden><span aria-hidden="true">🧭</span> Orientação guiada</button>
-  <div class="pp-veu" id="guiaVeu"></div>
-  <div class="pp-dica" id="guiaDica" role="dialog" aria-live="polite"></div>
+  <button type="button" class="t-guia pulsa" id="guiaBtn" hidden>🧭 <span>Orientação</span><span class="longo">&nbsp;guiada</span></button>
+  <div class="t-guia-veu" id="guiaVeu"></div>
+  <div class="t-dica" id="guiaDica" role="dialog" aria-live="polite"></div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="js/config.js?v=202611120412"></script>
 <script src="js/auth.js?v=202611120412"></script>
-<script src="js/painel-paciente.js?v=202611292"></script>
+<script src="js/terapia-cores.js?v=202612023"></script>
+<script src="js/painel-paciente.js?v=202612023"></script>
 </body>
 </html>

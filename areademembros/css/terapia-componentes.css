@@ -24,6 +24,8 @@
 .tera .t-barra{display:none}
 .tera .t-tema{display:inline-flex;gap:2px;padding:3px;border-radius:999px;border:1px solid var(--t-borda);background:var(--t-cartao);font:700 12.5px var(--t-sans)}
 .tera .t-tema span{padding:5px 11px;border-radius:999px;color:var(--t-suave);cursor:pointer;user-select:none}
+.tera .t-tema i{font-style:normal}
+@media(max-width:520px){.tera .t-tema i{display:none}}
 .tera .t-tema span.at{background:var(--t-acao);color:var(--t-acao-texto)}
 
 /* ---------- botões (3D: afundam ao tocar) ---------- */
@@ -148,6 +150,29 @@
 /* ---------- guia ---------- */
 .tera .t-guia{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:12px 18px;
   font:700 15px var(--t-sans);color:#F6F1E6;background:linear-gradient(180deg,#1f3b3a,#102322);box-shadow:0 5px 0 #081514,0 16px 26px -10px rgba(0,0,0,.8)}
+
+/* ---------- linha de teste (Meus testes) ---------- */
+.tera .t-teste{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;padding:14px 16px;border-radius:var(--t-r2);margin-bottom:10px;background:var(--t-cartao);border:1px solid var(--t-borda)}
+.tera.noite .t-teste{background:rgba(0,0,0,.18)}
+.tera .t-teste b{display:block;font:600 18px var(--t-serif);color:var(--t-titulo)}
+.tera .t-teste small{display:block;color:var(--t-suave);font-size:14px;margin-top:2px}
+.tera .t-teste .t-selo{margin-left:8px;vertical-align:middle}
+
+/* ---------- orientação guiada: véu, trecho em destaque e o cartão do passo ---------- */
+.tera .t-guia-veu{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.6);display:none}
+.tera .t-guia-veu.ver{display:block}
+.tera .t-foco{position:relative;z-index:75;box-shadow:0 0 0 3px var(--t-ouro-bruto),0 0 0 9999px rgba(0,0,0,.6)!important}
+.tera .t-dica{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:80;max-width:520px;margin:0 auto;padding:18px;border-radius:20px;background:linear-gradient(150deg,#fff,#f4ede0);color:#2a1d0f;box-shadow:0 30px 60px -20px rgba(0,0,0,.9);display:none}
+.tera .t-dica.ver{display:block}
+.tera .t-dica h3{color:#2a1d0f;font-size:21px;margin:0 0 6px}
+.tera .t-dica p{margin:0 0 14px;font-size:15.5px;color:#4a3c2a}
+.tera .t-dica .l{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.tera .t-dica .pg{font:700 13px var(--t-sans);color:#8a7a60}
+.tera .t-dica button{border:0;border-radius:999px;padding:10px 18px;font:700 14.5px var(--t-sans);cursor:pointer;background:#2a1d0f;color:#fff}
+.tera .t-dica button.v{background:transparent;color:#2a1d0f;border:1.5px solid #cdbf9e}
+.tera .t-dica button.x{background:transparent;color:#8a7a60;padding:6px 8px}
+.tera .t-guia.pulsa{animation:t-pulsa 2s infinite}
+@keyframes t-pulsa{0%{box-shadow:0 5px 0 #081514,0 0 0 0 rgba(227,196,119,.55)}70%{box-shadow:0 5px 0 #081514,0 0 0 16px rgba(227,196,119,0)}100%{box-shadow:0 5px 0 #081514,0 0 0 0 rgba(227,196,119,0)}}
 
 /* ---------- estados dos botões ---------- */
 .tera .t-btn[disabled],.tera .t-btn.desativado{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}

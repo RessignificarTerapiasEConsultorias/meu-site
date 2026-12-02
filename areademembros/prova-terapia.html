@@ -80,7 +80,7 @@ const topoCel = `<header class="t-topo"><span>Minha Clínica</span><span>🔍</s
 const barraTer = `<nav class="t-barra"><a href="#"><span class="i">🏠</span>Início<span class="t-n o">3</span></a><a class="at" href="#"><span class="i">👥</span>Clientes<span class="t-n">2</span></a><a href="#"><span class="i">📅</span>Agenda<span class="t-n">1</span></a><a href="#"><span class="i">🧪</span>Testes</a><a href="#"><span class="i">☰</span>Mais</a></nav>`;
 const ABAS = ["Resumo", "Anamnese", "Áreas e ações", "Sessões", "Testes", "Evolução", "O que o cliente vê", "Cadastro", "Financeiro"];
 function ficha() {
-  return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;color:var(--t-suave);font-size:14px"><span>Clientes › <b style="color:var(--t-titulo)">Ana Paula Exemplo</b></span><span class="t-tema" role="group" aria-label="Tema"><span data-tema="dia" class="${tema === "dia" ? "at" : ""}">☀ Dia</span><span data-tema="noite" class="${tema === "noite" ? "at" : ""}">☾ Noite</span></span></div>
+  return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;color:var(--t-suave);font-size:14px"><span>Clientes › <b style="color:var(--t-titulo)">Ana Paula Exemplo</b></span><span class="t-tema" role="group" aria-label="Tema"><span data-tema="dia" class="${tema === "dia" ? "at" : ""}">☀<i> Dia</i></span><span data-tema="noite" class="${tema === "noite" ? "at" : ""}">☾<i> Noite</i></span></span></div>
   <section class="t-cab">
     <div class="t-foto"><b>AP</b></div>
     <div><h1>Ana Paula Exemplo</h1><div class="sub"><span class="t-selo ok">Ativa</span> &nbsp;Próxima sessão: quinta, 10h · sessão 6</div></div>

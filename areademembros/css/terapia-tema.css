@@ -26,6 +26,7 @@ html.tera body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-even
 html.tera.noite body::before{background:radial-gradient(1100px 650px at 90% -10%,color-mix(in srgb,var(--t-medio) 85%,transparent),transparent 62%),radial-gradient(800px 500px at -10% 110%,color-mix(in srgb,var(--t-ouro-bruto) 10%,transparent),transparent 60%),linear-gradient(180deg,var(--t-fundo),color-mix(in srgb,var(--t-fundo) 75%,#000))}
 html.tera h1,html.tera h2,html.tera h3,html.tera h4{font-family:var(--t-serif);font-weight:600;line-height:1.15;color:var(--t-titulo);margin:0}
 html.tera a{color:inherit}
+html.tera [hidden]{display:none!important}   /* o que está escondido fica escondido, mesmo com display nos componentes */
 html.tera :focus-visible{outline:2px solid var(--t-ouro-bruto);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){html.tera *{animation:none!important;transition:none!important}}
 @media print{html.tera body{background:#fff!important;color:#111!important}}
