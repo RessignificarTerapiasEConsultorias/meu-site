@@ -1582,7 +1582,11 @@ async function dvQuadroCliques(){
    O código diz se o cronômetro está ligado (travas_codigos.urgencia). Ao salvar, a resposta devolve um token;
    o clique no WhatsApp e a notificação ficam anotados na resposta (teste_registrar_acao).
    ============================================================================ */
-const DV_URG = { seg:60, adiarMax:600, cod:null, tok:null, teste:'', u:null, timer:null, btn:null };
+const DV_URG = { seg:60, adiarMax:600, cod:null, tok:null, teste:'', u:null, timer:null, btn:null, pend:false, lig:true };
+/* salvamentos que devolvem o token da resposta (todas as análises com o cronômetro de 60 s no fim) */
+const DV_URG_RPCS = ['tracos_salvar_resposta', 'mpcc_salvar_resposta', 'disc_salvar_resposta', 'ansiedade_salvar_resposta', 'mapa_salvar_resposta', 'familia_salvar'];
+const DV_URG_BTN = { tracos:'#tr-zap, #tf-zap', disc:'#tela-dc-resultado .dc-zap, #tela-dc .dc-zap', ansiedade:'#tela-an-resultado .an-zap, #tela-an .an-zap',
+  mpcc:'#tela-mp-resultado .mp-devolutiva .mp-zap, #tela-mp .mp-zap', mapa:'#tela-ma-resultado .ma-zap, #tela-ma .ma-zap', familia:'#tela-fm-resultado [data-fm-zap], #tela-fm [data-fm-zap]' };
 function dvUrgTextos(){
   const A = typeof URG_A !== 'undefined' ? URG_A : 'a terapeuta', ELA = typeof URG_ELA !== 'undefined' ? URG_ELA : 'ela', DELA = typeof URG_DELA !== 'undefined' ? URG_DELA : 'dela';
   const DA = typeof URG_DA !== 'undefined' ? URG_DA : 'da terapeuta', ELE = typeof URG_ELE !== 'undefined' && URG_ELE, AM = A.charAt(0).toUpperCase() + A.slice(1);
@@ -1615,9 +1619,13 @@ function dvUrgEmbrulhar(){
   {
     const rpc0 = window.compRpc;
     window.compRpc = async function(nome, args){ const r = await rpc0.apply(this, arguments);
-      try{ if((nome === 'tracos_salvar_resposta' || nome === 'mpcc_salvar_resposta' || nome === 'disc_salvar_resposta' || nome === 'ansiedade_salvar_resposta') && r && r.ok === true){
-        DV_URG.tok = r.acao_token || null; DV_URG.teste = nome.indexOf('tracos') === 0 ? 'tracos' : nome.indexOf('disc') === 0 ? 'disc' : nome.indexOf('ansiedade') === 0 ? 'ansiedade' : 'mpcc';
+      try{ if(DV_URG_RPCS.indexOf(nome) > -1 && r && r.ok === true){
+        const fam = nome === 'familia_salvar';
+        DV_URG.tok = r.acao_token || null; DV_URG.pend = true;
+        DV_URG.teste = nome === 'mapa_salvar_resposta' ? String((args && args.p_dados && args.p_dados.teste) || '') : fam ? 'familia' : nome.replace('_salvar_resposta', '');
         if(r.urgencia === false && DV_URG.cod) DV_URG.cod.urgencia = false;
+        /* no Família, "urgencia" do código é o tempo para responder: vale só o que o salvamento devolve (urgencia_fim) */
+        DV_URG.lig = fam ? r.urgencia === true : (r.urgencia === false ? false : !(DV_URG.cod && DV_URG.cod.urgencia === false));
         DV_URG.u = null; clearInterval(DV_URG.timer); DV_URG.montado = false;
       } }catch(e){}
       return r; };
@@ -1625,13 +1633,17 @@ function dvUrgEmbrulhar(){
   return true;
 }
 function dvUrgProcurar(){
-  if(!DV_URG.tok || DV_URG.montado) return;
-  const btn = DV_URG.teste === 'tracos' ? document.querySelector('#tr-zap, #tf-zap') : DV_URG.teste === 'disc' ? document.querySelector('#tela-dc-resultado .dc-zap, #tela-dc .dc-zap') : DV_URG.teste === 'ansiedade' ? document.querySelector('#tela-an-resultado .an-zap, #tela-an .an-zap') : document.querySelector('#tela-mp-resultado .mp-devolutiva .mp-zap, #tela-mp .mp-zap');
-  if(!btn || btn.closest('#tela-admin')) return;
-  DV_URG.montado = true; dvUrgIniciarEm(btn);
+  if(!DV_URG.pend || DV_URG.montado) return;
+  const t = DV_URG.teste, sel = DV_URG_BTN[t] || (typeof maEh === 'function' && maEh(t) ? DV_URG_BTN.mapa : DV_URG_BTN.mpcc);
+  const lista = Array.from(document.querySelectorAll(sel)).filter(b => !b.closest('#tela-admin'));
+  const btn = lista.find(b => b.closest('.tela.ativa')) || lista[0];   // o da tela que está aberta
+  if(!btn) return;
+  DV_URG.montado = true;
+  btn.classList.add('zap-fim');                                     // o botão verde pisca sempre, com ou sem o cronômetro
+  if(DV_URG.tok) dvUrgIniciarEm(btn);                               // sem o token (banco antigo) não há como anotar: só pisca
 }
 function dvUrgIniciarEm(btn){
-  const T = dvUrgTextos(), ligado = !(DV_URG.cod && DV_URG.cod.urgencia === false);
+  const T = dvUrgTextos(), ligado = DV_URG.lig !== false;
   ['#urg-card', '#urg-notif'].forEach(s => { const e = document.querySelector(s); if(e) e.remove(); });
   DV_URG.btn = btn; btn.style.position = btn.style.position || 'relative'; btn.style.overflow = 'hidden';
   if(!btn.querySelector('.zap-linha')) btn.insertAdjacentHTML('beforeend', '<span class="zap-linha" aria-hidden="true"><i></i></span>');

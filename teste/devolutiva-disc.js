@@ -405,6 +405,7 @@ function dcAdminMontar(){
   document.getElementById('dc-exportar').addEventListener('click', dcExportar);
   document.getElementById('dc-voltar-lista').addEventListener('click', () => { const a = document.querySelector('#dc-abas button.ativa'); dcAdminAba(a ? a.dataset.dcAba : 'respostas'); });
   document.getElementById('dc-gerar').addEventListener('click', () => dcGerar(mostrarSel));
+  if(window.CO) CO.montar({ p:'dc', btn:'dc-gerar', caixa:'dc-caixa-codigo', teste:() => 'disc', nome:'dc-cod-nome', zap:'dc-cod-whats' });   // mesmas opções do teste principal (codigo-opcoes.js)
 }
 function dcAdminAba(q){
   document.querySelectorAll('#dc-abas button').forEach(x => x.classList.toggle('ativa', x.dataset.dcAba === q));
@@ -422,6 +423,8 @@ function dcConvite(primeiro, codigo, mostrar){
 }
 async function dcGerar(mostrar){
   const b = document.getElementById('dc-gerar'), nomeCli = document.getElementById('dc-cod-nome').value.trim(), zapCli = document.getElementById('dc-cod-whats').value.trim(), caixa = document.getElementById('dc-caixa-codigo');
+  if(window.CO && CO.cfg.dc) return CO.gerar({ p:'dc', teste:'disc', base:{ mostrar_resultado:mostrar, teste:'disc', tipo:'individual' }, nome:nomeCli, zap:zapCli, mostrar,
+    resumo:'DISC', convite:(pr, cod) => dcConvite(pr, cod, mostrar), link:dcLink, depois:dcCarregarCodigos });
   const c = clienteMembros(), { data:sess } = await c.auth.getSession();
   if(!sess || !sess.session){ caixa.innerHTML = dcErro('A sua sessão expirou. Saia da área e entre de novo.'); return; }
   b.disabled = true; b.textContent = 'Gerando...';
@@ -444,10 +447,10 @@ async function dcGerar(mostrar){
 async function dcCarregarCodigos(){
   const caixa = document.getElementById('dc-lista-codigos'); caixa.innerHTML = '<div class="carregando">Carregando...</div>';
   const c = clienteMembros(), { data:sess } = await c.auth.getSession(); if(!sess || !sess.session) return;
-  const { data, error } = await c.from('travas_codigos').select('id,codigo,cliente,criado_em,usado,usado_por,usado_em,mostrar_resultado').eq('terapeuta_id', sess.session.user.id).eq('teste', 'disc').order('criado_em', { ascending:false }).limit(300);
+  const { data, error } = await c.from('travas_codigos').select('id,codigo,cliente,criado_em,usado,usado_por,usado_em,mostrar_resultado' + (window.CO ? CO.COLUNAS_LISTA : '')).eq('terapeuta_id', sess.session.user.id).eq('teste', 'disc').order('criado_em', { ascending:false }).limit(300);
   if(error){ caixa.innerHTML = dcErro('Não consegui carregar os códigos agora.'); return; }
   if(!data.length){ caixa.innerHTML = '<div class="vazio">Nenhum código ainda. Gere o primeiro acima.</div>'; return; }
-  caixa.innerHTML = data.map(x => `<div class="linha-item" style="flex-wrap:wrap;cursor:default"><span class="esq"><span class="nome" style="white-space:normal">${x.codigo}${x.cliente ? ' · ' + escV(x.cliente) : ''}<span class="tag-vis">${x.mostrar_resultado === false ? 'só você vê' : 'pessoa vê'}</span></span>
+  caixa.innerHTML = data.map(x => x.compartilhado && window.CO ? CO.linhaComp(x, dcLink(x.codigo), dcQuando) : `<div class="linha-item" style="flex-wrap:wrap;cursor:default"><span class="esq"><span class="nome" style="white-space:normal">${x.codigo}${x.cliente ? ' · ' + escV(x.cliente) : ''}<span class="tag-vis">${x.mostrar_resultado === false ? 'só você vê' : 'pessoa vê'}</span></span>
       <span class="sub">${x.usado ? 'respondido por ' + escV(x.usado_por || 'alguém') + ' · ' + dcQuando(x.usado_em) : 'criado em ' + dcQuando(x.criado_em)}</span></span>
       <span class="etiqueta ${x.usado ? 'usado' : 'livre'}">${x.usado ? 'usado' : 'disponível'}</span>
       <span style="display:flex;gap:8px;width:100%;margin-top:8px">${x.usado ? '' : `<button type="button" class="mini-btn" data-dc-link="${x.codigo}">Copiar link</button>`}</span></div>`).join('');

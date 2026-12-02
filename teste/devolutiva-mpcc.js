@@ -601,6 +601,7 @@ function mpAdminMontar(){
   document.getElementById('mp-exportar').addEventListener('click', mpExportar);
   document.getElementById('mp-voltar-lista').addEventListener('click', () => { const a = document.querySelector('#mp-abas button.ativa'); mpAdminAba(a ? a.dataset.mpAba : 'respostas'); });
   document.getElementById('mp-gerar').addEventListener('click', () => mpGerar(mostrarSel));
+  if(window.CO) CO.montar({ p:'mp', btn:'mp-gerar', caixa:'mp-caixa-codigo', teste:() => 'mpcc', nome:'mp-cod-nome', zap:'mp-cod-whats' });   // mesmas opções do teste principal (codigo-opcoes.js)
 }
 function mpAdminAba(q){
   document.querySelectorAll('#mp-abas button').forEach(x => x.classList.toggle('ativa', x.dataset.mpAba === q));
@@ -618,6 +619,8 @@ function mpConvite(primeiro, codigo, mostrar){
 }
 async function mpGerar(mostrar){
   const b = document.getElementById('mp-gerar'), nomeCli = document.getElementById('mp-cod-nome').value.trim(), zapCli = document.getElementById('mp-cod-whats').value.trim(), caixa = document.getElementById('mp-caixa-codigo');
+  if(window.CO && CO.cfg.mp) return CO.gerar({ p:'mp', teste:'mpcc', base:{ mostrar_resultado:mostrar, teste:'mpcc', tipo:'individual' }, nome:nomeCli, zap:zapCli, mostrar,
+    resumo:MP.SIGLA, convite:(pr, cod) => mpConvite(pr, cod, mostrar), link:mpLink, depois:mpCarregarCodigos });
   const c = clienteMembros(), { data:sess } = await c.auth.getSession();
   if(!sess || !sess.session){ caixa.innerHTML = mpErro('A sua sessão expirou. Saia da área e entre de novo.'); return; }
   b.disabled = true; b.textContent = 'Gerando...';
@@ -640,10 +643,10 @@ async function mpGerar(mostrar){
 async function mpCarregarCodigos(){
   const caixa = document.getElementById('mp-lista-codigos'); caixa.innerHTML = '<div class="carregando">Carregando...</div>';
   const c = clienteMembros(), { data:sess } = await c.auth.getSession(); if(!sess || !sess.session) return;
-  const { data, error } = await c.from('travas_codigos').select('id,codigo,cliente,criado_em,usado,usado_por,usado_em,mostrar_resultado').eq('terapeuta_id', sess.session.user.id).eq('teste', 'mpcc').order('criado_em', { ascending:false }).limit(300);
+  const { data, error } = await c.from('travas_codigos').select('id,codigo,cliente,criado_em,usado,usado_por,usado_em,mostrar_resultado' + (window.CO ? CO.COLUNAS_LISTA : '')).eq('terapeuta_id', sess.session.user.id).eq('teste', 'mpcc').order('criado_em', { ascending:false }).limit(300);
   if(error){ caixa.innerHTML = mpErro('Não consegui carregar os códigos agora.'); return; }
   if(!data.length){ caixa.innerHTML = '<div class="vazio">Nenhum código ainda. Gere o primeiro acima.</div>'; return; }
-  caixa.innerHTML = data.map(x => `<div class="linha-item" style="flex-wrap:wrap;cursor:default"><span class="esq"><span class="nome" style="white-space:normal">${x.codigo}${x.cliente ? ' · ' + escV(x.cliente) : ''}<span class="tag-vis">${x.mostrar_resultado === false ? 'só você vê' : 'pessoa vê'}</span></span>
+  caixa.innerHTML = data.map(x => x.compartilhado && window.CO ? CO.linhaComp(x, mpLink(x.codigo), mpQuando) : `<div class="linha-item" style="flex-wrap:wrap;cursor:default"><span class="esq"><span class="nome" style="white-space:normal">${x.codigo}${x.cliente ? ' · ' + escV(x.cliente) : ''}<span class="tag-vis">${x.mostrar_resultado === false ? 'só você vê' : 'pessoa vê'}</span></span>
       <span class="sub">${x.usado ? 'respondido por ' + escV(x.usado_por || 'alguém') + ' · ' + mpQuando(x.usado_em) : 'criado em ' + mpQuando(x.criado_em)}</span></span>
       <span class="etiqueta ${x.usado ? 'usado' : 'livre'}">${x.usado ? 'usado' : 'disponível'}</span>
       <span style="display:flex;gap:8px;width:100%;margin-top:8px">${x.usado ? '' : `<button type="button" class="mini-btn" data-mp-link="${x.codigo}">Copiar link</button>`}</span></div>`).join('');

@@ -556,6 +556,8 @@ function anAdminMontar(){
   document.getElementById('an-exportar').addEventListener('click', anExportar);
   document.getElementById('an-voltar-lista').addEventListener('click', () => { const a = document.querySelector('#an-abas button.ativa'); anAdminAba(a ? a.dataset.anAba : 'respostas'); });
   document.getElementById('an-gerar').addEventListener('click', () => anGerar(mostrarSel));
+  if(window.CO) CO.montar({ p:'an', btn:'an-gerar', caixa:'an-caixa-codigo', teste:() => 'ansiedade', nome:'an-cod-nome', zap:'an-cod-whats', esconderNoComp:['an-cod-int'],
+    dicaQtd:'Cada código é de uma pessoa: ela refaz pelo mesmo link, no intervalo escolhido.' });   // mesmas opções do teste principal (codigo-opcoes.js)
 }
 function anAdminAba(q){
   document.querySelectorAll('#an-abas button').forEach(x => x.classList.toggle('ativa', x.dataset.anAba === q));
@@ -569,12 +571,15 @@ function anConvite(primeiro, codigo, mostrar, dias){
     'É só tocar no link abaixo. O código já vai preenchido:', anLink(codigo), '',
     'Se o link não abrir direto, o código é: *' + codigo + '*', '',
     'Leva cerca de 7 minutos. Não existe resposta certa ou errada.',
-    'A cada ' + dias + ' dias você responde de novo, pelo mesmo link, e a gente acompanha a sua evolução em números.',
-    mostrar ? 'No final, você vê o seu resultado e baixa o relatório em PDF.' : 'Quando terminar, eu analiso as suas respostas e a gente conversa.'].join('\n');
+    dias ? 'A cada ' + dias + ' dias você responde de novo, pelo mesmo link, e a gente acompanha a sua evolução em números.' : null,
+    mostrar ? 'No final, você vê o seu resultado e baixa o relatório em PDF.' : 'Quando terminar, eu analiso as suas respostas e a gente conversa.'].filter(x => x !== null).join('\n');
 }
 async function anGerar(mostrar){
   const b = document.getElementById('an-gerar'), nomeCli = document.getElementById('an-cod-nome').value.trim(), zapCli = document.getElementById('an-cod-whats').value.trim(), caixa = document.getElementById('an-caixa-codigo');
   const dias = +document.getElementById('an-cod-int').value || 15;
+  if(window.CO && CO.cfg.an) return CO.gerar({ p:'an', teste:'ansiedade', base:{ mostrar_resultado:mostrar, teste:'ansiedade', tipo:'individual', intervalo_dias:dias }, nome:nomeCli, zap:zapCli, mostrar,
+    resumo:CO.ler('an').comp ? 'Teste de Ansiedade' : 'Teste de Ansiedade · a cada ' + dias + ' dias', convite:(pr, cod, comp) => anConvite(pr, cod, mostrar, comp ? 0 : dias), link:anLink, depois:anCarregarCodigos,
+    avisoComp:'Coloque <b>este link</b> no seu anúncio, post, grupo ou página. Cada pessoa que entrar ocupa uma vaga numerada ({COD}-1, {COD}-2…) e tem 30 minutos para responder. No mesmo código, cada pessoa responde uma vez: o acompanhamento com reaplicação é do código individual.' });
   const c = clienteMembros(), { data:sess } = await c.auth.getSession();
   if(!sess || !sess.session){ caixa.innerHTML = anErro('A sua sessão expirou. Saia da área e entre de novo.'); return; }
   b.disabled = true; b.textContent = 'Gerando...';
@@ -597,11 +602,11 @@ async function anGerar(mostrar){
 async function anCarregarCodigos(){
   const caixa = document.getElementById('an-lista-codigos'); caixa.innerHTML = '<div class="carregando">Carregando...</div>';
   const c = clienteMembros(), { data:sess } = await c.auth.getSession(); if(!sess || !sess.session) return;
-  const { data, error } = await c.from('travas_codigos').select('id,codigo,cliente,whatsapp,criado_em,usado,usado_por,usado_em,mostrar_resultado,intervalo_dias,proxima_em').eq('terapeuta_id', sess.session.user.id).eq('teste', 'ansiedade').order('criado_em', { ascending:false }).limit(300);
+  const { data, error } = await c.from('travas_codigos').select('id,codigo,cliente,whatsapp,criado_em,usado,usado_por,usado_em,mostrar_resultado,intervalo_dias,proxima_em' + (window.CO ? CO.COLUNAS_LISTA : '')).eq('terapeuta_id', sess.session.user.id).eq('teste', 'ansiedade').order('criado_em', { ascending:false }).limit(300);
   if(error){ caixa.innerHTML = anErro('Não consegui carregar os códigos agora.'); return; }
   anCodigos = data || [];
   if(!anCodigos.length){ caixa.innerHTML = '<div class="vazio">Nenhum código ainda. Gere o primeiro acima.</div>'; return; }
-  caixa.innerHTML = anCodigos.map(x => `<div class="linha-item" style="flex-wrap:wrap;cursor:default"><span class="esq"><span class="nome" style="white-space:normal">${x.codigo}${x.cliente || x.usado_por ? ' · ' + escV(x.usado_por || x.cliente) : ''}<span class="tag-vis">a cada ${x.intervalo_dias || 15} dias</span><span class="tag-vis">${x.mostrar_resultado === false ? 'só você vê' : 'pessoa vê'}</span></span>
+  caixa.innerHTML = anCodigos.map(x => x.compartilhado && window.CO ? CO.linhaComp(x, anLink(x.codigo), anQuando) : `<div class="linha-item" style="flex-wrap:wrap;cursor:default"><span class="esq"><span class="nome" style="white-space:normal">${x.codigo}${x.cliente || x.usado_por ? ' · ' + escV(x.usado_por || x.cliente) : ''}<span class="tag-vis">a cada ${x.intervalo_dias || 15} dias</span><span class="tag-vis">${x.mostrar_resultado === false ? 'só você vê' : 'pessoa vê'}</span></span>
       <span class="sub">${x.usado ? 'acompanhamento encerrado' : x.usado_em ? 'última aplicação em ' + anQuando(x.usado_em) + ' · próxima em ' + anData(x.proxima_em) : 'criado em ' + anQuando(x.criado_em) + ' · ainda não respondeu'}</span></span>
       <span class="etiqueta ${x.usado ? 'usado' : 'livre'}">${x.usado ? 'encerrado' : 'ativo'}</span>
       <span style="display:flex;gap:8px;width:100%;margin-top:8px">${x.usado ? '' : `<button type="button" class="mini-btn" data-an-link="${x.codigo}">Copiar link</button>`}</span></div>`).join('');
