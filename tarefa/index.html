@@ -143,12 +143,12 @@ textarea[aria-invalid=true]{border-color:var(--erro)}
           <div class="campo-erro" id="e-whatsapp" aria-live="polite"></div>
 
           <label for="resposta_1"><span id="l1"></span><span class="dica" id="d1"></span></label>
-          <textarea id="resposta_1" name="resposta_1" maxlength="1000" required></textarea>
+          <textarea id="resposta_1" name="resposta_1" maxlength="1000" autocomplete="off" required></textarea>
           <div class="campo-erro" id="e-resposta_1" aria-live="polite"></div>
 
           <div id="bloco-r2">
             <label for="resposta_2"><span id="l2"></span><span class="dica" id="d2"></span></label>
-            <textarea id="resposta_2" name="resposta_2" maxlength="1000" style="min-height:84px"></textarea>
+            <textarea id="resposta_2" name="resposta_2" maxlength="1000" autocomplete="off" style="min-height:84px"></textarea>
             <div class="campo-erro" id="e-resposta_2" aria-live="polite"></div>
           </div>
 
@@ -227,6 +227,14 @@ textarea[aria-invalid=true]{border-color:var(--erro)}
     return 1;
   }
   var atual = tarefaPadrao();
+  /* Cada tarefa tem o seu rascunho: o que se digita numa não aparece na outra. */
+  var rasc = { 1: { r1: "", r2: "" }, 2: { r1: "", r2: "" }, 3: { r1: "", r2: "" } };
+  var enviadas = { 1: false, 2: false, 3: false };
+  function guardarRascunho() { rasc[atual] = { r1: $("resposta_1").value, r2: $("resposta_2").value }; }
+  function proxima() {
+    for (var i = 1; i <= 3; i++) { var n = ((atual - 1 + i) % 3) + 1; if (!enviadas[n]) return n; }
+    return (atual % 3) + 1;
+  }
 
   function norm(s) { return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
 
@@ -235,9 +243,9 @@ textarea[aria-invalid=true]{border-color:var(--erro)}
     var box = $("abas"); box.textContent = "";
     [1, 2, 3].forEach(function (n) {
       var b = document.createElement("button");
-      b.type = "button"; b.className = "aba"; b.textContent = TAREFAS[n].aba;
+      b.type = "button"; b.className = "aba"; b.textContent = TAREFAS[n].aba + (enviadas[n] ? " ✓" : "");
       b.setAttribute("aria-pressed", n === atual ? "true" : "false");
-      b.addEventListener("click", function () { atual = n; aplicar(); });
+      b.addEventListener("click", function () { if (n === atual) return; guardarRascunho(); atual = n; aplicar(); });
       box.appendChild(b);
     });
   }
@@ -254,7 +262,8 @@ textarea[aria-invalid=true]{border-color:var(--erro)}
     $("resposta_1").style.minHeight = atual === 1 ? "112px" : "84px";
     $("bloco-r2").hidden = !t.r2;
     if (t.r2) { $("l2").textContent = t.l2; $("d2").textContent = t.d2 || ""; $("resposta_2").placeholder = t.ph2; }
-    else $("resposta_2").value = "";
+    $("resposta_1").value = rasc[atual].r1;
+    $("resposta_2").value = t.r2 ? rasc[atual].r2 : "";
     ["nome", "whatsapp", "resposta_1", "resposta_2", "autorizou"].forEach(function (c) { erro(c, ""); });
     $("aviso").textContent = ""; $("aviso").className = "";
   }
@@ -362,6 +371,12 @@ textarea[aria-invalid=true]{border-color:var(--erro)}
     }).then(function (r) {
       if (r && r.ok) {
         mostrarRetorno(atual === 1 ? retornoTarefa1(r1) : atual === 2 ? retornoTarefa2(r1, r2) : retornoTarefa3(r1, r2));
+        /* limpa só a tarefa enviada; as outras mantêm o rascunho */
+        enviadas[atual] = true;
+        rasc[atual] = { r1: "", r2: "" };
+        $("resposta_1").value = ""; $("resposta_2").value = "";
+        var prox = proxima();
+        $("outra").textContent = enviadas[prox] ? "Voltar ao formulário" : "Fazer a Tarefa " + prox;
         $("bloco-form").hidden = true;
         $("bloco-ok").hidden = false;
         $("cartao-form").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -383,7 +398,7 @@ textarea[aria-invalid=true]{border-color:var(--erro)}
   });
 
   $("outra").addEventListener("click", function () {
-    $("form").resposta_1.value = ""; $("form").resposta_2.value = "";
+    atual = proxima();
     $("bloco-ok").hidden = true; $("bloco-form").hidden = false;
     aplicar();
     window.scrollTo({ top: 0, behavior: "smooth" });
