@@ -1,0 +1,141 @@
+/* Casa da terapeuta (Minha Clínica). Só o que é desta casa; o resto vem de terapia-componentes.css. */
+.tera .k-carregando{max-width:420px;margin:30vh auto 0;padding:0 20px}
+.tera .k-topo-btn{border:0;background:transparent;color:inherit;font-size:19px;width:40px;height:40px;border-radius:50%}
+.tera .k-cab{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin:4px 0 16px}
+.tera .k-cab h1{font-size:30px}
+.tera .k-cab p{margin:4px 0 0;color:var(--t-suave)}
+.tera .k-cab .k-dir{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tera .k-sigilo{display:flex;gap:10px;align-items:flex-start;margin:0 0 16px}
+.tera .k-menu-rodape{margin:22px 6px 0;padding-top:14px;border-top:1px solid rgba(255,255,255,.12);display:grid;gap:6px}
+.tera .k-menu-rodape a,.tera .k-menu-rodape button{display:flex;align-items:center;gap:10px;padding:8px 10px;border:0;border-radius:10px;background:transparent;color:inherit;opacity:.8;text-decoration:none;font:600 14px var(--t-sans);cursor:pointer;text-align:left}
+.tera .k-menu-rodape a:hover,.tera .k-menu-rodape button:hover{opacity:1;background:rgba(255,255,255,.07)}
+.tera .k-menu-rodape .t-tema{margin:4px 0 0 6px;align-self:start}
+.tera .t-busca{cursor:pointer;width:calc(100% - 8px);text-align:left;font-family:var(--t-sans)}
+
+/* listas */
+.tera .k-lista{display:grid;gap:10px}
+.tera .k-linha{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:var(--t-r2);background:var(--t-cartao);border:1px solid var(--t-borda);color:inherit;text-decoration:none;font:inherit;text-align:left;width:100%;box-sizing:border-box}
+.tera.noite .k-linha{background:rgba(0,0,0,.18)}
+.tera a.k-linha:hover,.tera button.k-linha:hover{border-color:var(--t-ouro-borda)}
+.tera .k-linha .t-foto{width:46px;height:46px;padding:2px}
+.tera .k-linha .t-foto b{font-size:16px}
+.tera .k-linha .k-meio{flex:1;min-width:0}
+.tera .k-linha .k-meio b{display:block;font:600 17px var(--t-serif);color:var(--t-titulo);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tera .k-linha .k-meio small{display:block;color:var(--t-suave);font-size:13.5px;margin-top:2px}
+.tera .k-linha .k-fim{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;align-items:center}
+.tera .k-hora{font:600 19px var(--t-serif);color:var(--t-titulo);min-width:56px;font-variant-numeric:tabular-nums}
+.tera .k-filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.tera .k-filtros input[type=search]{flex:1;min-width:200px;padding:11px 14px;border-radius:999px;border:1.5px solid var(--t-campo-borda);background:var(--t-campo);color:var(--t-texto);font:400 16px var(--t-sans)}
+.tera .k-chip{border:1.5px solid var(--t-borda);background:var(--t-cartao);color:var(--t-suave);border-radius:999px;padding:8px 14px;font:700 13.5px var(--t-sans);cursor:pointer}
+.tera .k-chip[aria-pressed=true]{background:var(--t-acao);border-color:var(--t-acao);color:var(--t-acao-texto)}
+.tera .k-grupo-t{margin:18px 0 8px;font:700 12px var(--t-sans);letter-spacing:.12em;text-transform:uppercase;color:var(--t-ouro)}
+.tera .k-mini{font-size:13px;color:var(--t-suave)}
+.tera .k-sub{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+.tera .k-sub a{padding:8px 14px;border-radius:999px;border:1.5px solid var(--t-borda);color:var(--t-suave);text-decoration:none;font:700 13.5px var(--t-sans);background:var(--t-cartao)}
+.tera .k-sub a.at{background:var(--t-acao);border-color:var(--t-acao);color:var(--t-acao-texto)}
+
+/* agenda (mês) */
+.tera .k-mes-cab{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.tera .k-mes-cab h2{font-size:22px}
+.tera .k-mes{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.tera .k-mes .k-dsem{font:700 11.5px var(--t-sans);text-transform:uppercase;letter-spacing:.08em;color:var(--t-suave);text-align:center;padding:4px 0}
+.tera .k-dia{min-height:86px;border-radius:12px;padding:6px;background:var(--t-cartao);border:1px solid var(--t-borda);display:flex;flex-direction:column;gap:3px;cursor:pointer;color:inherit;font:inherit;text-align:left}
+.tera.noite .k-dia{background:rgba(0,0,0,.18)}
+.tera .k-dia.fora{opacity:.35}
+.tera .k-dia.hoje{box-shadow:inset 0 0 0 2px var(--t-ouro-bruto)}
+.tera .k-dia .n{font:700 13px var(--t-sans);color:var(--t-suave)}
+.tera .k-ev{display:block;font:600 11.5px var(--t-sans);padding:2px 5px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:var(--t-ouro-fundo);color:var(--t-ouro)}
+.tera .k-ev.realizada{background:var(--t-ok-fundo);color:var(--t-ok)}
+.tera .k-ev.faltou,.tera .k-ev.cancelada{background:var(--t-erro-fundo);color:var(--t-erro);text-decoration:line-through}
+.tera .k-ev.passou{background:var(--t-atencao-fundo);color:var(--t-atencao)}
+@media (max-width:860px){
+  .tera .k-dia{min-height:54px;padding:4px}
+  .tera .k-ev{font-size:0;height:6px;padding:0;border-radius:3px}
+  .tera .k-cab h1{font-size:25px}
+}
+
+/* ficha: anamnese, áreas, chaves do que o cliente vê */
+.tera .k-perg{padding:12px 0;border-bottom:1px dashed var(--t-linha)}
+.tera .k-perg:last-child{border-bottom:0}
+.tera .k-perg b{display:block;font:700 14.5px var(--t-sans);color:var(--t-titulo);margin-bottom:4px}
+.tera .k-perg p{margin:0;white-space:pre-wrap}
+.tera .k-perg p.vazia{color:var(--t-suave);font-style:italic}
+.tera .k-area{padding:12px 0;border-bottom:1px solid var(--t-linha)}
+.tera .k-area:last-child{border-bottom:0}
+.tera .k-area-cab{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.tera .k-area-cab b{font:600 17px var(--t-serif);color:var(--t-titulo)}
+.tera .k-nota{font:700 15px var(--t-sans);color:var(--t-ouro);font-variant-numeric:tabular-nums}
+.tera .k-barra-nota{height:8px;border-radius:5px;background:var(--t-linha);overflow:hidden;margin:8px 0 4px}
+.tera .k-barra-nota i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--t-acao),var(--t-ouro-bruto))}
+.tera .k-ver{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px 14px;align-items:center}
+.tera .k-ver .k-sec b{display:block;color:var(--t-titulo)}
+.tera .k-ver .k-sec small{color:var(--t-suave);font-size:13px}
+.tera .k-ver .k-col{font:700 12px var(--t-sans);color:var(--t-suave);text-align:center}
+.tera button.t-chave{border:0;cursor:pointer;padding:0}
+.tera button.t-chave[disabled]{opacity:.35;cursor:not-allowed}
+.tera .k-escala{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}
+.tera .k-escala button{padding:8px 0;border-radius:10px;border:1.5px solid var(--t-campo-borda);background:var(--t-campo);font:700 13.5px var(--t-sans);color:var(--t-suave);cursor:pointer}
+.tera .k-escala button.at{background:var(--t-acao);border-color:var(--t-acao);color:var(--t-acao-texto);box-shadow:0 3px 0 var(--t-acao-escuro)}
+@media (max-width:860px){.tera .k-escala{grid-template-columns:repeat(6,1fr)}}
+.tera .k-check{display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer}
+.tera .k-check input{width:20px;height:20px;accent-color:var(--t-acao)}
+.tera .k-total{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:2px solid var(--t-linha);margin-top:6px;font-weight:700}
+.tera .k-total b{font:600 22px var(--t-serif);color:var(--t-titulo)}
+.tera .k-busca-res{max-height:50vh;overflow:auto;margin-top:10px;display:grid;gap:8px}
+
+/* bloqueio (sem a Clínica) */
+.tera .k-fant{display:grid;gap:8px;margin:14px 0}
+.tera .k-fant div{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--t-cartao);border:1px solid var(--t-borda);filter:blur(2.4px);opacity:.75;user-select:none}
+.tera .k-fant i{width:40px;height:40px;border-radius:50%;background:var(--t-linha);flex:none}
+.tera .k-fant span{flex:1;display:grid;gap:6px}
+.tera .k-fant u{display:block;height:10px;border-radius:5px;background:var(--t-linha);width:70%}
+.tera .k-fant u+u{width:42%}
+.tera .k-ganha{margin:0 0 16px;padding-left:20px;line-height:1.6}
+.tera .k-grande{font:600 22px var(--t-serif);color:var(--t-titulo);margin:8px 0 4px}
+.tera .k-grande b{font-size:36px;color:var(--t-ouro)}
+.tera .k-mais .t-item{color:var(--t-texto);opacity:1;padding:12px}
+.tera .k-mais .t-grupo{color:var(--t-ouro)}
+@media print{.tera .t-menu,.tera .t-barra,.tera .t-topo{display:none!important}}
+
+/* ficha: trilha, abas como link, evolução por área, tabela da DRE, modelo de anamnese */
+.tera .k-trilha{color:var(--t-suave);font-size:14px;margin:0 0 12px}
+.tera .k-trilha a{color:inherit}
+.tera .k-trilha b{color:var(--t-titulo)}
+.tera a.t-aba{text-decoration:none;display:inline-block}
+.tera .k-evo{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.tera .k-tab-caixa{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tera .k-tab{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14.5px;min-width:520px}
+.tera .k-tab th,.tera .k-tab td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--t-linha);white-space:nowrap}
+.tera .k-tab th:first-child{text-align:left;text-transform:capitalize}
+.tera .k-tab thead th{font:700 12px var(--t-sans);letter-spacing:.06em;text-transform:uppercase;color:var(--t-suave)}
+.tera .k-tab tfoot th,.tera .k-tab tfoot td{font-weight:700;color:var(--t-titulo);border-bottom:0;border-top:2px solid var(--t-linha)}
+.tera .k-tab tr.at th,.tera .k-tab tr.at td{background:var(--t-ouro-fundo)}
+.tera .k-modelo{display:grid;grid-template-columns:22px minmax(0,1fr) auto auto;gap:8px;align-items:center;margin-bottom:8px}
+.tera .k-modelo input{width:100%;box-sizing:border-box;padding:11px 12px;border-radius:12px;border:1.5px solid var(--t-campo-borda);background:var(--t-campo);color:var(--t-texto);font:400 15.5px var(--t-sans)}
+.tera .k-dia[aria-pressed=true]{border-color:var(--t-ouro-bruto)}
+.tera button.k-linha{cursor:pointer}
+.tera .t-caixa{padding:0}
+@media (max-width:860px){
+  .tera .k-cab .k-dir{width:100%}
+  .tera .k-cab .k-dir .t-btn{flex:1}
+  .tera .k-ver{grid-template-columns:minmax(0,1fr) auto auto;gap:10px}
+  .tera .t-teste>div:last-child{width:100%}
+  .tera .k-linha{flex-wrap:wrap}
+  .tera .k-linha .k-meio{flex:1 1 150px}
+  .tera .k-linha .k-fim{flex:1 0 auto}
+  .tera .k-mes-cab h2{font-size:19px}
+}
+.tera .t-grade2>*{min-width:0}
+.tera .t-graf.k-roda{max-width:440px}
+
+/* ---------- orientação guiada ---------- */
+.tera .k-guia-bloq{position:fixed;inset:0;z-index:69;background:transparent}
+.tera .k-guia-foco{position:fixed;z-index:70;pointer-events:none;border-radius:16px;box-shadow:0 0 0 3px var(--t-ouro-bruto,#c9a24a),0 0 0 9999px rgba(3,6,12,.66);transition:top .25s ease,left .25s ease,width .25s ease,height .25s ease}
+.tera .k-guia-foco.sem{box-shadow:0 0 0 9999px rgba(3,6,12,.66)}
+.tera .k-guia-dica.topo{top:calc(12px + env(safe-area-inset-top));bottom:auto}
+.tera .k-guia-dica.meio{top:50%;bottom:auto;transform:translateY(-50%)}
+.tera .k-guia-dica h3{font-family:var(--t-serif)}
+.tera .k-guia-dica button:focus-visible{outline:3px solid #c9a24a;outline-offset:2px}
+.tera.k-guiando .k-guia-btn{display:none}
+.tera .k-guia-btn .longo{margin-left:2px}
+@media (prefers-reduced-motion:reduce){.tera .k-guia-foco{transition:none}}

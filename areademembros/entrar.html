@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Entrar | Área do cliente</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@600;700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilo.css?v=202611130100">
+<style>
+  .en-ter{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;margin-bottom:18px}
+  .en-foto{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);background:#fff}
+  .en-ini{width:84px;height:84px;border-radius:50%;background:var(--navy);color:var(--gold2);display:flex;align-items:center;justify-content:center;font:600 34px var(--serif)}
+  .en-ter b{font:600 22px var(--serif);color:var(--navy);line-height:1.2}
+  .en-ter span{color:#4C5670;font-size:14.5px}
+  .en-sub{color:#4C5670;font-size:15px;line-height:1.5;margin:0 0 14px;text-align:center}
+</style>
+</head>
+<body>
+<div class="tela-login">
+  <div class="cartao-login">
+    <div class="en-ter" id="enTer" hidden></div>
+    <p class="en-sub" id="enSub">Entre para rever os seus testes quando quiser.</p>
+    <form id="formLogin" novalidate>
+      <label class="campo"><span>E-mail</span><input type="email" id="campoEmail" autocomplete="username" required></label>
+      <label class="campo"><span>Senha</span><input type="password" id="campoSenha" autocomplete="current-password" required></label>
+      <div id="avisoLogin"></div>
+      <button class="btn" type="submit" id="botaoEntrar">Entrar</button>
+      <p style="text-align:center;margin:14px 0 0"><a href="nova-senha.html" id="linkEsqueci" style="font-weight:600">Criar ou recuperar a minha senha</a></p>
+    </form>
+    <p class="nota-login" id="enNota">O seu acesso é criado quando você faz um teste pela página da sua terapeuta. Ainda não tem? Peça a ela o seu teste.</p>
+    <p class="nota-login" style="margin-top:6px"><a href="#" id="enVoltar">← Voltar para a página do teste</a></p>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js?v=202611120412"></script>
+<script src="js/auth.js?v=202611120412"></script>
+<script>
+(function(){
+  const q = new URLSearchParams(location.search), $ = function (id) { return document.getElementById(id); };
+  const slug = (q.get("t") || "").toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 80);
+  const esc = function (t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+
+  // a página da terapeuta dá a cara da tela: foto, nome e as cores dela
+  (async function () {
+    $("enVoltar").href = slug ? "/" + slug + "/" : "/";
+    if (!slug) { $("enVoltar").parentNode.hidden = true; return; }
+    try {
+      const r = await supa().rpc("travas_pagina_publica", { p_slug: slug });
+      const t = r.data && r.data.ok ? r.data : null;
+      if (!t) return;
+      const d = t.dados || {}, nome = d.nome || "", pal = d.paleta || {};
+      const cor = pal["--ardosia-escura"] || pal["--ardosia"] || d.tema_cor, ouro = pal["--argila"] || pal["--salvia"];
+      if (cor) document.documentElement.style.setProperty("--navy", cor);
+      if (ouro) { document.documentElement.style.setProperty("--gold", ouro); document.documentElement.style.setProperty("--goldtxt", ouro); }
+      const ini = nome.trim().charAt(0).toUpperCase();
+      $("enTer").innerHTML = (d.foto_url ? '<img class="en-foto" alt="" src="' + esc(d.foto_url) + '">' : '<div class="en-ini">' + esc(ini) + "</div>") +
+        "<b>" + esc(nome) + "</b>" + (d.titulo ? "<span>" + esc(d.titulo) + "</span>" : "") + "<span>Área do cliente</span>";
+      $("enTer").hidden = false;
+      document.title = "Entrar | Área do cliente de " + nome;
+    } catch (e) {}
+  })();
+
+  const emailDoLink = q.get("email");
+  if (emailDoLink && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailDoLink)) { $("campoEmail").value = emailDoLink.trim().toLowerCase(); $("campoSenha").focus(); }
+
+  $("formLogin").addEventListener("submit", async function (e) {
+    e.preventDefault();
+    const aviso = $("avisoLogin"), botao = $("botaoEntrar");
+    aviso.innerHTML = ""; botao.disabled = true; botao.textContent = "Entrando...";
+    const r = await fazerLogin($("campoEmail").value.trim(), $("campoSenha").value);
+    if (!r.ok) { aviso.innerHTML = '<p class="aviso erro">' + r.erro + "</p>"; botao.disabled = false; botao.textContent = "Entrar"; return; }
+    location.href = PAINEL_DO_PAPEL[r.papel] || "painel-cliente.html";
+  });
+
+  // "Criar ou recuperar": leva o e-mail digitado e, depois de criar a senha, volta para a área do cliente
+  $("linkEsqueci").addEventListener("click", function () {
+    const em = $("campoEmail").value.trim();
+    this.href = "nova-senha.html?v=" + encodeURIComponent("/areademembros/painel-paciente.html") + (em ? "&email=" + encodeURIComponent(em) : "");
+  });
+
+  (async function () {   // já logado? vai direto
+    const { data: { session } } = await supa().auth.getSession();
+    if (!session) return;
+    const perfil = await buscarPerfilLogado();
+    if (perfil) location.href = PAINEL_DO_PAPEL[perfil.papel] || "index.html";
+  })();
+})();
+</script>
+<script src="/senha-olho.js" defer></script>
+</body>
+</html>

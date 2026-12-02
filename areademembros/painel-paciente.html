@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="tera noite">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Minha área | Meus testes</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- área do cliente da terapeuta: usa só as peças da terapia (Fase B), com as cores da terapeuta -->
+<link rel="stylesheet" href="css/terapia-tema.css?v=202612023">
+<link rel="stylesheet" href="css/terapia-componentes.css?v=202612023">
+<style>
+  .c-topo .dir{display:flex;align-items:center;gap:10px}
+  #area>section,#area>div{margin-bottom:16px}
+  .t-carregando{padding:60px 20px;text-align:center;color:var(--t-suave)}
+</style>
+</head>
+<body>
+<div class="t-carregando" id="carregando">Carregando...</div>
+<div id="painel" hidden>
+  <header class="c-topo">
+    <span class="marca-txt">Minha área</span>
+    <div class="dir">
+      <span class="t-tema" role="group" aria-label="Tema"><span data-tema="noite" title="Noite">☾<i> Noite</i></span><span data-tema="dia" title="Dia">☀<i> Dia</i></span></span>
+      <button class="t-btn sec mini" type="button" data-sair>Sair</button>
+    </div>
+  </header>
+  <main class="c-corpo">
+    <div class="t-aviso erro" id="falha" hidden><span id="falhaMsg"></span></div>
+    <div id="area" hidden>
+      <section class="t-cartao c-hero" id="hero"></section>
+
+      <section class="t-cartao" id="cartaoTestes">
+        <p class="c-olho">Meus testes</p>
+        <h2 style="font-size:24px">O que você já fez</h2>
+        <p style="color:var(--t-suave);margin:6px 0 14px">Reveja o resultado sempre que quiser.</p>
+        <div id="listaTestes"></div>
+      </section>
+
+      <div id="cartaoProcesso">
+        <div class="t-secao"><h2>O seu processo</h2><span class="t-selo neutro" id="seloProcesso"></span></div>
+        <p style="color:var(--t-suave);margin:-4px 0 14px">É assim que o acompanhamento funciona por aqui. Cada parte abre quando a sua terapeuta liberar.</p>
+        <div class="c-mods" id="bloqueados"></div>
+      </div>
+
+      <section class="t-cartao" id="cartaoCta">
+        <p class="c-olho">Próximo passo</p>
+        <h2 style="font-size:24px">Quer ser acompanhado(a) assim?</h2>
+        <p style="color:var(--t-suave);margin:6px 0 14px" id="ctaTexto"></p>
+        <div style="display:flex;flex-wrap:wrap;gap:12px" id="ctaBotoes"></div>
+      </section>
+    </div>
+  </main>
+  <button type="button" class="t-guia pulsa" id="guiaBtn" hidden>🧭 <span>Orientação</span><span class="longo">&nbsp;guiada</span></button>
+  <div class="t-guia-veu" id="guiaVeu"></div>
+  <div class="t-dica" id="guiaDica" role="dialog" aria-live="polite"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js?v=202611120412"></script>
+<script src="js/auth.js?v=202611120412"></script>
+<script src="js/terapia-cores.js?v=202612023"></script>
+<script src="js/painel-paciente.js?v=202612023"></script>
+</body>
+</html>
