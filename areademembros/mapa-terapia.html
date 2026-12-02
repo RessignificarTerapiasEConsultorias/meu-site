@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mapa da terapia | Ressignificar</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilo.css?v=202611130100">
+<style>
+  /* Mapa da terapia (Fase A · A.1): só leitura, só para o master. Os dados do mapa ficam no fim desta página. */
+  .mp-intro{background:var(--navy);color:#fff;border-radius:18px;padding:20px 22px;margin-bottom:18px}
+  .mp-intro h1{color:#fff;margin:0 0 6px}
+  .mp-intro p{margin:0;color:rgba(255,255,255,.85);line-height:1.5}
+  .mp-indice{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+  .mp-indice a{color:var(--deep);background:var(--gold2);text-decoration:none;font-weight:700;font-size:14px;padding:7px 12px;border-radius:999px}
+  .mp-sec{scroll-margin-top:16px}
+  .mp-porta{border-left:6px solid var(--gold);padding-left:14px;margin:6px 0 14px}
+  .mp-porta p{margin:4px 0;color:var(--muted)}
+  .mp-grupo{margin:18px 0 8px;font:700 13px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--goldtxt)}
+  .mp-grade{display:grid;gap:12px;grid-template-columns:1fr}
+  @media(min-width:760px){.mp-grade{grid-template-columns:1fr 1fr}}
+  .mp-tela{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .mp-tela h3{margin:0 0 6px;font-size:19px}
+  .mp-tela p{margin:0 0 8px;font-size:15px;line-height:1.45}
+  .mp-l{display:grid;grid-template-columns:118px 1fr;gap:4px 10px;font-size:14px;margin-top:6px}
+  .mp-l dt{color:var(--muted);font-weight:600}
+  .mp-l dd{margin:0}
+  .mp-chip{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;margin:0 4px 4px 0;border:1px solid var(--line);background:#F7F3EA;color:var(--navy)}
+  .mp-chip.so{background:#1B2233;color:#fff;border-color:#1B2233}
+  .mp-chip.ve{background:#FFF4D6;color:#6B5216;border-color:#E9CF85}
+  .mp-chip.nv{background:#E7F4EC;color:#1D5B37;border-color:#BFE2CC}
+  .mp-chip.cont{background:#FDE8E4;color:#8A2B1D;border-color:#F3C3B9}
+  .mp-tab{width:100%;border-collapse:collapse;font-size:14.5px}
+  .mp-tab th,.mp-tab td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  .mp-tab th{background:#F7F3EA;color:var(--navy)}
+  .mp-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .mp-fluxo{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 14px}
+  .mp-fluxo span{background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:14px}
+  .mp-fluxo i{font-style:normal;color:var(--goldtxt);font-weight:700}
+  .mp-barra{display:flex;gap:6px;flex-wrap:wrap}
+  .mp-barra span{flex:1;min-width:64px;text-align:center;background:var(--navy);color:#fff;border-radius:10px;padding:10px 6px;font-weight:700;font-size:14px}
+  .mp-dec li{margin-bottom:6px;line-height:1.45}
+  .mp-cel{display:flex;gap:16px;flex-wrap:wrap}
+  .mp-cel>div{flex:1;min-width:240px}
+  /* a área de membros esconde tudo na impressão (só a folha A3 aparece); aqui o mapa inteiro imprime */
+  @media print{body *{visibility:visible!important}.topo-painel,.mp-indice,.voltar{display:none!important}.mp-tela,.mp-tab tr{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="carregando" id="carregando">Carregando...</div>
+<div id="painel" hidden>
+  <header class="topo-painel">
+    <div class="marca"><img src="img/logo.png" alt=""><b>Ressignificar</b></div>
+    <div class="usuario"><span data-nome-usuario></span><button class="sair" data-sair>Sair</button></div>
+  </header>
+  <main class="conteudo-painel largo">
+    <a class="voltar" href="painel-master.html">← Voltar ao painel</a>
+    <section class="mp-intro">
+      <h1>Mapa da terapia</h1>
+      <p>Fase A · item A.1. Como a terapia fica organizada depois da Fase A: as três portas (terapeuta, cliente, você), os menus, a ficha do cliente, as janelas, para onde vai cada tela de hoje e os caminhos principais. Só leitura. Nada aqui muda o site: é o desenho para você aprovar antes de eu programar.</p>
+      <nav class="mp-indice" aria-label="Partes do mapa">
+        <a href="#decisoes">Decisões</a><a href="#terapeuta">Terapeuta</a><a href="#ficha">Ficha do cliente</a><a href="#janelas">Janelas</a><a href="#cliente">Cliente</a><a href="#master">Você</a><a href="#hoje">Telas de hoje</a><a href="#fluxos">Caminhos</a><a href="#celular">Celular e endereços</a><a href="#aprovar">Para aprovar</a>
+      </nav>
+    </section>
+    <div id="mapa"></div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js?v=202611120412"></script>
+<script src="js/auth.js?v=202611120412"></script>
+<script>
+/* ======================= DADOS DO MAPA ======================= */
+const QUEM = { t: ["Terapeuta", ""], c: ["Cliente (se liberado)", "ve"], so: ["Só a terapeuta", "so"], m: ["Você (master)", ""], a: ["Acompanhante (se liberado)", "ve"] };
+
+const DECISOES = [
+  "Você <b>não</b> vê o conteúdo clínico dos clientes das outras terapeutas: só números por terapeuta (sigilo e LGPD).",
+  "Quando a terapeuta libera: <b>Anamnese</b> o cliente preenche e vê; <b>Ações</b> vê e marca “feito”; <b>Sessões</b> vê resumo e tarefa; <b>Evolução</b> só leitura. <b>Notas privadas nunca</b>.",
+  "Os seus 10 clientes em terapia passam a usar a área nova do cliente quando ela estiver pronta, com um aviso para eles.",
+  "Equipe (profissionais da clínica) fica escondida até alguém pedir.",
+  "Barra do celular: terapeuta = Início, Clientes, Agenda, Testes, Mais; cliente = Início, Testes, Ações, Sessões, Mais.",
+  "Ao entrar, a terapeuta cai no Início (o meu dia).",
+  "A terapeuta pode ajustar as perguntas da anamnese, partindo do seu modelo.",
+  "Menu lateral aberto no computador.",
+  "Visual (Fase B): área da terapeuta em tema <b>Dia</b> (com Noite a um toque); área do cliente em <b>Noite</b>, igual aos testes; cada terapeuta com as cores dela."
+];
+
+/* Telas da terapeuta, por grupo do menu */
+const TERAPEUTA = [
+  { grupo: "Início", telas: [
+    { nome: "O meu dia", para: "Começar o dia sabendo o que fazer: sessões de hoje, alertas e o que está para receber.", acao: "Registrar sessão", filtros: "—", janelas: "Registrar sessão", contador: "alertas do dia", quem: ["t", "m"], hoje: "não existe" } ] },
+  { grupo: "Atender", telas: [
+    { nome: "Clientes", para: "A lista dos clientes da terapeuta, com foto, situação, próxima sessão e o que está pendente.", acao: "+ Novo cliente", filtros: "Ativos · Pausados · Encerrados · Todos · busca", janelas: "Novo cliente", contador: "anamneses novas para ler + ações atrasadas", quem: ["t", "m"], hoje: "terapia-lista.html (você) e Minha Clínica › Clientes" },
+    { nome: "Ficha do cliente", para: "Tudo de uma pessoa num lugar só (ver a parte “Ficha do cliente”).", acao: "Registrar sessão", filtros: "sub-abas", janelas: "várias (ver “Janelas”)", contador: "—", quem: ["t", "m"], hoje: "terapia.html (7 abas) e ficha-paciente.html" },
+    { nome: "Agenda", para: "Mês e semana, com cada sessão na cor da situação (agendada, realizada, faltou, cancelada).", acao: "+ Agendar sessão", filtros: "Mês · Semana · Hoje", janelas: "Agendar sessão · Registrar sessão", contador: "sessões de hoje + sessões passadas sem registro", quem: ["t", "m"], hoje: "Minha Clínica › Agenda e painel-profissional.html" } ] },
+  { grupo: "Testes", telas: [
+    { nome: "Respostas dos testes", para: "Quem respondeu os testes da página da terapeuta, com o resultado. Abre a área do teste como hoje.", acao: "Abrir a área do teste", filtros: "por teste · busca", janelas: "—", contador: "respostas novas", quem: ["t", "m"], hoje: "/teste/?t=…#admin (continua lá)" },
+    { nome: "Trazer para a Clínica", para: "Quem respondeu e ainda não é cliente. Um toque cria o cliente (conta sem senha).", acao: "Trazer · Trazer todos", filtros: "por teste", janelas: "—", contador: "—", quem: ["t", "m"], hoje: "Minha Clínica › Quem respondeu os seus testes" },
+    { nome: "Agendar teste", para: "Mandar um teste para um cliente, com data para liberar e escolha de mostrar ou não o resultado.", acao: "Agendar", filtros: "—", janelas: "Agendar teste", contador: "—", quem: ["t", "m"], hoje: "terapia.html › Testes (só você)" } ] },
+  { grupo: "Financeiro", telas: [
+    { nome: "A receber", para: "Sessões realizadas e ainda não pagas, por cliente.", acao: "Marcar como pago (lança na DRE)", filtros: "mês · cliente · vencidas", janelas: "Marcar como pago", contador: "pagamentos vencidos", quem: ["t", "m"], hoje: "ficha-paciente.html e Minha Clínica (valor/pago)" },
+    { nome: "Recebido", para: "O que entrou, mês a mês.", acao: "—", filtros: "mês", janelas: "—", contador: "—", quem: ["t", "m"], hoje: "não existe" },
+    { nome: "DRE", para: "A DRE da terapeuta (se ela tiver a DRE; se não, aparece bloqueada com a chamada).", acao: "Abrir a DRE", filtros: "—", janelas: "—", contador: "—", quem: ["t", "m"], hoje: "dre.html (fica)" } ] },
+  { grupo: "Ajustes", telas: [
+    { nome: "Valores e horários", para: "Valor padrão da sessão, duração e dias de atendimento.", acao: "Salvar", filtros: "—", janelas: "—", contador: "—", quem: ["t", "m"], hoje: "não existe" },
+    { nome: "Modelo de anamnese", para: "As perguntas da anamnese da terapeuta (começa com o seu modelo).", acao: "+ Pergunta · Salvar", filtros: "—", janelas: "—", contador: "—", quem: ["t", "m"], hoje: "perguntas fixas no terapia.js" },
+    { nome: "Textos para o cliente", para: "Mensagem do convite para a área e tema da área do cliente.", acao: "Salvar", filtros: "—", janelas: "—", contador: "—", quem: ["t", "m"], hoje: "não existe" },
+    { nome: "Equipe (escondida)", para: "Profissionais que atendem junto com a terapeuta. Fica escondida até alguém pedir.", acao: "+ Profissional", filtros: "—", janelas: "—", contador: "—", quem: ["t", "m"], hoje: "clinica-gestao.html e painel-profissional.html" } ] }
+];
+
+/* Sub-abas da ficha do cliente */
+const FICHA = [
+  { nome: "Resumo", tem: "Indicadores, roda da vida (início e agora), próximas ações, última sessão.", acao: "Registrar sessão", quem: ["t", "c"], hoje: "terapia.html › Visão geral" },
+  { nome: "Anamnese", tem: "As respostas, com o selo “Nova” quando o cliente preencheu e a terapeuta ainda não leu.", acao: "Editar", quem: ["t", "c"], hoje: "terapia.html › Anamnese, ficha-paciente.html › Anamnese, Minha Clínica (queixa e anotações)" },
+  { nome: "Áreas e ações", tem: "As áreas da vida que a pessoa escolheu, com meta, nota ao longo do tempo e as ações combinadas (prazo, feito).", acao: "+ Área · + Ação", quem: ["t", "c"], hoje: "terapia.html › Áreas e ações" },
+  { nome: "Sessões", tem: "Linha do tempo: data, humor antes e depois, tema, resumo para o cliente, tarefa. Notas privadas em cada sessão.", acao: "Registrar sessão", quem: ["t", "c", "so"], hoje: "terapia.html › Sessões, ficha-paciente.html, Minha Clínica › Sessões" },
+  { nome: "Testes", tem: "Testes feitos e agendados, com o resultado (liberar ou não para o cliente).", acao: "Agendar teste", quem: ["t", "c"], hoje: "terapia.html › Testes" },
+  { nome: "Evolução", tem: "Gráficos: roda da vida, humor ao longo das sessões e evolução de cada área.", acao: "—", quem: ["t", "c"], hoje: "pedaços da Visão geral e de Sessões" },
+  { nome: "O que o cliente vê", tem: "Duas chaves por seção (ver e preencher), a prévia de como o cliente enxerga, o botão “Convidar para a área” e os acompanhantes.", acao: "Convidar para a área", quem: ["t"], hoje: "terapia.html › Acessos (só você)" },
+  { nome: "Cadastro", tem: "Dados pessoais: telefone, e-mail, endereço, CPF, profissão, estado civil.", acao: "Salvar", quem: ["t", "c"], hoje: "terapia.html › Cadastro" },
+  { nome: "Financeiro", tem: "Valor da sessão desta pessoa, sessões a receber e recebidas.", acao: "Marcar como pago", quem: ["t"], hoje: "ficha-paciente.html (pagamento → DRE) e Minha Clínica" }
+];
+
+const JANELAS = [
+  ["Novo cliente", "nome, WhatsApp, e-mail, valor da sessão; cria a conta sem senha", "Clientes"],
+  ["Registrar sessão", "data e hora, humor antes e depois, tema, resumo para o cliente, tarefa, notas privadas (Só você vê), valor e pago", "Início, Agenda, Ficha"],
+  ["Agendar sessão", "data, hora, duração, valor", "Agenda, Ficha"],
+  ["Nova área", "área da vida, meta, nota inicial", "Ficha › Áreas e ações"],
+  ["Nova ação", "o que fazer, área, prazo", "Ficha › Áreas e ações, Registrar sessão"],
+  ["Nota da área", "nota de 0 a 10 e comentário", "Ficha › Áreas e ações"],
+  ["Agendar teste", "qual teste, data para liberar, mostrar o resultado ou não", "Testes, Ficha › Testes"],
+  ["Registrar resultado", "resultado de teste feito fora do site", "Ficha › Testes"],
+  ["Convidar para a área", "prévia da mensagem; manda o link para criar a senha", "Ficha › O que o cliente vê"],
+  ["Convidar acompanhante", "nome, e-mail e o que ele pode ver", "Ficha › O que o cliente vê"],
+  ["Marcar como pago", "forma e data; lança na DRE se a terapeuta tiver", "Financeiro, Ficha › Financeiro"],
+  ["Excluir cliente (vermelho)", "diz o que será apagado (anamnese, sessões, ações) e pede confirmação", "Ficha (menu ⋯)"]
+];
+
+const CLIENTE = [
+  { nome: "Início", tem: "Saudação, próxima sessão, tarefa da semana, novidades.", trava: "sempre aberto" },
+  { nome: "Meus testes", tem: "Os testes feitos, com “Ver o meu resultado” (já existe para Travas e Traços).", trava: "sempre aberto" },
+  { nome: "Minha anamnese", tem: "Uma pergunta por vez, salva sozinha, com revisão no final.", trava: "cadeado até a terapeuta liberar" },
+  { nome: "Minhas ações", tem: "As ações combinadas, com a caixa grande de “feito”.", trava: "cadeado até a terapeuta liberar" },
+  { nome: "Sessões", tem: "Resumo e tarefa de cada encontro (as notas privadas nunca aparecem).", trava: "cadeado até a terapeuta liberar" },
+  { nome: "Minha evolução", tem: "Roda da vida e gráficos, só leitura.", trava: "cadeado até a terapeuta liberar" },
+  { nome: "Falar com a terapeuta", tem: "WhatsApp da terapeuta e, abaixo, o seu.", trava: "sempre aberto" }
+];
+
+const HOJE = [
+  ["terapia-lista.html", "lista dos seus clientes em terapia", "Clientes (os seus)", "redireciona"],
+  ["terapia.html (7 abas)", "o seu processo terapêutico", "Ficha do cliente", "redireciona para a ficha da mesma pessoa"],
+  ["minha-clinica.html", "Minha Clínica (consultório da terapeuta)", "vira a casa da terapeuta (Início, Clientes, Agenda, Testes, Financeiro, Ajustes)", "mesmo endereço"],
+  ["ficha-paciente.html", "ficha da clínica com profissionais", "Ficha › Sessões e Financeiro", "redireciona"],
+  ["clinica-gestao.html", "ligar profissionais e pacientes", "Ajustes › Equipe (escondida)", "redireciona"],
+  ["painel-profissional.html", "agenda do profissional", "Ajustes › Equipe / Agenda", "redireciona"],
+  ["painel-paciente.html", "área do cliente (Etapas 1 a 3)", "área do cliente com o menu novo", "fica"],
+  ["entrar.html", "entrada com a cara da terapeuta", "fica igual", "fica"],
+  ["painel-cliente.html (cartões de terapia)", "Processo terapêutico, Clínica Otimizada, Seu sistema de gestão", "os cartões levam para a casa da terapeuta ou para a área do cliente", "fica"],
+  ["/teste/?t=…#admin", "área do teste da terapeuta", "fica; cada resposta ganha “Abrir na Clínica”", "fica"]
+];
+
+const FLUXOS = [
+  ["Cliente compra o teste", ["Pagamento confirmado", "Conta criada (já existe)", "Aparece em Clientes da terapeuta com o selo “Veio do teste”", "Terapeuta libera o que quiser"]],
+  ["Pessoa responde o teste com código", ["Testes › Trazer para a Clínica", "Vira cliente (conta sem senha)", "Ficha", "Convidar para a área quando quiser"]],
+  ["Terapeuta cadastra um cliente", ["+ Novo cliente", "Conta sem senha", "Ficha", "Convidar para a área"]],
+  ["Sessão", ["Agenda", "Registrar sessão", "Cliente vê resumo e tarefa (se liberado)", "Financeiro › A receber", "Marcar como pago", "DRE"]],
+  ["Anamnese", ["Terapeuta libera", "Cliente preenche (uma pergunta por vez)", "Contador “anamnese nova”", "Terapeuta lê na ficha"]],
+  ["Ação combinada", ["Criada na sessão", "Cliente marca “feito”", "Aparece no Resumo", "Atrasada: contador em Clientes"]]
+];
+
+const ENDERECOS = {
+  t: ["#/inicio", "#/clientes", "#/clientes/ID", "#/clientes/ID/sessoes", "#/clientes/ID/o-que-ve", "#/agenda/2026-12", "#/testes/respostas", "#/testes/trazer", "#/financeiro/a-receber", "#/ajustes/anamnese"],
+  c: ["#/inicio", "#/testes", "#/anamnese", "#/acoes", "#/sessoes", "#/evolucao"]
+};
+
+const APROVAR = [
+  "Os grupos do menu da terapeuta (Início, Atender, Testes, Financeiro, Ajustes) e os nomes das telas.",
+  "As 9 sub-abas da ficha do cliente, nessa ordem.",
+  "As 7 telas da área do cliente.",
+  "A sua parte de master: os seus clientes como terapeuta + “Plataforma › Terapeutas” só com números.",
+  "Para onde vai cada tela de hoje (tabela “Telas de hoje”).",
+  "Os caminhos principais (tabela “Caminhos”)."
+];
+
+/* ======================= DESENHO ======================= */
+const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const chipsQuem = l => l.map(k => '<span class="mp-chip ' + QUEM[k][1] + '">' + QUEM[k][0] + "</span>").join("");
+function cartaoTela(x) {
+  return '<div class="mp-tela"><h3>' + esc(x.nome) + "</h3><p>" + esc(x.para) + '</p><dl class="mp-l">' +
+    "<dt>Ação principal</dt><dd>" + esc(x.acao) + "</dd><dt>Filtros</dt><dd>" + esc(x.filtros) + "</dd><dt>Janelas</dt><dd>" + esc(x.janelas) + "</dd>" +
+    "<dt>No menu</dt><dd>" + (x.contador && x.contador !== "—" ? '<span class="mp-chip cont">' + esc(x.contador) + "</span>" : "—") + "</dd>" +
+    "<dt>Quem vê</dt><dd>" + chipsQuem(x.quem) + "</dd><dt>Hoje está em</dt><dd>" + esc(x.hoje) + "</dd></dl></div>";
+}
+function montar() {
+  let h = "";
+  h += '<section class="cartao mp-sec" id="decisoes"><h2>Decisões já tomadas</h2><p class="ajuda">Você aprovou as sugestões dos documentos da Fase A e da Fase B em 02/12/2026.</p><ol class="mp-dec">' + DECISOES.map(d => "<li>" + d + "</li>").join("") + "</ol></section>";
+
+  h += '<section class="cartao mp-sec" id="terapeuta"><h2>Porta 1 · Terapeuta</h2><div class="mp-porta"><p><b>Quem:</b> terapeuta com página de teste. <b>Sem a Clínica:</b> tudo aparece bloqueado, com o número de pessoas que fizeram o teste (já feito). <b>Com a Clínica:</b> usa tudo abaixo, só com os clientes dela.</p><p><b>Casa:</b> Minha Clínica. Menu lateral no computador, barra embaixo no celular. Busca e “🧭 Orientação guiada” em todas as telas.</p></div>';
+  TERAPEUTA.forEach(g => { h += '<div class="mp-grupo">' + esc(g.grupo) + '</div><div class="mp-grade">' + g.telas.map(cartaoTela).join("") + "</div>"; });
+  h += "</section>";
+
+  h += '<section class="cartao mp-sec" id="ficha"><h2>Ficha do cliente (o centro)</h2><div class="mp-porta"><p><b>Cabeçalho fixo:</b> foto ou iniciais, nome, situação (ativo, pausado, encerrado), próxima sessão; botões <b>Registrar sessão</b> (principal) e <b>WhatsApp</b>; menu ⋯ com Convidar para a área, Pausar, Encerrar e <b>Excluir cliente</b> (vermelho, por último).</p><p><b>Em cada sub-aba</b>, no topo: <span class="mp-chip ve">O cliente vê</span> ou <span class="mp-chip so">Só você vê</span>, conforme a liberação.</p></div>' +
+    '<div class="mp-wrap"><table class="mp-tab"><thead><tr><th>Sub-aba</th><th>O que tem</th><th>Ação principal</th><th>Quem vê</th><th>Hoje está em</th></tr></thead><tbody>' +
+    FICHA.map(x => "<tr><td><b>" + esc(x.nome) + "</b></td><td>" + esc(x.tem) + "</td><td>" + esc(x.acao) + "</td><td>" + chipsQuem(x.quem) + "</td><td>" + esc(x.hoje) + "</td></tr>").join("") + "</tbody></table></div></section>";
+
+  h += '<section class="cartao mp-sec" id="janelas"><h2>Janelas</h2><p class="ajuda">No lugar dos formulários no meio da página. No celular, ocupam a tela inteira. Salvar à esquerda, Cancelar à direita.</p><div class="mp-wrap"><table class="mp-tab"><thead><tr><th>Janela</th><th>O que tem</th><th>Abre em</th></tr></thead><tbody>' +
+    JANELAS.map(j => "<tr><td><b>" + esc(j[0]) + "</b></td><td>" + esc(j[1]) + "</td><td>" + esc(j[2]) + "</td></tr>").join("") + "</tbody></table></div></section>";
+
+  h += '<section class="cartao mp-sec" id="cliente"><h2>Porta 2 · Cliente da terapeuta</h2><div class="mp-porta"><p><b>Quem:</b> cliente com conta (quem pagou um teste ou foi convidado pela terapeuta). Entra pela tela com a foto e as cores da terapeuta. Vê só o que é dele e só o que foi liberado.</p><p><b>Acompanhante</b> (mãe, pai, cônjuge): o mesmo menu, com o nome da pessoa acompanhada no topo e só o que foi liberado para ele.</p></div>' +
+    '<div class="mp-wrap"><table class="mp-tab"><thead><tr><th>Tela</th><th>O que tem</th><th>Quando abre</th></tr></thead><tbody>' +
+    CLIENTE.map(x => "<tr><td><b>" + esc(x.nome) + "</b></td><td>" + esc(x.tem) + '</td><td><span class="mp-chip ' + (x.trava === "sempre aberto" ? "nv" : "ve") + '">' + esc(x.trava) + "</span></td></tr>").join("") + "</tbody></table></div></section>";
+
+  h += '<section class="cartao mp-sec" id="master"><h2>Porta 3 · Você (master)</h2><div class="mp-porta"><p><b>Como terapeuta:</b> o mesmo menu da terapeuta, com os <b>seus</b> clientes (os 10 de hoje continuam exatamente iguais).</p><p><b>Plataforma › Terapeutas:</b> uma linha por terapeuta com números: pessoas que fizeram os testes, clientes com conta, produtos (Clínica, DRE, CRM). <b>Sem conteúdo clínico</b> dos clientes delas.</p></div></section>';
+
+  h += '<section class="cartao mp-sec" id="hoje"><h2>Telas de hoje → para onde vão</h2><p class="ajuda">Nada some sem aviso: o endereço antigo leva para o lugar novo e, na primeira vez, aparece “Agora isto fica em…”.</p><div class="mp-wrap"><table class="mp-tab"><thead><tr><th>Página de hoje</th><th>O que é</th><th>Vai para</th><th>Endereço antigo</th></tr></thead><tbody>' +
+    HOJE.map(x => "<tr><td><b>" + esc(x[0]) + "</b></td><td>" + esc(x[1]) + "</td><td>" + esc(x[2]) + "</td><td>" + esc(x[3]) + "</td></tr>").join("") + "</tbody></table></div>" +
+    '<p class="ajuda" style="margin-top:10px">Por baixo: a Minha Clínica (consultorio) e a clínica com profissionais (clinica) estão vazias e deixam de ser usadas. O motor do seu processo terapêutico passa a valer para todas as terapeutas.</p></section>';
+
+  h += '<section class="cartao mp-sec" id="fluxos"><h2>Caminhos principais</h2>' + FLUXOS.map(f => "<h3 style=\"font-size:17px;margin:14px 0 2px\">" + esc(f[0]) + '</h3><div class="mp-fluxo">' + f[1].map(p => "<span>" + esc(p) + "</span>").join("<i>→</i>") + "</div>").join("") + "</section>";
+
+  h += '<section class="cartao mp-sec" id="celular"><h2>Celular, busca, contadores e endereços</h2><div class="mp-cel"><div><h3 style="font-size:17px">Barra do celular · terapeuta</h3><div class="mp-barra"><span>Início</span><span>Clientes</span><span>Agenda</span><span>Testes</span><span>Mais</span></div></div><div><h3 style="font-size:17px">Barra do celular · cliente</h3><div class="mp-barra"><span>Início</span><span>Testes</span><span>Ações</span><span>Sessões</span><span>Mais</span></div></div></div>' +
+    '<h3 style="font-size:17px;margin-top:16px">Busca (Ctrl+K ou / no computador, lupa no celular)</h3><p>Só nos clientes da própria terapeuta: nome (com e sem acento), final do telefone, e-mail, tema de sessão, código de teste, ação.</p>' +
+    '<h3 style="font-size:17px">Contadores</h3><p><span class="mp-chip cont">Clientes: anamneses novas + ações atrasadas</span><span class="mp-chip cont">Agenda: sessões de hoje + sem registro</span><span class="mp-chip cont">Testes: respostas novas</span><span class="mp-chip cont">Financeiro: vencidos</span><span class="mp-chip cont">Cliente: novidades</span></p>' +
+    '<h3 style="font-size:17px">Endereços (sem nome, e-mail ou telefone)</h3><p><b>Terapeuta:</b> ' + ENDERECOS.t.map(e => "<code>" + esc(e) + "</code>").join(" · ") + "</p><p><b>Cliente:</b> " + ENDERECOS.c.map(e => "<code>" + esc(e) + "</code>").join(" · ") + "</p></section>";
+
+  h += '<section class="cartao mp-sec" id="aprovar"><h2>O que preciso que você aprove</h2><ol class="mp-dec">' + APROVAR.map(a => "<li>" + esc(a) + "</li>").join("") + '</ol><p class="ajuda">Depois do seu ok, começo pela base (cada terapeuta com os próprios clientes, sem mexer nos seus 10 clientes) e só então pelo menu e pela ficha.</p></section>';
+  document.getElementById("mapa").innerHTML = h;
+}
+
+(async function () {
+  const eu = await protegerPagina("master");
+  if (!eu) return;
+  montar();
+})();
+</script>
+</body>
+</html>
