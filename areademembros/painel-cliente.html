@@ -112,6 +112,12 @@
       <p class="ce-titulo">Aulas da mentoria</p>
       <div class="ce-rodape"><span class="ce-info">Assista às aulas por módulo e baixe os materiais de apoio.</span><a class="ce-btn" href="aulas.html">Ver as aulas →</a></div>
     </div>
+    <div class="cartao cartao-escuro" id="cartaoCrm" hidden>
+      <h2 class="ce-olho">CRM</h2>
+      <p class="ce-titulo">Seu WhatsApp oficial</p>
+      <p class="ce-info" id="crmInfo">Conversas, funil, disparos e automações da sua empresa, em um lugar só.</p>
+      <div class="acoes" style="margin:0"><a class="btn" href="whatsapp.html">Abrir o CRM</a></div>
+    </div>
     <div class="cartao cartao-escuro" id="cartaoEmpresas" hidden>
       <h2 class="ce-olho">DRE</h2>
       <p class="ce-titulo">Suas empresas e finanças</p>
@@ -224,7 +230,8 @@
 
   /* ---------- acesso suspenso por falta de pagamento (volta sozinho quando pagar) ---------- */
   try {
-    const rs = await supa().from("cliente_produtos").select("suspenso_em,suspenso_cobranca_id,catalogo_produtos(nome)").eq("perfil_id", eu.id).not("suspenso_em", "is", null);
+    /* [fase 4] os Mapas liberados pelo pacote (via_pacote) seguem a suspensão do pacote: só o pacote aparece aqui */
+    const rs = await supa().from("cliente_produtos").select("suspenso_em,suspenso_cobranca_id,catalogo_produtos(nome)").eq("perfil_id", eu.id).not("suspenso_em", "is", null).is("via_pacote", null);
     if (rs.data && rs.data.length) {
       const ids = rs.data.map(function (x) { return x.suspenso_cobranca_id; }).filter(Boolean);
       const rcs = ids.length ? await supa().from("cobrancas").select("id,token,descricao,valor").in("id", ids) : { data: [] };
@@ -442,6 +449,31 @@
       (x.tipo === "empresa" && souDono && temVendas ? '<a class="btn contorno" href="vendas.html?e=' + x.id + '">Vendas da equipe</a>' : "") +
       (x.tipo === "empresa" && souDono ? '<a class="btn contorno" href="modulos.html?e=' + x.id + '">Módulos</a>' : "") + "</div>";
   }).join("");
+})();
+</script>
+<script>
+/* CRM: aparece para quem é dono ou atendente de uma conta do CRM */
+(async function () {
+  try {
+    const { data: { session } } = await supa().auth.getSession(); if (!session) return;
+    const r = await supa().rpc("crm_conta_minha"); const c = r.data;
+    if (!c || (!c.tem && !c.suspensa)) return;
+    document.getElementById("cartaoCrm").hidden = false;
+    if (c.suspensa) {
+      const MSG = {
+        atraso: "Seu CRM está pausado porque há um pagamento em atraso. Assim que o pagamento for confirmado, ele volta sozinho, com tudo guardado. As mensagens que chegarem nesse meio tempo também ficam guardadas.",
+        teste_acabou: "O seu período de teste do CRM terminou. Tudo o que você fez está guardado: fale com a Ressignificar para continuar.",
+        desligada: "Seu CRM está desligado no momento. Tudo continua guardado: fale com a Ressignificar.",
+        sem_plano: "Seu CRM está pausado. Tudo continua guardado: fale com a Ressignificar para liberar."
+      };
+      document.getElementById("crmInfo").textContent = MSG[c.motivo] || MSG.sem_plano;
+      const btn = document.querySelector("#cartaoCrm .acoes a");
+      if (c.motivo === "atraso") { btn.textContent = "Ver pagamentos"; btn.href = "#cartaoPag"; }
+      else { btn.textContent = "Falar com a Ressignificar"; btn.href = "https://wa.me/5581992531561?text=" + encodeURIComponent("Olá! Quero continuar usando o Ressignificar CRM."); btn.target = "_blank"; btn.rel = "noopener"; }
+      return;
+    }
+    if (c.papel === "dono" && !c.tem_numero) document.getElementById("crmInfo").textContent = "Sua conta do CRM está pronta. Entre para ligar o WhatsApp oficial da sua empresa: o passo a passo mostra tudo.";
+  } catch (e) { /* sem CRM: o cartão fica escondido */ }
 })();
 </script>
 </body>

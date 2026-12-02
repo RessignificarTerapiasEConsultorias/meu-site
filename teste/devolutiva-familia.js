@@ -15,7 +15,7 @@ const FM = {
   ],
   AREAS: [
     { k:'aprendizagem', nome:'Aprendizagem', txt:{ tranquilo:'A leitura e a compreensão parecem acompanhar a idade.', atencao:'Há sinais de atenção na leitura ou na compreensão.', prioridade:'A aprendizagem pede um olhar cuidadoso agora.' },
-      plano:'Começar por uma escuta da leitura e da compreensão: como lê, o que entende do que lê e onde trava no enunciado.' },
+      plano:'Começar por uma escuta da leitura e da compreensão: como lê, o que entende do que lê e onde se perde no enunciado.' },
     { k:'rotina', nome:'Rotina de estudo', txt:{ tranquilo:'A rotina de estudo flui bem.', atencao:'Começar e persistir nas tarefas tem sido um desafio.', prioridade:'A rotina de estudo está pesada e precisa de apoio.' },
       plano:'Montar uma rotina curta e previsível de estudo, com começo, meio e fim, e treinar a autonomia aos poucos.' },
     { k:'emocoes', nome:'Emoções', txt:{ tranquilo:'Ele(a) lida bem com o erro e com as provas.', atencao:'O erro e as provas mexem com as emoções dele(a).', prioridade:'O erro e a pressão estão pesando nas emoções dele(a).' },
@@ -97,7 +97,7 @@ const fmEsc = t => (typeof escV === 'function' ? escV(t) : String(t == null ? ''
 const fmPrim = n => String(n || '').trim().split(/\s+/)[0] || '';
 const fmDig = v => String(v || '').replace(/\D/g, '');
 const fmCfg = () => ((window.__T && __T.dados && __T.dados.familia) || {});
-const fmNome = () => fmCfg().nome || 'Travas em Família';
+const fmNome = () => fmCfg().nome || 'Raízes em Família';
 const fmEspaco = () => fmCfg().espaco || ('Espaço Terapêutico ' + (window.T_NOME || ''));
 const fmServ = k => ((fmCfg().servicos || {})[k]) || ({ pedagogica:'Intervenção Pedagógica e Acolhimento Avaliativo', orientacao:'Orientação para pais', adulto:'Atendimento individual do adulto' })[k] || k;
 const fmZap = texto => 'https://wa.me/' + ((typeof CONFIG !== 'undefined' && CONFIG.whatsappNumero) || '') + (texto ? '?text=' + encodeURIComponent(texto) : '');
@@ -130,7 +130,7 @@ function fmPassos(){
 function fmGuardar(){ fmLS.set(fmChave(fm.codigo, 'prog'), { cad:fm.cad, r:fm.r, parte2:fm.parte2, texto:fm.texto, i:fm.i, outro:fm.outro }); }
 const FM_PIX = { chegou:['track', 'ViewContent'], comecar:['trackCustom', 'ComecouTeste'], contato:['track', 'Lead'], concluiu:['track', 'CompleteRegistration'], whatsapp:['track', 'Contact'] };
 function fmPix(e){
-  try{ const m = FM_PIX[e]; if(m && fm.link && fm.link.campanha && window.PIX && PIX.track) PIX.track(m[0], m[1], { content_name:'Travas em Família (campanha)' }); }catch(err){}
+  try{ const m = FM_PIX[e]; if(m && fm.link && fm.link.campanha && window.PIX && PIX.track) PIX.track(m[0], m[1], { content_name:'Raízes em Família (campanha)' }); }catch(err){}
 }
 function fmEvento(e, p, dados){
   fmPix(e);
@@ -421,18 +421,15 @@ function fmMostrarResultado(calc, cad, feito){
   caixa.innerHTML = fmResultadoHTML(calc, cad, { outro:!!feito });
   mostrarTela('#tela-fm-resultado'); window.scrollTo({ top:0, behavior:'auto' }); fmSoltarTela();
   caixa.querySelectorAll('[data-fm-zap]').forEach(a => a.addEventListener('click', () => fmEvento('whatsapp')));
-  const pdf = caixa.querySelector('[data-fm-pdf]'); if(pdf) pdf.addEventListener('click', () => fmImprimir(fmResultadoHTML(calc, cad, { semAcoes:true }), cad));
+  const pdf = caixa.querySelector('[data-fm-pdf]'); if(pdf) pdf.addEventListener('click', () => fmImprimir(fmResultadoHTML(calc, cad, { semAcoes:true }), cad, '', pdfNomeArquivo('Raízes em Família', cad.nome, false), pdf));
   const o = caixa.querySelector('[data-fm-outro]'); if(o) o.addEventListener('click', () => fmOutroFilho(feito));
 }
-function fmImprimir(miolo, cad, titulo){
+/* PDF baixado direto (pdf-baixar.js); nomeArq = "Raízes em Família - <nome>" (ou "... (terapeuta)") */
+function fmImprimir(miolo, cad, titulo, nomeArq, botao){
   const foto = fmFoto();
   const html = `<div class="fm-doc"><div class="fm-doc-cab">${foto ? `<img src="${fmEsc(foto)}" alt="">` : ''}<div><b>${fmEsc(fmEspaco())}</b><span>${fmEsc(titulo || fmNome())} · ${fmEsc(new Date().toLocaleDateString('pt-BR'))}</span></div></div>
     ${miolo}<p class="fm-doc-rod">${fmEsc(FM.AVISO)}</p></div>`;
-  const caixa = document.createElement('div'); caixa.id = 'fm-impressao'; caixa.innerHTML = html;
-  document.body.appendChild(caixa); document.body.classList.add('fm-imprimindo'); document.documentElement.classList.add('fm-imprimindo');
-  const fim = () => { document.body.classList.remove('fm-imprimindo'); document.documentElement.classList.remove('fm-imprimindo'); caixa.remove(); window.removeEventListener('afterprint', fim); };
-  window.addEventListener('afterprint', fim);
-  setTimeout(() => { window.print(); setTimeout(() => { if(document.getElementById('fm-impressao')) fim(); }, 1500); }, 300);
+  pdfBaixar({ nome:nomeArq || pdfNomeArquivo('Raízes em Família', cad && cad.nome, false), id:'fm-impressao', classe:'fm-imprimindo', raizClasse:true, html, botao });
 }
 
 /* ============================================================================
@@ -461,13 +458,15 @@ function fmAdminMontar(){
       <div id="fm-aba-links" style="display:none">
         <div class="cartao">
           <div class="campo"><label for="fm-l-nome">Nome do link</label><input id="fm-l-nome" type="text" placeholder="Ex.: Palestra Novembro Azul"></div>
+          <div class="campo"><label for="fm-l-pessoa">Nome da pessoa <span class="opc">(opcional)</span></label><input id="fm-l-pessoa" type="text" placeholder="Ex.: Maria Souza"></div>
+          <div class="campo"><label for="fm-l-zap">WhatsApp de quem vai receber o link <span class="opc">(opcional)</span></label><input id="fm-l-zap" type="tel" inputmode="tel" placeholder="(00) 00000-0000"></div>
           <div class="campo"><label for="fm-l-origem">Origem <span class="opc">(aparece em cada resposta e no CSV)</span></label><input id="fm-l-origem" type="text" placeholder="Ex.: palestra-enel-23-11 ou captacao-joana"></div>
           <div class="campo"><label id="fm-rot-mostrar">Quando a pessoa vê o resultado?</label>
             <div class="alternar" id="fm-alt-mostrar" role="radiogroup" aria-labelledby="fm-rot-mostrar">
               <button type="button" class="ativa" data-v="1" role="radio" aria-checked="true">Na hora<small>assim que termina</small></button>
               <button type="button" data-v="0" role="radio" aria-checked="false">Depois<small>só quando você liberar</small></button>
             </div></div>
-          <div class="campo"><label id="fm-rot-cron">Cronômetro</label>
+          <div class="campo"><label id="fm-rot-cron">Tempo para responder</label>
             <div class="alternar" id="fm-alt-cron" role="radiogroup" aria-labelledby="fm-rot-cron">
               <button type="button" class="ativa" data-v="0" role="radio" aria-checked="true">Sem cronômetro<small>sem limite de tempo</small></button>
               <button type="button" data-v="1" role="radio" aria-checked="false">Com cronômetro<small>tempo para terminar</small></button>
@@ -496,6 +495,13 @@ function fmAdminMontar(){
     document.querySelectorAll(g + ' button').forEach(x => { const on = x === b; x.classList.toggle('ativa', on); x.setAttribute('aria-checked', on); });
     if(g === '#fm-alt-cron') document.getElementById('fm-cron-min').style.display = b.dataset.v === '1' ? 'block' : 'none'; })));
   document.getElementById('fm-gerar').addEventListener('click', fmGerarLink);
+  if(typeof mascaraTelefone === 'function') mascaraTelefone(document.getElementById('fm-l-zap'));
+  /* mesmas opções do teste principal (codigo-opcoes.js). No Família o padrão continua o link para muita gente (palestra, QR code) */
+  if(window.CO) CO.montar({ p:'fm', btn:'fm-gerar', caixa:'fm-caixa-link', teste:() => 'familia', nome:'fm-l-pessoa', zap:'fm-l-zap', padraoComp:true, semLimite:true, semNomeCampanha:true,
+    palavra:'links', dicaQtd:'Cada link vale para uma pessoa, uma vez só.', rotuloComp:'Criar link com QR code',
+    dicaComp:'Sem limite: o link aceita quantas respostas vierem (palestra, QR code). Com um número, ele para de aceitar novas respostas quando chega nele.',
+    aoMudar:op => { const n = document.getElementById('fm-l-nome'); if(n) n.closest('.campo').style.display = op.comp ? '' : 'none'; } });
+  else ['fm-l-pessoa', 'fm-l-zap'].forEach(id => { document.getElementById(id).closest('.campo').style.display = 'none'; });
 }
 function fmAdminAba(q){
   document.querySelectorAll('#fm-abas button').forEach(x => x.classList.toggle('ativa', x.dataset.fmAba === q));
@@ -537,6 +543,12 @@ function fmFiltradas(){
     return true;
   });
 }
+/* o que a pessoa fez no fim (cronômetro de 60 s), como no teste principal */
+function fmTagFim(x){
+  const i = x.interesse || {}, d = s => s == null ? '' : s < 60 ? Math.round(s) + ' s' : Math.floor(s / 60) + ' min';
+  const t = i.whatsapp ? '<span class="tag-int zap">WhatsApp · ' + d(i.whatsapp.segundos) + '</span>' : i.notificacao ? '<span class="tag-int notif">Notificação · ' + d(i.notificacao.adiou_segundos) + ' depois</span>' : x.urgencia === true ? '<span class="tag-int nada">Sem ação no fim</span>' : '';
+  return t ? '<span class="tags-int">' + t + '</span>' : '';
+}
 const fmAno = a => a === 'outro' ? 'outro ano' : a ? a + 'º ano' : '';
 function fmDesenharLista(){
   const caixa = document.getElementById('fm-lista'), lista = fmFiltradas(), todas = fmCriancas();
@@ -550,7 +562,7 @@ function fmDesenharLista(){
     return `<div role="button" tabindex="0" class="linha-item fm-linha" data-fm-id="${x.id}" ${indiv ? 'data-cod="' + fmEsc(x.codigo) + '"' : ''} data-nome="${fmEsc(x.nome)}"><span class="esq">
       <span class="nome">${fmEsc(x.nome)}<span class="tag-vis">${fmEsc(x.filho)}${x.cadastro && x.cadastro.ano ? ' · ' + fmAno(x.cadastro.ano) : ''}</span></span>
       <span class="sub">${fmQuando(x.criado_em)} · ${fmEsc(x.origem || 'sem origem')} · Índice do filho ${c.indice_filho == null ? '—' : c.indice_filho}${momentos.length > 1 ? ' · ' + momentos.length + ' momentos' : ''} · ${fmEsc((FM.STATUS.find(s => s[0] === x.status) || [])[1] || '')}${x.liberado ? '' : ' · <b>resultado não liberado</b>'}</span>
-      ${ofs ? '<span class="fm-ofs">' + ofs + '</span>' : ''}</span>
+      ${ofs ? '<span class="fm-ofs">' + ofs + '</span>' : ''}${fmTagFim(x)}</span>
       <span class="etiqueta fm-prio-${x.prioridade}">${FM.PRIO[x.prioridade]}</span>
       <a class="fm-zap-mini" href="https://wa.me/${zapNumero(x.whatsapp)}" target="_blank" rel="noopener" data-fm-stop aria-label="WhatsApp de ${fmEsc(x.nome)}">WhatsApp</a></div>`; }).join('');
   caixa.querySelectorAll('[data-fm-stop]').forEach(a => a.addEventListener('click', e => e.stopPropagation()));
@@ -579,6 +591,91 @@ function fmEvolucaoSVG(momentos){
   s += '</svg><p class="fm-leg">' + FM.AREAS.map(a => `<span class="fm-dot" style="background:${cores[a.k]}"></span>${fmEsc(a.nome)} `).join('') + ' · quanto mais baixo, melhor</p>';
   return s;
 }
+/* ---- JORNADA 12 ENCONTROS (só para quem atende) ----
+   O roteiro sessão por sessão (roteiro-nucleo.js) com quem responde, a partir dos padrões encontrados: os 2 padrões do adulto
+   mais altos, as áreas da criança que mais pedem atenção, o elo mais forte, a conexão e (se respondida) a história.
+   A reaplicação usa os momentos da análise: Meio na sessão 6 e Continuidade na sessão 12. Sem culpa e sem diagnóstico. */
+const FM_RT = {
+  cobranca:{ sinal:'cobrar mais do que elogiar, de si e da família', perg:['Como era a cobrança na casa onde você cresceu?', 'O que você sente quando {F} erra?'],
+    a:{ titulo:'Elogio do esforço', objetivo:'Equilibrar exigência e acolhimento: notar e dizer o esforço, não só o resultado.', falar:'A cobrança costuma nascer do cuidado. Vamos equilibrar com o reconhecimento do esforço.',
+      perguntas:['Que esforço de {F} passou sem ser notado nesta semana?', 'O que você gostaria de ter ouvido quando era criança?'], tarefa:'Dizer a {F} um elogio de esforço por dia ("vi como você se dedicou") e anotar a reação.' },
+    b:{ titulo:'O erro como aprendizado em casa', objetivo:'Mostrar, pelo exemplo, outra relação com o erro.', falar:'As crianças aprendem a lidar com o erro olhando para os adultos. Vamos começar por você.',
+      perguntas:['Como você reage aos próprios erros na frente de {F}?', 'Que frase sobre errar você quer que {F} leve da infância?'], tarefa:'Contar a {F} um erro seu da semana e o que aprendeu com ele.' } },
+  explosao:{ sinal:'a paciência curta e a culpa depois de perder a calma', perg:['Quais são os primeiros sinais, no seu corpo, de que a paciência está acabando?', 'O que mais dispara a sua reação em casa?'],
+    a:{ titulo:'Pausa antes de reagir', objetivo:'Criar um sinal e uma pausa antes de reagir, para que a raiva não decida no seu lugar.', falar:'Perder a paciência não define quem você é como responsável. Vamos criar um jeito de pausar antes de reagir.',
+      perguntas:['Em que momento do dia a paciência acaba mais rápido?', 'O que ajuda você a se acalmar em 2 minutos?'], tarefa:'Ao perceber o primeiro sinal, sair por 2 minutos, respirar soltando o ar devagar e voltar; anotar quantas vezes conseguiu.' },
+    b:{ titulo:'Reparar depois do conflito', objetivo:'Aprender a reparar: voltar, reconhecer e reconectar depois de uma briga.', falar:'Reparar ensina mais do que nunca errar. Vamos treinar a conversa de reparo.',
+      perguntas:['Como as brigas terminavam na sua casa de origem?', 'O que você gostaria de dizer a {F} depois de um conflito?'], tarefa:'Depois de cada conflito, voltar a {F} com uma frase de reparo ("eu me exaltei, e você não merecia isso").' } },
+  distancia:{ sinal:'o cansaço e a dificuldade de demonstrar carinho criando distância', perg:['Do que {F} mais gosta de fazer com você?', 'O que dificulta estar por perto hoje?'],
+    a:{ titulo:'Tempo especial', objetivo:'Garantir um tempo curto e diário, só de vocês, sem telas e sem cobrança.', falar:'Presença não precisa ser longa: precisa ser inteira. Vamos combinar um tempo só de vocês.',
+      perguntas:['Que horário do dia é mais possível?', 'O que {F} escolheria fazer nesse tempo?'], tarefa:'15 minutos por dia de tempo especial com {F}, sem tela, com a criança escolhendo a atividade.' },
+    b:{ titulo:'Carinho em palavras e gestos', objetivo:'Ampliar as formas de demonstrar afeto.', falar:'Cada família tem o seu jeito de mostrar carinho. Vamos ampliar o seu.',
+      perguntas:['Como o carinho era demonstrado na sua infância?', 'Qual forma de carinho é mais fácil para você?'], tarefa:'Um gesto de carinho por dia (uma frase, um abraço, um bilhete) e anotar como foi.' } },
+  controle:{ sinal:'a preocupação falando mais alto que a confiança e fazer pela criança o que ela poderia tentar', perg:['O que você teme que aconteça se {F} tentar sem ajuda?', 'O que {F} já poderia fazer sem ajuda?'],
+    a:{ titulo:'Deixar tentar', objetivo:'Dar espaço para a criança tentar, errar e conseguir, com apoio por perto.', falar:'Quando a gente faz pela criança, ela aprende que não consegue. Vamos escolher o que ela pode tentar.',
+      perguntas:['Que tarefa da semana {F} pode fazer sem ajuda?', 'O que você sente quando assiste sem interferir?'], tarefa:'Escolher uma tarefa da semana que {F} faz sem ajuda; só observar e elogiar a tentativa.' },
+    b:{ titulo:'Da preocupação à confiança', objetivo:'Separar a preocupação real da preocupação que antecipa o pior.', falar:'Preocupação é cuidado, mas em excesso tira espaço da criança. Vamos olhar para os seus medos.',
+      perguntas:['Qual preocupação mais volta?', 'Que provas você tem de que {F} dá conta?'], tarefa:'Anotar cada preocupação da semana e marcar: é fato ou é medo?' } },
+  esgotamento:{ sinal:'o peso de carregar tudo e o cansaço que não passa', perg:['Quando foi a última vez que você descansou de verdade?', 'Com quem você divide o cuidado da casa?'],
+    a:{ titulo:'Cuidar de quem cuida', objetivo:'Incluir pausas e cuidado próprio na rotina, como parte do cuidado com a casa.', falar:'Quem cuida também precisa de cuidado. Cuidar de você é cuidar da casa toda.',
+      perguntas:['O que faz você se sentir com energia de novo?', 'Que momento só seu cabe no seu dia?'], tarefa:'Um momento só seu por dia, mesmo curto, e uma tarefa da casa dividida na semana.' },
+    b:{ titulo:'Dividir o peso', objetivo:'Mapear as tarefas da casa e redistribuir com a rede de apoio.', falar:'Vamos listar tudo o que você carrega e ver o que pode ser dividido.',
+      perguntas:['Quem pode ajudar e ainda não foi chamado?', 'O que você pode deixar de fazer sem grande prejuízo?'], tarefa:'Fazer a lista de tarefas da casa, escolher duas para dividir e combinar com quem.' } }
+};
+const FM_RT_AREA = {
+  aprendizagem:{ titulo:'Leitura com escuta', objetivo:'Acompanhar a leitura e a compreensão sem cobrança, para perceber onde aparece a dificuldade.', falar:'Vamos olhar a leitura de {F} com curiosidade, sem prova.',
+    perguntas:['O que você percebe quando {F} lê em voz alta?', 'O que a escola já disse sobre a leitura?'], tarefa:'Ler junto com {F} 10 minutos por dia e anotar onde aparece dificuldade.' },
+  rotina:{ titulo:'Rotina de estudo curta e previsível', objetivo:'Montar com a criança uma rotina de estudo curta, com começo, meio e fim, e treinar a autonomia aos poucos.', falar:'Rotina boa é a que a criança consegue cumprir. Vamos montar uma do tamanho de {F}.',
+    perguntas:['Como é hoje a hora da tarefa em casa?', 'Que parte {F} já consegue fazer sem ajuda?'], tarefa:'Combinar com {F} um horário fixo de estudo, uma tarefa por vez e uma pausa combinada.' },
+  emocoes:{ titulo:'Errar pode', objetivo:'Ajudar a criança a nomear o que sente diante do erro e das provas e reduzir a pressão.', falar:'O jeito como a casa recebe o erro ensina a criança a lidar com ele. Vamos tirar o peso da nota.',
+    perguntas:['Como {F} reage quando erra ou vai mal numa prova?', 'O que você costuma dizer nessa hora?'], tarefa:'Antes de uma prova ou tarefa difícil, perguntar "como você está se sentindo?" e celebrar o esforço depois, qualquer que seja a nota.' },
+  telas:{ titulo:'Combinados de tela e brincar', objetivo:'Combinar horários de tela e abrir espaço para o brincar e para as amizades.', falar:'A tela ocupa o espaço que fica vazio. Vamos encher esse espaço de outras coisas boas.',
+    perguntas:['Em que horários a tela mais aparece?', 'Do que {F} gosta de brincar quando não está na tela?'], tarefa:'Combinar com {F} os horários de tela e uma atividade por semana com outras crianças.' }
+};
+function fmRoteiro(x){
+  if(typeof rtJornada !== 'function' || !x || !x.notas || !x.notas.travas) return null;
+  const c = x.notas, cad = x.cadastro || {}, F = x.filho || 'a criança', sub = t => String(t || '').replace(/\{F\}/g, F);
+  const subS = o => o ? Object.assign({}, o, { titulo:sub(o.titulo), objetivo:sub(o.objetivo), falar:sub(o.falar), perguntas:(o.perguntas || []).map(sub), tarefa:sub(o.tarefa) }) : o;
+  const pad = FM.TRAVAS.filter(t => c.travas[t.k] != null).sort((a, b) => c.travas[b.k] - c.travas[a.k]), p1 = pad[0], p2 = pad[1];
+  const ar = FM.AREAS.filter(a => c.areas && c.areas[a.k] != null).sort((a, b) => c.areas[b.k] - c.areas[a.k]), a1 = ar[0], a2 = ar[1];
+  if(!p1) return null;
+  const fx = (k, v) => FM.FAIXA[k] ? rtMin(FM.FAIXA[k]) : '', np = t => t.nome + ' (' + c.travas[t.k] + ', ' + fx(c.travas_faixa[t.k]) + ')', na = a => a.nome + ' (' + c.areas[a.k] + ', ' + fx(c.areas_faixa[a.k]) + ')';
+  const elo = (c.elos || [])[0], de = elo ? FM.ELOS[elo.id] : null, R = t => FM_RT[t.k];
+  const usados = {}, toma = (k, q) => { const id = k + '.' + q; if(usados[id] || !FM_RT[k]) return null; usados[id] = 1; return subS(Object.assign({}, FM_RT[k][q], { perguntas:[RT_REVISAO].concat(FM_RT[k][q].perguntas) })); };
+  const area = a => { if(!a || usados['area.' + a.k]) return null; usados['area.' + a.k] = 1; const z = FM_RT_AREA[a.k]; return subS(Object.assign({}, z, { perguntas:[RT_REVISAO].concat(z.perguntas) })); };
+  const alto2 = p2 && c.travas_faixa[p2.k] !== 'tranquilo';
+  const cam = [toma(p1.k, 'a'), area(a1) || toma(p1.k, 'b'), alto2 ? toma(p2.k, 'a') : toma(p1.k, 'b'), toma('distancia', 'a') || toma('distancia', 'b'), toma(p1.k, 'b') || (p2 && toma(p2.k, 'b')) || toma('explosao', 'b'),
+    (a2 && c.areas_faixa[a2.k] !== 'tranquilo' && area(a2)) || toma('esgotamento', 'a') || toma('esgotamento', 'b')];
+  const reserva = [['esgotamento', 'a'], ['distancia', 'b'], ['explosao', 'b'], ['cobranca', 'b'], ['controle', 'b'], ['esgotamento', 'b']];
+  for(let i = 0; i < cam.length; i++) while(!cam[i] && reserva.length){ const [k, q] = reserva.shift(); cam[i] = toma(k, q); }
+  const avisos = [], seguranca = ['Se aparecerem sinais de violência, negligência ou outro risco para a criança, acione a rede de proteção (Conselho Tutelar; Disque 100).'];
+  if(c.k1 === 'muitas' || c.k1 === 'recuperacao') avisos.push('A família contou que ' + F + ' está terminando o ano ' + (c.k1 === 'muitas' ? 'com muitas dificuldades' : 'em recuperação ou com risco de repetir') + ': combine já na sessão 1 a conversa com a escola ou a avaliação pedagógica.');
+  if(c.travas_faixa && c.travas_faixa.esgotamento === 'prioridade') avisos.push('Esgotamento em prioridade: cuidar de quem cuida vem primeiro. Se o cansaço vier com sintomas que persistem (sono, apetite, desânimo), recomende também avaliação médica.');
+  const temHist = !!(c.parte2 && c.historia), altosH = temHist ? Object.keys(c.historia).filter(k => c.historia[k] >= 3).length : 0;
+  const r1 = (FM.R1.find(k => k[0] === c.r1) || [])[1];
+  const s4 = temHist
+    ? { titulo:'Raízes: o que vem da sua história', objetivo:'Olhar, sem culpa, o que se repete da infância de quem responde (' + altosH + (altosH === 1 ? ' lembrança apareceu' : ' lembranças apareceram') + ' com frequência' + (r1 ? '; em "' + fmTextoR1(cad.quem) + '", respondeu: ' + r1 : '') + ') e escolher o que levar adiante. Fechar o mês com o caminho do mês 2.',
+        falar:'O que a gente viveu costuma aparecer no jeito de cuidar. Não é culpa: é padrão, e padrão pode ser ressignificado.',
+        perguntas:['O que você repete da sua história que não gostaria de repetir?', 'O que você recebeu de bom e quer passar adiante?', fmTextoR1(cad.quem)], tarefa:'Listar 3 coisas da sua história que você leva com orgulho e 1 que escolhe deixar.' }
+    : { titulo:'No dia a dia: ' + (a2 ? a2.nome + ' e ' : '') + 'a conexão entre vocês', objetivo:'Ver como aparecem ' + (a2 ? na(a2) + ' e ' : '') + 'a conexão (' + c.conexao + ', ' + fx(c.conexao_faixa) + ') e o que já funciona em casa. Fechar o mês com o caminho do mês 2.',
+        falar:'Além do que pesa, quero entender o que já funciona entre vocês. É daí que a gente parte.',
+        perguntas:['Qual foi o melhor momento de vocês nesta semana?', 'O que você gostaria de conhecer melhor sobre a rotina de ' + F + '?', 'O que funcionava na sua casa de origem e você quer manter?'], tarefa:'Anotar, a cada dia, um bom momento com ' + F + ', por menor que seja.' };
+  return rtJornada({ id:'familia', nome:'análise ' + fmNome(), nomeCurto:fmNome(), curto:'a análise', avisos, seguranca,
+    base:'Padrões de quem responde mais altos: ' + np(p1) + (p2 ? ' e ' + np(p2) : '') + (a1 ? ' · em ' + F + ': ' + na(a1) + (a2 ? ' e ' + na(a2) : '') : '') + (de ? ' · elo mais forte: ' + de.tit : '') + ' · conexão ' + c.conexao + ' (' + fx(c.conexao_faixa) + ').',
+    resumo:'que o padrão que mais aparece em você hoje é ' + p1.nome + (a1 ? ', e que em ' + F + ' o que mais pede atenção é ' + a1.nome : '') + (de ? ' (o elo "' + de.tit + '")' : ''),
+    virada:{ obj:'Com quem respondeu: reforçar que a análise mostra padrões, não culpa, e que é um retrato de agora.', perg:'Como foi responder sobre você e sobre ' + F + '?',
+      tarefa:'Anotar 3 momentos da semana em casa em que isso pesou, com uma nota de 0 a 10 para cada um.' },
+    destino:{ ponto:'Uma meta para quem responde e uma para a convivência com ' + F + '.', exemplo:'perder a paciência menos vezes por semana (hoje __, meta __) e ter __ minutos de tempo especial com ' + F + ' por dia',
+      recurso:c.conexao_faixa === 'tranquilo' ? 'a boa conexão entre vocês' : '', medida:'a nota semanal de 0 a 10 e os momentos Meio e Continuidade da análise' },
+    mapa:[
+      { titulo:'O que o resultado mostra: ' + p1.nome + (de ? ' e o elo "' + de.tit + '"' : ''), objetivo:'Ler o padrão de quem responde que mais aparece (' + np(p1) + ': ' + R(p1).sinal + ')' + (de ? ' e o elo mais forte (' + de.tit + '): como o clima do adulto pode aparecer na criança' : '') + ', sem culpa.',
+        falar:'Estes padrões não são culpa: são jeitos de reagir que costumam aparecer juntos. O que mais aparece em você hoje é ' + p1.nome + (a1 ? ', e em ' + F + ', ' + a1.nome : '') + '. Vamos olhar com cuidado.',
+        perguntas:R(p1).perg.map(sub).concat(['Em que momento da última semana isso apareceu em casa?']), tarefa:'Registrar por 7 dias os momentos em que isso apareceu: o que aconteceu antes, o que fez e como ' + F + ' reagiu.' },
+      s4],
+    caminho:cam,
+    reaplicar6:'gerar o link do momento Meio da análise (na ficha, "Gerar link para o próximo momento")', reaplicar12:'gerar o link do momento Continuidade da análise',
+    proximo:(p2 ? 'o padrão ' + p2.nome : 'os padrões que ainda pesarem') + (a2 ? ', a área ' + a2.nome + ' de ' + F : '') + ' e, se a família autorizar e fizer sentido, o plano de apoio com as pedagogas' });
+}
 function fmAbrirFicha(id){
   const x = fmCache.find(r => r.id === id); if(!x) return;
   const momentos = fmCache.filter(r => r.crianca_id === x.crianca_id).sort((a, b) => new Date(a.criado_em) - new Date(b.criado_em));
@@ -605,6 +702,7 @@ function fmAbrirFicha(id){
       </div>
       <div class="cartao">${fmPlano(c)}</div>
     </div>
+    ${typeof rtHTML === 'function' ? rtHTML(fmRoteiro(x)) : ''}
     ${x.texto_livre ? `<div class="cartao fm-livre"><h3>Nas palavras de ${fmEsc(fmPrim(x.nome))} <span class="tag-vis">só você vê · nunca vai para a escola</span></h3><p>${fmEsc(x.texto_livre)}</p></div>` : ''}
     <div class="cartao"><h3>Todos os elos (${(c.elos || []).length})</h3>${(c.elos || []).length ? fmElosHTML(c.elos, c, 6) : '<p>Nenhum elo ativo.</p>'}</div>
     <div class="cartao"><h3>Momentos de ${fmEsc(x.filho)}</h3>
@@ -616,7 +714,7 @@ function fmAbrirFicha(id){
       <label class="fm-consent"><input type="checkbox" id="fm-aut-escola" ${x.autoriza_escola ? 'checked' : ''}><span>A família autorizou o envio do relatório para a escola${x.autoriza_escola_em ? ' (marcado em ' + fmQuando(x.autoriza_escola_em) + ')' : ''}.</span></label>
       <button class="btn btn-contorno" id="fm-rel-escola" type="button" ${x.autoriza_escola ? '' : 'disabled'}>Gerar relatório para a escola (PDF)</button></div>
     <div class="cartao"><h3>O que a família viu</h3>${fmResultadoHTML(c, cad, { semAcoes:true })}</div>
-    <div class="fm-acoes"><button class="btn btn-contorno" id="fm-pdf-ficha" type="button">Baixar a ficha em PDF</button>${typeof apresAbrir === 'function' ? '<button class="btn btn-argila" id="fm-apres" type="button">Gerar apresentação (sessões e bônus)</button>' : ''}</div>`;
+    <div class="fm-acoes">${pdfBotoes('btn btn-contorno', 'data-fm-pdf-ficha', { cliente:'o resultado que a família vê, para enviar', terapeuta:'a ficha, as anotações e a Jornada 12 Encontros, sessão por sessão' })}${typeof apresAbrir === 'function' ? '<button class="btn btn-argila" id="fm-apres" type="button">Gerar apresentação (sessões e bônus)</button>' : ''}</div>`;
   dc.querySelectorAll('[data-fm-abrir]').forEach(b => b.addEventListener('click', () => fmAbrirFicha(b.dataset.fmAbrir)));
   const atualizar = async (campos, msgOk) => {
     const { data, error } = await clienteMembros().rpc('familia_atualizar', { p_id:x.id, p_campos:campos });
@@ -627,8 +725,14 @@ function fmAbrirFicha(id){
   const lib = document.getElementById('fm-liberar'); if(lib) lib.addEventListener('click', async () => { if(await atualizar({ liberado:true })){ fmAbrirFicha(x.id); fmDesenharLista(); } });
   document.getElementById('fm-obs-salvar').addEventListener('click', async e => { if(await atualizar({ observacao:document.getElementById('fm-obs').value })){ e.target.textContent = 'Salvo!'; setTimeout(() => { e.target.textContent = 'Salvar anotação'; }, 1800); } });
   document.getElementById('fm-aut-escola').addEventListener('change', async e => { if(await atualizar({ autoriza_escola:e.target.checked })) fmAbrirFicha(x.id); else e.target.checked = !e.target.checked; });
-  document.getElementById('fm-rel-escola').addEventListener('click', () => { if(!x.autoriza_escola) return; fmImprimir(fmRelatorioEscola(x), cad, 'Relatório para a escola'); });
-  document.getElementById('fm-pdf-ficha').addEventListener('click', () => fmImprimir(`<h2 class="fm-doc-tit">Ficha de ${fmEsc(x.nome)} · ${fmEsc(x.filho)}</h2>${fmPlano(c)}<h3>Todos os elos</h3>${fmElosHTML(c.elos, c, 6) || '<p>Nenhum elo ativo.</p>'}${fmResultadoHTML(c, cad, { semAcoes:true })}`, cad, 'Ficha da terapeuta'));
+  document.getElementById('fm-rel-escola').addEventListener('click', e => { if(!x.autoriza_escola) return; fmImprimir(fmRelatorioEscola(x), cad, 'Relatório para a escola', pdfNomeArquivo('Raízes em Família', x.filho + ' (escola)', false), e.currentTarget); });
+  const rtPdf = () => { const j = typeof rtHTML === 'function' ? fmRoteiro(x) : null; return j ? `<div class="fm-rt-pdf">${rtHTML(j, { print:true })}</div>` : ''; };   // a ficha em PDF leva o roteiro das 12 sessões
+  const cadP = Object.assign({}, cad, { nome:cad.nome || x.nome, filho:cad.filho || x.filho });
+  const notas = () => (String(x.observacao || '').trim() ? `<h3>Anotações</h3><p style="white-space:pre-wrap">${fmEsc(x.observacao)}</p>` : '')
+    + (String(x.texto_livre || '').trim() ? `<h3>Nas palavras de ${fmEsc(fmPrim(x.nome))}</h3><p style="white-space:pre-wrap">${fmEsc(x.texto_livre)}</p>` : '');
+  dc.querySelectorAll('[data-fm-pdf-ficha]').forEach(b => b.addEventListener('click', () => b.dataset.pdfModo === 'terapeuta'
+    ? fmImprimir(`<h2 class="fm-doc-tit">Ficha de ${fmEsc(x.nome)} · ${fmEsc(x.filho)}</h2>${fmPlano(c)}${notas()}<h3>Todos os elos</h3>${fmElosHTML(c.elos, c, 6) || '<p>Nenhum elo ativo.</p>'}${fmResultadoHTML(c, cadP, { semAcoes:true })}${rtPdf()}`, cadP, 'Ficha da terapeuta', pdfNomeArquivo('Raízes em Família', x.nome, true), b)
+    : fmImprimir(fmResultadoHTML(c, cadP, { semAcoes:true }), cadP, '', pdfNomeArquivo('Raízes em Família', x.nome, false), b)));
   const mg = document.getElementById('fm-mom-gerar'); if(mg) mg.addEventListener('click', () => fmNovoMomento(x, document.getElementById('fm-mom').value));
   const ap = document.getElementById('fm-apres'); if(ap) ap.addEventListener('click', () => fmApresentar(x));
   window.scrollTo({ top:0, behavior:'auto' });
@@ -686,7 +790,7 @@ function fmQR(texto, cb){
   const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js'; s.onload = fazer; s.onerror = () => cb(null); document.head.appendChild(s);
 }
 function fmBaixarQR(url, nome){ const a = document.createElement('a'); a.href = url; a.download = 'qr-' + (nome || 'travas-em-familia') + '.png'; document.body.appendChild(a); a.click(); a.remove(); }
-function fmOpcoesTxt(o){ o = o || {}; return (o.urgencia ? ' · cronômetro de ' + (o.duracao_min || 30) + ' min' : ' · sem cronômetro') + (o.campanha ? ' · link de anúncio' : ''); }
+function fmOpcoesTxt(o){ o = o || {}; return (o.urgencia ? ' · ' + (o.duracao_min || 30) + ' min para responder' : ' · sem limite de tempo') + (o.urgencia_fim ? ' · com cronômetro de 60 s no fim' : '') + (o.usos_max ? ' · até ' + o.usos_max + ' pessoas' : '') + (o.campanha ? ' · link de anúncio' : ''); }
 function fmCaixaLink(codigo, origem, nome, mostrar, opc){
   const link = fmLink(codigo, origem), caixa = document.getElementById('fm-caixa-link');
   caixa.innerHTML = `<div class="codigo-gerado fm-link-gerado"><div class="fm-qr" id="fm-qr"><div class="carregando">Gerando o QR code...</div></div>
@@ -700,6 +804,11 @@ function fmCaixaLink(codigo, origem, nome, mostrar, opc){
     const b = document.getElementById('fm-baixar-qr'); b.disabled = false; b.addEventListener('click', () => fmBaixarQR(url, origem || codigo)); });
   caixa.scrollIntoView({ behavior:'smooth', block:'start' });
 }
+function fmConvite(primeiro, link){
+  return [(primeiro ? 'Olá, ' + primeiro + '!' : 'Olá!') + ' Aqui é ' + (window.T_A || '') + '.', '',
+    'Separei para você o ' + fmNome() + '. Ele mostra, com carinho, como você e o seu filho estão hoje e o que vale olhar primeiro.', '',
+    'É só tocar no link abaixo:', link, '', 'Leva cerca de 8 minutos. Não existe resposta certa ou errada.'].join('\n');
+}
 async function fmGerarLink(){
   const b = document.getElementById('fm-gerar'), nome = document.getElementById('fm-l-nome').value.trim();
   const origem = document.getElementById('fm-l-origem').value.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[\s\/.]+/g, '-').replace(/[^a-z0-9_-]/g, '').replace(/-+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
@@ -707,6 +816,21 @@ async function fmGerarLink(){
   const valor = g => { const a = document.querySelector(g + ' button.ativa'); return a ? a.dataset.v === '1' : false; };
   const cron = valor('#fm-alt-cron'), camp = valor('#fm-alt-camp');
   const min = Math.min(120, Math.max(5, parseInt((document.getElementById('fm-l-min') || {}).value, 10) || 30));
+  if(window.CO && CO.cfg.fm){
+    const op = CO.ler('fm'), pessoa = document.getElementById('fm-l-pessoa').value.trim(), zap = document.getElementById('fm-l-zap').value.trim();
+    const opc = { urgencia:cron, duracao_min:min, campanha:camp };
+    return CO.gerar({ p:'fm', teste:'familia', campoUrg:'urgencia_fim', mostrarCaixa:false, mostrar, nome:op.comp ? nome : pessoa, zap,
+      base:Object.assign({ teste:'familia', tipo:'individual', mostrar_resultado:mostrar, origem:origem || null }, opc),
+      resumo:fmNome(), link:cod => fmLink(cod, origem), convite:(pr, cod) => fmConvite(pr, fmLink(cod, origem)),
+      depois:r => {
+        if(r.codigos.length === 1){
+          fmCaixaLink(r.codigos[0], origem, r.nome || nome, mostrar, Object.assign({ urgencia_fim:r.urg, usos_max:r.usosMax || null }, opc));
+          const pr = r.comp ? '' : String(r.nome || '').split(' ')[0], destino = zapNumero(r.zap), acoes = document.querySelector('#fm-caixa-link .fm-acoes');
+          if(acoes) acoes.insertAdjacentHTML('beforebegin', `<a class="btn btn-zap" href="https://wa.me/${destino}?text=${encodeURIComponent(fmConvite(pr, fmLink(r.codigos[0], origem)))}" target="_blank" rel="noopener"><span class="duas">${pr ? 'Enviar o link para ' + fmEsc(pr) : 'Enviar o link pelo WhatsApp'}<small>${destino ? 'abre a conversa com a mensagem pronta' : 'você escolhe o contato ou o grupo na hora'}</small></span></a>`);
+        } else CO.caixa(document.getElementById('fm-caixa-link'), { resumo:fmNome(), mostrar, link:cod => fmLink(cod, origem), convite:(pr, cod) => fmConvite(pr, fmLink(cod, origem)) }, r);
+        fmCarregarLinks();
+      } });
+  }
   const s = await fmSessao(); if(!s){ alert('A sua sessão expirou. Saia da área e entre de novo.'); return; }
   b.disabled = true; b.textContent = 'Criando...';
   let codigo = novoCodigo(), erro = null;
@@ -721,12 +845,12 @@ async function fmGerarLink(){
 async function fmCarregarLinks(){
   const caixa = document.getElementById('fm-lista-links'); caixa.innerHTML = '<div class="carregando">Carregando...</div>';
   const s = await fmSessao(); if(!s) return;
-  const { data, error } = await s.c.from('travas_codigos').select('codigo,cliente,origem,criado_em,usos,mostrar_resultado,compartilhado,momento,usado,urgencia,duracao_min,campanha').eq('terapeuta_id', s.uid).eq('teste', 'familia').order('criado_em', { ascending:false }).limit(300);
+  const { data, error } = await s.c.from('travas_codigos').select('*').eq('terapeuta_id', s.uid).eq('teste', 'familia').order('criado_em', { ascending:false }).limit(300);
   if(error){ caixa.innerHTML = '<div class="aviso ver">Não consegui carregar os links agora.</div>'; return; }
   fmLinks = data || [];
   if(!fmLinks.length){ caixa.innerHTML = '<div class="vazio">Nenhum link ainda. Crie o primeiro acima.</div>'; return; }
-  caixa.innerHTML = fmLinks.map(l => `<div class="linha-item" style="flex-wrap:wrap;cursor:default"><span class="esq"><span class="nome" style="white-space:normal">${fmEsc(l.cliente || 'Link')}<span class="tag-vis">${fmEsc(l.origem || 'sem origem')}</span><span class="tag-vis">${l.mostrar_resultado ? 'resultado na hora' : 'resultado depois'}</span>${l.urgencia ? '<span class="tag-vis">cronômetro ' + (l.duracao_min || 30) + ' min</span>' : ''}${l.campanha ? '<span class="tag-vis">anúncio</span>' : ''}${l.momento ? '<span class="tag-vis">momento ' + FM.MOMENTO[l.momento] + '</span>' : ''}</span>
-      <span class="sub">${l.codigo} · criado em ${fmQuando(l.criado_em)} · ${l.compartilhado ? (l.usos || 0) + ' ' + ((l.usos || 0) === 1 ? 'resposta' : 'respostas') : (l.usado ? 'já respondido' : 'aguardando resposta')}</span></span>
+  caixa.innerHTML = fmLinks.map(l => `<div class="linha-item" style="flex-wrap:wrap;cursor:default"><span class="esq"><span class="nome" style="white-space:normal">${fmEsc(l.cliente || 'Link')}<span class="tag-vis">${fmEsc(l.origem || 'sem origem')}</span><span class="tag-vis">${l.mostrar_resultado ? 'resultado na hora' : 'resultado depois'}</span>${l.urgencia ? '<span class="tag-vis">' + (l.duracao_min || 30) + ' min para responder</span>' : ''}${l.urgencia_fim ? '<span class="tag-vis">60 s no fim</span>' : ''}${l.campanha ? '<span class="tag-vis">anúncio</span>' : ''}${l.momento ? '<span class="tag-vis">momento ' + FM.MOMENTO[l.momento] + '</span>' : ''}</span>
+      <span class="sub">${l.codigo} · criado em ${fmQuando(l.criado_em)} · ${l.compartilhado ? (l.usos || 0) + ' ' + ((l.usos || 0) === 1 ? 'resposta' : 'respostas') + (l.usos_max ? ' de ' + l.usos_max : '') : (l.usado ? 'já respondido' : 'aguardando resposta')}</span></span>
       <span class="etiqueta ${l.compartilhado ? 'livre' : 'usado'}">${l.compartilhado ? 'aberto' : 'individual'}</span>
       <span style="display:flex;gap:8px;width:100%;margin-top:8px;flex-wrap:wrap"><button type="button" class="mini-btn" data-fm-ver="${l.codigo}">QR code e link</button></span></div>`).join('');
   caixa.querySelectorAll('[data-fm-ver]').forEach(b => b.addEventListener('click', () => { const l = fmLinks.find(z => z.codigo === b.dataset.fmVer); fmCaixaLink(l.codigo, l.origem, l.cliente, l.mostrar_resultado, l); }));
@@ -735,7 +859,7 @@ function fmDesenharAjustes(){
   const cfg = fmCfg(), s = cfg.servicos || {}, pub = (cfg.adulto_publico || []).join(', ');
   const box = document.getElementById('fm-ajustes');
   box.innerHTML = `<h3>Ajustes do teste</h3>
-    <div class="campo"><label for="fm-cfg-nome">Nome do teste</label><input id="fm-cfg-nome" type="text" maxlength="60" value="${fmEsc(cfg.nome || 'Travas em Família')}"></div>
+    <div class="campo"><label for="fm-cfg-nome">Nome do teste</label><input id="fm-cfg-nome" type="text" maxlength="60" value="${fmEsc(cfg.nome || 'Raízes em Família')}"></div>
     <div class="campo"><label for="fm-cfg-ped">Serviço: aprendizagem e rotina</label><input id="fm-cfg-ped" type="text" maxlength="80" value="${fmEsc(s.pedagogica || 'Intervenção Pedagógica e Acolhimento Avaliativo')}"></div>
     <div class="campo"><label for="fm-cfg-ori">Serviço: pais</label><input id="fm-cfg-ori" type="text" maxlength="80" value="${fmEsc(s.orientacao || 'Orientação para pais')}"></div>
     <div class="campo"><label for="fm-cfg-adu">Serviço: adulto</label><input id="fm-cfg-adu" type="text" maxlength="80" value="${fmEsc(s.adulto || 'Atendimento individual do adulto')}"></div>
@@ -745,7 +869,7 @@ function fmDesenharAjustes(){
     <button class="btn btn-argila" id="fm-cfg-salvar" type="button">Salvar ajustes</button>`;
   document.getElementById('fm-cfg-salvar').addEventListener('click', async e => {
     const v = id => document.getElementById(id).value.trim();
-    const novo = { nome:v('fm-cfg-nome') || 'Travas em Família', servicos:{ pedagogica:v('fm-cfg-ped'), orientacao:v('fm-cfg-ori'), adulto:v('fm-cfg-adu') },
+    const novo = { nome:v('fm-cfg-nome') || 'Raízes em Família', servicos:{ pedagogica:v('fm-cfg-ped'), orientacao:v('fm-cfg-ori'), adulto:v('fm-cfg-adu') },
       adulto_publico:v('fm-cfg-pub').split(',').map(x => x.trim().toLowerCase()).filter(Boolean) };
     e.target.disabled = true;
     const { data, error } = await clienteMembros().rpc('familia_config', { p_cfg:novo });
@@ -798,3 +922,4 @@ function fmInit(){
 /* com ?f=1 (link do Família), a capa do Travas nem aparece enquanto o teste abre */
 try{ if(/[?&]f=1\b/.test(location.search)) document.documentElement.classList.add('fm-espera'); }catch(e){}
 window.fmEntrar = fmEntrar; window.FM_CALC_TEXTOS = FM;
+

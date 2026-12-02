@@ -33,6 +33,31 @@ window.TX_INC = function(el, i, total, chave){
    (travas_paginas.dados: nome_curto e assinatura, ou nome e título). */
 const DV_TERAPEUTA_PADRAO = 'Tati Barbosa';
 const DV_ASSINATURA_PADRAO = 'Tati Barbosa — Análise Corporal & Terapeuta';
+/* "Isto não é um diagnóstico": os nomes dos traços (Esquizoide, Oral, Psicopata, Masoquista, Rígido) são do modelo de
+   caráter de Reich e Lowen e continuam; o que muda é a explicação, em destaque, para o cliente e para a terapeuta. */
+const TC_PROTECAO = { esquizoide:'Proteção pelo recolhimento', oral:'Proteção pela conexão', psicopata:'Proteção pelo controle', masoquista:'Proteção pela contenção', rigido:'Proteção pela busca de reconhecimento e excelência' };
+const TC_SIGNIFICA = {
+  esquizoide:'Aqui, Esquizoide descreve quem se protege indo para dentro: mais reservado(a), mais no pensamento, com muita criatividade. Não tem relação com esquizofrenia nem com nenhum transtorno.',
+  oral:'Aqui, Oral descreve quem se protege buscando vínculo e afeto: mais comunicativo(a), sensível e ligado(a) às pessoas.',
+  psicopata:'Aqui, Psicopata descreve quem se protege pelo controle: uma pessoa mais ativa, que toma a frente, lidera e negocia. Não quer dizer que a pessoa seja psicopata: não tem relação com psicopatia nem com nenhum transtorno.',
+  masoquista:'Aqui, Masoquista descreve quem se protege contendo e sustentando: aguenta firme, é leal, carrega muito e guarda o que sente. Não tem relação com gostar de sofrer nem com nenhum transtorno.',
+  rigido:'Aqui, Rígido descreve quem se protege pela busca de excelência e de reconhecimento: focado(a), exigente e muito executor(a).'
+};
+const TC_EQUILIBRIO = 'Todo mundo tem um pouco de cada um dos 5 traços. É como o quente e o frio, o seco e o molhado: ninguém vive só de um lado, e a saúde está no equilíbrio. Os percentuais mostram quanto de cada jeito de se proteger aparece hoje, e não quem a pessoa é.';
+function tcAlertaHtml(terapeuta){
+  return terapeuta
+    ? '<div class="tc-alerta" role="note"><b class="tc-alerta-tit">⚠️ Atenção, terapeuta: isto não é um diagnóstico</b><p>Os nomes dos traços (Esquizoide, Oral, Psicopata, Masoquista e Rígido) descrevem estruturas de caráter do modelo de Reich e Lowen, e não transtornos. Antes de mostrar o resultado, explique ao cliente o que cada nome quer dizer e que todo mundo tem um pouco de cada traço.</p><p>Não use este resultado como diagnóstico, laudo ou avaliação psicológica. Diagnóstico clínico só pode ser feito por um médico ou outro profissional de saúde habilitado: se perceber sofrimento importante, encaminhe.</p></div>'
+    : '<div class="tc-alerta" role="note"><b class="tc-alerta-tit">⚠️ Isto não é um diagnóstico</b><p>Este resultado mostra traços de caráter: jeitos de se proteger que todo mundo tem, em proporções diferentes. Nenhum nome aqui, nem Psicopata, Esquizoide ou Masoquista, quer dizer doença, transtorno ou diagnóstico.</p><p>' + escV(TC_EQUILIBRIO) + '</p><p><b>Ficou com alguma dúvida? Peça ao seu terapeuta para explicar cada ponto.</b> Diagnóstico clínico só pode ser feito por um médico ou por um psicólogo (como o neuropsicólogo).</p></div>';
+}
+(function tcAlertaEstilo(){
+  if(typeof document === 'undefined' || document.getElementById('tc-alerta-css')) return;
+  const st = document.createElement('style'); st.id = 'tc-alerta-css';
+  st.textContent = '.tc-alerta{position:relative;margin:0 0 22px;padding:18px 20px 16px;border-radius:16px;border:2px solid #E2483A;background:linear-gradient(180deg,#FFF3F1,#FFE3DE);color:#5A1C14;font-size:15.5px;line-height:1.5;box-shadow:0 2px 0 #B5321F,0 8px 22px -6px rgba(226,72,58,.55),inset 0 1px 0 rgba(255,255,255,.8);transform:translateZ(0);animation:tcPulso 2.2s ease-in-out infinite}'
+    + '.tc-alerta-tit{display:block;font-size:18px;color:#B5321F;margin-bottom:6px;letter-spacing:.2px}.tc-alerta p{margin:6px 0 0}'
+    + '@keyframes tcPulso{0%,100%{box-shadow:0 2px 0 #B5321F,0 8px 22px -6px rgba(226,72,58,.55),inset 0 1px 0 rgba(255,255,255,.8)}50%{box-shadow:0 2px 0 #B5321F,0 10px 34px 0 rgba(226,72,58,.85),inset 0 1px 0 rgba(255,255,255,.8)}}'
+    + '@media (prefers-reduced-motion:reduce){.tc-alerta{animation:none}}@media print{.tc-alerta{animation:none;box-shadow:none}}';
+  document.head.appendChild(st);
+})();
 function dvCad(){ return (window.__T && window.__T.dados) || null; }
 function dvTerapeuta(){ const d = dvCad(); return d ? (d.nome_curto || d.nome) : DV_TERAPEUTA_PADRAO; }
 function dvAssinatura(){ const d = dvCad(); return d ? (d.assinatura || (d.nome + (d.titulo ? ' — ' + d.titulo : ''))) : DV_ASSINATURA_PADRAO; }
@@ -265,17 +290,19 @@ function dvData(iso){ const s = String(iso || '').slice(0, 10); const p = s.spli
 function dvQuerido(g){ return g === 'f' ? 'Querida' : g === 'm' ? 'Querido' : 'Querido(a)'; }
 function dvAcao(n, a, V){
   return `<div class="dv-acao"><h4>${n}. ${V(a.t)}</h4>
-    <p><b>Diagnóstico (por quê):</b> ${V(a.p)}</p><p><b>Passo a passo (como fazer):</b> ${V(a.c)}</p><p><b>Ganho direto:</b> ${V(a.g)}</p></div>`;
+    <p><b>Por que isso acontece:</b> ${V(a.p)}</p><p><b>Passo a passo (como fazer):</b> ${V(a.c)}</p><p><b>Ganho direto:</b> ${V(a.g)}</p></div>`;
 }
 function dvPico(id, pct, pos, V, nomeQuem){
   const t = tcTraco(id), d = DV[id];
   return `<div class="dv-pico"><div class="dv-pico-topo"><b>${nomeQuem ? escV(nomeQuem) + ' · ' : ''}${pos === 1 ? 'PICO PRIMÁRIO' : 'PICO SECUNDÁRIO'}: ${escV(t.nome).toUpperCase()} (${tcPct(pct)})</b><span>${escV(d.tag)}</span></div>
+    <p><b>${escV(TC_PROTECAO[id] || '')}.</b> ${escV(TC_SIGNIFICA[id] || '')}</p>
     <p><b>A dor central:</b> ${V(t.dor)}</p><p><b>Formação na infância:</b> ${V(d.formacao)}</p>
     <p><b>No dia a dia:</b> ${V(t.dia)}</p><p><b>Virada de chave:</b> ${V(t.virada)}</p></div>`;
 }
 function dvAlinhamento(prim){
   return `<div class="dv-caixa"><h3>O que são traços de caráter? (alinhamento inicial)</h3>
     <p>${prim ? escV(prim) + ', antes' : 'Antes'} de apresentar o resultado e os percentuais, quero fazer um alinhamento muito importante. Os nomes dos traços de caráter que usamos aqui (<i>Esquizoide, Oral, Psicopata, Masoquista e Rígido</i>) foram criados no século passado pelos cientistas e médicos da psicanálise que mapearam a relação entre a mente e o corpo. <b>Eles não têm qualquer relação com doenças mentais, diagnósticos psiquiátricos ou desvios de conduta.</b> Na nossa terapia, encare cada um desses nomes como estilos de funcionamento do sistema nervoso.</p>
+    <p>${escV(TC_EQUILIBRIO)}</p>
     <p>Outro ponto fundamental: quando falarmos da infância, lembre-se de que estamos lidando com a <b>percepção do sistema nervoso quando bebê ou criança</b>, e não com a intenção dos pais. Eles deram o melhor que podiam com os recursos que tinham. O nosso foco aqui não é julgar o passado, mas libertar o presente.</p>
     <p>Os traços de caráter são mapas de como a mente e o corpo se moldaram para responder às experiências da infância. Eles não representam defeitos, mas sim mecanismos de defesa inteligentes que geraram os maiores talentos de cada pessoa. Compreender o perfil é o primeiro passo para relaxar a "armadura" e viver com mais leveza, equilíbrio e autenticidade.</p></div>`;
 }
@@ -307,8 +334,153 @@ function dvLeituraClinica(resps, nome, calc){
 }
 
 /* ---------------------------------------------------------------------------- */
+/* JORNADA 12 ENCONTROS (só para quem atende): o roteiro sessão por sessão a partir dos traços mais fortes e dos percentuais.
+   Individual: sessão 3 = o traço mais forte, 4 = o segundo e o equilíbrio do perfil; Caminho = 2 práticas do 1º traço, 2 do 2º,
+   1 do traço que aparece menos (como recurso a desenvolver) e a integração do pico duplo. Casal: o ciclo entre os traços mais
+   fortes de cada um. Texto neutro (sem "o(a)"); os nomes dos traços são do modelo de caráter e não são diagnóstico. */
+const TC_RT = {
+  esquizoide:{ sinal:'ir para dentro, pensar muito e falar pouco, guardar as ideias e se afastar quando o ambiente pesa', recurso:'criatividade, análise e visão do todo',
+    perg:['Quando você sente vontade de se recolher, o que acabou de acontecer?', 'Que ideia sua está guardada esperando o momento perfeito?'],
+    meta:'apresentar __ ideias ou projetos a outras pessoas e ter __ conversas de verdade por semana',
+    a:{ titulo:'Presença no corpo', objetivo:'Trazer a atenção do pensamento para o corpo e para o aqui e agora.', falar:'Você pensa muito bem. Agora vamos ensinar o corpo a ficar presente também, sem pressa.',
+      perguntas:['Em que momento do dia você mais sente que saiu do corpo e foi para a cabeça?', 'O que muda quando você sente os pés no chão?'], tarefa:'10 minutos por dia de caminhada, alongamento ou respiração, prestando atenção nos pés no chão; dar uma nota de 0 a 10 para a presença.' },
+    b:{ titulo:'Colocar as ideias no mundo', objetivo:'Mostrar uma ideia de cada vez a uma pessoa de confiança, sem esperar a versão perfeita.', falar:'O mundo precisa das suas ideias. Vamos começar pequeno: uma ideia, uma pessoa, uma conversa.',
+      perguntas:['Qual ideia você gostaria de mostrar primeiro?', 'O que você teme que aconteça se mostrar, e o que costuma acontecer de fato?'], tarefa:'Apresentar uma ideia por semana a uma pessoa de confiança e anotar a reação real.' },
+    r:{ titulo:'Pausa para criar', objetivo:'Usar o recurso do Esquizoide, que aparece pouco hoje: parar, olhar de fora e criar outras saídas.', falar:'Antes de decidir no automático, vamos abrir espaço para olhar de fora e enxergar outros caminhos.',
+      perguntas:['Que decisão você toma sempre do mesmo jeito?', 'Se você olhasse de fora, que outro caminho veria?'], tarefa:'Antes de uma decisão importante, reservar 15 minutos para listar 3 caminhos diferentes.' } },
+  oral:{ sinal:'buscar vínculo e afeto, dar muito e esperar receber, sentir falta de apoio e ter dificuldade de agir sem companhia', recurso:'calor humano, empatia e comunicação',
+    perg:['Quando você dá mais do que recebe, o que espera em troca?', 'Do que você precisa hoje e ainda não pediu?'],
+    meta:'fazer pedidos claros em __ de 7 dias e manter uma rotina de autocuidado que não depende de ninguém',
+    a:{ titulo:'Pedir com clareza', objetivo:'Trocar a espera de que o outro adivinhe por pedidos claros e diretos.', falar:'Você cuida muito bem das pessoas. Agora vamos treinar o outro lado: pedir, com clareza, o que você precisa.',
+      perguntas:['O que você gostaria de receber e ainda não pediu?', 'Como você costuma pedir: direto ou por sinais?'], tarefa:'Fazer um pedido claro por dia, em uma frase ("eu preciso de..."), e anotar a resposta.' },
+    b:{ titulo:'Nutrir-se por dentro', objetivo:'Criar fontes próprias de cuidado, para não depender só do outro para se sentir bem.', falar:'O cuidado que você dá também pode ser seu. Vamos montar a sua lista de autocuidado.',
+      perguntas:['O que te nutre quando ninguém está por perto?', 'Quando você se sentiu bem na própria companhia?'], tarefa:'Escolher um gesto de autocuidado por dia (descanso, algo gostoso, uma pausa) e fazer sem esperar ninguém.' },
+    r:{ titulo:'Vínculo como recurso', objetivo:'Usar o recurso do Oral, que aparece pouco hoje: aproximar, pedir apoio e dividir o que pesa.', falar:'Força não é fazer tudo sem ajuda. Vamos abrir espaço para pedir apoio.',
+      perguntas:['Com quem você pode dividir algo que está pesando?', 'O que acontece com você quando aceita ajuda?'], tarefa:'Uma vez na semana, contar a alguém de confiança algo que está pesando.' } },
+  psicopata:{ sinal:'tomar a frente, liderar e negociar; sob pressão, controlar pessoas e situações e evitar mostrar fragilidade', recurso:'liderança, estratégia e poder de decisão',
+    perg:['Em que situação da semana você sentiu necessidade de controlar?', 'O que você teme que aconteça se mostrar que algo está difícil?'],
+    meta:'delegar __ responsabilidades combinando só o resultado e mostrar o que sente a pelo menos uma pessoa de confiança',
+    a:{ titulo:'Confiar e delegar', objetivo:'Delegar uma responsabilidade de verdade, combinando só o resultado esperado.', falar:'Você sabe conduzir. O próximo passo é confiar sem precisar controlar cada detalhe.',
+      perguntas:['O que você poderia entregar a outra pessoa nesta semana?', 'O que precisa estar combinado para você confiar?'], tarefa:'Delegar uma tarefa, combinar o resultado e não interferir no caminho; anotar o que sentiu.' },
+    b:{ titulo:'Força com vulnerabilidade', objetivo:'Mostrar um sentimento ou uma dificuldade a alguém de confiança, sem estratégia.', falar:'Mostrar o que sente também é força. Vamos treinar isso num lugar seguro: aqui.',
+      perguntas:['Para quem seria mais fácil mostrar uma dificuldade?', 'O que você ganha quando não precisa se defender?'], tarefa:'Uma vez na semana, dizer diretamente o que sente e o que pede, sem indiretas.' },
+    r:{ titulo:'Decidir e se posicionar', objetivo:'Usar o recurso do Psicopata, que aparece pouco hoje: tomar a frente e negociar o que é importante.', falar:'Vamos treinar o seu lugar de decisão: dizer o que você quer e negociar.',
+      perguntas:['Em que conversa você costuma ceder antes da hora?', 'O que você quer de fato nessa situação?'], tarefa:'Escolher uma situação da semana para se posicionar e negociar, com uma frase preparada.' } },
+  masoquista:{ sinal:'aguentar firme, carregar muito e guardar o que sente; dificuldade de dizer não e tensão acumulada no corpo', recurso:'estrutura, lealdade e capacidade de sustentar',
+    perg:['O que você está carregando que não é só seu?', 'Para quem é mais difícil dizer não?'],
+    meta:'dizer não sem culpa em __ de 7 dias e ter um momento por semana para falar do que pesa',
+    a:{ titulo:'Dizer não com respeito', objetivo:'Ensaiar limites pequenos, sem culpa e sem agressividade.', falar:'Dizer não para algo é dizer sim para você. Vamos ensaiar aqui antes.',
+      perguntas:['Que pedido você aceitou nesta semana querendo recusar?', 'O que você imagina que acontece se disser não?'], tarefa:'Dizer um não pequeno por dia e anotar a reação real da outra pessoa.' },
+    b:{ titulo:'Soltar o que está guardado', objetivo:'Dar saída ao que fica guardado nas emoções e no corpo.', falar:'O que fica guardado pesa no corpo. Vamos achar um jeito seguro de colocar para fora.',
+      perguntas:['Onde, no corpo, você sente o peso do que guarda?', 'O que ficaria mais leve se fosse dito?'], tarefa:'Escrever, 3 vezes na semana, o que está pesando e ler em voz alta; incluir um movimento que solte o corpo.' },
+    r:{ titulo:'Constância e estrutura', objetivo:'Usar o recurso do Masoquista, que aparece pouco hoje: sustentar uma rotina simples até o fim.', falar:'Vamos usar a força da constância: pouca coisa, todos os dias.',
+      perguntas:['O que você começa e não sustenta?', 'Qual seria a versão mínima que dá para manter?'], tarefa:'Escolher um compromisso pequeno e cumpri-lo todos os dias da semana, marcando no calendário.' } },
+  rigido:{ sinal:'focar no desempenho, cobrar muito de si, acelerar e ter dificuldade de relaxar e de mostrar o que sente', recurso:'foco, energia e excelência na execução',
+    perg:['Para quem você ainda sente que precisa provar o seu valor?', 'O que acontece em você quando algo sai bom, mas não perfeito?'],
+    meta:'encerrar o dia no horário combinado em __ de 7 dias e entregar na versão "boa o suficiente" sem atrasar',
+    a:{ titulo:'Feito antes de perfeito', objetivo:'Trocar a régua do perfeito por metas mínimas que dá para entregar.', falar:'Excelência é constância, não perfeição. Vamos treinar entregar a versão boa o suficiente.',
+      perguntas:['O que está parado esperando ficar perfeito?', 'Como seria a versão boa o suficiente disso?'], tarefa:'Entregar uma coisa na versão mínima e anotar o que de fato aconteceu.' },
+    b:{ titulo:'Pausa sem culpa', objetivo:'Incluir descanso e prazer na agenda como compromisso.', falar:'Descansar também faz parte do resultado. Vamos colocar a pausa na agenda.',
+      perguntas:['Quando foi a última vez que você descansou sem culpa?', 'O que você sente quando para?'], tarefa:'Definir um horário para encerrar o dia e uma pausa diária inegociável; anotar como o corpo responde.' },
+    r:{ titulo:'Foco e execução', objetivo:'Usar o recurso do Rígido, que aparece pouco hoje: escolher uma meta e executar com foco.', falar:'Vamos usar a energia da execução: uma meta clara e o primeiro passo hoje.',
+      perguntas:['O que você quer muito fazer e ainda não começou?', 'Qual é o primeiro passo de 15 minutos?'], tarefa:'Escolher uma meta da semana, dividir em 3 passos e cumprir o primeiro em até 2 dias.' } }
+};
+/* no casal: o que cada traço busca, como reage sob estresse, do que precisa e uma prática para a relação */
+const TC_RT_CASAL = {
+  esquizoide:{ busca:'espaço e tranquilidade', reage:'se recolhe e sai da conversa', precisa:'ter o próprio espaço sem perder o vínculo',
+    pratica:{ titulo:'Avisar antes de se afastar', tarefa:'Quando precisar de um tempo, avisar ("preciso de 20 minutos e já volto") e voltar para a conversa.' } },
+  oral:{ busca:'proximidade e afeto', reage:'pede mais presença e se magoa quando não recebe', precisa:'pedir com clareza e receber cuidado',
+    pratica:{ titulo:'Pedir em vez de esperar', tarefa:'Fazer ao outro um pedido claro por dia, em uma frase.' } },
+  psicopata:{ busca:'segurança e lealdade', reage:'tenta controlar e evita mostrar fragilidade', precisa:'confiar e sentir que pode baixar a guarda',
+    pratica:{ titulo:'Dizer o que sente sem estratégia', tarefa:'Uma vez por dia, dizer ao outro o que sente e o que pede, de forma direta e sem indiretas.' } },
+  masoquista:{ busca:'harmonia e estabilidade', reage:'engole o que sente e vai acumulando', precisa:'falar do que incomoda antes que pese',
+    pratica:{ titulo:'Falar no pequeno', tarefa:'Trazer um incômodo pequeno por dia, no dia em que aconteceu, com calma.' } },
+  rigido:{ busca:'reconhecimento e admiração', reage:'acelera, se defende e aponta o que falta', precisa:'sentir que tem valor sem precisar provar',
+    pratica:{ titulo:'Trocar a crítica por um pedido', tarefa:'Trocar uma crítica por um pedido e reconhecer, todo dia, um gesto do outro.' } }
+};
+const tcRtProt = id => rtMin(TC_PROTECAO[id] || '');
+/* afirmações sensíveis com resposta alta (Frequentemente ou Sempre) */
+function tcRtSensiveis(resps){
+  if(!Array.isArray(resps) || resps.length !== 40) return 0;
+  return DV_SENSIVEIS.filter(n => ((resps.find(x => x.n === n) || {}).valor || 0) >= 4).length;
+}
+function tcRoteiro(o){
+  if(typeof rtJornada !== 'function' || !o || !o.calc || !o.calc.ordem) return null;
+  const ord = o.calc.ordem, p1 = ord[0], p2 = ord[1], fraco = ord[4], r1 = TC_RT[p1.id], r2 = TC_RT[p2.id], rf = TC_RT[fraco.id], par = DV_PARES[dvPar(p1.id, p2.id)] || {};
+  const pc = x => x.nome + ' (' + tcPct(x.pct) + ')', sup = ord.slice(2).map(x => x.nome);
+  const avisos = [], sens = tcRtSensiveis(o.respostas);
+  if(sens) avisos.push(sens + (sens === 1 ? ' afirmação sensível veio alta' : ' afirmações sensíveis vieram altas') + ' (Frequentemente ou Sempre; veja a leitura para a terapeuta). Na sessão 1, pergunte com cuidado como a pessoa está e, se houver sofrimento intenso, encaminhe para acompanhamento profissional adequado.');
+  avisos.push('Os nomes dos traços são do modelo de caráter e descrevem jeitos de se proteger, não diagnósticos: explique isso antes de falar dos percentuais.');
+  const cm = (x, extra) => Object.assign({}, x, { perguntas:[RT_REVISAO].concat(x.perguntas).slice(0, 3) }, extra || {});
+  return rtJornada({ id:'tracos', nome:'Análise de Traços de Caráter', curto:'a análise',
+    base:'Traço mais forte: ' + pc(p1) + ' · 2º: ' + pc(p2) + ' · pico duplo ' + tcPct(o.calc.pico) + (par.arquetipo ? ' (' + par.arquetipo + ')' : '') + ' · o que aparece menos: ' + pc(fraco) + '.',
+    resumo:'que os traços ' + p1.nome + ' (' + tcPct(p1.pct) + ') e ' + p2.nome + ' (' + tcPct(p2.pct) + ') aparecem com mais força: ' + tcRtProt(p1.id) + ' e ' + tcRtProt(p2.id),
+    virada:{ obj:'Antes dos percentuais, explicar que os nomes dos traços não são doenças nem diagnósticos e que todo mundo tem um pouco de cada um.',
+      perg:'Lembrando que todo mundo tem um pouco de cada traço: o que você achou dos nomes e dos percentuais?' },
+    destino:{ exemplo:r1.meta, recurso:r1.recurso, medida:'uma nota semanal de 0 a 10 e a reaplicação da análise nas sessões 6 e 12' },
+    mapa:[
+      { titulo:'O que o resultado mostra: o traço ' + pc(p1), objetivo:'Ler com a pessoa o traço que aparece com mais força hoje, ' + tcRtProt(p1.id) + ', como um jeito de se proteger e não como rótulo: o recurso que ele traz (' + r1.recurso + ') e o custo quando pesa.',
+        falar:'O traço mais forte hoje é o ' + p1.nome + ': ' + tcRtProt(p1.id) + '. Ele traz ' + r1.recurso + '. Quando pesa, costuma aparecer como ' + r1.sinal + '. Você se reconhece nisso?',
+        perguntas:r1.perg.concat(['Em que situação da última semana isso apareceu?']), tarefa:'Registrar por 7 dias quando esse jeito de se proteger apareceu: a situação, o que sentiu e o que fez.' },
+      { titulo:'No dia a dia: o ' + p2.nome + ' (' + tcPct(p2.pct) + ') e o equilíbrio do perfil', objetivo:'Ver como o segundo traço (' + tcRtProt(p2.id) + ') se soma ao primeiro, o que esse jeito de se proteger evita e quais traços complementares já ajudam (' + rtLista(sup) + '). Levantar, sem buscar culpados, de onde ele pode vir. Fechar o mês com o caminho do mês 2.',
+        falar:'Ninguém vive de um traço só. O ' + p2.nome + ' se soma ao ' + p1.nome + ' e, juntos, formam o seu jeito de responder à vida hoje. O que esse jeito protege em você?',
+        perguntas:[r2.perg[0], 'O que esse jeito de se proteger evita que aconteça?', 'Quando você aprendeu que precisava se proteger assim?'], tarefa:'Escrever uma lembrança ou frase da sua história que ecoa nesse padrão, sem julgar, e trazer para a sessão.' }],
+    caminho:[cm(r1.a), cm(r2.a), cm(r1.b), cm(rf.r), cm(r2.b),
+      { titulo:'Integrar os dois jeitos: ' + p1.nome + ' e ' + p2.nome, objetivo:'Perceber quando os dois traços mais fortes se ajudam e quando se atrapalham' + (par.arquetipo ? ' (o perfil de ' + par.arquetipo + ')' : '') + ', e escolher uma resposta nova.',
+        falar:'Os seus dois traços mais fortes podem trabalhar juntos. Vamos ver quando um puxa para um lado e o outro para o outro.',
+        perguntas:[RT_REVISAO, 'Em que situação os dois aparecem juntos?', 'Quando eles se ajudam, o que você consegue fazer?'], tarefa:'Anotar uma situação por dia em que percebeu os dois jeitos de se proteger e o que escolheu fazer.' }],
+    reaplicar6:'gerar um novo código, reaplicar a Análise de Traços de Caráter', reaplicar12:'reaplicar a Análise de Traços de Caráter (novo código)',
+    proximo:'o traço que aparece menos (' + fraco.nome + ') como recurso a desenvolver e, se fizer sentido, um dos Mapas (Vida, Autoestima ou Procrastinação)', avisos });
+}
+function tcRoteiroCasal(o){
+  if(typeof rtJornada !== 'function' || !o || !o.a || !o.b) return null;
+  const A = o.a, B = o.b, nA = tcPrim(A.nome) || 'Pessoa 1', nB = tcPrim(B.nome) || 'Pessoa 2', pa = A.calc.ordem[0], pb = B.calc.ordem[0], ca = TC_RT_CASAL[pa.id], cb = TC_RT_CASAL[pb.id];
+  const mesmo = pa.id === pb.id, k = o.k || {}, dif = (k.diferencas || []).map(l => l.nome + ' (' + nA + ' ' + tcPct(l.p1) + ', ' + nB + ' ' + tcPct(l.p2) + ')');
+  const ciclo = mesmo ? 'os dois têm o ' + pa.nome + ' como traço mais forte: sob estresse, ambos ' + ca.reage + ', e a distância cresce'
+    : 'quando ' + nA + ' busca ' + ca.busca + ', ' + nB + ' ' + cb.reage + '; e quando ' + nB + ' busca ' + cb.busca + ', ' + nA + ' ' + ca.reage;
+  const pr = (n, c, x) => ({ titulo:n + ': ' + rtMin(c.pratica.titulo), objetivo:'Praticar, na relação, o que o traço mais forte de ' + n + ' (' + x.nome + ') pede: ' + c.precisa + '.',
+    falar:'Hoje o foco é em ' + n + '. Cada um cuida da própria parte na dança de vocês.', perguntas:[RT_REVISAO, 'Para ' + n + ': do que você precisa quando a tensão sobe?', 'Para o outro: como você pode ajudar ' + n + ' nisso?'], tarefa:c.pratica.tarefa });
+  return rtJornada({ id:'tracos-casal', nome:'Análise de Traços de Caráter do casal', curto:'a análise',
+    base:nA + ': ' + pa.nome + ' (' + tcPct(pa.pct) + ') + ' + A.calc.ordem[1].nome + ' · ' + nB + ': ' + pb.nome + ' (' + tcPct(pb.pct) + ') + ' + B.calc.ordem[1].nome + (dif.length ? ' · onde mais se diferenciam: ' + dif.join('; ') : '') + '.',
+    resumo:'que ' + ciclo,
+    virada:{ obj:'Com os dois presentes: explicar que os nomes dos traços não são diagnósticos e que a análise mostra a dança do casal, não quem está certo.',
+      falar:'Este mapa mostra como os traços de cada um se encontram na relação. Não é sobre quem está certo: é sobre entender a dança de vocês. Faz sentido para vocês?',
+      perg:'O que cada um espera desta jornada, e o que vocês já têm de bom e querem preservar?', tarefa:'Cada um anota 3 momentos da semana em que se sentiu perto do outro e 3 em que se sentiu longe, com uma nota de 0 a 10.' },
+    destino:{ ponto:'Uma meta do casal e uma meta de cada um.', exemplo:'retomar as conversas difíceis em até 24 horas, com pausa combinada, e ter um tempo a dois por semana', medida:'a nota semanal de 0 a 10 de cada um para "me senti perto"' },
+    mapa:[
+      { titulo:'O ciclo de vocês', objetivo:'Mostrar o ciclo que se repete: ' + ciclo + '. Ver o ciclo como algo dos dois, sem culpados.',
+        falar:'Toda relação tem uma dança. Na de vocês, ' + ciclo + '. Vamos olhar para isso juntos, sem culpados.',
+        perguntas:['Em que briga recente vocês reconhecem esse ciclo?', 'O que cada um sente quando o ciclo começa?', 'Quem percebe primeiro, e o que costuma fazer?'], tarefa:'Cada um anota, quando o ciclo começar, o que sentiu e o que fez, sem acusar o outro.' },
+      { titulo:'O que cada um precisa', objetivo:'Dar nome às necessidades por trás das reações: ' + nA + ' precisa ' + ca.precisa + '; ' + nB + ' precisa ' + cb.precisa + '.',
+        falar:'Por trás de cada reação existe uma necessidade. Quando ela é dita, o outro consegue cuidar.',
+        perguntas:['Do que você precisa quando o conflito começa?', 'O que você ouviu do outro que não sabia?', 'Como cada um pode pedir isso de um jeito que o outro escute?'], tarefa:'Cada um escreve um pedido claro ao outro, ligado à própria necessidade, e entrega na semana.' }],
+    caminho:[
+      { titulo:'Conversa em 4 passos', objetivo:'Treinar as conversas difíceis em 4 passos: o que observei, o que senti, do que preciso e o que peço.', falar:'Vamos treinar um jeito de falar que o outro consegue ouvir sem se defender.',
+        perguntas:[RT_REVISAO, 'Qual assunto vocês evitam porque sempre vira briga?', 'Como ficaria esse assunto nos 4 passos?'], tarefa:'Ter uma conversa por semana nos 4 passos, sobre um tema pequeno.' },
+      { titulo:'Pausa combinada', objetivo:'Combinar um sinal de pausa para quando a conversa esquentar e o compromisso de retomar o assunto em até 24 horas.', falar:'Pausar não é fugir: é voltar melhor. Vamos combinar o sinal e a volta.',
+        perguntas:[RT_REVISAO, 'Qual é o sinal de que a conversa passou do ponto?'], tarefa:'Usar o sinal de pausa quando precisar e retomar o assunto em até 24 horas.' },
+      pr(nA, ca, pa), pr(nB, cb, pb),
+      { titulo:'Tempo a dois', objetivo:'Cultivar a intimidade com momentos a dois, sem telas e sem as pautas da casa.', falar:'A relação também precisa de tempo bom, não só de resolver problemas.',
+        perguntas:[RT_REVISAO, 'O que vocês gostavam de fazer juntos e deixaram de lado?', 'Que horário da semana é possível?'], tarefa:'Marcar um encontro a dois por semana, sem telas e sem falar de contas ou tarefas.' },
+      { titulo:'Reconhecimento e papéis', objetivo:'Trocar a cobrança pelo reconhecimento e alinhar a divisão das tarefas da casa.', falar:'O que é reconhecido cresce. Vamos treinar o agradecimento específico e combinar quem faz o quê.',
+        perguntas:[RT_REVISAO, 'Que gesto do outro passou sem ser notado nesta semana?', 'Que tarefa pesa mais e pode ser redistribuída?'], tarefa:'No fim de cada dia, agradecer um gesto específico do outro; combinar por escrito a divisão de 2 tarefas.' }],
+    reaplicar6:'gerar novos códigos e reaplicar a análise com os dois', reaplicar12:'reaplicar a análise com os dois (novos códigos)',
+    proximo:'o acordo de engajamento desta devolutiva (o que se manteve e o que precisa ser renovado)',
+    s:{ 1:{ perguntas:['O que aconteceu na vida de vocês que fez os dois buscarem ajuda agora?', 'Quando leram o resultado, o que mais chamou a atenção de cada um?', 'O que cada um espera desta jornada, e o que vocês já têm de bom e querem preservar?'] },
+      2:{ objetivo:'Transformar o que o casal quer numa meta de 90 dias concreta, que dê para ver no dia a dia e medir: uma meta do casal e uma meta de cada um. Exemplo a partir do resultado: retomar as conversas difíceis em até 24 horas, com pausa combinada, e ter um tempo a dois por semana.',
+        falar:'Vamos combinar aonde vocês querem chegar em 90 dias: uma meta que dê para ver na rotina, e não só sentir.',
+        perguntas:['Daqui a 90 dias, o que vai estar diferente na rotina de vocês para saberem que valeu a pena?', 'De 0 a 10, onde cada um está hoje nisso? E aonde quer chegar?', 'O que pode atrapalhar, e o que vocês já têm a favor?'] },
+      11:{ falar:'Estamos chegando ao fim desta jornada. Vamos olhar o que vocês conquistaram e decidir, juntos, como seguir.', perguntas:['Olhando para a meta do casal, de 0 a 10, onde cada um está hoje?', 'Que práticas vocês querem manter, e com que frequência?', 'O que ainda pede atenção na relação?'] },
+      12:{ falar:'Vamos comparar o antes e o agora. Os números ajudam, mas o que mais importa é o que vocês percebem de diferente na relação.', perguntas:['O que mudou entre a primeira aplicação e agora, nos números e no dia a dia?', 'O que vocês levam desta jornada e não querem perder?', 'Qual é o próximo passo do casal: um novo destino, manutenção ou alta?'] } },
+    avisos:['Os nomes dos traços são do modelo de caráter e descrevem jeitos de se proteger, não diagnósticos.'],
+    seguranca:['Se houver sinais de violência na relação, não faça sessões de casal: atenda separadamente e acione a rede de proteção e, em emergência, a polícia (190).'] });
+}
+function tcRoteiroSecao(j){ return j ? `<section class="dv-roteiro"><h2 class="dv-h2">Para quem atende: o caminho das sessões</h2>${rtHTML(j, { semTitulo:false })}</section>` : ''; }
+
+/* ---------------------------------------------------------------------------- */
 /* DEVOLUTIVA INDIVIDUAL. o = { nome, genero, data, calc, respostas, terapeuta:true|false } */
-function dvIndividual(o){
+function dvIndividual(o){ return _dvIndividual(o).replace(/(<article[^>]*>)/, '$1' + tcAlertaHtml(!!(o && o.terapeuta))); }
+function _dvIndividual(o){
   const g = o.genero, prim = tcPrim(o.nome), c = o.calc, ord = c.ordem, p1 = ord[0], p2 = ord[1];
   const d1 = DV[p1.id], d2 = DV[p2.id], par = DV_PARES[dvPar(p1.id, p2.id)];
   const vars = { P1:p1.nome, P2:p2.nome, nome:prim };
@@ -319,7 +491,7 @@ function dvIndividual(o){
   const plano = ord[0].pct - ord[4].pct < 4 ? ' Os seus cinco traços estão bem distribuídos, o que mostra flexibilidade: você transita entre estilos diferentes conforme a situação.' : '';
   const acoes = [par.acao, d1.acoes[0], d2.acoes[0], d1.acoes[1], DV[sup[0].id].recurso, DV[sup[1].id].recurso, DV[sup[2].id].recurso];
   const perguntas = [par.pergunta, d1.perguntas[0], d2.perguntas[0], d1.perguntas[1]];
-  return `<article class="dv" data-dv>
+  return `<article class="dv" data-dv data-pdf-nome="${escV(o.nome)}">
   <header class="dv-topo">
     <div><h1>Relatório de Devolutiva Terapêutica</h1><p>Mapeamento de Perfil Corporal &amp; Comportamental</p></div>
     <dl><dt>Cliente:</dt><dd>${escV(o.nome)}</dd><dt>Data:</dt><dd>${escV(dvData(o.data))} · Terapeuta: ${escV(dvTerapeuta())}</dd>
@@ -347,12 +519,14 @@ function dvIndividual(o){
   <div class="dv-final"><p><b>${dvQuerido(g)} ${escV(prim)},</b> você possui ${V(d1.talento)} e ${V(d2.talento)}. Lembre-se de que ${V(d1.lembrete)}. Permita-se ${V(d2.permissao)}, confie no valor da sua presença e aproveite a sua jornada com equilíbrio, orgulho e leveza!</p>
     <p class="dv-ass">${escV(dvAssinatura())}</p></div>
   ${dvCta('Esta devolutiva é propositalmente resumida.')}
+  ${o.terapeuta ? tcRoteiroSecao(tcRoteiro(o)) : ''}
   ${o.terapeuta ? dvLeituraClinica(o.respostas, o.nome, c) : ''}
 </article>`;
 }
 
 /* DEVOLUTIVA DE CASAL. o = { a:{nome,genero,calc,respostas}, b:{...}, k, data, terapeuta } */
-function dvCasal(o){
+function dvCasal(o){ return _dvCasal(o).replace(/(<article[^>]*>)/, '$1' + tcAlertaHtml(!!(o && o.terapeuta))); }
+function _dvCasal(o){
   const A = o.a, B = o.b, k = o.k, nA = tcPrim(A.nome), nB = tcPrim(B.nome);
   const pa = A.calc.ordem[0], pb = B.calc.ordem[0], da = DV[pa.id], db = DV[pb.id], ca = da.casal, cb = db.casal;
   const VA = s => escV(dvGen(dvT(s, { outro:nB, nome:nA }), A.genero));
@@ -376,15 +550,15 @@ function dvCasal(o){
     ? `<p><b>Onde vocês se encontram:</b> ${k.emComum.map(l => escV(l.nome)).join(' e ')} ${k.emComum.length > 1 ? 'estão' : 'está'} entre os dois traços mais fortes de cada um. Vocês se reconhecem nesse jeito de funcionar e também tendem a reforçar a mesma defesa um no outro.</p>`
     : '<p><b>Picos diferentes:</b> os dois traços mais fortes de vocês não se repetem. Cada um enxerga e reage ao mundo de um jeito, o que complementa, mas também pede tradução.</p>';
   const dif = `<p><b>Onde vocês mais se diferenciam:</b> ${k.diferencas.map(l => `${escV(l.nome)} (${escV(nA)} ${tcPct(l.p1)}, ${escV(nB)} ${tcPct(l.p2)})`).join('; ')}.</p>`;
-  return `<article class="dv dv-casal" data-dv>
+  return `<article class="dv dv-casal" data-dv data-pdf-casal="1" data-pdf-nome="${escV(A.nome + ' e ' + B.nome)}">
   <header class="dv-topo">
-    <div><span class="dv-olho">Relatório de avaliação &amp; diagnóstico sistemático</span><h1>Devolutiva Terapêutica de Casal</h1></div>
+    <div><span class="dv-olho">Mapa do casal</span><h1>Devolutiva Terapêutica de Casal</h1></div>
     <dl><dt>Casal:</dt><dd>${escV(A.nome)} &amp; ${escV(B.nome)}</dd><dt>Data:</dt><dd>${escV(dvData(o.data))} · Terapeuta: ${escV(dvTerapeuta())}</dd>
       <dt>Modalidade:</dt><dd>Terapia Sistêmica de Casal</dd><dt>Metodologia:</dt><dd>${escV(TC_NOME)} (40 perguntas, cada um)</dd></dl>
   </header>
   <h2 class="dv-h2">1. Panorama geral e propósito da devolutiva</h2>
   <p>Esta devolutiva terapêutica sintetiza o mapeamento dos traços de caráter de <b>${escV(A.nome)}</b> e <b>${escV(B.nome)}</b>, a partir do ${escV(TC_NOME)} respondido por cada um. O objetivo central é oferecer uma leitura clara e objetiva sobre a estrutura do relacionamento, identificando as dinâmicas inconscientes que sustentam os conflitos, as dores individuais refletidas no vínculo e as fortalezas que o casal possui para reestruturar a convivência com mais sabedoria, empatia e cumplicidade.</p>
-  <div class="dv-destaque"><h3>Síntese do diagnóstico relacional</h3><p>${sintese}</p></div>
+  <div class="dv-destaque"><h3>Síntese da relação</h3><p>${sintese}</p></div>
   <h2 class="dv-h2">2. Os traços de caráter</h2>
   ${dvAlinhamento('')}
   <div class="dv-tabela"><table><thead><tr><th>Traço</th><th>A dor central</th><th>O recurso que ele traz</th></tr></thead><tbody>
@@ -416,7 +590,7 @@ function dvCasal(o){
   </tbody></table></div>
   <h2 class="dv-h2">7. Plano de direcionamento terapêutico de casal</h2>
   <p>Para os próximos meses do processo terapêutico, o plano de trabalho estará focado na consolidação de novos hábitos relacionais e no fortalecimento da segurança emocional do casal. Estabelecemos três pilares prioritários:</p>
-  <div class="dv-caixa"><h3>Pilares do tratamento terapêutico</h3><ol>
+  <div class="dv-caixa"><h3>Pilares do acompanhamento</h3><ol>
     <li><b>Construção do "Lugar Seguro":</b> desenvolver um espaço em que ${escV(nA)} possa ${VA(ca.necessidadeCurta)} e ${escV(nB)} possa ${VB(cb.necessidadeCurta)}, sem receio de retaliação, julgamento ou invalidação.</li>
     <li><b>Desmontagem dos gatilhos de defesa:</b> treinar o reconhecimento precoce dos sinais físicos e emocionais do estresse (em ${escV(nA)}, ${VA(ca.gatilhoCurto)}; em ${escV(nB)}, ${VB(cb.gatilhoCurto)}) para interromper o ciclo de reação automática.</li>
     <li><b>Reconstrução da cumplicidade:</b> cultivar o interesse genuíno pelo mundo interno do outro, valorizando ${VA(ca.forca)} de ${escV(nA)} e ${VB(cb.forca)} de ${escV(nB)}.</li>
@@ -429,6 +603,7 @@ function dvCasal(o){
     <div class="dv-assinaturas">${dvCelAssinatura(o, 1, A.nome)}${dvCelAssinatura(o, 2, B.nome)}</div></div>
   <p class="dv-ass">${escV(dvAssinatura())}</p>
   ${dvCta('Esta devolutiva do casal é propositalmente resumida.')}
+  ${o.terapeuta ? tcRoteiroSecao(tcRoteiroCasal(o)) : ''}
   ${o.terapeuta ? `<div class="dv-2col dv-sem-print">${dvLeituraClinica(A.respostas, A.nome, A.calc).replace('Leitura para a terapeuta', 'Leitura para a terapeuta · ' + escV(nA))}${dvLeituraClinica(B.respostas, B.nome, B.calc).replace('Leitura para a terapeuta', 'Leitura para a terapeuta · ' + escV(nB))}</div>` : ''}
 </article>`;
 }
@@ -436,26 +611,34 @@ function dvCasal(o){
 /* ---- barra de ações: PDF, editar o texto e tratamento ---- */
 function dvBarra(terapeuta, genero){
   return `<div class="dv-barra dv-sem-print">
-    <button type="button" class="mini-btn" data-dv-pdf>Baixar em PDF</button>
+    ${terapeuta ? pdfBotoes('mini-btn', 'data-dv-pdf') : '<button type="button" class="mini-btn" data-dv-pdf>Baixar em PDF</button>'}
     ${terapeuta ? `<button type="button" class="mini-btn" data-dv-editar>Editar o texto</button>
     <label class="dv-trat">Tratamento <select data-dv-genero><option value="">neutro</option><option value="f"${genero === 'f' ? ' selected' : ''}>feminino</option><option value="m"${genero === 'm' ? ' selected' : ''}>masculino</option></select></label>` : ''}
   </div>`;
 }
-function dvImprimir(raiz){
+/* PDF: modo "cliente" = a devolutiva sem o roteiro das sessões e sem os blocos só de quem atende (o aviso de cuidado fica);
+   modo "terapeuta" = tudo, com a Jornada 12 Encontros aberta e a leitura para a terapeuta. O nome do arquivo é a análise + o cliente. */
+function dvImprimir(raiz, modo, botao){
   const dv = raiz.querySelector('[data-dv]'); if(!dv) return;
+  const ter = modo === 'terapeuta', casal = !!dv.dataset.pdfCasal;
   const copia = dv.cloneNode(true);
   const orig = dv.querySelectorAll('canvas'), cop = copia.querySelectorAll('canvas');
   cop.forEach((cv, i) => { try{ const img = new Image(); img.src = orig[i].toDataURL('image/png'); img.className = 'dv-teia-img'; cv.replaceWith(img); }catch(e){} });
-  copia.removeAttribute('contenteditable'); copia.querySelectorAll('[contenteditable]').forEach(x => x.removeAttribute('contenteditable'));
-  const caixa = document.createElement('div'); caixa.id = 'dv-impressao'; caixa.appendChild(copia);
-  document.body.appendChild(caixa); document.body.classList.add('dv-imprimindo');
-  const fim = () => { document.body.classList.remove('dv-imprimindo'); caixa.remove(); window.removeEventListener('afterprint', fim); };
-  window.addEventListener('afterprint', fim);
-  setTimeout(() => { window.print(); setTimeout(() => { if(document.getElementById('dv-impressao')) fim(); }, 1500); }, 150);
+  copia.removeAttribute('contenteditable'); copia.classList.remove('dv-editando'); copia.querySelectorAll('[contenteditable]').forEach(x => x.removeAttribute('contenteditable'));
+  if(ter){
+    if(typeof rtParaImpressao === 'function') rtParaImpressao(copia);   // o roteiro das sessões vai todo aberto
+    copia.querySelectorAll('.dv-clinica').forEach(x => { x.classList.remove('dv-sem-print'); const p = x.parentElement; if(p && p !== copia && p.classList.contains('dv-2col')) p.classList.remove('dv-sem-print'); });
+  } else {
+    copia.querySelectorAll('.dv-roteiro, .rt-roteiro, .dv-clinica').forEach(x => x.remove());
+    copia.querySelectorAll('.dv-2col').forEach(x => { if(!x.children.length) x.remove(); });
+    const al = copia.querySelector('.tc-alerta');
+    if(al && /terapeuta/i.test(al.querySelector('.tc-alerta-tit') ? al.querySelector('.tc-alerta-tit').textContent : '') && typeof tcAlertaHtml === 'function') al.outerHTML = tcAlertaHtml(false);
+  }
+  pdfBaixar({ nome:pdfNomeArquivo(casal ? 'Traços de Caráter do Casal' : 'Traços de Caráter', dv.dataset.pdfNome || '', ter), id:'dv-impressao', classe:'dv-imprimindo', no:copia, botao });
 }
 /* liga os botões da barra; aoTrocarGenero(g) redesenha a devolutiva com o novo tratamento */
 function dvLigar(raiz, aoTrocarGenero){
-  const pdf = raiz.querySelector('[data-dv-pdf]'); if(pdf) pdf.addEventListener('click', () => dvImprimir(raiz));
+  raiz.querySelectorAll('[data-dv-pdf]').forEach(b => b.addEventListener('click', () => dvImprimir(raiz, b.dataset.pdfModo === 'terapeuta' ? 'terapeuta' : 'cliente', b)));
   const ed = raiz.querySelector('[data-dv-editar]');
   if(ed) ed.addEventListener('click', () => {
     const dv = raiz.querySelector('[data-dv]'), on = dv.getAttribute('contenteditable') !== 'true';
@@ -519,7 +702,7 @@ function dvAcoes(el, o){
   h += `<button type="button" class="btn btn-argila" data-dv-email="eu"><span class="duas">Enviar para o meu e-mail<small>${escV(CONFIG.emailTerapeuta || '')}</small></span></button>`;
   ps.forEach((p, i) => { if(p.email) h += `<button type="button" class="btn btn-contorno" data-dv-email="${i}"><span class="duas">Enviar para ${escV(prim(p))}<small>${escV(p.email)}</small></span></button>`; });
   ps.forEach((p, i) => { h += `<button type="button" class="btn btn-argila" data-dv-apres="${i}"><span class="duas">Gerar apresentação<small>plano de acompanhamento para ${escV(prim(p))}</small></span></button>`; });
-  h += '<button type="button" class="btn btn-contorno" data-dv-copiar>Copiar a ficha completa</button><button type="button" class="btn btn-contorno" data-dv-imprimir>Salvar em PDF ou imprimir</button></div>';
+  h += '<button type="button" class="btn btn-contorno" data-dv-copiar>Copiar a ficha completa</button>' + pdfBotoes('btn btn-contorno', 'data-dv-imprimir') + '</div>';
   el.innerHTML = h;
   const nomes = ps.map(p => p.nome).join(' e ');
   el.querySelectorAll('[data-dv-zap]').forEach(a => {
@@ -550,7 +733,7 @@ function dvAcoes(el, o){
     try{ await navigator.clipboard.writeText(dvTexto(o.area, true)); cp.textContent = 'Ficha copiada!'; }catch(e){ cp.textContent = 'Não consegui copiar'; }
     setTimeout(() => { cp.textContent = 'Copiar a ficha completa'; }, 2200);
   });
-  el.querySelector('[data-dv-imprimir]').addEventListener('click', () => dvImprimir(o.area));
+  el.querySelectorAll('[data-dv-imprimir]').forEach(b => b.addEventListener('click', () => dvImprimir(o.area, b.dataset.pdfModo, b)));
 }
 
 /* ============================================================================
@@ -787,7 +970,7 @@ function dvCapaVendas(modo){
   if(!lista.length) return;
   const tem = k => lista.indexOf(k) > -1;
   const extras = lista.filter(k => EX[k]), comExtras = extras.length > 0;
-  const NUM = ['', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito'], maius = s => s.charAt(0).toUpperCase() + s.slice(1);
+  const NUM = ['', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze', 'treze', 'catorze', 'quinze'], maius = s => String(s).charAt(0).toUpperCase() + String(s).slice(1);
   const ambos = lista.length > 1, soTravas = lista.length === 1 && tem('travas'), soTracos = lista.length === 1 && tem('tracos'), soMpcc = lista.length === 1 && tem('mpcc'), casal = tem('tracos');
   const capa = document.getElementById('tela-capa'); if(!capa || capa.classList.contains('capa-vendas')) return;
   const lt = capa.querySelector('.lado-texto'), cartao = lt && lt.querySelector('.cartao'), rodape = capa.querySelector('.rodape');
@@ -1249,7 +1432,7 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
    EXCLUIR RESPOSTAS (Travas, Traços individual e MPCC): "Excluir" em cada linha da lista de respostas.
    As linhas vêm marcadas com data-dv-del (tipo do teste) e o id (ou, no Travas, código + nome + data).
    ============================================================================ */
-const DV_TAB_RESP = { travas:'travas_respostas', tracos:'tracos_respostas', mpcc:'mpcc_respostas', disc:'disc_respostas', ansiedade:'ansiedade_respostas' };
+const DV_TAB_RESP = { travas:'travas_respostas', tracos:'tracos_respostas', mpcc:'mpcc_respostas', disc:'disc_respostas', ansiedade:'ansiedade_respostas', vida:'vida_respostas', procrastinacao:'procrastinacao_respostas', profissional:'profissional_respostas', autoestima:'autoestima_respostas', dinheiro:'dinheiro_respostas' };
 function dvExcluirRespostas(){
   if(window.__dvExcR) return; window.__dvExcR = true;
   function marcar(){
@@ -1289,6 +1472,7 @@ async function dvExcluirResposta(linha, botao){
       if(tipo === 'mpcc' && typeof mpCache !== 'undefined') mpCache = mpCache.filter(r => r.id !== linha.dataset.id);
       if(tipo === 'disc' && typeof dcCache !== 'undefined') dcCache = dcCache.filter(r => r.id !== linha.dataset.id);
       if(tipo === 'ansiedade' && typeof anCache !== 'undefined') anCache = anCache.filter(r => r.id !== linha.dataset.id);
+      if(typeof maEh === 'function' && maEh(tipo) && typeof maCache !== 'undefined') maCache = maCache.filter(r => r.id !== linha.dataset.id);
     }catch(e){}
     linha.style.transition = 'opacity .25s'; linha.style.opacity = '0';
     setTimeout(() => { const box = linha.parentNode; linha.remove(); if(box && !box.querySelector('.linha-item')) box.innerHTML = '<div class="vazio">Nenhuma resposta por enquanto.</div>'; }, 260);
@@ -1320,7 +1504,8 @@ function dvCodigoAtual(){
     if(typeof estado !== 'undefined' && estado && estado.codigo) return estado.codigo;
     if(typeof tc !== 'undefined' && tc && tc.codigo) return tc.codigo;
     if(typeof an !== 'undefined' && an && an.codigo) return an.codigo;
-    const q = new URLSearchParams(location.search), c = q.get('c') || q.get('codigo') || q.get('code') || q.get('mp') || q.get('ct') || q.get('dc') || q.get('an');
+    if(typeof ma !== 'undefined' && ma && ma.codigo) return ma.codigo;
+    const q = new URLSearchParams(location.search), c = q.get('c') || q.get('codigo') || q.get('code') || q.get('mp') || q.get('ct') || q.get('dc') || q.get('an') || q.get('vi') || q.get('pc') || q.get('pf') || q.get('ae') || q.get('mf');
     return c || sessionStorage.getItem('dv_ultimo_codigo') || '';
   }catch(e){ return ''; }
 }
@@ -1330,6 +1515,7 @@ function dvTesteAtual(tela){
   if(/^tela-mp/.test(id)) return 'mpcc';
   if(/^tela-dc/.test(id)) return 'disc';
   if(/^tela-an/.test(id)) return 'ansiedade';
+  if(/^tela-ma/.test(id)) return (typeof ma !== 'undefined' && ma && ma.teste) || 'vida';
   if(/^tela-(orientacao|dados|teste|resultado|obrigada|expirou)/.test(id)) return 'travas';
   return '';
 }
@@ -1342,7 +1528,7 @@ function dvWhatsSite(){
     if(a.closest('#tela-admin')) return;                       // botões da área da terapeuta (falar com o cliente) não entram
     const tela = a.closest('.tela'), id = tela ? tela.id : '';
     const momento = /resultado|obrigada/.test(id) || /^(tf|tr|to)-zap$/.test(a.id) || /resultado/i.test(a.id) ? 'resultado'
-      : (!tela || id === 'tela-capa' || id === 'tela-tc-capa' || id === 'tela-mp-capa' || a.closest('.cv-barra, footer, .rodape')) ? 'pagina' : 'durante';
+      : (!tela || id === 'tela-capa' || id === 'tela-tc-capa' || id === 'tela-mp-capa' || id === 'tela-ma-capa' || a.closest('.cv-barra, footer, .rodape')) ? 'pagina' : 'durante';
     /* mensagem: sempre dizendo que veio do site de testes */
     try{
       const u = new URL(a.href, location.href); let t = u.searchParams.get('text') || '';
@@ -1378,10 +1564,10 @@ async function dvQuadroCliques(){
     const cods = Array.from(new Set(data.filter(x => x.codigo).map(x => x.codigo)));
     const nomes = {};
     if(cods.length){
-      const rs = await Promise.all(['travas_respostas', 'tracos_respostas', 'mpcc_respostas', 'disc_respostas', 'ansiedade_respostas'].map(t => c.from(t).select('codigo,nome').eq('terapeuta_id', uid).in('codigo', cods)));
+      const rs = await Promise.all(['travas_respostas', 'tracos_respostas', 'mpcc_respostas', 'disc_respostas', 'ansiedade_respostas', 'vida_respostas', 'procrastinacao_respostas', 'profissional_respostas', 'autoestima_respostas', 'dinheiro_respostas'].map(t => c.from(t).select('codigo,nome').eq('terapeuta_id', uid).in('codigo', cods)));
       rs.forEach(r => (r.data || []).forEach(x => { if(x.nome) nomes[x.codigo] = x.nome; }));
     }
-    const ROT = { travas:'Travas', tracos:'Traços', mpcc:'MPCC', disc:'DISC', ansiedade:'Ansiedade' }, MOM = { pagina:'pela página, sem teste', durante:'durante o teste', resultado:'depois do resultado' };
+    const ROT = { travas:'Travas', tracos:'Traços', mpcc:'MPCC', disc:'DISC', ansiedade:'Ansiedade', vida:'Mapa da Vida', procrastinacao:'Procrastinação', profissional:'Mapa Profissional', autoestima:'Autoestima', dinheiro:'Dinheiro' }, MOM = { pagina:'pela página, sem teste', durante:'durante o teste', resultado:'depois do resultado' };
     const quando = iso => new Date(iso).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
     const pag = data.filter(x => x.momento === 'pagina'), teste = data.filter(x => x.momento !== 'pagina');
     const porOrigem = {}; pag.forEach(x => { porOrigem[x.origem || 'Link direto'] = (porOrigem[x.origem || 'Link direto'] || 0) + 1; });
@@ -1417,7 +1603,11 @@ async function dvQuadroCliques(){
    O código diz se o cronômetro está ligado (travas_codigos.urgencia). Ao salvar, a resposta devolve um token;
    o clique no WhatsApp e a notificação ficam anotados na resposta (teste_registrar_acao).
    ============================================================================ */
-const DV_URG = { seg:60, adiarMax:600, cod:null, tok:null, teste:'', u:null, timer:null, btn:null };
+const DV_URG = { seg:60, adiarMax:600, cod:null, tok:null, teste:'', u:null, timer:null, btn:null, pend:false, lig:true };
+/* salvamentos que devolvem o token da resposta (todas as análises com o cronômetro de 60 s no fim) */
+const DV_URG_RPCS = ['tracos_salvar_resposta', 'mpcc_salvar_resposta', 'disc_salvar_resposta', 'ansiedade_salvar_resposta', 'mapa_salvar_resposta', 'familia_salvar'];
+const DV_URG_BTN = { tracos:'#tr-zap, #tf-zap', disc:'#tela-dc-resultado .dc-zap, #tela-dc .dc-zap', ansiedade:'#tela-an-resultado .an-zap, #tela-an .an-zap',
+  mpcc:'#tela-mp-resultado .mp-devolutiva .mp-zap, #tela-mp .mp-zap', mapa:'#tela-ma-resultado .ma-zap, #tela-ma .ma-zap', familia:'#tela-fm-resultado [data-fm-zap], #tela-fm [data-fm-zap]' };
 function dvUrgTextos(){
   const A = typeof URG_A !== 'undefined' ? URG_A : 'a terapeuta', ELA = typeof URG_ELA !== 'undefined' ? URG_ELA : 'ela', DELA = typeof URG_DELA !== 'undefined' ? URG_DELA : 'dela';
   const DA = typeof URG_DA !== 'undefined' ? URG_DA : 'da terapeuta', ELE = typeof URG_ELE !== 'undefined' && URG_ELE, AM = A.charAt(0).toUpperCase() + A.slice(1);
@@ -1450,9 +1640,13 @@ function dvUrgEmbrulhar(){
   {
     const rpc0 = window.compRpc;
     window.compRpc = async function(nome, args){ const r = await rpc0.apply(this, arguments);
-      try{ if((nome === 'tracos_salvar_resposta' || nome === 'mpcc_salvar_resposta' || nome === 'disc_salvar_resposta' || nome === 'ansiedade_salvar_resposta') && r && r.ok === true){
-        DV_URG.tok = r.acao_token || null; DV_URG.teste = nome.indexOf('tracos') === 0 ? 'tracos' : nome.indexOf('disc') === 0 ? 'disc' : nome.indexOf('ansiedade') === 0 ? 'ansiedade' : 'mpcc';
+      try{ if(DV_URG_RPCS.indexOf(nome) > -1 && r && r.ok === true){
+        const fam = nome === 'familia_salvar';
+        DV_URG.tok = r.acao_token || null; DV_URG.pend = true;
+        DV_URG.teste = nome === 'mapa_salvar_resposta' ? String((args && args.p_dados && args.p_dados.teste) || '') : fam ? 'familia' : nome.replace('_salvar_resposta', '');
         if(r.urgencia === false && DV_URG.cod) DV_URG.cod.urgencia = false;
+        /* no Família, "urgencia" do código é o tempo para responder: vale só o que o salvamento devolve (urgencia_fim) */
+        DV_URG.lig = fam ? r.urgencia === true : (r.urgencia === false ? false : !(DV_URG.cod && DV_URG.cod.urgencia === false));
         DV_URG.u = null; clearInterval(DV_URG.timer); DV_URG.montado = false;
       } }catch(e){}
       return r; };
@@ -1460,13 +1654,17 @@ function dvUrgEmbrulhar(){
   return true;
 }
 function dvUrgProcurar(){
-  if(!DV_URG.tok || DV_URG.montado) return;
-  const btn = DV_URG.teste === 'tracos' ? document.querySelector('#tr-zap, #tf-zap') : DV_URG.teste === 'disc' ? document.querySelector('#tela-dc-resultado .dc-zap, #tela-dc .dc-zap') : DV_URG.teste === 'ansiedade' ? document.querySelector('#tela-an-resultado .an-zap, #tela-an .an-zap') : document.querySelector('#tela-mp-resultado .mp-devolutiva .mp-zap, #tela-mp .mp-zap');
-  if(!btn || btn.closest('#tela-admin')) return;
-  DV_URG.montado = true; dvUrgIniciarEm(btn);
+  if(!DV_URG.pend || DV_URG.montado) return;
+  const t = DV_URG.teste, sel = DV_URG_BTN[t] || (typeof maEh === 'function' && maEh(t) ? DV_URG_BTN.mapa : DV_URG_BTN.mpcc);
+  const lista = Array.from(document.querySelectorAll(sel)).filter(b => !b.closest('#tela-admin'));
+  const btn = lista.find(b => b.closest('.tela.ativa')) || lista[0];   // o da tela que está aberta
+  if(!btn) return;
+  DV_URG.montado = true;
+  btn.classList.add('zap-fim');                                     // o botão verde pisca sempre, com ou sem o cronômetro
+  if(DV_URG.tok) dvUrgIniciarEm(btn);                               // sem o token (banco antigo) não há como anotar: só pisca
 }
 function dvUrgIniciarEm(btn){
-  const T = dvUrgTextos(), ligado = !(DV_URG.cod && DV_URG.cod.urgencia === false);
+  const T = dvUrgTextos(), ligado = DV_URG.lig !== false;
   ['#urg-card', '#urg-notif'].forEach(s => { const e = document.querySelector(s); if(e) e.remove(); });
   DV_URG.btn = btn; btn.style.position = btn.style.position || 'relative'; btn.style.overflow = 'hidden';
   if(!btn.querySelector('.zap-linha')) btn.insertAdjacentHTML('beforeend', '<span class="zap-linha" aria-hidden="true"><i></i></span>');
@@ -1628,3 +1826,4 @@ function dvNomeTesteAplicar(raiz){
   };
   let n = 0; const t = setInterval(() => { if(ligar() || ++n > 120) clearInterval(t); }, 250);
 })();
+

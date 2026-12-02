@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tarefas do lançamento | Ressignificar</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#06142A;--navy:#0B1F3A;--gold:#C9A24A;--gold2:#E3C477;--goldtxt:#8A6A22;--sand:#F4EFE5;--paper:#FFFDF8;--ink:#16203A;--muted:#4C5670;--line:#E3DCCD;--erro:#B3261E;--ok:#1B7A44;
+ --serif:"Newsreader",Georgia,serif;--sans:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:400 16px/1.55 var(--sans);color:var(--ink);background:var(--sand);-webkit-font-smoothing:antialiased;min-height:100vh}
+h1,h2{font-family:var(--serif);font-weight:600;line-height:1.15}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--gold2);outline-offset:2px;border-radius:6px}
+.topo{background:var(--navy);color:#fff;padding:calc(14px + env(safe-area-inset-top,0px)) 20px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.marca{display:flex;align-items:center;gap:10px}
+.marca img{width:36px;height:36px;border-radius:50%}
+.marca b{font:600 18px var(--serif)}
+.usuario{display:flex;align-items:center;gap:12px;font-size:14px;color:#DCE3F1}
+.sair{font:600 14px var(--sans);color:#fff;background:none;border:1.5px solid rgba(255,255,255,.5);border-radius:999px;padding:7px 14px;cursor:pointer;min-height:38px}
+.sair:hover{border-color:#fff}
+main{max-width:980px;margin:0 auto;padding:26px 20px 70px}
+h1{font-size:clamp(28px,6vw,38px);margin-bottom:4px}
+.sub{color:var(--muted);margin-bottom:22px}
+.resumo{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:22px}
+.num{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.num b{display:block;font:600 32px/1 var(--serif);color:var(--navy)}
+.num span{font-size:13px;color:var(--muted)}
+.cartao{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:22px}
+.cartao h2{font-size:24px;margin-bottom:4px}
+.cartao .ajuda{color:var(--muted);font-size:14px;margin-bottom:12px}
+.cab{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap}
+.btn{font:600 14.5px var(--sans);min-height:42px;padding:9px 16px;border-radius:10px;cursor:pointer;border:1.5px solid var(--navy);background:none;color:var(--navy)}
+.btn:hover{background:var(--navy);color:#fff}
+.btn.cheio{background:var(--gold);border-color:var(--gold);color:var(--deep)}
+.btn.cheio:hover{background:var(--gold2);color:var(--deep)}
+.btn.peq{min-height:34px;padding:5px 11px;font-size:13.5px}
+.rank{list-style:none}
+.rank > li{border-top:1px solid var(--line);padding:12px 0}
+.rank > li:first-child{border-top:0}
+.linha{display:grid;grid-template-columns:38px 1fr auto auto;gap:12px;align-items:center}
+.pos{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--sand)}
+.rank > li:nth-child(1) .pos{background:var(--gold)}
+.nome-ind b{display:block;font-size:17px}
+.nome-ind small{color:var(--muted);font-size:13px}
+.tot{font:600 26px var(--serif);color:var(--navy)}
+.pessoas{margin:10px 0 0 50px;display:grid;gap:8px}
+.pessoa{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14.5px}
+.pessoa.nao{background:#FBF3E6;border-color:#EBD3A4}
+.pessoa b{font-size:15.5px}
+.etq{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px;margin-left:6px}
+.etq.sim{background:#DDF1E5;color:#145A32}
+.etq.nao{background:#F7E3C2;color:#6B4A0E}
+.filtros{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 14px}
+input[type=search],input[type=email],input[type=password],select{font:inherit;color:var(--ink);background:#fff;border:1.5px solid #CFC6B3;border-radius:10px;padding:10px 12px;min-height:44px}
+input[type=search]{flex:1 1 220px}
+.grade{display:grid;gap:10px}
+.acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.vazio{color:var(--muted);padding:14px 0}
+a.wa{color:var(--navy);font-weight:600}
+/* login */
+.entrada{max-width:420px;margin:60px auto;padding:0 20px}
+.entrada form{display:grid;gap:12px;margin-top:14px}
+.entrada label{font-weight:600;font-size:14.5px}
+.msg{padding:11px 13px;border-radius:10px;font-size:14.5px;margin-top:8px}
+.msg.erro{background:#FBEAE8;color:#7C1B15;border:1px solid #F0C4C0}
+@media(max-width:640px){.resumo{grid-template-columns:1fr 1fr 1fr;gap:8px}.num b{font-size:26px}.linha{grid-template-columns:34px 1fr auto}.linha .btn{grid-column:2/4}.pessoas{margin-left:0}}
+.resp{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px}
+.resp .tx{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px}
+.resp .r{color:var(--muted);font-size:13px;margin-top:8px;font-weight:600}
+.etq.t{background:#E3E9F5;color:#0B1F3A}
+</style>
+</head>
+<body>
+
+<div id="carregando" class="entrada"><p>Carregando…</p></div>
+
+<!-- ENTRAR -->
+<div id="entrar" class="entrada" hidden>
+  <div class="marca" style="color:var(--navy)"><img src="img/logo.png" alt=""><b>Ressignificar</b></div>
+  <h1 style="margin-top:18px">Tarefas do lançamento</h1>
+  <p class="sub">Área restrita. Entre com o seu e-mail e senha da área de membros.</p>
+  <form id="formEntrar" novalidate>
+    <div><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required style="width:100%"></div>
+    <div><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required style="width:100%"></div>
+    <button class="btn cheio" type="submit" id="btnEntrar">Entrar</button>
+    <div id="erroEntrar" role="alert"></div>
+  </form>
+</div>
+
+<!-- SEM PERMISSÃO -->
+<div id="semAcesso" class="entrada" hidden>
+  <h1>Sem permissão</h1>
+  <p class="sub">Esta conta não tem acesso às tarefas do lançamento. Se isso for um engano, fale com o Mauricio.</p>
+  <button class="btn" id="sairSem" type="button">Sair</button>
+</div>
+
+<!-- PAINEL -->
+<div id="painel" hidden>
+  <header class="topo">
+    <div class="marca"><img src="img/logo.png" alt=""><b>Ressignificar</b></div>
+    <div class="usuario"><span id="quem"></span><button class="sair" id="sair" type="button">Sair</button></div>
+  </header>
+  <main>
+    <h1>Tarefas do lançamento</h1>
+    <p class="sub">Respostas enviadas em <b>/tarefa</b>. Esta tela só aparece para quem tem permissão.</p>
+
+    <div class="resumo">
+      <div class="num"><b id="n1">0</b><span>Tarefa 1</span></div>
+      <div class="num"><b id="n2">0</b><span>Tarefa 2</span></div>
+      <div class="num"><b id="n3">0</b><span>Tarefa 3</span></div>
+    </div>
+
+    <section class="cartao" aria-labelledby="t-todas">
+      <div class="cab">
+        <div><h2 id="t-todas">Respostas</h2>
+        <p class="ajuda">Mais recentes primeiro. Atualiza sozinho a cada minuto.</p></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn peq" id="atualizar" type="button">Atualizar</button>
+          <button class="btn peq cheio" id="csv" type="button">Baixar planilha (CSV)</button>
+        </div>
+      </div>
+      <div class="filtros">
+        <input type="search" id="busca" placeholder="Buscar por nome, WhatsApp ou resposta" aria-label="Buscar">
+        <select id="filtro" aria-label="Filtrar por tarefa">
+          <option value="0">Todas as tarefas</option>
+          <option value="1">Tarefa 1</option>
+          <option value="2">Tarefa 2</option>
+          <option value="3">Tarefa 3</option>
+        </select>
+      </div>
+      <div class="grade" id="lista"></div>
+    </section>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js"></script>
+<script src="js/auth.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var TITULOS = { 1: ["Mensagem", ""], 2: ["Frase do público", "Canal"], 3: ["Meta do mês", "Primeiro passo"] };
+  var linhas = [];
+  var temporizador = null;
+
+  function mostrar(qual) {
+    ["carregando", "entrar", "semAcesso", "painel"].forEach(function (id) { $(id).hidden = (id !== qual); });
+  }
+  function el(tag, cls, texto) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (texto !== undefined) e.textContent = texto;
+    return e;
+  }
+  function fone(d) {
+    d = String(d || "");
+    var r = d.indexOf("55") === 0 ? d.slice(2) : d;
+    if (r.length === 11) return "+55 (" + r.slice(0, 2) + ") " + r.slice(2, 7) + "-" + r.slice(7);
+    if (r.length === 10) return "+55 (" + r.slice(0, 2) + ") " + r.slice(2, 6) + "-" + r.slice(6);
+    return "+" + d;
+  }
+  function data(iso) {
+    try { return new Date(iso).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }); }
+    catch (e) { return iso; }
+  }
+
+  async function iniciar() {
+    var s = await supa().auth.getSession();
+    if (!s.data.session) { mostrar("entrar"); return; }
+    await verificarAcesso();
+  }
+  async function verificarAcesso() {
+    var r = await supa().rpc("pode_ver_indicacoes");
+    if (r.error || r.data !== true) { mostrar("semAcesso"); return; }
+    var perfil = await buscarPerfilLogado();
+    $("quem").textContent = perfil ? perfil.nome : "";
+    mostrar("painel");
+    await carregar();
+    clearInterval(temporizador);
+    temporizador = setInterval(carregar, 60000);
+  }
+  $("formEntrar").addEventListener("submit", async function (ev) {
+    ev.preventDefault();
+    var b = $("btnEntrar"), e = $("erroEntrar");
+    e.textContent = ""; e.className = "";
+    var email = $("email").value.trim(), senha = $("senha").value;
+    if (!email || !senha) { e.className = "msg erro"; e.textContent = "Digite o e-mail e a senha."; return; }
+    b.disabled = true; b.textContent = "Entrando…";
+    var r = await fazerLogin(email, senha);
+    b.disabled = false; b.textContent = "Entrar";
+    if (!r.ok) { e.className = "msg erro"; e.textContent = r.erro; return; }
+    $("senha").value = "";
+    await verificarAcesso();
+  });
+  async function deslogar() {
+    clearInterval(temporizador);
+    await supa().auth.signOut();
+    linhas = [];
+    mostrar("entrar");
+  }
+  $("sair").addEventListener("click", deslogar);
+  $("sairSem").addEventListener("click", deslogar);
+
+  async function carregar() {
+    var r = await supa().from("tarefas_lancamento")
+      .select("id,criado_em,tarefa,nome,whatsapp,resposta_1,resposta_2")
+      .order("criado_em", { ascending: false }).limit(5000);
+    if (r.error) {
+      if (r.error.code === "42501" || r.error.status === 401) { mostrar("semAcesso"); }
+      return;
+    }
+    linhas = r.data || [];
+    desenhar();
+  }
+
+  function desenhar() {
+    [1, 2, 3].forEach(function (n) {
+      $("n" + n).textContent = linhas.filter(function (l) { return l.tarefa === n; }).length;
+    });
+    desenharLista();
+  }
+
+  function bloco(rotulo, texto) {
+    var d = el("div", "resp");
+    d.appendChild(el("b", "", rotulo));
+    d.appendChild(el("div", "tx", texto));
+    return d;
+  }
+
+  function cartao(p) {
+    var d = el("div", "pessoa");
+    var t = el("div");
+    t.appendChild(el("b", "", p.nome));
+    t.appendChild(el("span", "etq t", "Tarefa " + p.tarefa));
+    d.appendChild(t);
+    var w = el("div");
+    var a = el("a", "wa", fone(p.whatsapp));
+    a.href = "https://wa.me/" + encodeURIComponent(p.whatsapp);
+    a.target = "_blank"; a.rel = "noopener noreferrer";
+    w.appendChild(a);
+    d.appendChild(w);
+    d.appendChild(el("div", "", data(p.criado_em)));
+    var rot = TITULOS[p.tarefa] || ["Resposta", "Resposta 2"];
+    d.appendChild(bloco(rot[0], p.resposta_1));
+    if (p.resposta_2) d.appendChild(bloco(rot[1] || "Resposta 2", p.resposta_2));
+    var ac = el("div", "acoes");
+    var b = el("button", "btn peq", "Copiar resposta"); b.type = "button";
+    b.addEventListener("click", function () {
+      var tx = p.nome + " (" + fone(p.whatsapp) + ") · Tarefa " + p.tarefa + "\n" + p.resposta_1 + (p.resposta_2 ? "\n" + p.resposta_2 : "");
+      var ok = function () { b.textContent = "Copiado ✓"; setTimeout(function () { b.textContent = "Copiar resposta"; }, 1500); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(tx).then(ok, function () { alert("Não foi possível copiar."); });
+      else alert("Seu navegador não permite copiar daqui.");
+    });
+    ac.appendChild(b);
+    d.appendChild(ac);
+    return d;
+  }
+
+  function filtradas() {
+    var q = $("busca").value.trim().toLowerCase();
+    var qd = q.replace(/\D/g, "");
+    var f = parseInt($("filtro").value, 10);
+    return linhas.filter(function (l) {
+      if (f && l.tarefa !== f) return false;
+      if (!q) return true;
+      return l.nome.toLowerCase().indexOf(q) > -1 || l.resposta_1.toLowerCase().indexOf(q) > -1 ||
+             (l.resposta_2 || "").toLowerCase().indexOf(q) > -1 || (qd && l.whatsapp.indexOf(qd) > -1);
+    });
+  }
+  function desenharLista() {
+    var box = $("lista");
+    var lista = filtradas();
+    box.textContent = "";
+    if (!lista.length) { box.appendChild(el("p", "vazio", linhas.length ? "Nenhuma resposta com esse filtro." : "Ainda não há respostas.")); return; }
+    lista.forEach(function (p) { box.appendChild(cartao(p)); });
+  }
+  $("busca").addEventListener("input", desenharLista);
+  $("filtro").addEventListener("change", desenharLista);
+  $("atualizar").addEventListener("click", carregar);
+
+  function celula(v) {
+    var s = String(v == null ? "" : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;   // evita fórmula escondida no Excel
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  $("csv").addEventListener("click", function () {
+    var cab = ["Data", "Tarefa", "Nome", "WhatsApp", "Resposta 1", "Resposta 2"];
+    var out = [cab.map(celula).join(";")];
+    filtradas().forEach(function (l) {
+      out.push([data(l.criado_em), l.tarefa, l.nome, fone(l.whatsapp), l.resposta_1, l.resposta_2 || ""].map(celula).join(";"));
+    });
+    var blob = new Blob(["\uFEFF" + out.join("\r\n")], { type: "text/csv;charset=utf-8" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "tarefas-lancamento.csv";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  });
+
+  iniciar();
+})();
+</script>
+</body>
+</html>

@@ -3,11 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>WhatsApp | Ressignificar</title>
+<title>Ressignificar CRM</title>
+<link rel="manifest" href="crm.webmanifest">
+<meta name="theme-color" content="#06142A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ressignificar CRM">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="img/crm-icone-180.png">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/estilo.css">
+<link rel="stylesheet" href="css/crm.css?v=20261129f">
+<link rel="stylesheet" href="css/crm-noite.css?v=20261129f">
+<link rel="stylesheet" href="css/crm-celular.css?v=20261129f">
+<script>(function(){var t="dia";try{t=localStorage.getItem("crm_tema")||"dia"}catch(e){}document.documentElement.classList.add("crm",t==="noite"?"noite":"dia")})()</script>
 <style>
 .wa-conv{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;align-items:start}
 .wa-conv.com-ficha{grid-template-columns:290px minmax(0,1fr) 310px}
@@ -153,6 +164,17 @@ table.t td.quebra.tpl-texto{white-space:pre-wrap;overflow-wrap:anywhere;min-widt
 .wa-zap-rod{padding:2px;color:#7a7a7a;font-size:12.5px}
 .wa-zap-hora{text-align:right;font-size:11px;color:#8a8a8a;padding:0 2px}
 .wa-zap-botoes{display:grid;gap:4px;margin-top:4px}
+.wa-zap-carrossel{display:flex;gap:6px;overflow-x:auto;margin-top:6px;padding-bottom:4px;scroll-snap-type:x mandatory}
+.wa-zap-card{flex:0 0 78%;background:#fff;border-radius:8px;padding:4px;box-shadow:0 1px 1px rgba(0,0,0,.15);scroll-snap-align:start}
+.wa-zap-card-midia{border-radius:6px;overflow:hidden;background:#D6DCE3;aspect-ratio:1.6;display:flex;align-items:center;justify-content:center}
+.wa-zap-card-midia img,.wa-zap-card-midia video{width:100%;height:100%;object-fit:cover;display:block}
+.wa-zap-card-txt{font-size:14px;line-height:1.35;padding:6px 4px;white-space:pre-wrap}
+.wa-zap-card .wa-zap-botao{box-shadow:none;border-top:1px solid #E9EDF0;border-radius:0}
+.wa-card-ed{border:1px solid var(--borda, #ddd);border-radius:10px;padding:10px;margin-top:8px}
+.wa-card-ed .lin{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.wa-card-ed .lin > *{min-width:0}
+.wa-card-ed textarea{width:100%;margin-top:6px}
+.wa-card-ed input[type=text]{flex:1 1 140px}
 .wa-zap-botao{background:#fff;border-radius:8px;text-align:center;padding:9px 6px;color:#0A7CFF;font-weight:600;font-size:14px;box-shadow:0 1px 1px rgba(0,0,0,.15);overflow-wrap:anywhere}
 .wa-tp-edit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:18px;align-items:start}
 .wa-tp-lado{position:sticky;top:78px;display:grid;gap:12px}
@@ -181,7 +203,8 @@ table.t td.quebra.tpl-texto{white-space:pre-wrap;overflow-wrap:anywhere;min-widt
 .wa-fn-col h4{font-size:13px;text-transform:uppercase;letter-spacing:.03em;color:var(--goldtxt);margin:0;white-space:nowrap}
 .wa-fn-cont{font-size:12.5px;color:var(--muted);white-space:nowrap}
 .wa-fn-lista{display:grid;gap:8px;align-content:start}
-.wa-fn-cartao{display:grid;gap:4px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:13.5px;color:var(--ink);cursor:grab;min-width:0;touch-action:pan-y;user-select:none}
+.wa-fn-cartao{display:grid;gap:4px;text-align:left;background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;font-size:13.5px;color:var(--ink);cursor:grab;min-width:0;touch-action:pan-x pan-y;user-select:none}
+@media(max-width:700px){.wa-fn-cols{grid-auto-columns:84%;scroll-snap-type:x proximity;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}.wa-fn-col{scroll-snap-align:start}}
 .wa-fn-cartao:focus-visible{outline:2px solid #B8862B;outline-offset:2px}
 .wa-fn-cartao.pego{opacity:.45}
 .wa-fn-nome{font-weight:600;overflow-wrap:anywhere}
@@ -243,6 +266,38 @@ dialog#jAutomacao,dialog#jAutPessoas{max-width:900px;width:calc(100% - 16px);max
 .au-frase{font-size:13px;color:var(--muted);margin:2px 0 0;overflow-wrap:anywhere}
 .au-prev{margin-top:8px}
 .au-sim li{margin:3px 0}
+/* guia passo a passo (piloto) */
+.cg-tarefas{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;margin:6px 0 4px}
+.cg-tarefa{display:flex;flex-direction:column;gap:8px;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;min-width:0}
+.cg-tarefa-txt{min-width:0;overflow-wrap:anywhere}.cg-tarefa-txt b{display:block}.cg-tarefa-txt small{display:block;color:#4C5670;margin-top:2px}
+#cgRaiz{position:fixed;inset:0;z-index:2147483000;pointer-events:none}
+#cgRaiz[hidden]{display:none}
+#cgFoco{position:fixed;border-radius:12px;box-shadow:0 0 0 9999px rgba(6,20,42,.55),0 0 0 3px #E3C477;pointer-events:none}
+#cgFoco.sem{box-shadow:none;width:0;height:0}
+#cgSeta{position:fixed;width:46px;height:46px;pointer-events:none}
+#cgSeta svg{width:100%;height:100%;display:block;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45));animation:cg-pula .9s ease-in-out infinite}
+#cgSeta.sobe svg{transform:rotate(180deg);animation-name:cg-pula-sobe}
+#cgSeta.sem{display:none}
+#cgCard{position:fixed;left:50%;transform:translateX(-50%);width:min(520px,calc(100vw - 24px));box-sizing:border-box;max-height:calc(100vh - 24px);overflow-y:auto;background:#fff;color:#06142A;border-radius:16px;padding:14px 16px 12px;box-shadow:0 18px 50px -12px rgba(6,20,42,.6);pointer-events:auto;border-top:5px solid #B8862B}
+#cgCard.baixo{bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+#cgCard.cima{top:calc(12px + env(safe-area-inset-top,0px))}
+.cg-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.cg-passo{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#8A6417}
+.cg-x{width:34px;height:34px;flex:none;border:0;border-radius:50%;background:#EEE9DC;color:#06142A;font-size:20px;line-height:1;cursor:pointer}
+.cg-txt{margin:0 0 8px;font-size:16px;line-height:1.5}
+.cg-ex{margin:0 0 8px;font-size:14.5px;line-height:1.45;color:#2B3550}
+.cg-erro{color:#8C2B22}
+.cg-aviso{margin:0 0 10px;padding:8px 10px;border-radius:10px;background:#FFF4D6;border:1px solid #E3C477;font-size:14.5px;line-height:1.45}
+.cg-acoes{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cg-btn{border:0;border-radius:12px;padding:11px 16px;font:600 15px/1.1 inherit;font-family:inherit;cursor:pointer;background:#06142A;color:#fff;min-height:44px}
+.cg-btn.sec{background:#EEE9DC;color:#06142A}
+.cg-btn.fraco{background:transparent;color:#4C5670;text-decoration:underline;padding-left:6px;padding-right:6px}
+.cg-espera{font-size:13.5px;color:#4C5670}
+.cg-btn:focus-visible,.cg-x:focus-visible{outline:3px solid #B8862B;outline-offset:2px}
+@keyframes cg-pula{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+@keyframes cg-pula-sobe{0%,100%{transform:rotate(180deg) translateY(0)}50%{transform:rotate(180deg) translateY(8px)}}
+@media (prefers-reduced-motion:reduce){#cgSeta svg{animation:none}}
+@media print{#cgRaiz{display:none!important}}
 /* visão geral (Fase 10) */
 .vg-hoje{display:grid;gap:8px;margin:0 0 6px}
 .vg-item{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);border-left:5px solid #9AA3B5;border-radius:10px;padding:10px 12px;background:#fff}
@@ -362,7 +417,7 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
   <main class="conteudo-painel largo">
     <a class="voltar" href="painel-master.html">← Voltar ao painel</a>
     <div class="empresa-titulo"><h1>WhatsApp</h1><span class="selo" id="selStatus">Verificando...</span></div>
-    <p class="sub">Conversas, disparos de templates e robô de respostas, pela API oficial do WhatsApp (Meta). Só o master vê esta página.</p>
+    <p class="sub">Conversas, disparos de templates e robô de respostas, pela API oficial do WhatsApp (Meta). Cada conta vê só os próprios dados.</p>
 
     <div class="aviso erro" id="auSelo" hidden role="status"><b>Automações pausadas (emergência).</b> Nenhuma sequência automática está enviando. Para religar, abra a aba Fluxos.</div>
     <div class="abas" id="abas" role="tablist">
@@ -377,8 +432,10 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
       <button class="aba" type="button" data-aba="robo" aria-selected="false">Robô</button>
       <button class="aba" type="button" data-aba="fluxos" aria-selected="false">Fluxos</button>
       <button class="aba" type="button" data-aba="automacoes" aria-selected="false">Automações</button>
+      <button class="aba" type="button" data-aba="ia" aria-selected="false">Assistente IA</button>
       <button class="aba" type="button" data-aba="inscricoes" aria-selected="false">Inscrições</button>
       <button class="aba" type="button" data-aba="email" aria-selected="false">E-mail</button>
+      <button class="aba" type="button" data-aba="sms" aria-selected="false">SMS</button>
       <button class="aba" type="button" data-aba="config" aria-selected="false">Configuração</button>
     </div>
 
@@ -388,6 +445,10 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
         <div class="empresa-titulo"><h2>Visão geral</h2>
           <div class="acoes" style="margin:0"><select id="vgPeriodo" aria-label="Período da visão geral"><option value="mes" selected>Este mês</option><option value="hoje">Hoje</option><option value="7d">Últimos 7 dias</option><option value="30d">Últimos 30 dias</option><option value="mes_anterior">Mês anterior</option></select>
           <button class="btn peq contorno" type="button" id="vgAtualizar">Atualizar</button></div></div>
+        <details class="vg-det" id="cgTarefasBox" open><summary>O que você quer fazer?</summary>
+          <p class="vazio">Toque num cartão para abrir a tela. Onde aparece "Com guia", toque nele para o guia levar você passo a passo.</p>
+          <div class="cg-tarefas" id="cgTarefas"></div>
+        </details>
         <p class="vazio" id="vgQuando"></p>
         <div class="aviso" id="vgErro" role="alert" hidden></div>
         <p class="vazio" id="vgCarregando">Carregando os números...</p>
@@ -411,7 +472,7 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
             <div id="vgMotivos"></div>
           </div>
           <div class="vd-blocos" style="margin-top:12px">
-            <div class="vd-bloco"><h3 class="cp-tit">Vendas do mês</h3><div id="vgVendas"></div></div>
+            <div class="vd-bloco crm-so-principal"><h3 class="cp-tit">Vendas do mês</h3><div id="vgVendas"></div></div>
             <div class="vd-bloco"><h3 class="cp-tit">Funil</h3><div id="vgFunil"></div></div>
             <div class="vd-bloco"><h3 class="cp-tit">Automações</h3><div id="vgAuto"></div></div>
             <div class="vd-bloco"><h3 class="cp-tit">E-mail e inscrições</h3><div id="vgEmail"></div></div>
@@ -440,6 +501,8 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
               <div><label for="vgAJanela">Contar como resposta até quantos dias depois</label><input id="vgAJanela" type="number" min="1" max="14"></div>
             </div>
             <div class="acoes"><button class="btn peq" type="button" id="vgASalvar">Salvar limites</button></div>
+            <h3 class="cp-tit">Uso do guia passo a passo</h3>
+            <div id="cgUso"><p class="vazio">Carregando...</p></div>
             <label class="wa-fn-chk"><input type="checkbox" id="vgInicial"> Abrir o CRM nesta aba (neste aparelho)</label>
           </details>
         </div>
@@ -450,6 +513,7 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
       <div class="wa-conv" id="cvGrade">
         <aside class="cartao">
           <div class="f"><input id="cvBusca" type="search" placeholder="Buscar pessoa ou mensagem" aria-label="Buscar conversa ou mensagem"></div>
+          <div class="cv-filtros-linha">
           <div class="wa-filtros" id="cvFiltros" role="group" aria-label="Filtrar conversas">
             <button type="button" class="wa-chip" data-filtro="todas" aria-pressed="true">Todas</button>
             <button type="button" class="wa-chip" data-filtro="nao_lidas" aria-pressed="false">Não lidas<b id="cvNNaoLidas"></b></button>
@@ -461,7 +525,8 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
             <label class="wa-etapa-filtro"><span>Etapa</span><select id="cvEtapa" aria-label="Filtrar conversas pela etapa do funil"><option value="">Todas as etapas</option><option value="novo">Novo</option><option value="em_conversa">Em conversa</option><option value="interessado">Interessado</option><option value="proposta">Proposta</option><option value="cliente">Cliente (fechou)</option><option value="perdido">Perdido</option></select></label>
             <button type="button" class="wa-chip" data-extra="alta" aria-pressed="false" title="Prioridade alta ou urgente">Prioridade alta<b id="cvNAlta"></b></button>
           </div>
-          <div class="checks" style="margin:0 0 8px"><label class="wa-fn-chk"><input type="checkbox" id="cvAutoLida"> Ao abrir uma conversa, tirar de Não respondidas</label></div>
+          </div>
+          <div class="checks cv-auto" style="margin:0 0 8px"><label class="wa-fn-chk"><input type="checkbox" id="cvAutoLida"> Ao abrir uma conversa, tirar de Não respondidas</label></div>
         <div class="acoes" id="cvSemRespAcoes" hidden style="margin:0 0 8px"><small class="vazio">Mais antigas primeiro. Só a sua resposta pelo painel tira a conversa daqui (o robô não conta).</small><button type="button" class="btn peq contorno" id="cvLimparFechadas" title="Tira de Não respondidas as conversas em que a janela de 24 h já fechou (só dá para mandar template)">Tirar as de janela fechada<b id="cvNFechadas"></b></button><button type="button" class="btn peq contorno" id="cvLimparSemResp">Marcar todas como respondidas</button></div>
           <div class="wa-lista" id="cvLista"><p class="vazio">Carregando...</p></div>
         </aside>
@@ -511,7 +576,7 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
           <h3 class="cp-tit">Pedidos</h3>
           <div class="wa-fn-filtros">
             <select id="vdGrupo" aria-label="Situação"><option value="todos">Todos</option><option value="pagos">Pagos</option><option value="ativados">Ativados</option><option value="aguardando">Aguardando pagamento</option><option value="abandonados">Abandonados</option><option value="cancelados">Cancelados</option></select>
-            <select id="vdProduto" aria-label="Produto"><option value="">Todos os produtos</option><option value="travas">Teste de Travas Mentais</option><option value="tracos">Teste de Traços de Caráter</option></select>
+            <select id="vdProduto" aria-label="Produto"><option value="">Todos os produtos</option><option value="travas">Teste de Travas Mentais</option><option value="tracos">Teste de Traços de Caráter</option><option value="cognitivo">Teste Cognitivo</option><option value="outro_teste">Outros testes</option></select>
             <select id="vdForma" aria-label="Forma de pagamento"><option value="">Qualquer forma</option><option value="pix">Pix</option><option value="credit_card">Cartão</option><option value="manual">Manual</option><option value="nao_informada">Não informada</option></select>
             <input id="vdBusca" type="search" placeholder="Buscar por nome, e-mail ou telefone" aria-label="Buscar pedido">
             <label class="wa-fn-chk"><input type="checkbox" id="vdSemContato"> Sem contato no CRM</label>
@@ -663,18 +728,26 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
             <div><label for="tcCat">Categoria</label><select id="tcCat"><option value="UTILITY">Utilidade (aviso sobre algo que a pessoa já contratou)</option><option value="MARKETING">Marketing (convite, oferta, divulgação)</option></select></div>
           </div>
           <div class="grade g2" style="margin-top:12px">
-            <div><label for="tcCabTipo">Cabeçalho <span class="vazio">(opcional)</span></label><select id="tcCabTipo"><option value="">Sem cabeçalho</option><option value="TEXT">Título em texto</option><option value="VIDEO">Vídeo</option><option value="IMAGE">Imagem</option><option value="DOCUMENT">Documento (PDF)</option></select></div>
+            <div><label for="tcCabTipo">Cabeçalho <span class="vazio">(opcional)</span></label><select id="tcCabTipo"><option value="">Sem cabeçalho</option><option value="TEXT">Título em texto</option><option value="VIDEO">Vídeo</option><option value="IMAGE">Imagem</option><option value="DOCUMENT">Documento (PDF)</option><option value="CAROUSEL_IMAGE">Carrossel de imagens</option><option value="CAROUSEL_VIDEO">Carrossel de vídeos</option></select></div>
             <div id="tcCabTexto" hidden><label for="tcTitulo">Título <span class="vazio">(até 60 caracteres)</span></label><input id="tcTitulo" maxlength="60"></div>
             <div id="tcCabArq" hidden><label>Arquivo de exemplo <span class="vazio">(o Meta analisa este arquivo; no disparo você escolhe o arquivo de cada campanha)</span></label>
               <div class="wa-copia"><button class="btn peq contorno" type="button" id="tcCabEscolher">Escolher arquivo</button><span id="tcCabNome" class="vazio">nenhum arquivo</span></div>
               <input type="file" id="tcCabArquivo" hidden><div id="tcCabPrev" style="margin-top:8px"></div>
               <small class="vazio">Vídeo MP4 até 16 MB · imagem JPG ou PNG até 5 MB · PDF até 16 MB.</small></div>
           </div>
+          <div id="tcCarrossel" hidden style="margin-top:12px">
+            <label>Cards do carrossel <span class="vazio">(de 2 a 10 · a pessoa arrasta para o lado · o texto de cima é a mensagem que acompanha os cards)</span></label>
+            <label class="wa-linha-check" style="display:flex;gap:8px;align-items:center;margin:6px 0"><input type="checkbox" id="tcCarLink"> Cada card também tem um botão de link</label>
+            <div id="tcCards"></div>
+            <div class="acoes" style="margin-top:8px"><button class="btn peq contorno" type="button" id="tcCardAdd">+ Adicionar card</button></div>
+            <input type="file" id="tcCardArquivo" hidden>
+            <small class="vazio">Todos os cards usam o mesmo tipo de arquivo e os mesmos botões. Texto do card até 160 caracteres, sem variável. Carrossel é sempre Marketing no Meta.</small>
+          </div>
           <div style="margin-top:12px"><label for="tcCorpo">Texto <span class="vazio">(use {{1}}, {{2}} para as partes que mudam)</span></label><textarea id="tcCorpo" rows="6" maxlength="1024" placeholder="Oi, {{1}}! Sua aula é na {{2}}. Te espero lá!"></textarea>
             <small id="tcAviso" class="vazio"></small></div>
           <div id="tcExemplos" style="margin-top:12px"></div>
-          <div style="margin-top:12px"><label for="tcRodape">Rodapé <span class="vazio">(opcional)</span></label><input id="tcRodape" maxlength="60" placeholder="Ressignificar Terapias e Consultorias"></div>
-          <div style="margin-top:14px">
+          <div id="tcRodapeBloco" style="margin-top:12px"><label for="tcRodape">Rodapé <span class="vazio">(opcional)</span></label><input id="tcRodape" maxlength="60" placeholder="Ressignificar Terapias e Consultorias"></div>
+          <div id="tcBotoesBloco" style="margin-top:14px">
             <label>Botões <span class="vazio">(opcional, até 3)</span></label>
             <div id="tcBotoes"></div>
             <div class="acoes" style="margin-top:8px">
@@ -807,6 +880,84 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
       </div>
     </section>
 
+    <section data-painel="sms" hidden>
+      <div class="cartao" id="smsCartao">
+        <h2>SMS</h2>
+        <p class="ajuda">Duas formas de enviar, e você escolhe na hora de cada envio. Em todas, o SMS vai sem acento e com até 160 letras.</p>
+        <div class="f">
+          <h3 class="sms-inst">1. Pela GTI <span class="selo" id="smsSitu">Conferindo...</span></h3>
+          <p class="ajuda" style="margin-top:0">Sai de um número da GTI (não do seu), pago por SMS. Quem recebe não consegue responder: use um link do WhatsApp para a conversa continuar.</p>
+          <div class="grade g2">
+            <div><label for="smsToken">Chave da API da GTI</label><input id="smsToken" type="password" autocomplete="off" placeholder="cole aqui a chave (painel da GTI, menu API)"><small id="smsTokenInfo">Fica guardada só no servidor. Depois de salva, nem você vê de novo.</small></div>
+            <div><label for="smsAssin">Assinatura no começo de cada SMS</label><input id="smsAssin" maxlength="30" placeholder="Ressignificar"><small>Fica assim: "Ressignificar: sua mensagem". Vazio = sem assinatura.</small></div>
+            <div><label for="smsLimite">Máximo de SMS por dia</label><input id="smsLimite" type="number" min="1" max="100000"><small>Proteção contra gasto sem querer.</small></div>
+            <div class="grade g2"><div><label for="smsHi">Enviar a partir das (hora)</label><input id="smsHi" type="number" min="0" max="23"></div><div><label for="smsHf">Até as (hora)</label><input id="smsHf" type="number" min="1" max="24"></div></div>
+          </div>
+          <label class="wa-fn-chk" style="display:flex;gap:8px;align-items:center;min-height:44px;margin-top:8px"><input type="checkbox" id="smsAtivo"> <b>Ligar o SMS pela GTI</b></label>
+
+          <h3 class="sms-inst">2. Pelo seu chip (celular Android) <span class="selo" id="smsAndSitu">Desligado</span></h3>
+          <p class="ajuda" style="margin-top:0">Sai do seu próprio número, pelo seu plano (sem custo por SMS), através de um celular Android com o app grátis <b>SMS Gateway for Android</b>. Quem responder aparece aqui no CRM. Cuidado: muito SMS igual pelo chip pode fazer a operadora bloquear a linha; prefira um chip só para isso e poucos por dia.</p>
+          <details class="sms-guia"><summary>Como ligar o celular Android (passo a passo)</summary>
+            <ol class="wa-passos">
+              <li>No celular Android que vai ficar com o chip, abra a <b>Play Store</b> e instale <b>SMS Gateway for Android</b> (de capcom6). É grátis.</li>
+              <li>Abra o app, aceite as permissões de <b>SMS</b> e de <b>telefone</b>.</li>
+              <li>Ligue a opção <b>Servidor na nuvem</b> (Cloud server) e toque em <b>Iniciar</b> (Start). O app cria um <b>usuário</b> e uma <b>senha</b>: copie os dois para os campos abaixo.</li>
+              <li>No app, vá em <b>Configurações, Webhooks</b> e copie a <b>Chave de assinatura</b> (Signing key) para o campo abaixo. É ela que protege as respostas.</li>
+              <li>Ainda em Configurações, em <b>Mensagens</b>, coloque um intervalo entre mensagens (por exemplo, 30 a 60 segundos).</li>
+              <li>Deixe o celular na tomada, com internet, e tire o app da economia de bateria.</li>
+              <li>Clique em <b>Salvar</b> aqui embaixo e mande um SMS de teste escolhendo "Pelo seu chip".</li>
+            </ol>
+          </details>
+          <div class="grade g2">
+            <div><label for="smsAndUser">Usuário do app</label><input id="smsAndUser" autocomplete="off" placeholder="aparece no app, em Servidor na nuvem"></div>
+            <div><label for="smsAndSenha">Senha do app</label><input id="smsAndSenha" type="password" autocomplete="off" placeholder="aparece no app, em Servidor na nuvem"></div>
+            <div><label for="smsAndChave">Chave de assinatura (Webhooks)</label><input id="smsAndChave" type="password" autocomplete="off" placeholder="no app: Configurações, Webhooks, Signing key"><small id="smsAndInfo">Usuário, senha e chave ficam só no servidor.</small></div>
+            <div><label for="smsAndLimite">Máximo de SMS por dia pelo chip</label><input id="smsAndLimite" type="number" min="1" max="5000"><small>Comece com pouco (50 a 100) para a operadora não bloquear.</small></div>
+          </div>
+          <label class="wa-fn-chk" style="display:flex;gap:8px;align-items:center;min-height:44px;margin-top:8px"><input type="checkbox" id="smsAndAtivo"> <b>Ligar o SMS pelo seu chip</b></label>
+
+          <div class="grade g2" style="margin-top:8px"><div><label for="smsPadrao">Por onde saem os SMS das automações e da cobrança</label><select id="smsPadrao"><option value="gti">Pela GTI</option><option value="android">Pelo seu chip</option></select></div></div>
+          <div class="acoes"><button class="btn auto" type="button" id="smsSalvar">Salvar</button><button class="btn auto contorno" type="button" id="smsSaldoBtn">Ver saldo da GTI</button></div>
+          <div class="wa-copia" style="margin-top:8px"><input id="smsTesteFone" inputmode="tel" placeholder="seu celular com DDD, para o teste"><select id="smsTesteProv" aria-label="Por onde enviar o teste" style="max-width:190px"><option value="gti">Pela GTI</option><option value="android">Pelo seu chip</option></select><button class="btn peq contorno" type="button" id="smsTesteBtn">Mandar SMS de teste</button></div>
+          <p class="ajuda" id="smsRes" aria-live="polite" style="margin-top:10px"></p>
+        </div>
+      </div>
+      <div class="cartao" id="sdCartao">
+        <h2>Disparo de SMS</h2>
+        <p class="ajuda" style="margin-top:0">A mesma mensagem para uma lista do CRM, um SMS por pessoa, com o nome de cada uma. Para usar uma planilha do Excel, importe antes em Contatos, Importar: ela vira uma lista.</p>
+        <div class="f">
+          <div class="grade g2">
+            <div><label for="sdNome">Nome do disparo (só você vê)</label><input id="sdNome" maxlength="120" placeholder="Ex.: Aula 1/12 - convite"></div>
+            <div><label for="sdLista">Para quem (lista ou etiqueta)</label><select id="sdLista"><option value="">Carregando...</option></select></div>
+          </div>
+          <label for="sdTexto" style="margin-top:12px">Mensagem</label>
+          <textarea id="sdTexto" rows="4" maxlength="400" placeholder="Ex.: Oi, {primeiro_nome}! Aula gratis dia 1/12 as 20h. Garanta sua vaga: wa.me/558192864351?text=AULA"></textarea>
+          <div class="acoes" style="margin:6px 0 0"><button class="btn peq contorno" type="button" id="sdNomeBtn">Pôr o nome da pessoa</button><button class="btn peq contorno" type="button" id="sdLinkBtn">Pôr link do WhatsApp</button></div>
+          <p class="ajuda" style="margin:6px 0 0"><b id="sdConta">0 de 160</b> · Vai chegar assim (exemplo):</p>
+          <div id="sdPrevia" class="js-previa"></div>
+          <div class="grade g2" style="margin-top:12px">
+            <div><label for="sdProv">Enviar</label><select id="sdProv"><option value="gti">Pela GTI (número da GTI, pago por SMS)</option><option value="android">Pelo seu chip (seu número, sem custo por SMS)</option></select></div>
+            <div><label for="sdIntervalo">Intervalo entre um SMS e outro</label><select id="sdIntervalo"><option value="10" selected>10 segundos (100 pessoas em ~17 min)</option><option value="30">30 segundos (100 pessoas em ~50 min)</option><option value="60">1 minuto (100 pessoas em ~1h40)</option><option value="120">2 minutos (100 pessoas em ~3h20)</option></select></div>
+          </div>
+          <div class="acoes"><button class="btn auto contorno" type="button" id="sdConferir">Conferir</button><button class="btn auto contorno" type="button" id="sdTeste">Mandar teste para mim</button><button class="btn auto" type="button" id="sdEnviar" disabled>Criar e começar o disparo</button></div>
+          <div id="sdRes" class="ajuda" aria-live="polite"></div>
+        </div>
+        <h3 style="margin:18px 0 6px;font-size:16px">Disparos de SMS</h3>
+        <div id="sdLista2"><p class="vazio">Nenhum disparo de SMS ainda.</p></div>
+      </div>
+      <div class="cartao crm-so-principal" id="scCartao">
+        <h2>Lembrete de cobrança por SMS</h2>
+        <p class="ajuda" style="margin-top:0">5 dias antes do vencimento, no dia e 5 dias depois, com o link de pagamento. Respeita "Já paguei", nova data e avisos pausados, igual aos lembretes do WhatsApp. Sai às 10h. O link só funciona depois que a GTI liberar o seu site.</p>
+        <label class="wa-fn-chk" style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="scAtivo"> <b>Mandar lembrete de cobrança por SMS</b></label>
+        <label class="wa-fn-chk" style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="scSoSem"> Só para quem não recebeu o lembrete pelo WhatsApp</label>
+        <div class="acoes"><button class="btn auto" type="button" id="scSalvar">Salvar</button></div>
+      </div>
+      <div class="cartao">
+        <h2>Últimos SMS <button class="btn peq contorno" type="button" id="smsAtualizar" style="margin-left:8px">Atualizar</button></h2>
+        <p class="ajuda" id="smsResumo" style="margin-top:0"></p>
+        <div id="smsLista" aria-live="polite"><p class="vazio">Carregando...</p></div>
+      </div>
+    </section>
     <section data-painel="email" hidden>
       <div class="cartao">
         <div class="empresa-titulo"><h2>E-mail</h2><button class="btn peq contorno" type="button" id="emAtualizar">Atualizar</button></div>
@@ -898,6 +1049,77 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
       </div>
     </section>
 
+    <section data-painel="ia" hidden>
+      <div class="cartao crm-so-principal" id="iaGastoCartao" hidden>
+        <h2>Créditos da IA neste mês</h2>
+        <div class="ia-g-topo"><div><b class="ia-g-num" id="iaGNum">US$ 0,00</b><span class="vazio" id="iaGDe"> de US$ 120,00</span></div><b class="ia-g-pct" id="iaGPct">0%</b></div>
+        <div class="ia-g-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="iaGBarra" aria-label="Créditos usados no mês"><i id="iaGBarraI"></i></div>
+        <p class="ajuda" id="iaGProj" style="margin:6px 0 0"></p>
+        <div class="ia-g-graf"><svg id="iaGGraf" viewBox="0 0 640 200" role="img" aria-label="Gasto acumulado da IA, dia a dia"></svg><div class="ia-g-dica" id="iaGDica" hidden></div></div>
+        <p class="ajuda" id="iaGTipos" style="margin:4px 0 0"></p>
+        <div class="cc-add" style="margin-top:10px"><label for="iaGOrc" style="margin:0">Orçamento do mês (US$)</label><input id="iaGOrc" type="number" min="1" step="1" style="max-width:140px"><button class="btn peq contorno" type="button" id="iaGSalvar">Salvar orçamento</button></div>
+        <p class="ajuda" style="margin:6px 0 0">Estimativa calculada pelo CRM a cada uso da IA (todas as contas somadas). O valor oficial da cobrança fica no Claude Console, em Gastos e uso.</p>
+      </div>
+      <div class="cartao" id="iaCartao">
+        <h2>Assistente de IA <span class="selo" id="iaSitu">Conferindo...</span></h2>
+        <p class="ajuda" style="margin-top:0">Na conversa, a IA sugere a resposta, resume e indica o próximo passo. Você revisa e envia: nada sai sozinho. A cada resposta que você aprova, ela aprende o seu jeito para as próximas conversas parecidas.</p>
+        <div class="f">
+          <label class="wa-fn-chk" style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="iaAtivo"> <b>Ligar o assistente de IA nesta conta</b></label>
+          <div class="grade g2">
+            <div><label for="iaNivel">Nível da IA</label><select id="iaNivel"><option value="basico">Básico (rápido)</option><option value="medio">Médio (mais cuidadoso)</option><option value="avancado">Avançado (o mais inteligente)</option></select><small id="iaNivelInfo"></small></div>
+            <div><label>Respostas de IA neste mês</label><div class="ia-cota"><div class="ia-cota-barra"><i id="iaCotaBarra"></i></div><b id="iaCotaTxt">0 de 0</b></div><small id="iaCusto"></small></div>
+          </div>
+          <label class="wa-fn-chk" style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="iaQualif"> <span><b>Qualificar os leads sozinha</b> <small class="vazio" id="iaQualifInfo">(quente, morno ou frio, interesse e próximo passo; não gasta as respostas do mês)</small></span></label>
+          <h3 class="sms-inst">Contexto da sua empresa</h3>
+          <p class="ajuda" style="margin-top:0">Quanto mais completo, melhores as sugestões. A IA nunca inventa preço ou condição: se não estiver aqui, ela deixa para você completar.</p>
+          <div class="grade g2">
+            <div><label for="iaEmpresa">Sobre a empresa</label><textarea id="iaEmpresa" rows="4" maxlength="12000" placeholder="O que a empresa faz, para quem, há quanto tempo, cidade..."></textarea></div>
+            <div><label for="iaProdutos">Produtos e serviços</label><textarea id="iaProdutos" rows="4" maxlength="12000" placeholder="Cada produto ou serviço e para quem ele serve"></textarea></div>
+            <div><label for="iaPrecos">Preços e condições</label><textarea id="iaPrecos" rows="4" maxlength="12000" placeholder="Valores, formas de pagamento, parcelamento, links de pagamento"></textarea></div>
+            <div><label for="iaTom">Tom de voz</label><textarea id="iaTom" rows="4" maxlength="12000" placeholder="Ex.: acolhedor, direto, trata por você, usa o primeiro nome, poucos emojis"></textarea></div>
+            <div><label for="iaPerguntas">Perguntas frequentes e respostas</label><textarea id="iaPerguntas" rows="5" maxlength="12000" placeholder="Pergunta: ...&#10;Resposta: ..."></textarea></div>
+            <div><label for="iaNunca">O que nunca dizer ou fazer</label><textarea id="iaNunca" rows="5" maxlength="12000" placeholder="Ex.: nunca prometer resultado, nunca dar desconto sem falar comigo"></textarea></div>
+            <div><label for="iaOutros">Outras informações</label><textarea id="iaOutros" rows="4" maxlength="12000" placeholder="Horários, endereço, links úteis, agenda..."></textarea></div>
+          </div>
+          <div class="acoes"><button class="btn auto" type="button" id="iaSalvar">Salvar</button></div>
+          <p class="ajuda" id="iaRes" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="cartao" id="iaPergCartao">
+        <h2>Perguntas da IA <span class="selo" id="iaPergSitu">0</span></h2>
+        <p class="ajuda" style="margin-top:0">Quando a IA não sabe responder, ela pergunta aqui. Responda uma vez e ela aprende para todas as próximas conversas. Você também é avisado no celular (e, na sua conta, no WhatsApp de alertas: responda começando com o código, por exemplo P12).</p>
+        <div id="iaPergLista"><p class="vazio">Carregando...</p></div>
+      </div>
+      <div class="cartao" id="iaAutoCartao">
+        <h2>Resposta automática <span class="selo" id="iaAutoSitu">Desligada</span></h2>
+        <p class="ajuda" style="margin-top:0">A IA responde sozinha no WhatsApp, com o contexto e as regras da empresa. Quando não souber, quando o cliente pedir uma pessoa ou reclamar, ela avisa o cliente e passa para a equipe (a conversa vai para "Pediu atendimento"). Ela fica quieta quando a equipe assume, quando o robô está pausado e quando alguém da equipe falou há pouco.</p>
+        <div class="f">
+          <label class="wa-fn-chk" style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="iaAutoAtivo"> <b>Deixar a IA responder sozinha</b></label>
+          <div class="grade g2">
+            <div><label for="iaAutoModo">Quando a IA responde</label><select id="iaAutoModo"><option value="fora_horario">Só fora do horário da equipe</option><option value="sempre">Sempre (a equipe acompanha e assume quando quiser)</option></select></div>
+            <div><label>Horário da equipe</label><div class="grade g2"><input id="iaAutoIni" type="number" min="0" max="23" aria-label="Começa às (hora)"><input id="iaAutoFim" type="number" min="1" max="24" aria-label="Termina às (hora)"></div><small>Das (hora) até as (hora).</small></div>
+          </div>
+          <fieldset class="ia-dias" style="border:0;padding:0;margin:8px 0"><legend style="font-weight:700;margin-bottom:6px">Dias com equipe atendendo</legend>
+            <label><input type="checkbox" data-ia-dia="1"> Seg</label><label><input type="checkbox" data-ia-dia="2"> Ter</label><label><input type="checkbox" data-ia-dia="3"> Qua</label><label><input type="checkbox" data-ia-dia="4"> Qui</label><label><input type="checkbox" data-ia-dia="5"> Sex</label><label><input type="checkbox" data-ia-dia="6"> Sáb</label><label><input type="checkbox" data-ia-dia="7"> Dom</label>
+          </fieldset>
+          <div class="grade g2">
+            <div><label for="iaAutoLimite">Máximo de respostas da IA por dia</label><input id="iaAutoLimite" type="number" min="1" max="100000"></div>
+            <div><label for="iaAutoEspera">Ficar quieta por (minutos) depois que alguém da equipe falar</label><input id="iaAutoEspera" type="number" min="0" max="1440"></div>
+          </div>
+          <label for="iaAutoMsg" style="margin-top:10px">Mensagem quando a IA passa para a equipe</label>
+          <textarea id="iaAutoMsg" rows="2" maxlength="500"></textarea>
+          <div class="acoes"><button class="btn auto" type="button" id="iaAutoSalvar">Salvar resposta automática</button></div>
+          <p class="ajuda" id="iaAutoRes" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="cartao" id="iaRegrasCartao">
+        <h2>Regras aprendidas</h2>
+        <p class="ajuda" style="margin-top:0">A IA segue estas regras em todas as sugestões. Crie aqui ou, na conversa, salve uma correção como regra.</p>
+        <div id="iaRegras"><p class="vazio">Carregando...</p></div>
+        <div class="cc-add" style="margin-top:8px"><input id="iaRegraNova" maxlength="500" placeholder="Ex.: quando perguntarem o preço da aula, mandar o link da agenda"><button class="btn peq" type="button" id="iaRegraAdd">Adicionar regra</button></div>
+        <p class="ajuda" id="iaExemplos" style="margin-top:12px"></p>
+      </div>
+    </section>
     <section data-painel="fluxos" hidden>
       <div class="cartao" id="auCartao">
         <div class="empresa-titulo"><h2>Segurança das automações</h2><button class="btn peq perigo" type="button" id="auPausar">Pausar todas as automações</button></div>
@@ -916,6 +1138,26 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
 
     <!-- ===== CONFIGURAÇÃO ===== -->
     <section data-painel="config" hidden>
+      <div class="cartao crm-boas-vindas" id="crmBoasVindas" hidden>
+        <h2>Bem-vindo ao seu CRM</h2>
+        <p>Falta só ligar o WhatsApp oficial da sua empresa. O passo a passo mostra onde achar cada dado no Meta e onde colar aqui. Leva uns 20 minutos.</p>
+        <div class="acoes" style="margin:0"><button class="btn auto" type="button" id="crmBvGuia">Começar o passo a passo</button><button class="btn auto contorno" type="button" id="crmBvDepois">Agora não</button></div>
+      </div>
+      <div class="cartao" id="crmPlano" hidden>
+        <h2>Seu plano <span class="selo ok" id="crmPlanoSitu"></span></h2>
+        <p class="ajuda" id="crmPlanoTxt" style="margin:0"></p>
+      </div>
+      <div class="cartao" id="avCartao">
+        <h2>Avisos no celular <span class="selo" id="avSituacao">Conferindo...</span></h2>
+        <p class="vazio" style="margin:0 0 12px">O celular toca e mostra um aviso quando alguém escreve para o número do CRM, mesmo com o CRM fechado. A escolha vale para este aparelho; cada aparelho liga o seu.</p>
+        <fieldset class="av-modos" style="border:0;padding:0;margin:0 0 12px">
+          <legend style="font-weight:700;margin-bottom:6px">Quando avisar</legend>
+          <label class="wa-fn-chk" style="display:flex;gap:8px;align-items:flex-start;min-height:44px"><input type="radio" name="avModo" id="avModoTodas" checked> <span><b>A cada mensagem nova</b><br><small class="vazio">Igual ao WhatsApp. Em dia de disparo, toca bastante.</small></span></label>
+          <label class="wa-fn-chk" style="display:flex;gap:8px;align-items:flex-start;min-height:44px"><input type="radio" name="avModo" id="avModoPediu"> <span><b>Só quando alguém pedir atendimento</b><br><small class="vazio">As outras mensagens você vê quando abrir o CRM.</small></span></label>
+        </fieldset>
+        <p class="aviso" id="avAjuda" hidden></p>
+        <div class="acoes" style="margin:0"><button class="btn auto" type="button" id="avLigar" hidden>Ligar avisos neste aparelho</button><button class="btn auto contorno" type="button" id="avTestar" hidden>Mandar um aviso de teste</button><button class="btn auto contorno" type="button" id="avDesligar" hidden>Desligar neste aparelho</button></div>
+      </div>
       <div class="cartao">
         <h2>Situação da conexão</h2>
         <div id="cfStatus"></div>
@@ -978,11 +1220,41 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
           <li>Mande uma mensagem do seu celular para o número novo. Ela deve aparecer em <b>Conversas</b>.</li>
         </ol>
       </div>
+      <div class="cartao" id="crmContasCartao" hidden>
+        <h2>Contas de clientes do CRM</h2>
+        <p class="ajuda">Cada cliente tem a própria conta: o número dele, os contatos dele e as conversas dele. Ninguém vê a conta de outro, e você não vê as conversas deles por aqui.</p>
+        <div id="ccLista" aria-live="polite"><p class="vazio">Carregando...</p></div>
+        <h3 style="margin:16px 0 6px;font-size:15px">Criar uma conta nova</h3>
+        <div class="f"><div class="grade g2">
+          <div><label for="ccEmpresa">Empresa do cliente</label><select id="ccEmpresa"><option value="">Carregando...</option></select><small>Os donos desta empresa entram como donos da conta.</small></div>
+          <div><label for="ccNome">Nome da conta (opcional)</label><input id="ccNome" maxlength="120" placeholder="igual ao da empresa"></div>
+        </div><div class="acoes"><button class="btn auto" type="button" id="ccCriar">Criar conta</button></div></div>
+      </div>
     </section>
   </main>
 </div>
 
 <!-- janelas -->
+<dialog class="janela" id="jIa">
+  <h2 id="jiTitulo">Assistente de IA</h2>
+  <div id="jiTexto" class="js-previa" style="white-space:pre-wrap"></div>
+  <p class="ajuda" id="jiInfo"></p>
+  <div class="acoes"><button class="btn auto contorno" type="button" id="jiCopiar">Copiar</button><button class="btn auto contorno" type="button" data-fechar="jIa">Fechar</button></div>
+</dialog>
+<dialog class="janela" id="jSms">
+  <h2 id="jsTitulo">Mandar SMS</h2>
+  <div class="f">
+    <p class="ajuda" id="jsPara" style="margin-top:0"></p>
+    <div id="jsProvBox" style="margin-bottom:10px"><label for="jsProv">Enviar</label><select id="jsProv"><option value="gti">Pela GTI (número da GTI)</option><option value="android">Pelo seu chip (seu número)</option></select></div>
+    <label for="jsTexto">Mensagem</label>
+    <textarea id="jsTexto" rows="4" maxlength="400" placeholder="Ex.: Oi, Maria! Sua aula comeca amanha as 20h. Entre no grupo: https://chat.whatsapp.com/..."></textarea>
+    <p class="ajuda" style="margin:6px 0 0"><b id="jsConta">0 de 160</b> · Vai chegar assim:</p>
+    <div id="jsPrevia" class="js-previa"></div>
+    <p class="ajuda" style="margin:6px 0 0">Sem acento e sem emoji (o CRM tira sozinho). Quem recebe não consegue responder pelo SMS.</p>
+    <details style="margin-top:10px"><summary>SMS enviados para esta pessoa</summary><div id="jsHist" class="ajuda">Carregando...</div></details>
+  </div>
+  <div class="acoes"><button class="btn auto" type="button" id="jsEnviar">Enviar SMS</button><button class="btn auto contorno" type="button" data-fechar="jSms">Fechar</button></div>
+</dialog>
 <dialog class="janela" id="jContato">
   <h2 id="jcTitulo">Contato</h2>
   <div class="f">
@@ -1429,19 +1701,26 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
 <script src="js/config.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/app.js"></script>
-<script src="js/whatsapp-tpl.js?v=20261120b"></script>
-<script src="js/whatsapp-lista.js?v=20261120b"></script>
-<script src="js/whatsapp-video.js?v=20261120b"></script>
-<script src="js/whatsapp-camp.js?v=20261120b"></script>
-<script src="js/whatsapp-funil.js?v=20261120b"></script>
-<script src="js/whatsapp-vendas.js?v=20261120b"></script>
-<script src="js/whatsapp-email.js?v=20261120b"></script>
-<script src="js/whatsapp-inscricao.js?v=20261120b"></script>
-<script src="js/whatsapp-visao.js?v=20261120b"></script>
-<script src="js/whatsapp-auto.js?v=20261120b"></script>
-<script src="js/whatsapp.js?v=20261120b"></script>
-<script src="js/whatsapp-email-tela.js?v=20261120b"></script>
-<script src="js/whatsapp-inscricao-tela.js?v=20261120b"></script>
-<script src="js/whatsapp-visao-tela.js?v=20261120b"></script>
+<script src="js/whatsapp-casca.js?v=20261129f"></script>
+<script src="js/whatsapp-celular.js?v=20261129f"></script>
+<script src="js/whatsapp-tpl.js?v=20261129f"></script>
+<script src="js/whatsapp-lista.js?v=20261129f"></script>
+<script src="js/whatsapp-video.js?v=20261129f"></script>
+<script src="js/whatsapp-camp.js?v=20261129f"></script>
+<script src="js/whatsapp-funil.js?v=20261129f"></script>
+<script src="js/whatsapp-vendas.js?v=20261129f"></script>
+<script src="js/whatsapp-email.js?v=20261129f"></script>
+<script src="js/whatsapp-inscricao.js?v=20261129f"></script>
+<script src="js/whatsapp-visao.js?v=20261129f"></script>
+<script src="js/whatsapp-guia.js?v=20261129f"></script>
+<script src="js/whatsapp-auto.js?v=20261129f"></script>
+<script src="js/whatsapp.js?v=20261130a"></script>
+<script src="js/whatsapp-email-tela.js?v=20261129f"></script>
+<script src="js/whatsapp-inscricao-tela.js?v=20261129f"></script>
+<script src="js/whatsapp-visao-tela.js?v=20261129f"></script>
+<script src="js/whatsapp-guia-tela.js?v=20261129f"></script>
+<script src="js/whatsapp-avisos.js?v=20261129f"></script>
+<script src="js/whatsapp-sms.js?v=20261129f"></script>
+<script src="js/whatsapp-ia.js?v=20261130a"></script>
 </body>
 </html>

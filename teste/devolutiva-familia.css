@@ -191,3 +191,4 @@ body:has(#tela-fm.ativa) .cv-barra,body:has(#tela-fm-teste.ativa) .cv-barra,body
 html.fm-com-cron body{padding-top:40px}
 html.fm-com-cron .fm-topo{top:40px}
 .fm-txt-curto{margin-top:14px;font-size:13.5px}
+#fm-impressao .fm-rt-pdf{break-before:page;page-break-before:always}

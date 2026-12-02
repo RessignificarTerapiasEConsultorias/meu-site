@@ -1,12 +1,12 @@
 /* ============================================================================
-   ORIENTAÇÃO GUIADA (Teste de Travas, Traços de Caráter e Ansiedade).
+   ORIENTAÇÃO GUIADA (Teste de Travas, Traços de Caráter, Ansiedade e os 5 Mapas).
    Um botão abre um menu de roteiros; cada roteiro mostra uma seta e um cartão em cada passo.
    O módulo só OBSERVA a tela (DOM) e nunca mexe na lógica do teste: a cada instante ele olha
    em que ponto a pessoa está e aponta o próximo passo que falta. Se ela clicar em outro lugar,
    a seta se acerta sozinha. Nunca lê a senha (só conta quantos caracteres foram digitados).
 
    Vale para TODAS as terapeutas cuja página oferece o Teste de Travas, o de Traços de Caráter
-   ou o de Ansiedade. Não aparece nos outros testes (MPCC, DISC, Travas em Família).
+   ou o de Ansiedade. Não aparece nos outros testes (MPCC, DISC, Raízes em Família).
    Na capa o botão só aparece na página inicial (sem código no endereço): quem chega por código individual não vê nada.
    Links com &guia=paciente (campanha do Travas ou links enviados pelo robô, de qualquer um dos 3 testes):
    quem entra por eles recebe a orientação do paciente automaticamente, já na primeira tela do teste,
@@ -16,6 +16,10 @@
    (e, dentro do gerador, uma orientação campo a campo); criar e enviar um código do Traços de
    Caráter e do Teste de Ansiedade. Roteiros do paciente: fazer o teste (o roteiro certo é escolhido
    pela tela em que a pessoa está: Travas, campanha, Traços ou Ansiedade).
+   Mapas (Vida, Procrastinação, Profissional, Autoestima e Dinheiro): roteiro do paciente (capa, cadastro, notas de 0 a 10,
+   perguntas de cuidado do Mapa da Vida, resultado) e 3 roteiros do terapeuta (criar e enviar o código; ler o resultado,
+   o roteiro sessão por sessão e o reteste; criar, salvar, gerar o PDF e enviar o Plano de Ressignificação).
+   O link do convite dos Mapas leva &guia=paciente (devolutiva-mapas.js): a orientação do paciente abre sozinha, com "Não preciso".
    ============================================================================ */
 (function () {
   'use strict';
@@ -23,9 +27,11 @@
   var SLUG = (Q.get('t') || '').toLowerCase();
   var COM_FLAG = Q.get('guia') === '1';
   var SO_PACIENTE = Q.get('guia') === 'paciente' && !COM_FLAG;          // link de campanha ou do robô: só o roteiro do paciente
-  /* MPCC, DISC e Travas em Família usam os mesmos arquivos (o endereço traz mp, dc ou f): lá não há orientação */
+  /* MPCC, DISC e Raízes em Família usam os mesmos arquivos (o endereço traz mp, dc ou f): lá não há orientação */
   if (['mp', 'dc', 'f'].some(function (k) { return Q.get(k); })) return;
-  var COM_CODIGO = !!(Q.get('c') || Q.get('codigo') || Q.get('code') || Q.get('ct') || Q.get('an'));
+  var MA_PARAMS = ['vi', 'pc', 'pf', 'ae', 'mf'];          // ?vi= Mapa da Vida · ?pc= Procrastinação · ?pf= Profissional · ?ae= Autoestima · ?mf= Dinheiro
+  var comMapa = function () { return MA_PARAMS.some(function (k) { return Q.get(k); }); };
+  var COM_CODIGO = !!(Q.get('c') || Q.get('codigo') || Q.get('code') || Q.get('ct') || Q.get('an') || comMapa());
 
   var guardaSessao = function (k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { /* sem armazenamento: segue sem lembrar */ } return null; };
   if (COM_FLAG) guardaSessao('guia_travas', '1');
@@ -38,7 +44,9 @@
   /* a página da terapeuta precisa oferecer o teste (dados da página vêm de travas_pagina_publica; sem lista = só Travas) */
   var paginaTem = function (k) { var T = window.__T; if (!T || !T.dados) return false; var ts = T.dados.testes; return ts ? ts.indexOf(k) >= 0 : k === 'travas'; };
   var paginaTravas = function () { return paginaTem('travas'); };
-  var paginaOk = function () { return paginaTem('travas') || paginaTem('tracos') || paginaTem('ansiedade'); };
+  var MAPAS = ['vida', 'procrastinacao', 'profissional', 'autoestima', 'dinheiro'];
+  var paginaMapas = function () { return MAPAS.some(paginaTem); };
+  var paginaOk = function () { return paginaTem('travas') || paginaTem('tracos') || paginaTem('ansiedade') || paginaMapas(); };
 
   /* ---------- como está a tela agora ---------- */
   var telaAtiva = function (id) { return tem($('#' + id), 'ativa'); };
@@ -71,14 +79,19 @@
   var etapaC = function () { return etapaDe(CAMP_ETAPAS); };
   var TC_ETAPAS = ['tela-tc-capa', 'tela-tc', 'tela-tc-teste', 'tela-tc-resultado'];          // Traços de Caráter (paciente)
   var AN_ETAPAS = ['tela-an-capa', 'tela-an', 'tela-an-teste', 'tela-an-resultado'];          // Teste de Ansiedade (paciente)
+  var MA_ETAPAS = ['tela-ma-capa', 'tela-ma', 'tela-ma-teste', 'tela-ma-resultado'];          // os Mapas (paciente)
+  /* página só com Mapas (sem Travas, Traços e Ansiedade): a capa principal também faz parte do roteiro do paciente dos Mapas */
+  var soMapas = function () { return paginaMapas() && !paginaTem('travas') && !paginaTem('tracos') && !paginaTem('ansiedade'); };
   var rotuloDe = function (id) { var e = $('#' + id), c = e && e.closest('.campo'), l = c && c.querySelector('label'); return l ? l.textContent.replace(/\s+/g, ' ').replace(/\(opcional\)/i, '').trim().replace(/[.:]+$/, '') : ''; };
   /* o roteiro do paciente certo para a tela em que a pessoa está (ou para o endereço, enquanto a página abre) */
   var tourPaciente = function () {
     if (TC_ETAPAS.some(telaAtiva)) return 'paciente-tc';
     if (AN_ETAPAS.some(telaAtiva)) return 'paciente-an';
+    if (MA_ETAPAS.some(telaAtiva)) return 'paciente-ma';
     if (window.CAMP && window.CAMP.ativo) return 'paciente-camp';
     if (Q.get('ct')) return 'paciente-tc';
     if (Q.get('an')) return 'paciente-an';
+    if (comMapa() || soMapas()) return 'paciente-ma';
     return 'paciente';
   };
   /* texto de um botão sem a linha pequena (<small>) e sem setas */
@@ -208,6 +221,45 @@
     return lista;
   }
 
+  /* ---------- terapeuta: abrir o resultado de uma análise, a Jornada 12 Encontros e os dois PDFs ----------
+     Em todas as análises, quem atende tem 2 botões: "Baixar PDF do cliente" (para enviar ao cliente, sem o roteiro)
+     e "Baixar PDF do terapeuta" (com as 12 sessões abertas, para conduzir cada sessão). Os botões levam data-pdf-modo. */
+  var CFG_RES = {
+    tc: { v: 'tracos', modo: 'modo-tc', abas: '#tc-abas', aba: 'data-tc-aba', lista: '#tc-lista-respostas', det: '#tc-detalhe-conteudo', nome: 'Traços de Caráter', abaRot: 'Respostas' },
+    an: { v: 'ansiedade', modo: 'modo-an', abas: '#an-abas', aba: 'data-an-aba', lista: '#an-lista-respostas', det: '#an-detalhe-conteudo', nome: 'Ansiedade', abaRot: 'Acompanhamentos' },
+    dc: { v: 'disc', modo: 'modo-dc', abas: '#dc-abas', aba: 'data-dc-aba', lista: '#dc-lista-respostas', det: '#dc-detalhe-conteudo', nome: 'DISC', abaRot: 'Avaliações DISC' },
+    mp: { v: 'mpcc', modo: 'modo-mp', abas: '#mp-abas', aba: 'data-mp-aba', lista: '#mp-lista-respostas', det: '#mp-detalhe-conteudo', nome: 'MPCC', abaRot: 'Avaliações' },
+    fm: { v: 'familia', modo: 'modo-fm', abas: '#fm-abas', aba: 'data-fm-aba', lista: '#fm-lista', det: '#fm-detalhe-conteudo', nome: 'Raízes em Família', abaRot: 'Respostas' }
+  };
+  var TXT_JORNADA = function (nome) { return 'A <b>Jornada 12 Encontros</b> ' + nome + ': o roteiro sessão por sessão, montado a partir deste resultado. São 12 sessões em cerca de 3 meses (Ponto de virada, Destino, Mapa, Caminho e Acordo), com objetivo, o que falar, perguntas e tarefa de cada uma. Toque em cada mês para abrir. É uma sugestão: ajuste ao seu cliente.'; };
+  var TXT_PDF_CLIENTE = '<b>Baixar PDF do cliente</b>: o resultado para você <b>enviar ao cliente</b>. Sai sem o roteiro das sessões e sem as partes só de quem atende; os avisos de cuidado continuam. O arquivo já vem com o nome da análise e o do cliente.';
+  var TXT_PDF_TERAPEUTA = '<b>Baixar PDF do terapeuta</b>: o resultado completo, com as <b>12 sessões</b> da Jornada 12 Encontros abertas e as anotações de quem atende. É o seu guia para conduzir cada sessão pelo método Ressignificar. Fica com você: não envie ao cliente.';
+  function PASSOS_PDF(det) {
+    var achar = function (m) { return function () { return primeiroVisivel(det + ' [data-pdf-modo="' + m + '"]'); }; };
+    var tem2 = function () { return !!primeiroVisivel(det + ' [data-pdf-modo]'); };
+    return [
+      { id: det.slice(1, 3) + '-pdf-cliente', so: tem2, manual: true, alvo: achar('cliente'), texto: TXT_PDF_CLIENTE },
+      { id: det.slice(1, 3) + '-pdf-terapeuta', so: tem2, manual: true, alvo: achar('terapeuta'), texto: TXT_PDF_TERAPEUTA }
+    ];
+  }
+  function PASSOS_RESULTADO(k) {
+    var C = CFG_RES[k];
+    var bt = function () { return $('#alt-teste button[data-v="' + C.v + '"]'); };
+    var escolhido = function () { return tem($('#painel-admin'), C.modo); };
+    var aberto = function () { var d = $(C.det); return !!d && visivel(d) && !!d.querySelector('[data-pdf-modo]'); };
+    return [
+      { id: k + '-res-teste', feito: escolhido, alvo: function () { var b = bt(); return b && visivel(b) ? b : null; },
+        texto: function () { return 'Toque em <b>' + (rotuloBotao(bt()) || C.nome) + '</b>, no seletor “Qual teste?”.'; } },
+      { id: k + '-res-aba', so: function () { return escolhido() && !aberto(); }, feito: function () { return aberto() || visivel($(C.lista)); }, alvo: C.abas + ' button[' + C.aba + '="respostas"]',
+        texto: function () { return 'Toque em <b>' + (rotuloBotao($(C.abas + ' button[' + C.aba + '="respostas"]')) || C.abaRot) + '</b>: aqui ficam os resultados de quem já respondeu.'; } },
+      { id: k + '-res-abrir', feito: aberto, alvo: C.lista + ' .linha-item',
+        texto: 'Toque no <b>nome da pessoa</b> para abrir o resultado completo. Se a lista estiver vazia, o resultado aparece aqui quando alguém terminar de responder.' },
+      { id: k + '-res-jornada', so: function () { return aberto() && !!primeiroVisivel(C.det + ' .rt-roteiro'); }, manual: true,
+        alvo: function () { return primeiroVisivel(C.det + ' .rt-roteiro .rt-tit') || primeiroVisivel(C.det + ' .rt-roteiro'); },
+        texto: TXT_JORNADA(k === 'tc' ? 'do Traços de Caráter (individual ou do casal)' : k === 'an' ? 'da Ansiedade' : k === 'fm' ? 'do Raízes em Família' : 'do ' + C.nome) }
+    ].concat(PASSOS_PDF(C.det));
+  }
+
   function montarPassos(tour) {
     var base = [PASSO_IR_ADMIN(), PASSO_SENHA()];
     if (tour === 'entrar') return base.concat([
@@ -231,6 +283,9 @@
     if (tour === 'paciente-camp') return PASSOS_PACIENTE_CAMP();
     if (tour === 'paciente-tc') return PASSOS_PACIENTE_TC();
     if (tour === 'paciente-an') return PASSOS_PACIENTE_AN();
+    if (tour === 'paciente-ma') return PASSOS_PACIENTE_MA();
+    if (tour === 'ma-codigo' || tour === 'ma-resultado' || tour === 'ma-plano') return base.concat(PASSOS_MA_TERAPEUTA(tour));
+    if (/^(tc|an|dc|mp|fm)-resultado$/.test(tour)) return base.concat(PASSOS_RESULTADO(tour.slice(0, 2)));
     if (tour === 'apresform') return PASSOS_APRESFORM();
     return base;
   }
@@ -458,6 +513,185 @@
     ];
   }
 
+  /* ---------- os 5 Mapas: roteiro do paciente (capa, cadastro, notas de 0 a 10, cuidado, resultado) ----------
+     O estado do Mapa (ma, em devolutiva-mapas.js) é só lido, para saber o tipo da pergunta da vez. */
+  var maEstado = function () { try { return typeof ma !== 'undefined' ? ma : null; } catch (e) { return null; } };
+  var maPassoAtual = function () { var m = maEstado(); return m && m.passos ? m.passos[m.indice] || null : null; };
+  var maTesteAtual = function () { var m = maEstado(); return m ? m.teste : ''; };
+  var MA_CAMPOS = ['mk-nome', 'mk-email', 'mk-tel', 'mk-idade', 'mk-lgpd'];
+  function PASSOS_PACIENTE_MA() {
+    var maForm = function () { return telaAtiva('tela-ma') && !!primeiroVisivel('#mk-ir'); };
+    var antes = function () { return telaAtiva('tela-capa') || telaAtiva('tela-ma-capa') || maForm(); };
+    var noTeste = function () { return telaAtiva('tela-ma-teste'); };
+    var passou = function () { return !antes() && !noTeste(); };
+    var aindaVem = function () { return antes() || noTeste(); };          // o resultado ainda vai chegar: os passos dele já contam
+    var tipo = function () { var p = maPassoAtual(); return noTeste() && p ? p.tipo : ''; };
+    var resultado = function () { return telaAtiva('tela-ma-resultado') && !!$('#ma-resultado .ma-cliente'); };
+    var noRes = function (sel) { return function () { return aindaVem() || (resultado() && !!primeiroVisivel(sel)); }; };
+    var soRes = function (sel) { return function () { return resultado() && !!primeiroVisivel(sel); }; };
+    var pontas = function () {
+      var sp = $$('#ma-pergunta-box .ma-pontas span'), t = function (e, n) { return e ? e.textContent.replace(new RegExp('^\\s*' + n + '\\s*·\\s*'), '').trim().toLowerCase() : ''; };
+      return [t(sp[0], 0) || 'não me descreve em nada', t(sp[1], 10) || 'me descreve completamente'];
+    };
+    var notaFeita = function () { return passou() || (noTeste() && tipo() !== 'item'); };
+    var M_RES = '#ma-resultado .ma-graf, #ma-resultado .ma-barras', F_RES = '#ma-resultado .ma-perfis, #ma-resultado .ma-impacto, #ma-resultado .ma-perfil';
+    return [
+      /* página só com Mapas: a pessoa pode digitar o código já na capa principal */
+      { id: 'ma-p-capa', so: function () { return telaAtiva('tela-capa'); }, feito: function () { return !telaAtiva('tela-capa'); },
+        alvo: function () { var b = $('#btn-entrar'); return b && !b.disabled ? '#btn-entrar' : '#campo-codigo'; },
+        texto: function () {
+          var b = $('#btn-entrar'), av = textoVisivel('#aviso-codigo');
+          if (av) return av + ' Confira o código com ' + nomeA() + ' e tente de novo.';
+          return b && !b.disabled ? 'Ótimo! Agora toque em <b>' + (rotuloBotao(b) || 'Entrar') + '</b>.'
+            : 'Digite aqui o <b>código</b> que ' + nomeA() + ' te enviou (algo como <b>' + ((($('#campo-codigo') || {}).placeholder) || 'AB-0000') + '</b>). O mesmo código vale para todas as aplicações do seu acompanhamento.';
+        } },
+      PASSO_CODIGO_PAC('ma-p-codigo', 'tela-ma-capa', '#ma-codigo', '#ma-entrar', '#ma-aviso-codigo'),
+      { id: 'ma-p-dados', feito: function () { return !antes(); },
+        alvo: function () { return campoVazio(MA_CAMPOS) || '#mk-ir'; },
+        texto: function () {
+          var av = avisoAtual('#mk-aviso', MA_CAMPOS);
+          if (av) return '<b>' + av + '</b> Depois toque de novo em <b>' + (rotuloBotao($('#mk-ir')) || 'Começar') + '</b>.';
+          var f = campoVazio(MA_CAMPOS);
+          if (f && f.id === 'mk-lgpd') return 'Leia e marque que você <b>concorda com os termos</b> de utilização e privacidade. O lembrete por e-mail, logo abaixo, é opcional.';
+          if (f) return 'Preencha: <b>' + rotuloDe(f.id) + '</b> (obrigatório). Só ' + nomeA() + ' vê as suas respostas.';
+          return 'Tudo preenchido! Toque em <b>' + (rotuloBotao($('#mk-ir')) || 'Começar') + '</b>.';
+        } },
+      { id: 'ma-p-regua', manual: true, manualT: 'Entendi', fixo: true, feito: notaFeita, alvo: '#ma-pergunta-box .ma-regua', setaBaixo: true,
+        texto: function () {
+          var p = pontas();
+          return 'Leia a frase e <b>toque numa nota de 0 a 10</b>: 0 é “' + p[0] + '” e 10 é “' + p[1] + '”. Pense em como você está <b>hoje</b> e vá no primeiro impulso: não existe resposta certa. A próxima frase aparece sozinha.';
+        } },
+      { id: 'ma-p-nav', manual: true, manualT: 'Entendi', fixo: true, feito: notaFeita, alvo: '#tela-ma-teste .ma-nav',
+        texto: function () {
+          return 'Mudou de ideia? Toque em <b>' + (rotuloBotao($('#ma-voltar')) || 'Anterior') + '</b> para voltar e corrigir; <b>' + (rotuloBotao($('#ma-prox')) || 'Próxima') + '</b> segue adiante. A barra lá no alto mostra quanto falta. Se a página fechar, ao abrir o link de novo neste aparelho você continua de onde parou.';
+        } },
+      { id: 'ma-p-escolha', so: function () { return tipo() === 'escolha'; }, manual: true, manualT: 'Entendi', alvo: '#ma-pergunta-box .ma-opcoes',
+        texto: 'Agora são perguntas de <b>escolher uma opção</b>: toque na que mais combina com você. Não existe resposta certa. A próxima aparece sozinha.' },
+      { id: 'ma-p-foco', so: function () { return tipo() === 'foco'; }, manual: true, manualT: 'Entendi', alvo: '#ma-pergunta-box .ma-opcoes',
+        texto: function () { return 'Escolha a <b>área que você mais quer resolver agora</b>, só uma. Ela vira o ponto de partida da conversa com ' + nomeA() + '.'; } },
+      { id: 'ma-p-impacto', so: function () { return tipo() === 'impacto'; }, manual: true, manualT: 'Entendi', alvo: '#ma-pergunta-box .ma-regua', setaBaixo: true,
+        texto: 'Esta nota mostra <b>o quanto isso atrapalha a sua vida hoje</b>, de 0 (não atrapalha) a 10 (atrapalha muito). Nas próximas aplicações, ela ajuda a ver o que mudou.' },
+      { id: 'ma-p-cuidado', so: function () { return tipo() === 'sn'; },
+        alvo: function () { return primeiroVisivel('#ma-pergunta-box .ma-apoio, #ma-pergunta-box .ma-aviso-suave') || $('#ma-pergunta-box .ma-sn'); },
+        texto: function () {
+          var prox = rotuloBotao($('#ma-prox')) || 'Próxima';
+          if (primeiroVisivel('#ma-pergunta-box .ma-apoio')) return 'Obrigado por contar. <b>Você não está só.</b> O CVV atende pelo <b>188</b>, 24 horas e de graça: se quiser, toque em <b>Ligar 188 agora</b>. Vamos avisar ' + nomeA() + ' para falar com você. Siga no seu tempo e toque em <b>' + prox + '</b> quando quiser.';
+          if (primeiroVisivel('#ma-pergunta-box .ma-aviso-suave')) return 'Obrigado por contar. Procurar um <b>médico ou o CAPS AD</b> da sua cidade ajuda a cuidar disso com apoio. Siga no seu tempo e toque em <b>' + prox + '</b> quando quiser.';
+          return 'Estas são <b>perguntas de cuidado</b>, de sim ou não. Responda com sinceridade: se a resposta for <b>Sim</b>, aparece uma orientação com calma e ' + nomeA() + ' fica sabendo, para cuidar de você. Elas não mudam o seu mapa.';
+        } },
+      PASSO_ESPERA('ma-p-espera', '#ma-conteudo .carregando'),
+      PASSO_REENVIAR('ma-p-reenviar', '#mk-de-novo'),
+      /* sem resultado na tela: agradecimento (só a terapeuta vê) ou a próxima aplicação ainda não liberou */
+      { id: 'ma-p-zap-tela', so: function () { return telaAtiva('tela-ma') && !maForm() && !!primeiroVisivel('#ma-conteudo .ma-zap'); }, feito: function () { return S.zap2; }, alvo: '#ma-conteudo .ma-zap',
+        texto: function () {
+          if (/libera/i.test(textoVisivel('#ma-conteudo h1'))) return 'A sua próxima aplicação <b>ainda não liberou</b>: o acompanhamento funciona com um intervalo entre uma vez e outra, que é o tempo de a mudança aparecer. Volte por este mesmo link na data indicada. Se quiser conversar antes, toque no <b>botão verde</b>.';
+          return 'Pronto, as suas respostas foram enviadas! Toque no <b>botão verde</b> para falar com ' + nomeA() + ': a mensagem já vai pronta.';
+        } },
+      { id: 'ma-p-apoio', so: soRes('#ma-resultado .ma-apoio'), manual: true, alvo: '#ma-resultado .ma-apoio',
+        texto: function () { return 'Antes de tudo: <b>você não está só</b>. Se precisar conversar agora, ligue <b>188</b> (CVV), 24 horas e de graça. Vamos avisar ' + nomeA() + ' para falar com você.'; } },
+      { id: 'ma-p-mapa', so: noRes(M_RES), manual: true, alvo: function () { return primeiroVisivel(M_RES); },
+        texto: function () {
+          var t = maTesteAtual();
+          if (t === 'vida') return 'Esta é a <b>sua roda da vida</b>: cada fatia é uma das 12 áreas. Quanto maior a fatia, mais a área pesa hoje. As cores mostram a faixa: <b>verde</b> é Tranquilo (até 3,9), <b>amarelo</b> é Atenção (4 a 6,9) e <b>vermelho</b> é Prioridade (7 a 10). Ao lado, a lista da mais alta para a mais baixa.';
+          if (t === 'profissional') return 'Estes são os <b>seus interesses</b>: quanto maior a barra, mais aquele tipo de atividade combina com você. Logo acima, os 3 que mais se destacaram.';
+          return 'Aqui estão as <b>áreas do seu mapa</b>, de 0 a 10: quanto maior a barra, mais a área pesa hoje. As cores mostram a faixa: <b>verde</b> é Leve (até 3,9), <b>amarelo</b> é Atenção (4 a 6,9) e <b>vermelho</b> é Prioridade (7 a 10).';
+        } },
+      { id: 'ma-p-foco-res', so: noRes(F_RES), manual: true, alvo: function () { return primeiroVisivel(F_RES); },
+        texto: function () {
+          var t = maTesteAtual();
+          if (t === 'vida') return 'Aqui está a <b>área que você escolheu</b> e o quanto ela atrapalha hoje, de 0 a 10. É por ela que a conversa costuma começar.';
+          if (t === 'procrastinacao') return 'Este é o <b>seu perfil</b>: o jeito como a procrastinação mais aparece para você. Logo abaixo, o quanto ela atrapalha hoje.';
+          if (t === 'profissional') return 'Aqui estão o seu <b>jeito de decidir e de trabalhar</b>, as suas forças e a sua <b>energia no trabalho</b>: nessas barras, quanto maior, mais o cansaço pesa.';
+          return 'Estas são as <b>2 áreas que mais pesam</b> hoje, com uma palavra para você sobre cada uma.';
+        } },
+      { id: 'ma-p-evol', so: soRes('#ma-resultado .ma-reteste'), manual: true, alvo: '#ma-resultado .ma-reteste',
+        texto: 'Como você já respondeu antes, aqui está o <b>antes e agora</b> de cada área. Números menores são melhores: a área pesa menos.' },
+      { id: 'ma-p-diag', so: noRes('#ma-resultado .ma-nota-diag'), manual: true, alvo: '#ma-resultado .ma-nota-diag',
+        texto: function () { return 'Importante: este mapa é de <b>autoconhecimento</b> e <b>não é um diagnóstico</b>. Quem lê e interpreta o resultado com você é ' + nomeA() + '.'; } },
+      { id: 'ma-p-enviar', so: noRes('#ma-resultado .ma-zap'), feito: function () { return S.zap2; }, alvo: '#ma-resultado .ma-zap',
+        texto: function () { return 'Toque aqui para <b>conversar com ' + nomeA() + ' sobre o seu resultado</b> pelo WhatsApp: a mensagem já vai pronta. Mais abaixo, você também baixa o PDF.'; } }
+    ];
+  }
+
+  /* ---------- os 5 Mapas: roteiros do terapeuta (área #painel-ma) ---------- */
+  var modoMa = function () { return tem($('#painel-admin'), 'modo-ma'); };
+  var botaoMapa = function () { for (var i = 0; i < MAPAS.length; i++) { var b = $('#alt-teste button[data-v="' + MAPAS[i] + '"]'); if (b && visivel(b)) return b; } return null; };
+  var nomeMapaAdm = function () { return textoVisivel('#ma-adm-tit') || 'Mapa'; };
+  var abaMa = function (k) { return modoMa() && visivel($('#ma-aba-' + k)); };
+  var detalheMa = function () { var d = $('#ma-detalhe'); return !!d && d.style.display !== 'none' && visivel(d); };
+  var editorPl = function () { var e = $('#pl-editor'); return !!e && e.style.display !== 'none' && visivel(e) && !!$('#pl-cliente'); };
+  var noDet = function (sel) { return function () { return detalheMa() && !!primeiroVisivel(sel); }; };
+  function PASSO_MA_TESTE() {
+    return { id: 'ma-teste', so: function () { return logado() && (modoMa() || !!botaoMapa()); }, feito: modoMa, alvo: botaoMapa,
+      texto: function () { return 'No seletor <b>“Qual teste?”</b>, toque no <b>Mapa</b> que você quer usar (por exemplo, ' + (rotuloBotao(botaoMapa()) || 'Mapa da Vida') + '). Cada Mapa tem os próprios códigos e acompanhamentos.'; } };
+  }
+  function PASSOS_MA_ABRIR() {
+    return [
+      { id: 'ma-aba-resp', so: function () { return !detalheMa() && !editorPl(); }, feito: function () { return abaMa('respostas') || detalheMa(); }, alvo: '#ma-abas button[data-ma-aba="respostas"]',
+        texto: function () { return 'Toque em <b>Acompanhamentos</b>: cada pessoa que respondeu o ' + nomeMapaAdm() + ' aparece uma vez, com todas as aplicações.'; } },
+      { id: 'ma-sem-resp', so: function () { return abaMa('respostas') && listaPronta('#ma-lista-respostas') && !$('#ma-lista-respostas .linha-item') && !detalheMa() && !editorPl(); }, alvo: '#ma-lista-respostas',
+        texto: 'Ainda não há <b>nenhuma aplicação</b> neste Mapa. Quando a pessoa terminar de responder, ela aparece aqui. Se já terminou, toque em <b>Atualizar</b>.',
+        botoes: [{ t: 'Atualizar', fn: function () { if (typeof window.maCarregarRespostas === 'function') window.maCarregarRespostas(); } }] },
+      { id: 'ma-abrir', feito: function () { return detalheMa() || editorPl(); }, alvo: '#ma-lista-respostas .linha-item',
+        texto: 'Toque no <b>nome da pessoa</b> para abrir o resultado completo.' }
+    ];
+  }
+  function PASSOS_MA_TERAPEUTA(tour) {
+    if (tour === 'ma-codigo') return [PASSO_MA_TESTE(),
+      { id: 'ma-aba-codigos', fixo: true, feito: function () { return abaMa('codigos'); }, alvo: '#ma-abas button[data-ma-aba="codigos"]',
+        texto: function () { return 'Toque em <b>Códigos de acesso</b>. É aqui que cada pessoa ganha o código do <b>' + nomeMapaAdm() + '</b>.'; } },
+      { id: 'ma-nome', manual: true, alvo: '#ma-cod-nome', texto: 'Escreva o <b>nome da pessoa</b>. É opcional, mas ajuda a reconhecer o acompanhamento depois. Escreveu? Toque em <b>Próximo</b>.' },
+      { id: 'ma-whats', manual: true, alvo: '#ma-cod-whats', texto: 'Coloque o <b>WhatsApp</b> de quem vai receber o link, com DDD. Com o número, o botão de envio já abre a conversa certa, com a mensagem pronta. Toque em <b>Próximo</b> quando terminar.' },
+      { id: 'ma-int', manual: true, alvo: '#ma-cod-int', texto: 'Escolha <b>de quanto em quanto tempo</b> a pessoa refaz o Mapa. O mesmo código vale para todo o acompanhamento: é assim que o reteste mostra o antes e agora. A cada 30 dias é o recomendado.' },
+      { id: 'ma-mostrar', manual: true, alvo: '#ma-alt-mostrar', texto: 'Aqui você decide se a pessoa <b>vê o resultado</b> no final ou se só você vê. Se só você vê, ela recebe um agradecimento e vocês conversam a partir do resultado.' },
+      { id: 'ma-gerar', fixo: true, feito: function () { return !!$('#ma-caixa-codigo .codigo-gerado'); }, alvo: '#ma-gerar',
+        texto: function () { var e = textoVisivel('#ma-caixa-codigo .aviso'); return e ? 'Não deu certo: ' + e : 'Agora toque em <b>' + (rotuloBotao($('#ma-gerar')) || 'Gerar código') + '</b>.'; } },
+      { id: 'ma-zap', feito: function () { return S.zap; }, alvo: '#ma-caixa-codigo .btn-zap',
+        texto: 'Pronto, o código foi criado! Toque no <b>botão verde</b>: o WhatsApp abre com o link e a mensagem já escritos. Quem abrir o link recebe a orientação guiada para responder (e pode dispensar). Se preferir, use <b>Copiar o link com o código</b>.' }];
+    if (tour === 'ma-resultado') return [PASSO_MA_TESTE()].concat(PASSOS_MA_ABRIR(), [
+      { id: 'ma-prio', so: noDet('#ma-detalhe-conteudo .ma-prioridade'), manual: true, alvo: '#ma-detalhe-conteudo .ma-prioridade',
+        texto: '<b>Prioridade.</b> A pessoa respondeu SIM para pensamentos de não querer mais viver ou de se machucar. Entre em contato hoje, passe o CVV (188) e encaminhe para acompanhamento profissional adequado (médico ou serviço de saúde mental). O roteiro, mais abaixo, já vem sem regressão.' },
+      { id: 'ma-terap', so: noDet('#ma-detalhe-conteudo .ma-terap'), manual: true, alvo: '#ma-detalhe-conteudo .ma-terap',
+        texto: '<b>Para quem atende</b>: aqui ficam as áreas mais altas e o foco nas sessões de cada uma (no Mapa da Vida, também os Mapas recomendados e as perguntas de cuidado). A pessoa não vê esta parte.' },
+      { id: 'ma-mapa', so: noDet('#ma-detalhe-conteudo .ma-graf, #ma-detalhe-conteudo .ma-barras'), manual: true, alvo: function () { return primeiroVisivel('#ma-detalhe-conteudo .ma-graf, #ma-detalhe-conteudo .ma-barras'); },
+        texto: 'O <b>mapa da pessoa</b>, igual ao que ela vê: quanto maior, mais a área pesa hoje. Verde, amarelo e vermelho são as faixas (até 3,9 · de 4 a 6,9 · de 7 a 10).' },
+      { id: 'ma-foco', so: noDet('#ma-detalhe-conteudo .ma-perfis, #ma-detalhe-conteudo .ma-impacto'), manual: true, alvo: function () { return primeiroVisivel('#ma-detalhe-conteudo .ma-perfis, #ma-detalhe-conteudo .ma-impacto'); },
+        texto: 'O <b>foco</b>: a área que a pessoa mais quer resolver, o perfil predominante ou as 2 áreas mais altas (conforme o Mapa), com o impacto de 0 a 10. É o ponto de partida do Plano.' },
+      { id: 'ma-trilha-alerta', so: noDet('#ma-detalhe-conteudo .rt-alerta'), manual: true, alvo: '#ma-detalhe-conteudo .rt-alerta',
+        texto: '<b>Antes de tudo</b>: quando o resultado pede encaminhamento, este bloco vermelho abre o roteiro, e as técnicas de regressão ficam fora do caminho até a liberação de quem acompanha a pessoa.' },
+      { id: 'ma-trilha', so: noDet('#ma-detalhe-conteudo .rt-roteiro'), manual: true, alvo: '#ma-detalhe-conteudo .rt-mes summary',
+        texto: 'A <b>Jornada 12 Encontros</b>, o roteiro sessão por sessão: as 12 sessões em cerca de 3 meses (Ponto de virada, Destino, Mapa, Caminho e Acordo), com objetivo, o que falar, perguntas, técnica e tarefa de cada uma, escolhidas a partir do resultado. Toque em cada mês para abrir. É uma sugestão: ajuste ao seu cliente. A pessoa não vê o roteiro; ele vai no PDF que você salva.' },
+      { id: 'ma-acomp', so: noDet('#ma-detalhe-conteudo .ma-intervalo'), manual: true, alvo: '#ma-detalhe-conteudo .ma-intervalo',
+        texto: function () {
+          var lib = primeiroVisivel('#ma-detalhe-conteudo [data-ma-ciclo="liberar"]');
+          return 'O <b>acompanhamento</b> (o reteste): aqui você muda o intervalo entre as aplicações' + (lib ? ' e, com <b>Liberar nova aplicação agora</b>, deixa a pessoa refazer o Mapa hoje, como no reteste das sessões 6 e 12' : '') + '. <b>Encerrar</b> fecha o código; dá para reabrir depois.';
+        } },
+      { id: 'ma-pdf-cliente', so: noDet('#ma-detalhe-conteudo [data-pdf-modo="cliente"]'), manual: true, alvo: function () { return primeiroVisivel('#ma-detalhe-conteudo [data-pdf-modo="cliente"]'); },
+        texto: TXT_PDF_CLIENTE + ' Nos botões ao lado: falar com a pessoa no WhatsApp, copiar a ficha completa e criar o Plano de Ressignificação.' },
+      { id: 'ma-pdf-terapeuta', so: noDet('#ma-detalhe-conteudo [data-pdf-modo="terapeuta"]'), manual: true, alvo: function () { return primeiroVisivel('#ma-detalhe-conteudo [data-pdf-modo="terapeuta"]'); },
+        texto: TXT_PDF_TERAPEUTA }]);
+    /* ma-plano */
+    return [PASSO_MA_TESTE()].concat(PASSOS_MA_ABRIR(), [
+      { id: 'pl-criar', feito: editorPl, alvo: function () { return primeiroVisivel('#ma-detalhe-conteudo [data-ma-plano]') || primeiroVisivel('#pl-novo'); },
+        texto: 'Toque em <b>Criar Plano de Ressignificação</b>: o plano já nasce preenchido com este Mapa, inclusive o roteiro das 12 sessões.' },
+      { id: 'pl-cliente', so: editorPl, manual: true, alvo: '#pl-cliente', texto: 'Confira o <b>nome</b> e o <b>WhatsApp</b> do cliente. Eles vêm do Mapa.' },
+      { id: 'pl-mapas', so: editorPl, manual: true, alvo: '#pl-editor [data-pl-cod]',
+        texto: 'Vincule os <b>Mapas</b> que a pessoa já respondeu. O roteiro das sessões vem do Mapa da área que ela mais quer resolver (pelo Mapa da Vida) ou, sem ele, da Procrastinação, da Autoestima, do Dinheiro ou do Profissional.' },
+      { id: 'pl-preencher', so: editorPl, manual: true, alvo: '#pl-preencher',
+        texto: '<b>Preencher pelos Mapas</b> completa só os campos vazios: motivo, bloqueio, planejamento, indicadores, cuidados e as 12 sessões. Revise tudo antes de salvar.' },
+      { id: 'pl-sessoes', so: editorPl, manual: true, alvo: '#pl-editor .pl-trilha-campo .pl-dica',
+        texto: 'O campo 7 traz as <b>12 sessões</b>, com objetivo, técnica, o que falar, perguntas e tarefa da semana. Edite o que quiser. Se mudar os Mapas vinculados, use <b>Usar o roteiro</b> para trocar as sessões.' },
+      { id: 'pl-etapa', so: editorPl, manual: true, alvo: '#pl-editor .pl-etapa', texto: 'A <b>etapa</b> do plano: sessão 1 (a entrega), 6 ou 12 (as atualizações, com o reteste).' },
+      { id: 'pl-reteste', so: editorPl, manual: true, alvo: '#pl-editor input[data-pl="reteste6"]',
+        texto: 'As <b>datas de reteste</b> das sessões 6 e 12. Ao salvar, a próxima aplicação dos Mapas vinculados fica marcada para essas datas.' },
+      { id: 'pl-salvar', so: editorPl, fixo: true, feito: function () { return !!$('#pl-editor #pl-copiar'); }, alvo: '#pl-salvar',
+        texto: function () { var m = textoVisivel('#pl-msg'); return (m && !/salvo|preenchid|roteiro/i.test(m) ? '<b>' + m + '</b> ' : '') + 'Toque em <b>Salvar o plano</b>. Ao salvar, nasce o link para o cliente ler e confirmar.'; } },
+      { id: 'pl-pdf', so: editorPl, manual: true, alvo: '#pl-editor [data-pdf-modo="cliente"]', texto: '<b>Baixar PDF do cliente</b>: o plano em A4, com a sua foto, como o cliente lê (objetivo e técnica de cada sessão). É este que você envia. O arquivo já vem com o nome do plano e o do cliente.' },
+      { id: 'pl-pdf-terapeuta', so: editorPl, manual: true, alvo: '#pl-editor [data-pdf-modo="terapeuta"]', texto: '<b>Baixar PDF do terapeuta</b>: o mesmo plano, com o que falar, as perguntas e a tarefa de cada uma das 12 sessões. É o seu guia para conduzir cada sessão pelo método Ressignificar.' },
+      { id: 'pl-enviar', so: editorPl, feito: function () { return S.zap; }, alvo: '#pl-zap',
+        texto: 'Agora toque em <b>Enviar ao cliente pelo WhatsApp</b>: vai a mensagem com o link. O cliente lê o plano, confirma que está de acordo e o aceite aparece na aba <b>Planos</b>.' }]);
+  }
+
   /* ---------- orientação DENTRO do gerador de apresentação (campo a campo) ---------- */
   var numF = function (sel) { var e = $f(sel); return e ? parseFloat(String(e.value).replace(',', '.')) || 0 : 0; };
   var checadoF = function (sel) { var e = $f(sel); return !!e && e.checked; };
@@ -477,7 +711,7 @@
         texto: 'Agora você vai receber uma <b>orientação para montar uma apresentação de alta performance</b>: a proposta nasce do resultado da pessoa, usa as palavras dela e mostra com clareza o valor do acompanhamento. <br><br>Dois itens são <span class="guia-req">OBRIGATÓRIOS</span> para gerar: <b>a quantidade de sessões</b> e <b>o valor do contato por WhatsApp</b>. Eu te aviso quando chegarmos neles. Quer que eu te guie, campo a campo?',
         botoes: [{ t: 'Agora não', fn: function () { encerrar(); } }] },
       P('af-quem', '#ap-quem', 'Aqui está <b>de quem é a apresentação</b>. Vem preenchido com o resultado da pessoa: confira se é ela mesma. Tudo o que aparece (travas, notas e pontos de atenção) vem do teste dela.'),
-      P('af-pacote', '#f-pacote', 'Dê um <b>nome curto e claro</b> ao acompanhamento, que fale do resultado que a pessoa quer. Ex.: “Jornada Destrava 12”.'),
+      P('af-pacote', '#f-pacote', 'Dê um <b>nome curto e claro</b> ao acompanhamento, que fale do resultado que a pessoa quer. Ex.: “Jornada 12 Encontros”.'),
       P('af-desc', '#f-desc', '<b>Descreva o acompanhamento</b> com as palavras dela, não as da técnica. Uma ideia por linha: cada linha vira um item na apresentação.'),
       P('af-sessoes', '#chips-sessoes', '<span class="guia-req">OBRIGATÓRIO</span> Escolha <b>quantas sessões</b> terá o pacote. Sem isso a apresentação não é gerada. Se não for nenhuma das opções, toque em <b>Outro</b> e digite o número.',
         { exige: function () { var x = pendencias().filter(function (q) { return /sessões/.test(q.msg); }); return !x.length; }, exigeMsg: 'Digite quantas sessões terá o pacote para continuar.',
@@ -516,13 +750,22 @@
     'paciente-tc': { t: 'Pronto! 🎉 Você chegou ao fim. Que bom que você respondeu com sinceridade: agora vocês conversam a partir do seu resultado.', prox: null },
     'paciente-an': { t: 'Pronto! 🎉 Você chegou ao fim. Na próxima aplicação, é só abrir o mesmo link: assim você acompanha a sua evolução.', prox: null },
     'tc-codigo': { t: 'Link enviado! 🎉 Quando a pessoa terminar, o resultado aparece na aba <b>Respostas</b> do Traços de Caráter (no casal, quando os dois concluírem). O código fica salvo em <b>Códigos criados</b>.', prox: null },
-    'an-codigo': { t: 'Link enviado! 🎉 Cada vez que a pessoa responder, a aplicação aparece na aba <b>Acompanhamentos</b> do Teste de Ansiedade, com a evolução dela. O mesmo link vale para as próximas aplicações.', prox: null }
+    'an-codigo': { t: 'Link enviado! 🎉 Cada vez que a pessoa responder, a aplicação aparece na aba <b>Acompanhamentos</b> do Teste de Ansiedade, com a evolução dela. O mesmo link vale para as próximas aplicações.', prox: null },
+    'paciente-ma': { t: 'Pronto! 🎉 Você chegou ao fim. Na próxima aplicação, é só abrir o mesmo link: assim você vê o que mudou.', prox: null },
+    'ma-codigo': { t: 'Link enviado! 🎉 Quando a pessoa responder, a aplicação aparece em <b>Acompanhamentos</b>, no Mapa que você escolheu. O mesmo link vale para as próximas aplicações (o reteste).', prox: 'ma-resultado', proxT: 'Ler o resultado e o roteiro' },
+    'ma-resultado': { t: 'Pronto! 🎉 Agora você sabe ler o resultado, o roteiro sessão por sessão e cuidar do reteste.', prox: 'ma-plano', proxT: 'Criar o Plano de Ressignificação' },
+    'tc-resultado': { t: 'Pronto! 🎉 Agora você sabe onde está a Jornada 12 Encontros e quando usar cada PDF: o do cliente para enviar, o do terapeuta para conduzir as sessões.', prox: null },
+    'an-resultado': { t: 'Pronto! 🎉 Agora você sabe onde está a Jornada 12 Encontros e quando usar cada PDF: o do cliente para enviar, o do terapeuta para conduzir as sessões.', prox: null },
+    'dc-resultado': { t: 'Pronto! 🎉 Agora você sabe onde está a Jornada 12 Encontros e quando usar cada PDF: o do cliente para enviar, o do terapeuta para conduzir as sessões.', prox: null },
+    'mp-resultado': { t: 'Pronto! 🎉 Agora você sabe onde está a Jornada 12 Encontros e quando usar cada PDF: o do cliente para enviar, o do terapeuta para conduzir as sessões.', prox: null },
+    'fm-resultado': { t: 'Pronto! 🎉 Agora você sabe onde está a Jornada 12 Encontros e quando usar cada PDF: o do cliente para enviar, o do terapeuta para conduzir as sessões.', prox: null },
+    'ma-plano': { t: 'Plano enviado! 🎉 Quando o cliente confirmar, o aceite aparece na aba <b>Planos</b>. Nas sessões 6 e 12, abra o plano, mude a etapa e atualize.', prox: null }
   };
-  var TELAS = { paciente: ETAPAS, 'paciente-camp': CAMP_ETAPAS, 'paciente-tc': TC_ETAPAS, 'paciente-an': AN_ETAPAS, apresform: ['tela-admin'] };
+  var TELAS = { paciente: ETAPAS, 'paciente-camp': CAMP_ETAPAS, 'paciente-tc': TC_ETAPAS, 'paciente-an': AN_ETAPAS, 'paciente-ma': ['tela-capa'].concat(MA_ETAPAS), apresform: ['tela-admin'] };
   var telasDe = function (t) { return TELAS[t] || ['tela-admin', 'tela-capa']; };
-  var PACIENTES = ['paciente', 'paciente-camp', 'paciente-tc', 'paciente-an'];
-  var TELAS_PACIENTE = ETAPAS.concat(CAMP_ETAPAS, TC_ETAPAS, AN_ETAPAS);
-  var CAPAS = ['tela-capa', 'tela-tc-capa', 'tela-an-capa'];
+  var PACIENTES = ['paciente', 'paciente-camp', 'paciente-tc', 'paciente-an', 'paciente-ma'];
+  var TELAS_PACIENTE = ETAPAS.concat(CAMP_ETAPAS, TC_ETAPAS, AN_ETAPAS, MA_ETAPAS);
+  var CAPAS = ['tela-capa', 'tela-tc-capa', 'tela-an-capa', 'tela-ma-capa'];
   var MENU_RAIZ = [
     { id: '@terapeuta', i: '🩺', t: 'Sou terapeuta', s: 'Entrar, criar códigos, enviar e gerar a apresentação' },
     { id: 'paciente', i: '🙋', t: 'Sou paciente', s: 'Como fazer o teste, passo a passo' }
@@ -534,7 +777,15 @@
     { id: 'whats', teste: 'travas', i: '💬', t: 'Mandar o código pelo WhatsApp', s: 'Enviar o link com a mensagem pronta' },
     { id: 'apres', teste: 'travas', i: '📊', t: 'Ver o resultado e gerar a apresentação', s: 'Transformar a resposta em proposta de acompanhamento' },
     { id: 'tc-codigo', teste: 'tracos', i: '🧩', t: 'Traços de Caráter: criar e enviar um código', s: 'Individual ou casal, com o link pronto no WhatsApp' },
-    { id: 'an-codigo', teste: 'ansiedade', i: '🌿', t: 'Ansiedade: criar e enviar um código', s: 'O código do acompanhamento, com o link pronto no WhatsApp' }
+    { id: 'an-codigo', teste: 'ansiedade', i: '🌿', t: 'Ansiedade: criar e enviar um código', s: 'O código do acompanhamento, com o link pronto no WhatsApp' },
+    { id: 'tc-resultado', teste: 'tracos', i: '📄', t: 'Traços de Caráter: resultado, Jornada e PDFs', s: 'A Jornada 12 Encontros e os PDFs do cliente e do terapeuta' },
+    { id: 'an-resultado', teste: 'ansiedade', i: '📄', t: 'Ansiedade: resultado, Jornada e PDFs', s: 'A Jornada 12 Encontros e os PDFs do cliente e do terapeuta' },
+    { id: 'dc-resultado', teste: 'disc', i: '📄', t: 'DISC: resultado, Jornada e PDFs', s: 'A Jornada 12 Encontros e os PDFs do cliente e do terapeuta' },
+    { id: 'mp-resultado', teste: 'mpcc', i: '📄', t: 'MPCC: resultado, Jornada e PDFs', s: 'A Jornada 12 Encontros e os PDFs do cliente e do terapeuta' },
+    { id: 'fm-resultado', teste: 'familia', i: '📄', t: 'Raízes em Família: resultado, Jornada e PDFs', s: 'A Jornada 12 Encontros e os PDFs do cliente e do terapeuta' },
+    { id: 'ma-codigo', teste: '@mapas', i: '🗺️', t: 'Mapas: criar e enviar um código', s: 'Escolher o Mapa, gerar o código e mandar o link no WhatsApp' },
+    { id: 'ma-resultado', teste: '@mapas', i: '📍', t: 'Mapas: ler o resultado e o roteiro', s: 'Áreas mais altas, foco, sessão por sessão, reteste e os PDFs do cliente e do terapeuta' },
+    { id: 'ma-plano', teste: '@mapas', i: '📝', t: 'Mapas: Plano de Ressignificação', s: 'Criar, preencher, salvar, gerar o PDF e enviar ao cliente' }
   ];
 
   /* ---------- peças da tela ---------- */
@@ -546,7 +797,7 @@
     botao.id = 'guia-abrir'; botao.type = 'button'; botao.innerHTML = '🧭 Orientação guiada';
     botao.addEventListener('click', function () {
       if (apresentacaoAberta()) iniciar('apresform');
-      else if (SO_PACIENTE || TC_ETAPAS.concat(AN_ETAPAS).some(telaAtiva)) iniciar(tourPaciente());      // nas telas do Traços e da Ansiedade só existe o roteiro do paciente
+      else if (SO_PACIENTE || TC_ETAPAS.concat(AN_ETAPAS, MA_ETAPAS).some(telaAtiva)) iniciar(tourPaciente());      // nas telas do Traços, da Ansiedade e dos Mapas só existe o roteiro do paciente
       else abrirMenu();
     });
     document.body.appendChild(botao);
@@ -574,15 +825,15 @@
     document.addEventListener('click', function (e) {
       if (!e.target.closest) return;
       if (e.target.closest('.btn-zap')) { S.zap = true; guardar(); }
-      if (e.target.closest('#btn-zap-resultado, #btn-zap-obrigada, #tr-zap, #tf-zap, #te-zap, .an-zap')) S.zap2 = true;          // paciente: enviou o resultado
-      if (e.target.closest('#td-ir, #ts-ir, #ta-ir, #ak-ir')) S.avisoChave = null;          // tocou em continuar: o aviso que vier agora é novo
+      if (e.target.closest('#btn-zap-resultado, #btn-zap-obrigada, #tr-zap, #tf-zap, #te-zap, .an-zap, .ma-zap')) S.zap2 = true;          // paciente: enviou o resultado
+      if (e.target.closest('#td-ir, #ts-ir, #ta-ir, #ak-ir, #mk-ir')) S.avisoChave = null;          // tocou em continuar: o aviso que vier agora é novo
     }, true);
     /* o botão da aba "Códigos de acesso" não tem id: marca para a seta achar */
     var ab = $('.abas button[data-aba="codigos"]'); if (ab) ab.id = 'aba-codigos-btn';
   }
 
   function desenharMenu(vista) {
-    var terap = vista === 'terapeuta', lista = terap ? MENU.filter(function (m) { return !m.teste || paginaTem(m.teste); }) : MENU_RAIZ;
+    var terap = vista === 'terapeuta', lista = terap ? MENU.filter(function (m) { return !m.teste || (m.teste === '@mapas' ? paginaMapas() : paginaTem(m.teste)); }) : MENU_RAIZ;
     menu.innerHTML = '<div class="guia-topo"><h2>' + (terap ? 'Orientação para terapeutas' : 'Orientação guiada') + '</h2><button type="button" class="guia-x" aria-label="Fechar">×</button></div>' +
       '<p class="sub">' + (terap ? 'O que você quer aprender agora? Eu te mostro passo a passo, com uma seta.' : 'Para te orientar melhor: você é terapeuta ou paciente?') + '</p>' +
       lista.map(function (m) { return '<button type="button" class="guia-op" data-tour="' + m.id + '"><span class="i">' + m.i + '</span><span><b>' + m.t + '</b><small>' + m.s + '</small></span></button>'; }).join('') +
@@ -594,7 +845,7 @@
   function iniciar(tour) {
     fecharMenu(); botao.classList.remove('ver');
     S.tour = tour; S.ack = {}; S.zap = false; S.zap2 = false; S.semCodigo = undefined; S.ultimoId = null; S.auto = false; ultimoHTML = ''; guardar();
-    var caixa = { codigo: '#caixa-codigo', whats: '#caixa-codigo', apres: '#caixa-codigo', 'tc-codigo': '#tc-caixa-codigo', 'an-codigo': '#an-caixa-codigo' }[tour];
+    var caixa = { codigo: '#caixa-codigo', whats: '#caixa-codigo', apres: '#caixa-codigo', 'tc-codigo': '#tc-caixa-codigo', 'an-codigo': '#an-caixa-codigo', 'ma-codigo': '#ma-caixa-codigo' }[tour];
     if (caixa) { var c = $(caixa); if (c) c.innerHTML = ''; }      // cada roteiro de código começa pedindo um código novo
     raiz.hidden = false;
   }
@@ -718,12 +969,13 @@
     /* link com &guia=paciente (campanha ou robô): começa sozinho assim que a primeira tela do teste aparece (uma vez por visita) */
     if (SO_PACIENTE && !S.autoPac && !S.tour && !S.aberto && paginaOk()) {
       S.t0 = S.t0 || Date.now();
-      var espera = Date.now() - S.t0, outroTeste = Q.get('ct') || Q.get('an');
+      var espera = Date.now() - S.t0, outroTeste = Q.get('ct') || Q.get('an') || comMapa();
       var camp = paginaTravas() && window.CAMP && window.CAMP.ativo && telaAtiva('tela-camp');
       var tcCapa = paginaTem('tracos') && telaAtiva('tela-tc-capa') && espera > 1200;
       var anCapa = paginaTem('ansiedade') && telaAtiva('tela-an-capa') && espera > 1200;
+      var maCapa = paginaMapas() && telaAtiva('tela-ma-capa') && espera > 1200;
       var normal = paginaTravas() && !outroTeste && telaAtiva('tela-capa') && window.T_A && espera > 6000;
-      var qual = camp ? 'paciente-camp' : tcCapa ? 'paciente-tc' : anCapa ? 'paciente-an' : normal ? 'paciente' : null;
+      var qual = camp ? 'paciente-camp' : tcCapa ? 'paciente-tc' : anCapa ? 'paciente-an' : maCapa ? 'paciente-ma' : normal ? 'paciente' : null;
       if (qual) { S.autoPac = true; if (!guardaSessao('guia_pac_fechado')) iniciarSozinho(qual); }
     }
     /* roteiro do paciente e a pessoa foi parar nas telas de outro teste (o código era de outro teste): troca de roteiro */

@@ -1,8 +1,22 @@
-/* CRM WhatsApp: tela do master. Usa as tabelas wa_* (RLS: só master) e a função "whatsapp" do servidor.
+/* CRM WhatsApp. Abre para quem é membro de uma conta do CRM (o master na conta principal; cada cliente na conta dele).
+   Usa as tabelas wa_* (RLS: só a conta de quem entrou) e a função "whatsapp" do servidor.
    Depende de: config.js, auth.js e app.js (esc, aviso, buscarTudo, ligarAbas, foneBR, MOEDA). */
 (async function () {
-  const perfil = await protegerPagina("master");
+  const perfil = await protegerPagina(["master", "cliente", "suporte", "profissional", "vendedor"]);
   if (!perfil) return;
+  /* de qual conta do CRM é quem entrou: sem conta, volta para o painel dele */
+  let minhaConta = null;
+  try { const r = await supa().rpc("crm_conta_minha"); minhaConta = r.data || null; } catch (e) { minhaConta = null; }
+  if (!minhaConta || !minhaConta.tem) { location.replace(PAINEL_DO_PAPEL[perfil.papel] || "index.html"); return; }
+  const CLIENTE = minhaConta.principal !== true, DONO = minhaConta.papel === "dono";
+  document.documentElement.dataset.crmTipo = CLIENTE ? "cliente" : "principal";
+  document.documentElement.dataset.crmPapel = DONO ? "dono" : "atendente";
+  minhaConta.papel_site = perfil.papel;
+  window.CrmConta = minhaConta;
+  document.dispatchEvent(new CustomEvent("crm-conta", { detail: minhaConta }));
+  /* gatilhos e passos que dependem da loja, das inscrições ou do e-mail da Ressignificar (só a conta principal) */
+  const SO_PRINCIPAL = ["pedido_criado", "pedido_pago", "pedido_abandonado", "inscricao", "enviar_email"];
+  const vale = function (k) { return !CLIENTE || SO_PRINCIPAL.indexOf(k) < 0; };
 
   const $ = function (id) { return document.getElementById(id); };
   const BR = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", minimumFractionDigits: 2, maximumFractionDigits: 3 });
@@ -18,8 +32,10 @@
 
   /* ---------- utilidades ---------- */
   async function ler(p) { const r = await p; if (r.error) throw r.error; return r.data; }
-  async function wa(corpo) {
-    const { data, error } = await supa().functions.invoke("whatsapp", { body: corpo });
+  /* o carrossel é criado pela versão nova da função, em teste; quando ela substituir a principal, isto volta a ser "whatsapp" */
+  const WA_FN_CARROSSEL = "whatsapp-teste";
+  async function wa(corpo, fn) {
+    const { data, error } = await supa().functions.invoke(fn || "whatsapp", { body: corpo });
     if (error) {
       let msg = "Não foi possível falar com o servidor. Tente de novo.";
       try { const j = await error.context.json(); if (j && j.erro) msg = j.erro; } catch (e) {}
@@ -160,8 +176,9 @@
   }
 
   /* ---------- configuração ---------- */
+  /* a conta do CRM de quem está usando (a configuração, o número e o webhook são dela) */
   async function carregarConfig() {
-    cfg = await ler(supa().from("wa_config").select("*").eq("id", 1).single());
+    cfg = await ler(supa().from("wa_config").select("*").limit(1).single());   // as regras do banco só deixam ver a da própria conta
     const ok = cfg.token_configurado && cfg.phone_number_id;
     const s = $("selStatus");
     if (!ok) { s.textContent = "Não conectado"; s.className = "selo pendente"; }
@@ -182,7 +199,8 @@
     $("cfAppId").value = cfg.app_id || "";
     $("cfToken").placeholder = cfg.token_configurado ? "já salvo (cole outro só para trocar)" : "cole aqui o token (começa com EA...)";
     $("cfSegredo").placeholder = cfg.segredo_app_configurado ? "já salva (cole outra só para trocar)" : "32 letras e números";
-    $("cfUrl").value = SUPABASE_URL + "/functions/v1/whatsapp";
+    // a conta principal usa o endereço de sempre; as outras levam a conta no endereço
+    $("cfUrl").value = SUPABASE_URL + "/functions/v1/whatsapp" + (minhaConta && minhaConta.principal === false ? "?conta=" + encodeURIComponent(cfg.conta_id) : "");
     $("cfVerify").value = cfg.verify_token || "";
     desenharAvisoTpl();
     $("cfLimite").value = cfg.limite_diario; $("cfHi").value = cfg.disparo_hora_inicio; $("cfHf").value = cfg.disparo_hora_fim;
@@ -237,7 +255,7 @@
     if (!(lim >= 1) || !(hi >= 0 && hi <= 23) || !(hf >= 1 && hf <= 24) || hf <= hi || !(pm >= 0) || !(pu >= 0)) return aviso("Confira os números: o horário final precisa ser depois do inicial.", true);
     try {
       await ler(supa().from("wa_config").update({ limite_diario: lim, disparo_hora_inicio: hi, disparo_hora_fim: hf, preco_marketing: pm, preco_utilidade: pu,
-        marketing_dias_entre_envios: (function (v) { return isNaN(v) ? 3 : Math.min(60, Math.max(0, v)); })(parseInt(($("cfDiasMkt") || {}).value, 10)) }).eq("id", 1).select("id"));
+        marketing_dias_entre_envios: (function (v) { return isNaN(v) ? 3 : Math.min(60, Math.max(0, v)); })(parseInt(($("cfDiasMkt") || {}).value, 10)) }).eq("conta_id", cfg.conta_id).select("id"));
       aviso("Limites salvos."); await carregarConfig();
     } catch (e) { falha(e); }
   });
@@ -483,7 +501,8 @@
     try { amostra = !!(cabArq && cabArq.handle); midiaUrl = cabArq && cabArq.tipo !== "DOCUMENT" ? cabArq.url : ""; } catch (e) {}
     return { nome: $("tcNome").value.trim(), existentes: (templates || []).filter(function (t) { return t.idioma === "pt_BR"; }).map(function (t) { return t.nome; }),
       cat: $("tcCat").value, corpo: $("tcCorpo").value, exemplos: exemplosAtuais(), rodape: $("tcRodape").value, botoes: botoesTc,
-      cabTipo: $("tcCabTipo").value, cabTexto: $("tcTitulo").value, cabAmostra: amostra, midiaUrl: midiaUrl };
+      cabTipo: $("tcCabTipo").value, cabTexto: $("tcTitulo").value, cabAmostra: amostra, midiaUrl: midiaUrl,
+      cards: (cardsCar || []).map(function (cd) { return { handle: cd.arq ? cd.arq.handle : "", url: cd.arq ? cd.arq.url : "", corpo: cd.corpo, botoes: botoesDoCard(cd) }; }) };
   }
   function atualizarEditor() {
     if (!window.WaTpl || !$("tcCheck")) return;
@@ -492,7 +511,7 @@
       const cls = i.ok ? "ok" : i.obrigatorio ? "falta" : "aviso-s", mk = i.ok ? "✓" : i.obrigatorio ? "✗" : "!";
       return '<li class="' + cls + '"><span class="m" aria-hidden="true">' + mk + "</span><span>" + esc(i.rotulo) + (i.ok ? "" : "<small>" + esc(i.dica) + "</small>") + (i.obrigatorio || i.ok ? "" : ' <small>(aviso, não bloqueia)</small>') + "</span></li>";
     }).join("");
-    $("tcPrevia").innerHTML = WaTpl.previaHtml(WaTpl.compsDoForm(e), { vars: e.exemplos, midiaUrl: e.midiaUrl });
+    $("tcPrevia").innerHTML = WaTpl.previaHtml(WaTpl.compsDoForm(e), { vars: e.exemplos, midiaUrl: e.midiaUrl, cardsUrls: (e.cards || []).map(function (cd) { return cd.url; }) });
     const c = e.corpo.length;
     $("tcContador").textContent = "Texto: " + c + " de 1.024 · Rodapé: " + e.rodape.length + " de 60";
     const pronto = WaTpl.checklistPronto(itens), primeiro = itens.find(function (i) { return i.obrigatorio && !i.ok; });
@@ -580,10 +599,67 @@
   $("tcCabTipo").addEventListener("change", function () {
     const t = this.value;
     $("tcCabTexto").hidden = t !== "TEXT"; $("tcCabArq").hidden = !CAB_TIPO[t];
+    const car = t.indexOf("CAROUSEL") === 0;
+    $("tcCarrossel").hidden = !car; $("tcRodapeBloco").hidden = car; $("tcBotoesBloco").hidden = car;
+    if (car) {
+      $("tcCat").value = "MARKETING";
+      cardsCar.forEach(function (cd) { cd.arq = null; });   // imagem e vídeo não se misturam: troca o tipo, envia de novo
+      while (cardsCar.length < 2) cardsCar.push(novoCard());
+      desenharCards();
+    }
     cabArq = null; $("tcCabNome").textContent = "nenhum arquivo"; $("tcCabPrev").innerHTML = "";
     if (CAB_TIPO[t]) $("tcCabArquivo").accept = ACEITA[CAB_TIPO[t]];
   });
   $("tcCabEscolher").addEventListener("click", function () { $("tcCabArquivo").click(); });
+
+  /* ---------- carrossel: de 2 a 10 cards, cada um com arquivo, texto e botões ---------- */
+  function novoCard() { return { arq: null, corpo: "", b1: "", b2: "", b2url: "", st: "" }; }
+  function botoesDoCard(cd) {
+    const b = [{ tipo: "QUICK_REPLY", texto: String(cd.b1 || "").trim() }];
+    if ($("tcCarLink") && $("tcCarLink").checked) b.push({ tipo: "URL", texto: String(cd.b2 || "").trim(), url: String(cd.b2url || "").trim() });
+    return b;
+  }
+  var cardsCar = [], cardAlvo = -1;   // var: o editor pode pedir o estado antes desta linha rodar
+  function desenharCards() {
+    const link = $("tcCarLink").checked;
+    $("tcCards").innerHTML = cardsCar.map(function (cd, i) {
+      return '<div class="wa-card-ed" data-i="' + i + '"><div class="lin"><b>Card ' + (i + 1) + '</b>' +
+        '<button class="btn peq contorno" type="button" data-acao="arq">' + (cd.arq ? "Trocar arquivo" : "Escolher arquivo") + '</button>' +
+        '<span class="vazio">' + esc(cd.st || (cd.arq ? "Pronto: " + cd.arq.nome + " (exemplo aceito pelo Meta)" : "nenhum arquivo")) + '</span>' +
+        (cardsCar.length > 2 ? '<button class="btn peq contorno" type="button" data-acao="tirar" style="margin-left:auto">Remover</button>' : "") + "</div>" +
+        '<textarea rows="2" maxlength="160" data-campo="corpo" placeholder="Texto do card (até 160 caracteres)">' + esc(cd.corpo) + "</textarea>" +
+        '<div class="lin" style="margin-top:6px"><input type="text" maxlength="25" data-campo="b1" placeholder="Botão de resposta, ex.: Quero ver o meu" value="' + esc(cd.b1) + '">' +
+        (link ? '<input type="text" maxlength="25" data-campo="b2" placeholder="Texto do link" value="' + esc(cd.b2) + '"><input type="text" data-campo="b2url" placeholder="https://..." value="' + esc(cd.b2url) + '">' : "") + "</div></div>";
+    }).join("");
+    $("tcCardAdd").disabled = cardsCar.length >= 10;
+    atualizarEditor();
+  }
+  $("tcCarLink").addEventListener("change", desenharCards);
+  $("tcCardAdd").addEventListener("click", function () { if (cardsCar.length < 10) { cardsCar.push(novoCard()); desenharCards(); } });
+  $("tcCards").addEventListener("input", function (ev) {
+    const el = ev.target, box = el.closest(".wa-card-ed"); if (!box || !el.dataset.campo) return;
+    cardsCar[Number(box.dataset.i)][el.dataset.campo] = el.value; atualizarEditor();
+  });
+  $("tcCards").addEventListener("click", function (ev) {
+    const bt = ev.target.closest("button[data-acao]"); if (!bt) return;
+    const i = Number(bt.closest(".wa-card-ed").dataset.i);
+    if (bt.dataset.acao === "tirar") { cardsCar.splice(i, 1); desenharCards(); return; }
+    cardAlvo = i; const tp = $("tcCabTipo").value === "CAROUSEL_VIDEO" ? "video" : "image";
+    $("tcCardArquivo").accept = ACEITA[tp]; $("tcCardArquivo").click();
+  });
+  $("tcCardArquivo").addEventListener("change", async function () {
+    const f = this.files[0]; this.value = ""; const i = cardAlvo; if (!f || i < 0 || !cardsCar[i]) return;
+    const fmt = $("tcCabTipo").value === "CAROUSEL_VIDEO" ? "VIDEO" : "IMAGE", cd = cardsCar[i];
+    cd.arq = null; cd.st = "Enviando o arquivo..."; desenharCards();
+    try {
+      const up = await subirMidia(f, fmt === "VIDEO" ? "video" : "image");
+      cd.st = "Mandando o exemplo ao Meta..."; desenharCards();
+      const r = await wa({ acao: "enviar_exemplo_midia", url: up.url, tipo: fmt });
+      if (!r.ok) throw new Error(r.erro || "O Meta não aceitou o arquivo de exemplo.");
+      cd.arq = { url: up.url, handle: r.handle, nome: up.nome }; cd.st = "";
+    } catch (e) { cd.st = ""; aviso("Card " + (i + 1) + ": " + (e.message || String(e)), true); }
+    desenharCards();
+  });
   $("tcCabArquivo").addEventListener("change", async function () {
     const f = this.files[0]; this.value = ""; if (!f) return;
     const tipo = $("tcCabTipo").value, st = $("tcCabNome");
@@ -603,6 +679,18 @@
     if (!/^[a-z0-9_]{1,60}$/.test(nome)) return aviso("Nome só com letras minúsculas, números e _ (sem espaço nem acento).", true);
     const erro = validarCorpo($("tcCorpo").value, $("tcCat").value, exemplosAtuais());
     if (erro) return aviso(erro, true);
+    if ($("tcCabTipo").value.indexOf("CAROUSEL") === 0) {
+      const e = estadoEditor();
+      if (!WaTpl.checklistPronto(WaTpl.checklist(e))) return aviso("Complete os cards antes de enviar.", true);
+      if (!confirm('Enviar o carrossel "' + nome + '" para o Meta analisar? Carrossel é sempre Marketing. Depois de aprovado, não dá para editar (só criar outro).')) return;
+      const btc = this; btc.disabled = true; btc.dataset.ocupado = "1";
+      const rc = await wa({ acao: "criar_template", nome: nome, categoria: "MARKETING", idioma: "pt_BR", corpo: $("tcCorpo").value.trim(), exemplos: exemplosAtuais(),
+        cabecalho_tipo: "CAROUSEL", carrossel: { formato: $("tcCabTipo").value === "CAROUSEL_VIDEO" ? "VIDEO" : "IMAGE", cards: e.cards } }, WA_FN_CARROSSEL);
+      btc.dataset.ocupado = ""; btc.disabled = false; atualizarEditor();
+      if (!rc.ok) return aviso(rc.erro || "O Meta não aceitou.", true);
+      aviso("Carrossel enviado. Situação: " + (rc.status || "em análise") + (rc.categoria ? " · categoria " + rc.categoria : "") + ". Os arquivos de cada card ficam guardados para os disparos.");
+      return telaTemplates();
+    }
     const botoes = [], robos = [], usados = {};
     for (let i = 0; i < botoesTc.length; i++) {
       const b = botoesTc[i], tx = String(b.texto || "").trim(), vl = String(b.valor || "").trim();
@@ -1241,13 +1329,21 @@
     if (min < 48 * 60) return "há " + Math.round(min / 60) + " h";
     return "há " + Math.round(min / 1440) + " dias";
   }
+  /* iniciais para a bolinha da lista no celular (sem nome: um boneco) */
+  function iniciaisDe(c) {
+    const p = String(c.nome || "").trim().split(/\s+/).filter(function (x) { return /^[A-Za-zÀ-ÿ]/.test(x); });
+    if (!p.length) return "\u{1F464}";
+    return (p[0].charAt(0) + (p.length > 1 ? p[p.length - 1].charAt(0) : "")).toUpperCase();
+  }
+  function avatarCv(c) { return '<span class="wa-av" aria-hidden="true">' + esc(iniciaisDe(c)) + "</span>"; }
+  const celular = function () { return window.matchMedia("(max-width:760px)").matches; };
   function itemCv(c) {
     const espera = c.sem_resposta && c.sem_resposta_desde ? '<span class="l3"><span class="selo pendente" title="A pessoa escreveu e você ainda não respondeu">Sem resposta ' + esc(haEspera(c.sem_resposta_desde)) + "</span></span>" : "";
     const selos = (c.nao_lidas ? '<span class="selo ouro" title="Mensagens não lidas">' + c.nao_lidas + "</span>" : "") +
       (c.precisa_humano ? '<span class="selo off" title="Pediu atendimento">!</span>' : "") +
       (pausado(c) ? '<span class="selo wa-tag" title="Robô pausado nesta conversa">robô pausado</span>' : "");
     const pri = c.prioridade === "urgente" || c.prioridade === "alta" ? '<i class="wa-pri ' + c.prioridade + '" title="Prioridade ' + c.prioridade + '"></i>' : "";
-    return '<button type="button" class="wa-item' + (c.id === conversaId ? " ativa" : "") + '" data-cv="' + c.id + '"><span class="l1"><b>' + pri + esc(nomeDe(c)) + "</b><time>" + esc(horaCurta(c.ultima_msg_em)) +
+    return '<button type="button" class="wa-item' + (c.id === conversaId ? " ativa" : "") + '" data-cv="' + c.id + '">' + avatarCv(c) + '<span class="l1"><b>' + pri + esc(nomeDe(c)) + "</b><time>" + esc(horaCurta(c.ultima_msg_em)) +
       '</time></span><span class="l2"><small>' + esc(c.ultima_msg_texto || "") + "</small>" + selos + "</span>" + espera + "</button>";
   }
   /* pedaço da mensagem em volta do termo buscado, com o termo marcado */
@@ -1269,7 +1365,7 @@
       if (cs.length) h += '<p class="wa-sec">Pessoas</p>' + cs.map(itemCv).join("");
       if (busca.mensagens.length) {
         h += '<p class="wa-sec">Mensagens com "' + esc(busca.termo) + '"</p>' + busca.mensagens.map(function (m) {
-          return '<button type="button" class="wa-item" data-cv="' + m.contato_id + '" data-msg="' + m.id + '"><span class="l1"><b>' + esc(nomeDe(m)) + "</b><time>" + esc(horaCurta(m.criado_em)) +
+          return '<button type="button" class="wa-item" data-cv="' + m.contato_id + '" data-msg="' + m.id + '">' + avatarCv(m) + '<span class="l1"><b>' + esc(nomeDe(m)) + "</b><time>" + esc(horaCurta(m.criado_em)) +
             '</time></span><span class="l2"><small>' + (m.direcao === "saida" ? "Você: " : "") + trecho(m.texto, busca.termo) + "</small></span></button>";
         }).join("");
       }
@@ -1402,8 +1498,8 @@
           '<div class="meta"><span>' + esc(d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })) + "</span></div></div>";
         return;
       }
-      const cls = m.direcao === "saida" ? "saida" + (m.origem === "robo" ? " robo" : "") : "";
-      const quem = m.direcao === "saida" ? ({ robo: "Robô", disparo: "Disparo", painel: "Você" }[m.origem] || "") : "";
+      const cls = m.direcao === "saida" ? "saida" + (m.origem === "robo" || m.origem === "ia" ? " robo" : "") : "";
+      const quem = m.direcao === "saida" ? ({ robo: "Robô", disparo: "Disparo", painel: "Você", ia: "✨ IA" }[m.origem] || "") : "";
       const midia = midiaHtml(m);
       let texto = String(m.texto || "");
       if (midia) {
@@ -1431,12 +1527,17 @@
     const robo = semPrazo(c) ? '<span class="selo pendente">Robô pausado sem prazo</span><span class="selo off" title="Pausado para sempre: a pessoa não recebe disparos nem follow-ups">Sem disparos</span>'
       : pausado(c) ? '<span class="selo pendente">Robô pausado até ' + esc(quando(c.robo_pausado_ate)) + "</span>"
       : cfg.robo_ativo ? '<span class="selo ok">Robô respondendo</span>' : '<span class="selo" title="Ligue na aba Robô">Robô desligado</span>';
-    return '<div class="wa-topo-l"><b>' + esc(nomeDe(c)) + '</b><span class="vazio">' + (c.nome || c.username ? esc(foneDe(c)) : "") + (c.username && c.telefone ? " · @" + esc(c.username) : "") + "</span>" + situacao(c) +
+    return '<div class="wa-topo-l cv-topo1"><button type="button" class="cv-voltar" id="cvVoltar" aria-label="Voltar para a lista de conversas">\u2039</button><b>' + esc(nomeDe(c)) + '</b><span class="vazio">' + (c.nome || c.username ? esc(foneDe(c)) : "") + (c.username && c.telefone ? " · @" + esc(c.username) : "") + "</span>" + situacao(c) +
       '<span class="selo ' + (jm > 0 ? "ok" : "pendente") + '" title="Pelo WhatsApp oficial, você responde livremente até 24 h depois da última mensagem da pessoa">' + (jm > 0 ? "Janela aberta: " + duracao(jm) : "Janela de 24 h fechada") + "</span>" +
-      '<button type="button" class="btn peq contorno wa-direita" id="cvFichaBtn" aria-expanded="' + (fichaAberta ? "true" : "false") + '">Ficha</button></div>' +
-      '<div class="wa-topo-l">' + robo +
+      '<button type="button" class="btn peq contorno wa-direita" id="cvFichaBtn" aria-expanded="' + (fichaAberta ? "true" : "false") + '">Ficha</button>' +
+      '<button type="button" class="cv-mais' + (c.precisa_humano || c.sem_resposta ? " tem" : "") + '" id="cvMaisBtn" aria-label="Mais ações desta conversa" aria-expanded="false">\u22EE</button></div>' +
+      '<div class="wa-topo-l cv-acoes"><b class="cv-acoes-tit">Ações desta conversa</b>' + robo +
       '<details class="wa-menu" id="cvPausaMenu"><summary class="btn peq contorno">Pausar robô</summary><div class="wa-menu-lista">' +
       PAUSAS.map(function (p) { return '<button type="button" data-pausa="' + p[0] + '">' + p[1] + "</button>"; }).join("") + "</div></details>" +
+      '<button type="button" class="btn peq contorno" id="cvSmsBtn">Mandar SMS</button>' +
+      '<button type="button" class="btn peq contorno cv-ia" id="cvIaResumo">✨ Resumir</button>' +
+      '<button type="button" class="btn peq contorno cv-ia" id="cvIaProximo">✨ Próximo passo</button>' +
+      '<button type="button" class="btn peq contorno cv-ia" id="cvIaRecomecar" title="A IA passa a ignorar tudo o que veio antes nesta conversa (use ao começar um assunto ou produto novo)">✨ Recomeçar contexto da IA</button>' +
       (pausado(c) ? '<button type="button" class="btn peq" id="cvRoboVoltar">Voltar a responder</button>' : "") +
       (c.precisa_humano ? '<span class="selo off">Pediu atendimento</span>' : "") +
       (c.sem_resposta && c.sem_resposta_desde ? '<span class="selo pendente" title="A pessoa escreveu e você ainda não respondeu">Esperando sua resposta ' + esc(haEspera(c.sem_resposta_desde)) + "</span>" : "") +
@@ -1481,6 +1582,7 @@
       '<button type="button" id="cvGravar" title="Gravar um áudio agora" aria-label="Gravar áudio">🎙</button>' +
       '<button type="button" id="cvProntosBtn" title="Arquivos prontos (vídeos já compactados)" aria-label="Arquivos prontos">📚</button>' +
       '<button type="button" id="cvRapBtn" title="Respostas prontas" aria-label="Respostas prontas">/</button>' +
+      '<button type="button" id="cvIaBtn" class="cv-ia" title="Sugerir resposta com IA" aria-label="Sugerir resposta com IA">✨</button>' +
       '<span class="vazio wa-dica">Digite / para respostas prontas · Ctrl + Enter envia · cole ou arraste uma foto</span>' +
       '<input type="file" id="cvFoto" hidden accept="image/*"><input type="file" id="cvArquivo" hidden accept="' + ACEITA.todos + '"></div>' +
       '<div class="chat-form"><textarea id="cvTexto" rows="2" maxlength="4000" placeholder="Escreva sua resposta..." aria-label="Mensagem"></textarea><button class="btn auto" type="button" id="cvEnviar">Enviar</button></div></div>';
@@ -1505,11 +1607,27 @@
       ultimaAssinatura = assinaturaDe(msgs);
       if (c.nao_lidas) { await supa().from("wa_contatos").update({ nao_lidas: 0 }).eq("id", id); c.nao_lidas = 0; }
       if (aberta) ligarCompor();
+      /* no celular a conversa ocupa a tela toda; o "voltar" do aparelho fecha a conversa em vez de sair do CRM */
+      document.body.classList.add("cv-aberta");
+      if (celular()) { fichaAberta = false; try { if (!(history.state && history.state.cv)) history.pushState({ cv: 1 }, ""); } catch (e) { /* sem histórico: a seta da tela resolve */ } }
       mostrarFicha();
       carregarLista().catch(function () {});
     } catch (e) { falha(e); }
   }
+  let cvVindoDoVoltar = false;
+  window.addEventListener("popstate", function () {
+    if (!document.body.classList.contains("cv-aberta")) return;
+    if (!$("cvFicha").hidden && celular()) { fichaAberta = false; mostrarFicha(); try { history.pushState({ cv: 1 }, ""); } catch (e) { /* segue */ } return; }
+    cvVindoDoVoltar = true; fecharConversa(); cvVindoDoVoltar = false; carregarLista().catch(function () {});
+  });
+  /* teclado do celular aberto: a conversa encolhe para o campo de escrever ficar sempre à vista */
+  if (window.visualViewport) {
+    const medir = function () { const v = window.visualViewport, r = document.documentElement.style; r.setProperty("--cv-alt", Math.round(v.height) + "px"); r.setProperty("--cv-cima", Math.round(v.offsetTop) + "px"); };
+    window.visualViewport.addEventListener("resize", medir); window.visualViewport.addEventListener("scroll", medir); medir();
+  }
   function fecharConversa() {
+    document.body.classList.remove("cv-aberta");
+    if (!cvVindoDoVoltar) { try { if (history.state && history.state.cv) history.back(); } catch (e) { /* segue */ } }
     gvDescartarSeAberta();
     conversaId = null; conversaCont = null; fichaDados = null; descartarAnexo();
     $("cvThread").innerHTML = '<div class="cartao"><p class="vazio">Escolha uma conversa ao lado.</p></div>';
@@ -2017,6 +2135,11 @@
     }
     if (t.closest("#cvJaVi")) return salvarContato({ sem_resposta: false, sem_resposta_desde: null }, "Tirei esta conversa de Não respondidas.");
     if (t.closest("#cvAtendido")) return salvarContato({ precisa_humano: false, sem_resposta: false, sem_resposta_desde: null }, "Marcado como atendido.");
+    if (t.closest("#cvVoltar")) { fecharConversa(); carregarLista().catch(function () {}); return; }
+    const topoCv = $("cvTopo");
+    if (t.closest("#cvMaisBtn")) { const ab = topoCv.classList.toggle("topo-aberto"); t.closest("#cvMaisBtn").setAttribute("aria-expanded", ab ? "true" : "false"); return; }
+    if (topoCv && topoCv.classList.contains("topo-aberto") && (t === topoCv || (t.closest(".cv-acoes button") && !t.closest("summary")))) topoCv.classList.remove("topo-aberto");
+    if (t === topoCv) return;
     if (t.closest("#cvFichaBtn")) { fichaAberta = !fichaAberta; mostrarFicha(); return; }
     if (t.closest("#cvTemplate")) return abrirEnvioTemplate(conversaCont);
     if (em) { inserirNoCursor($("cvTexto"), em.dataset.emoji); guardarEmoji(em.dataset.emoji); return; }
@@ -2700,7 +2823,7 @@
   }
   $("rbSalvar").addEventListener("click", async function () {
     try {
-      await ler(supa().from("wa_config").update({ robo_ativo: $("rbAtivo").checked, robo_resposta_padrao: $("rbPadrao").value.trim() || null }).eq("id", 1).select("id"));
+      await ler(supa().from("wa_config").update({ robo_ativo: $("rbAtivo").checked, robo_resposta_padrao: $("rbPadrao").value.trim() || null }).eq("conta_id", cfg.conta_id).select("id"));
       aviso($("rbAtivo").checked ? "Robô ligado." : "Robô desligado."); carregarConfig();
     } catch (e) { falha(e); }
   });
@@ -2853,7 +2976,7 @@
   $("fnAtLimpar").addEventListener("click", function () { fn.filtros = {}; fn.atalhoPrecisa = false; $("fnAtPrecisa").setAttribute("aria-pressed", "false"); fnSalvarFiltros(); fnPreencherFiltros(); fn.limite = 50; telaFunil().catch(function (e) { falha(e); }); });
 
   async function fnListarMasters() {
-    try { return await ler(supa().from("perfis").select("id,nome").eq("papel", "master").eq("ativo", true)); } catch (e) { return []; }
+    try { return (await ler(supa().rpc("crm_conta_equipe"))) || []; } catch (e) { return []; }   // quem está na conta (dono e atendentes)
   }
   async function telaFunil() {
     const seq = ++fn.seq;
@@ -3072,6 +3195,8 @@
     fn.arrasto.coluna = col.dataset.fnColuna; fn.arrasto.idx = WF().indiceNaSolta(meios, ev.clientY);
     fnMarcarDestino(fn.arrasto.coluna, fn.arrasto.idx);
   }, { passive: false });
+  /* no toque, o cartão deixa rolar para os dois lados; só enquanto arrasta um cartão a tela fica parada */
+  document.addEventListener("touchmove", function (ev) { if (fn.arrasto && ev.cancelable) ev.preventDefault(); }, { passive: false });
   function fnComecarArrasto(x, y) {
     const p = fn.ptr; if (!p || fn.arrasto) return;
     p.moveu = true;
@@ -3411,6 +3536,11 @@
     $("vdLista").innerHTML = lista.length ? lista.map(function (p) {
       const pessoa = p.contato_nome || p.nome || "(sem nome)";
       const valor = p.status === "ativado" || p.status === "pago" || p.status === "ativando" ? (p.valor_pago_centavos || p.valor_centavos) : p.valor_centavos;
+      if (p.origem === "financeiro") {
+        return "<tr><td><b>" + esc(pessoa) + '</b><br><small class="vazio">lançada no financeiro</small></td>'
+          + "<td>" + esc(p.produto) + "</td><td>" + esc(vdReais(p.valor_centavos)) + "</td><td>" + esc(WV.rotuloForma(p.forma)) + "</td>"
+          + "<td>Pago</td><td>" + esc(String(p.criado_em || "").slice(0, 10).split("-").reverse().slice(0, 2).join("/")) + '</td><td><small class="vazio" title="' + esc(p.descricao || "") + '">' + esc(p.descricao || "") + "</small></td></tr>";
+      }
       const bt = (p.contato_id ? '<button class="btn peq" type="button" data-vd-conversa="' + esc(p.id) + '">Conversa</button>' : '<button class="btn peq contorno" type="button" data-vd-criar="' + esc(p.id) + '">Criar contato</button>');
       return "<tr><td><b>" + esc(pessoa) + "</b>" + (p.contato_id ? "" : '<br><small class="vd-aviso">sem contato no CRM</small>') + "</td>"
         + "<td>" + esc(p.produto) + "</td><td>" + esc(vdReais(valor)) + "</td><td>" + esc(WV.rotuloForma(p.forma)) + "</td>"
@@ -3561,7 +3691,8 @@
     etiquetas: function () { return Array.from(new Set(contatos.reduce(function (a, c) { return a.concat(c.etiquetas || []); }, []))).sort(); },
     recarregarEmailDaFicha: function () { if (conversaId) emFicha(conversaId, true).catch(function () {}); },
     recarregarVisao: function () { return telaEmail(); },
-    abrirConversaDe: function (id) { conversaId = id; ancora = null; abrirAba("conversas"); abrirConversa(); } };
+    abrirConversaDe: function (id) { conversaId = id; ancora = null; abrirAba("conversas"); abrirConversa(); },
+    conversaAtual: function () { return conversaCont; }, nomeDe: function (c) { return nomeDe(c); }, foneDe: function (c) { return foneDe(c); }, wa: wa };
   $("emAtualizar").addEventListener("click", function () { telaEmail().catch(function (e) { falha(e, "Não consegui atualizar."); }); });
   $("emLojaAplicar").addEventListener("click", async function () {
     if (!confirm("Guardar na ficha o e-mail de quem comprou?\n\nIsso não autoriza marketing: esses e-mails ficam só para assuntos do pedido.")) return;
@@ -3843,7 +3974,8 @@
     else if (p.tipo === "pausar_robo") corpo = '<div class="grade g2">' + campo("Pausar o robô por quantas horas", num("horas", c.horas, 720)) + "</div>";
     else if (p.tipo === "parar") corpo = '<div class="grade g2">' + campo("Parar", sel("escopo", { esta: "só esta automação", todas: "todas as automações desta pessoa" }, c.escopo || "esta")) + campo("Motivo (aparece no histórico)", inp("motivo", c.motivo, 'maxlength="160"')) + "</div>";
     else if (p.tipo === "chamar_automacao") corpo = '<div class="grade g2">' + campo("Automação chamada", "<select" + I + ' data-k="automacao">' + aeAutoOpcoes(c.automacao) + "</select>") + "</div>";
-    else if (p.tipo === "sms") corpo = '<p class="ajuda">O envio de SMS chega em uma fase futura. Por enquanto este passo é pulado.</p>';
+    else if (p.tipo === "sms") corpo = campo("Mensagem do SMS ({primeiro_nome}, {nome}, {link})", '<textarea rows="3"' + I + ' data-k="texto" maxlength="400">' + esc(c.texto || "") + "</textarea>") +
+      '<p class="au-frase">Sem acento, com a assinatura e até 160 letras (contando a assinatura e o nome da pessoa). Sai pela instância escolhida na aba SMS (GTI ou o seu chip) e respeita o horário, o limite por dia e quem pediu para não receber SMS. Quem recebe não consegue responder pelo SMS: use um link do WhatsApp para a conversa continuar.</p>';
     const pr = aePrev(p), custo = aeCustoTexto(p);
     return '<div class="au-passo" data-passo="' + i + '"><div class="au-passo-topo"><b><span class="au-alca" draggable="true" data-alca="' + i + '" title="Arraste para mudar a ordem" aria-hidden="true">⋮⋮</span>' + (i + 1) + ". " + esc(def.icone) + " " + esc(def.rotulo) + '</b><span><button type="button" class="btn peq contorno" data-pa="subir"' + I + (i === 0 ? " disabled" : "") + '>Subir</button> <button type="button" class="btn peq contorno" data-pa="descer"' + I + (i === au2.passos.length - 1 ? " disabled" : "") + '>Descer</button> <button type="button" class="btn peq perigo" data-pa="remover"' + I + ">Tirar</button></span></div>" +
       '<p class="au-frase" data-frase="' + i + '">' + esc(A.passoTexto(p)) + "</p>" + corpo + ((p.tipo === "enviar_texto" || p.tipo === "perguntar_botoes") ? '<div class="au-prev"><label>Como a pessoa vê (exemplo)</label><div class="wa-prev" data-prev="' + i + '">' + esc(pr || "Escreva a mensagem para ver a prévia.") + "</div></div>" : "") + (p.tipo === "enviar_texto" ? '<p class="ajuda" data-custo="' + i + '">' + esc(custo) + "</p>" : "") + "</div>";
@@ -3911,8 +4043,8 @@
     $("aeCOrigem").innerHTML = '<option value="">Qualquer origem</option>' + origens.map(function (o) { return '<option value="' + esc(o) + '">' + esc(ROT_ORIG[o] || o) + "</option>"; }).join("");
     const ets = Array.from(new Set(contatos.reduce(function (a, c) { return a.concat(c.etiquetas || []); }, []))).sort();
     $("auEtiquetas").innerHTML = ets.map(function (e) { return '<option value="' + esc(e) + '">'; }).join("");
-    $("aeGatilho").innerHTML = aeOpcoes(Object.keys(A.GATILHOS).reduce(function (o, k) { o[k] = A.GATILHOS[k].rotulo; return o; }, {}));
-    $("aeAddTipo").innerHTML = Object.keys(A.PASSOS).map(function (k) { return '<option value="' + k + '"' + (A.PASSOS[k].emBreve ? " disabled" : "") + ">" + esc(A.PASSOS[k].rotulo) + "</option>"; }).join("");
+    $("aeGatilho").innerHTML = aeOpcoes(Object.keys(A.GATILHOS).filter(vale).reduce(function (o, k) { o[k] = A.GATILHOS[k].rotulo; return o; }, {}));
+    $("aeAddTipo").innerHTML = Object.keys(A.PASSOS).filter(vale).map(function (k) { return '<option value="' + k + '"' + (A.PASSOS[k].emBreve ? " disabled" : "") + ">" + esc(A.PASSOS[k].rotulo) + "</option>"; }).join("");
     let d = null; au2.id = id || null; au2.dentro = 0;
     if (id) { d = await ler(supa().rpc("wa_automacao_detalhe", { p_id: id })); if (!d) return aviso("Não achei esta automação.", true); }
     const a = d ? d.automacao : { nome: "", descricao: "", gatilho_tipo: "etiqueta", gatilho: {}, condicoes: { parar_ao_responder: true }, modo_entrada: "reentrar", reentrar_dias: 0, limite_dia: 0, link: "" };
@@ -4226,7 +4358,7 @@
   /* ---------- abas e atualização automática ---------- */
   const abrirAba = ligarAbas($("abas"), function (nome) {
     abaAtual = nome;
-    const f = { visao: function () { return window.WaVisaoTela ? window.WaVisaoTela.abrir() : Promise.resolve(); }, conversas: telaConversas, funil: telaFunil, vendas: telaVendas, email: telaEmail, inscricoes: function () { return window.WaInscricaoTela ? window.WaInscricaoTela.abrir() : Promise.resolve(); }, contatos: telaContatos, disparos: telaDisparos, bloqueio: telaBloqueio, templates: telaTemplates, robo: telaRobo, automacoes: telaAutomacoes, fluxos: function () { auAtualizar().catch(function () {}); return telaFluxos(); }, config: telaConfig }[nome];
+    const f = { visao: function () { return window.WaVisaoTela ? window.WaVisaoTela.abrir() : Promise.resolve(); }, conversas: telaConversas, funil: telaFunil, vendas: telaVendas, email: telaEmail, ia: function () { return window.WaIa ? window.WaIa.abrir() : Promise.resolve(); }, sms: function () { return window.WaSms ? window.WaSms.abrir() : Promise.resolve(); }, inscricoes: function () { return window.WaInscricaoTela ? window.WaInscricaoTela.abrir() : Promise.resolve(); }, contatos: telaContatos, disparos: telaDisparos, bloqueio: telaBloqueio, templates: telaTemplates, robo: telaRobo, automacoes: telaAutomacoes, fluxos: function () { auAtualizar().catch(function () {}); return telaFluxos(); }, config: telaConfig }[nome];
     f().catch(function (e) { falha(e); });
   });
   setInterval(function () {
@@ -4238,16 +4370,121 @@
   /* aba Templates aberta: recarrega sozinha a cada minuto (situação e "há quanto tempo") */
   setInterval(function () { if (!document.hidden && abaAtual === "templates") telaTemplates().catch(function () {}); }, 60000);
 
+  /* ---------- V4: primeiro acesso do cliente (falta ligar o número) ---------- */
+  const primeiroAcesso = CLIENTE && DONO && !minhaConta.tem_numero;
+  if (primeiroAcesso) {
+    let dispensou = false; try { dispensou = sessionStorage.getItem("crm_bv_depois") === "1"; } catch (e) { dispensou = false; }
+    $("crmBoasVindas").hidden = dispensou;
+    $("crmBvGuia").addEventListener("click", function () { abrirAba("config"); if (window.WaGuiaTela) window.WaGuiaTela.iniciar("conectar"); });
+    $("crmBvDepois").addEventListener("click", function () { $("crmBoasVindas").hidden = true; try { sessionStorage.setItem("crm_bv_depois", "1"); } catch (e) { /* nada */ } });
+  }
+
+  /* ---------- V5: o plano da conta do cliente (o dono vê situação e limites) ---------- */
+  if (CLIENTE && DONO) {
+    const dataBr = function (d) { return d ? String(d).split("-").reverse().join("/") : ""; };
+    $("crmPlano").hidden = false;
+    $("crmPlanoSitu").textContent = minhaConta.motivo === "teste" ? "Teste grátis até " + dataBr(minhaConta.teste_ate) : "Plano ativo";
+    $("crmPlanoTxt").textContent = "Até " + Number(minhaConta.limite_usuarios || 0).toLocaleString("pt-BR") + " pessoas usando o CRM e " + Number(minhaConta.limite_contatos || 0).toLocaleString("pt-BR")
+      + " contatos cadastrados por você (quem escreve no seu WhatsApp entra sempre, mesmo acima do limite)."
+      + (minhaConta.motivo === "teste" ? " Para continuar depois do teste, fale com a Ressignificar." : "");
+  }
+
+  /* ---------- V4: contas de clientes (só o master, na conta principal) ---------- */
+  if (minhaConta.master && !CLIENTE) {
+    $("crmContasCartao").hidden = false;
+    const cc = { contas: [], empresas: [] };
+    const ccRpc = async function (nome, args, okMsg) {
+      try { const r = await ler(supa().rpc(nome, args)); if (r && r.ok === false) { aviso(r.erro || "Não deu certo.", true); return false; } if (okMsg) aviso(okMsg); await ccCarregar(); return true; }
+      catch (e) { falha(e); return false; }
+    };
+    const SITU_COR = { plano: "ok", teste: "ok", atraso: "erro", teste_acabou: "erro", desligada: "erro", sem_plano: "erro" };
+    const dataBr = function (d) { return d ? String(d).split("-").reverse().join("/") : ""; };
+    const situTexto = function (c) {
+      return ({ principal: "Sua conta", plano: "Ligada pelo plano", teste: "Em teste até " + dataBr(c.teste_ate), atraso: "Pausada: pagamento atrasado",
+        teste_acabou: "Pausada: teste acabou", desligada: "Desligada por você", sem_plano: "Pausada: sem plano" })[c.motivo] || (c.ativa ? "Ligada" : "Pausada");
+    };
+    const ccDesenhar = function () {
+      const PAP = { dono: "Dono", atendente: "Atendente" };
+      $("ccLista").innerHTML = cc.contas.map(function (c) {
+        const ia = (cc.ia && cc.ia[c.id]) || {};
+        const situ = '<span class="selo' + (SITU_COR[c.motivo] ? " " + SITU_COR[c.motivo] : "") + '">' + esc(situTexto(c)) + "</span>";
+        const num = c.tem_numero ? (c.tem_token ? "Número ligado" : "Número sem token") : "Ainda sem número";
+        return '<div class="cc-conta" data-cc="' + esc(c.id) + '"><header><div><b>' + esc(c.nome) + "</b> " + situ + '<br><small class="vazio">' + esc(c.empresa || "sem empresa") + " · " + esc(num) + " · " + Number(c.contatos || 0).toLocaleString("pt-BR") + " contatos</small></div>"
+          + (c.principal ? "" : '<button type="button" class="btn peq contorno" data-cc-ativa="' + (c.desligada_master ? "1" : "0") + '">' + (c.desligada_master ? "Religar" : "Desligar") + "</button>") + "</header>"
+          + "<ul>" + (c.membros || []).map(function (m) {
+            return "<li><span>" + esc(m.nome || m.email) + ' <small class="vazio">' + esc(m.email || "") + " · " + esc(PAP[m.papel] || m.papel) + (m.ativo ? "" : " · usuário desativado") + "</small></span>"
+              + (c.principal && m.papel === "dono" ? "" : '<button type="button" class="btn peq contorno" data-cc-tirar="' + esc(m.id) + '" data-cc-nome="' + esc(m.nome || m.email) + '">Tirar</button>') + "</li>";
+          }).join("") + (c.membros && c.membros.length ? "" : '<li><span class="vazio">Ninguém entra nesta conta ainda.</span></li>') + "</ul>"
+          + '<div class="cc-add"><input type="email" placeholder="e-mail de quem já tem login no painel" aria-label="E-mail da pessoa"><select aria-label="Papel"><option value="atendente">Atendente</option><option value="dono">Dono</option></select><button type="button" class="btn peq" data-cc-add>Incluir</button></div>'
+          + (c.principal ? "" : '<details class="cc-plano"><summary>Plano e limites</summary>'
+            + (c.motivo === "sem_plano" || c.motivo === "teste" || c.motivo === "teste_acabou" ? '<p class="ajuda">Para liberar pela venda: marque o produto <b>Ressignificar CRM</b> como adquirido no catálogo do cliente (dono da conta) e crie o contrato com as cobranças. A conta liga sozinha e pausa sozinha se a cobrança atrasar.</p>' : "")
+            + '<div class="grade g3"><div><label>Teste grátis até</label><input type="date" data-cc-teste value="' + esc(c.teste_ate || "") + '"></div>'
+            + '<div><label>Pessoas na conta</label><input type="number" min="1" max="100" data-cc-lu value="' + esc(c.limite_usuarios) + '"></div>'
+            + '<div><label>Contatos</label><input type="number" min="10" max="1000000" data-cc-lc value="' + esc(c.limite_contatos) + '"></div></div>'
+            + '<div class="grade g3"><div><label>IA: nível do plano</label><select data-cc-ianivel>' + ["basico", "medio", "avancado"].map(function (n) { return '<option value="' + n + '"' + ((ia.nivel_max || "basico") === n ? " selected" : "") + ">" + { basico: "Básico", medio: "Médio", avancado: "Avançado" }[n] + "</option>"; }).join("") + "</select></div>"
+            + '<div><label>IA: respostas por mês</label><input type="number" min="0" max="1000000" data-cc-iacota value="' + esc(ia.cota_mes != null ? ia.cota_mes : 1000) + '"></div>'
+            + '<div><label>IA neste mês</label><p class="ajuda" style="margin:10px 0 0">' + Number(ia.usadas_mes || 0).toLocaleString("pt-BR") + " respostas · US$ " + Number(ia.custo_mes_usd || 0).toFixed(2) + (ia.ativo ? "" : " · desligada") + "</p></div></div>"
+            + '<div class="acoes"><button type="button" class="btn peq" data-cc-plano>Salvar plano</button></div></details>')
+          + "</div>";
+      }).join("") || '<p class="vazio">Nenhuma conta.</p>';
+      const livres = cc.empresas.filter(function (e) { return !cc.contas.some(function (c) { return c.empresa_id === e.id; }); });
+      $("ccEmpresa").innerHTML = '<option value="">Escolha a empresa</option>' + livres.map(function (e) { return '<option value="' + esc(e.id) + '">' + esc(e.nome) + "</option>"; }).join("");
+    };
+    const ccCarregar = async function () {
+      const r = await Promise.all([ler(supa().rpc("crm_admin_contas")), ler(supa().from("empresas").select("id,nome").eq("tipo", "empresa").order("nome"))]);
+      cc.contas = r[0] || []; cc.empresas = r[1] || [];
+      try { cc.ia = await ler(supa().rpc("crm_admin_ia_resumo")); } catch (e) { cc.ia = {}; }
+      ccDesenhar();
+    };
+    $("ccLista").addEventListener("click", async function (ev) {
+      const caixa = ev.target.closest("[data-cc]"); if (!caixa) return;
+      const conta = caixa.dataset.cc, c = cc.contas.find(function (x) { return x.id === conta; }) || {};
+      const at = ev.target.closest("[data-cc-ativa]");
+      if (at) {
+        const ligar = at.dataset.ccAtiva === "1";
+        if (!ligar && !confirm("Desligar a conta \"" + c.nome + "\"? Quem é dessa conta deixa de entrar no CRM, o robô e as automações dela param. As mensagens que chegarem continuam guardadas.")) return;
+        return ccRpc("crm_admin_conta_ativa", { p_conta: conta, p_ativa: ligar }, ligar ? "Conta religada." : "Conta desligada.");
+      }
+      if (ev.target.closest("[data-cc-plano]")) {
+        const teste = caixa.querySelector("[data-cc-teste]").value || null, lu = parseInt(caixa.querySelector("[data-cc-lu]").value, 10), lc = parseInt(caixa.querySelector("[data-cc-lc]").value, 10);
+        if (!(lu >= 1 && lu <= 100)) return aviso("Pessoas na conta: de 1 a 100.", true);
+        if (!(lc >= 10 && lc <= 1000000)) return aviso("Contatos: de 10 a 1.000.000.", true);
+        const iaN = caixa.querySelector("[data-cc-ianivel]").value, iaC = parseInt(caixa.querySelector("[data-cc-iacota]").value, 10);
+        if (!(iaC >= 0 && iaC <= 1000000)) return aviso("Respostas de IA por mês: de 0 a 1.000.000.", true);
+        try { const ri = await ler(supa().rpc("crm_admin_ia", { p_conta: conta, p_nivel_max: iaN, p_cota: iaC })); if (ri && ri.ok === false) return aviso(ri.erro || "Não consegui salvar a IA.", true); }
+        catch (e) { return falha(e); }
+        return ccRpc("crm_admin_conta_plano", { p_conta: conta, p_teste_ate: teste, p_limite_usuarios: lu, p_limite_contatos: lc }, "Plano salvo.");
+      }
+      const ti = ev.target.closest("[data-cc-tirar]");
+      if (ti) { if (!confirm("Tirar " + ti.dataset.ccNome + " da conta \"" + c.nome + "\"? A pessoa deixa de entrar neste CRM.")) return; return ccRpc("crm_admin_membro_remover", { p_conta: conta, p_usuario: ti.dataset.ccTirar }, "Pessoa tirada da conta."); }
+      if (ev.target.closest("[data-cc-add]")) {
+        const em = caixa.querySelector(".cc-add input").value.trim(), pap = caixa.querySelector(".cc-add select").value;
+        if (!/^\S+@\S+\.\S+$/.test(em)) return aviso("Escreva o e-mail da pessoa.", true);
+        return ccRpc("crm_admin_membro", { p_conta: conta, p_email: em, p_papel: pap }, "Pessoa incluída. Ela já pode entrar no CRM.");
+      }
+    });
+    $("ccCriar").addEventListener("click", async function () {
+      const emp = $("ccEmpresa").value; if (!emp) return aviso("Escolha a empresa do cliente.", true);
+      $("ccCriar").disabled = true;
+      try { await ccRpc("crm_admin_conta_criar", { p_empresa: emp, p_nome: $("ccNome").value.trim() || null }, "Conta criada. Os donos da empresa já podem entrar no CRM."); $("ccNome").value = ""; }
+      finally { $("ccCriar").disabled = false; }
+    });
+    ccCarregar().catch(function (e) { $("ccLista").innerHTML = '<p class="aviso">Não consegui ler as contas: ' + esc(e && e.message ? e.message : String(e)) + "</p>"; });
+  }
+
+  /* avisa as telas que dependem do painel (Hoje, E-mail, Inscrições, guia): elas leem os scripts antes de o login terminar */
+  document.dispatchEvent(new Event("wa-painel-pronto"));
   try { await carregarConfig(); } catch (e) { falha(e, "Não consegui ler a configuração. Atualize a página."); }
   avisarNovidadesTemplates();
   /* aba que abre ao entrar: ?aba=nome no endereço; depois a preferência deste aparelho; depois a Visão geral.
      Só decide depois que a página terminou de ler todos os scripts: a configuração pode chegar antes de as telas das outras abas existirem. */
   const abrirAbaInicial = function () {
-    const existe = function (n) { return !!n && /^[a-z_]+$/.test(n) && !!document.querySelector('#abas .aba[data-aba="' + n + '"]'); };
+    const existe = function (n) { const el = !!n && /^[a-z_]+$/.test(n) && document.querySelector('#abas .aba[data-aba="' + n + '"]'); return !!el && getComputedStyle(el).display !== "none"; };   // aba escondida para esta conta não abre
     let pedida = "", guardada = "";
     try { pedida = new URLSearchParams(location.search).get("aba") || ""; } catch (e) { pedida = ""; }
     try { guardada = localStorage.getItem("wa_aba_inicial") || ""; } catch (e) { guardada = ""; }
-    const inicial = existe(pedida) ? pedida : existe(guardada) ? guardada : (window.WaVisaoTela ? "visao" : "conversas");
+    const inicial = existe(pedida) ? pedida : existe(guardada) ? guardada : (window.WaVisaoTela && !celular() ? "visao" : "conversas");   // no celular abre direto nas conversas
+    if (primeiroAcesso) { abrirAba("config"); carregarLista().catch(function () {}); return; }   // cliente novo: começa ligando o número
     if (inicial !== "conversas") carregarLista().catch(function () {});   // mantém o selo de não lidas atualizado
     abrirAba(inicial);
   };

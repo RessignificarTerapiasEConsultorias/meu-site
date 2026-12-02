@@ -1,10 +1,12 @@
 /* Visão geral (Fase 10): a tela que junta os números das outras abas. Só lê.
    Todo número vem pronto do banco (wa_visao_geral e wa_visao_hoje), que por sua vez chamam as mesmas funções das abas de origem.
    Aqui não há nome, telefone nem e-mail de ninguém: só contagens. */
-(function () {
+(function waTelaInicio() {
   "use strict";
   const P = window.WaPainel, WV = window.WaVisao;
-  if (!P || !WV) return;
+  if (!WV) return;
+  /* o painel só fica pronto depois de conferir o login (vai à internet): se ainda não está, espera o aviso dele */
+  if (!P) { document.addEventListener("wa-painel-pronto", waTelaInicio, { once: true }); return; }
   const $ = P.$, esc = P.esc, ler = P.ler, supa = P.supa, aviso = P.aviso, falha = P.falha;
   const st = { periodo: "mes", dados: null, hoje: null, novTpl: 0, em: 0, cache: {} };
   const AVISO_CUSTO = "Isto é uma estimativa feita com os preços da sua Configuração. A Meta pode cobrar diferente (descontos, conversas de atendimento gratuitas, câmbio).";
@@ -205,7 +207,7 @@
   function montarImpressao() {
     const d = st.dados; let cx = $("vgImpressao");
     if (!cx) { cx = document.createElement("div"); cx.id = "vgImpressao"; cx.hidden = true; document.body.appendChild(cx); }
-    cx.innerHTML = "<h1>Resumo do CRM · " + esc(WV.rotuloPeriodo(d.periodo)) + "</h1><p>Ressignificar Terapias &amp; Consultorias. Gerado em " + esc(new Date().toLocaleDateString("pt-BR")) + ". Comparado com " + esc(WV.rotuloAnterior(d.periodo)) + ".</p>"
+    cx.innerHTML = "<h1>Resumo do CRM · " + esc(WV.rotuloPeriodo(d.periodo)) + "</h1><p>" + esc((window.CrmConta && window.CrmConta.principal === false && (window.CrmConta.empresa || window.CrmConta.nome)) || "Ressignificar Terapias & Consultorias") + ". Gerado em " + esc(new Date().toLocaleDateString("pt-BR")) + ". Comparado com " + esc(WV.rotuloAnterior(d.periodo)) + ".</p>"
       + "<table><thead><tr><th>Indicador</th><th>No período</th><th>Período anterior</th></tr></thead><tbody>" + WV.linhasResumo(d).map(function (x) { return "<tr><td>" + esc(x.indicador) + "</td><td>" + esc(x.valor) + "</td><td>" + esc(x.anterior) + "</td></tr>"; }).join("") + "</tbody></table>"
       + "<p><small>" + esc(AVISO_CUSTO) + " Testes e mensagens que falharam não entram.</small></p>"
       + "<h2>Anotações de " + esc(WV.nomeDoMes(d.nota && d.nota.mes)) + "</h2><p class=\"vg-imp-nota\">" + esc($("vgNota").value.trim() || "Sem anotações.") + "</p>";
@@ -235,7 +237,8 @@
   }, "Não consegui salvar os limites."));
 
   /* abrir o CRM nesta aba (preferência deste aparelho) */
-  function lerInicial() { try { return localStorage.getItem("wa_aba_inicial") || "visao"; } catch (e) { return "visao"; } }
+  const padraoInicial = window.matchMedia("(max-width:760px)").matches ? "conversas" : "visao";   // celular abre nas conversas; computador, na tela Hoje
+  function lerInicial() { try { return localStorage.getItem("wa_aba_inicial") || padraoInicial; } catch (e) { return padraoInicial; } }
   $("vgInicial").checked = lerInicial() !== "conversas";
   $("vgInicial").addEventListener("change", function () {
     try { localStorage.setItem("wa_aba_inicial", this.checked ? "visao" : "conversas"); } catch (e) { /* aparelho sem armazenamento: fica o padrão */ }

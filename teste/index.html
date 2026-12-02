@@ -602,22 +602,29 @@ html.t-erro .t-girar{display:none}
 
 </style>
 <script src="ddi.js"></script>
+<script src="pdf-baixar.js?v=20261201c"></script>
+<link rel="stylesheet" href="roteiro.css?v=20261201b">
+<script src="roteiro-nucleo.js?v=20261201b"></script>
 <link rel="stylesheet" href="devolutiva-carater.css">
-<script src="devolutiva-carater.js"></script>
+<script src="devolutiva-carater.js?v=20261202a"></script>
+<link rel="stylesheet" href="codigo-opcoes.css?v=20261202a">
+<script src="codigo-opcoes.js?v=20261202a"></script>
 <link rel="stylesheet" href="devolutiva-mpcc.css">
 <link rel="stylesheet" href="devolutiva-miralene.css">
-<link rel="stylesheet" href="devolutiva-disc.css">
+<link rel="stylesheet" href="devolutiva-disc.css?v=20261201c">
 <link rel="stylesheet" href="campanha.css">
 <script src="campanha.js"></script>
 <link rel="stylesheet" href="devolutiva-ansiedade.css">
+<link rel="stylesheet" href="mapas-nucleo.css">
+<link rel="stylesheet" href="devolutiva-mapas.css">
 <link rel="stylesheet" href="tema-premium.css">
 <script src="tema-premium.js"></script>
 <link rel="stylesheet" href="painel-3d.css">
-<link rel="stylesheet" href="guia.css?v=1">
+<link rel="stylesheet" href="guia.css?v=2">
 <script src="painel-3d.js"></script>
 <script src="links-testes.js"></script>
 <script src="senha-olho.js" defer></script>
-<script src="guia.js?v=1" defer></script>
+<script src="guia.js?v=20261201c" defer></script>
 </head>
 <body>
 <div id="t-estado" role="status"><div class="t-girar" aria-hidden="true"></div><p>Carregando o teste…</p></div>
@@ -901,7 +908,7 @@ html.t-erro .t-girar{display:none}
       <h1>Como a sua história moldou o seu jeito de ser?</h1>
       <p class="assinatura" id="tc-assinatura"></p>
       <p class="texto-capa">Desde a gestação até os primeiros anos de vida, o corpo e a mente aprendem a se proteger. Esses jeitos de se proteger viram traços que aparecem até hoje na sua postura, nas suas relações e nas suas decisões.</p>
-      <p class="texto-capa">Este teste identifica cinco traços de caráter (Esquizoide, Oral, Psicopata, Masoquista e Rígido) e mostra, em porcentagem, quais predominam em você. Os nomes vêm da psicanálise do século passado e não têm relação com doenças nem diagnósticos: são estilos de funcionamento, e cada um traz talentos próprios.</p>
+      <p class="texto-capa">Este teste identifica cinco traços de caráter (Esquizoide, Oral, Psicopata, Masoquista e Rígido) e mostra, em porcentagem, quais predominam em você. Os nomes vêm do estudo do caráter de Reich e Lowen e não têm relação com doenças nem diagnósticos: Psicopata, por exemplo, descreve uma pessoa mais ativa, que toma a frente. Todo mundo tem um pouco de cada traço, e cada um traz talentos próprios.</p>
       <ul class="lista-leve">
         <li>A maioria termina em cerca de 7 minutos</li>
         <li>Você responde de “Nunca” a “Sempre”, no seu tempo</li>
@@ -1191,10 +1198,12 @@ html.t-erro .t-girar{display:none}
 
     /* página leve: baixa só os módulos dos testes desta terapeuta (na mesma ordem de antes) */
     var tst = Array.isArray(d.testes) ? d.testes : [], tem = function (k) { return tst.indexOf(k) > -1; }, mods = [];
-    if (tem("mpcc") || tem("disc") || tem("ansiedade")) mods.push("devolutiva-mpcc.js");
+    var temMapa = ["vida", "procrastinacao", "profissional", "autoestima", "dinheiro"].some(tem);   // os Mapas (devolutiva-mapas.js)
+    if (tem("mpcc") || tem("disc") || tem("ansiedade") || temMapa) mods.push("devolutiva-mpcc.js");
     if (tem("serena") || tem("esquemas") || tem("tdah")) mods.push("devolutiva-miralene.js");
     if (tem("disc")) mods.push("disc-nucleo.js", "devolutiva-disc.js");
     if (tem("ansiedade")) mods.push("devolutiva-ansiedade.js");
+    if (temMapa) mods.push("mapas-nucleo.js", "devolutiva-mapas.js", "devolutiva-plano.js");
     if (tem("familia")) mods.push("devolutiva-familia.js");
     var ligar = function () {
       /* liga o teste: roda os scripts principais na ordem, já com os dados prontos */
@@ -1209,7 +1218,7 @@ html.t-erro .t-girar{display:none}
     if (!mods.length) ligar();
     else {
       var faltam = mods.length, foi = false, fim = function () { if (!foi && --faltam <= 0) { foi = true; ligar(); } };
-      mods.forEach(function (src) { var s = document.createElement("script"); s.src = src; s.async = false; s.onload = fim; s.onerror = fim; document.head.appendChild(s); });
+      mods.forEach(function (src) { var s = document.createElement("script"); s.src = src + "?v=20261202a"; s.async = false; s.onload = fim; s.onerror = fim; document.head.appendChild(s); });
       setTimeout(function () { if (!foi) { foi = true; ligar(); } }, 20000);
     }
   }).catch(function () { falha("Não foi possível abrir o teste agora. Verifique a internet e tente de novo."); });
@@ -1665,6 +1674,7 @@ $('#btn-entrar').addEventListener('click', async () => {
   if(r.teste === 'mpcc' && typeof mpEntrar === 'function'){ b.disabled = false; b.textContent = 'Fazer o teste agora'; return mpEntrar(codigo, r); }
   if(r.teste === 'disc' && typeof dcEntrar === 'function'){ b.disabled = false; b.textContent = 'Fazer o teste agora'; return dcEntrar(codigo, r); }
   if(r.teste === 'ansiedade' && typeof anEntrar === 'function'){ b.disabled = false; b.textContent = 'Fazer o teste agora'; return anEntrar(codigo, r); }
+  if(typeof maEh === 'function' && maEh(r.teste)){ b.disabled = false; b.textContent = 'Fazer o teste agora'; return maEntrar(codigo, r); }
   if(typeof miLista === 'function' && miLista().indexOf(r.teste) > -1){ b.disabled = false; b.textContent = 'Fazer o teste agora'; return miEntrar(codigo, r); }
   estado.codigo = codigo;
   estado.mostrarResultado = r.mostrar !== false;
@@ -2679,7 +2689,7 @@ function htmlBlocoTrava(l, pos, modo){
   }else if(l.nivel==='media'){
     acao = `<div class="caixa" style="background:var(--media-clara);color:#7A5A00;font-weight:600"><b>Atenção:</b> ela não domina o seu dia, mas aparece sempre que a vida aperta. Tratada agora, não vira uma trava alta.</div>`;
   }else{
-    acao = `<div class="caixa caixa-parabens"><b>Parabéns!</b> Ponto de força: aqui você já se sustenta bem. Essa é a base que ${T_A} vai usar para destravar as outras.</div>`;
+    acao = `<div class="caixa caixa-parabens"><b>Parabéns!</b> Ponto de força: aqui você já se sustenta bem. Essa é a base que ${T_A} vai usar para fortalecer as outras.</div>`;
   }
   const selo = l.nivel==='alta' ? `<span class="selo-prioridade">Prioridade ${pos}</span>` : '';
   const altos = l.altos || [], nAt = altos.length;
@@ -2712,7 +2722,7 @@ function htmlInsight(res, forte, modo){
   let tit, txt;
   if(res.altas >= 3){
     tit = 'O seu mapa pede cuidado agora';
-    txt = `${res.altas} das suas 10 travas estão em nível alto. Isso mostra que esses padrões estão pesando no seu dia a dia, e dificilmente se desfazem sozinhos. Um acompanhamento com ${T_A} é o caminho mais seguro para destravar com orientação.`;
+    txt = `${res.altas} das suas 10 travas estão em nível alto. Isso mostra que esses padrões estão pesando no seu dia a dia, e dificilmente se desfazem sozinhos. Um acompanhamento com ${T_A} é o caminho mais seguro para avançar com orientação.`;
   }else if(res.altas >= 1){
     tit = 'Há pontos que pedem a sua atenção';
     txt = `${res.altas === 1 ? 'Uma das suas travas está' : res.altas + ' das suas travas estão'} em nível alto. Tratar isso agora, com acompanhamento, evita que o padrão se repita e se aprofunde.`;
@@ -3209,7 +3219,7 @@ function tcHtmlIndividual(calc){
     ${tcHtmlCard(o[0].id, o[0].pct, 1)}${tcHtmlCard(o[1].id, o[1].pct, 2)}
     <h2 class="secao-titulo">Traços de suporte</h2>
     ${o.slice(2).map((x, i) => `<div class="linha-item" style="cursor:default"><span class="esq"><span class="nome">${i + 3}º ${escV(x.nome)} · ${tcPct(x.pct)}</span><span class="sub" style="white-space:normal">${escV(tcTraco(x.id).recurso)}</span></span></div>`).join('')}
-    <div class="aviso-clinico">${escV(TC_ALINHAMENTO)} Este teste é uma ferramenta de autoconhecimento e não substitui diagnóstico nem acompanhamento profissional.</div>`;
+    <div class="aviso-clinico tc-alerta"><b class="tc-alerta-tit">⚠️ Isto não é um diagnóstico</b>${escV(TC_ALINHAMENTO)} Todo mundo tem um pouco de cada traço. Este teste é uma ferramenta de autoconhecimento e não substitui diagnóstico nem acompanhamento profissional: diagnóstico clínico só com um médico ou outro profissional de saúde habilitado. Se tiver dúvida sobre o resultado, peça explicação ao seu terapeuta.</div>`;
 }
 function tcHtmlCasal(n1, n2, k){
   const a = escV(n1), b = escV(n2), topo = Math.max(30, Math.ceil((Math.max(...k.serie1, ...k.serie2) + 3) / 5) * 5);
@@ -3232,7 +3242,7 @@ function tcHtmlCasal(n1, n2, k){
     <h2 class="secao-titulo">O traço mais forte de cada um</h2>
     ${tcHtmlCard(k.p1.ordem[0].id, k.p1.ordem[0].pct, 1).replace('<span class="tc-pos">', `<span class="tc-pos">${a} · `)}
     ${tcHtmlCard(k.p2.ordem[0].id, k.p2.ordem[0].pct, 1).replace('<span class="tc-pos">', `<span class="tc-pos">${b} · `)}
-    <div class="aviso-clinico">${escV(TC_ALINHAMENTO)} Este teste é uma ferramenta de autoconhecimento e não substitui diagnóstico nem acompanhamento profissional. Quem lê e interpreta o resultado de vocês é ${escV(T_A)}, na devolutiva.</div>`;
+    <div class="aviso-clinico tc-alerta"><b class="tc-alerta-tit">⚠️ Isto não é um diagnóstico</b>${escV(TC_ALINHAMENTO)} Todo mundo tem um pouco de cada traço. Este teste é uma ferramenta de autoconhecimento e não substitui diagnóstico nem acompanhamento profissional: diagnóstico clínico só com um médico ou outro profissional de saúde habilitado. Quem lê e interpreta o resultado de vocês é ${escV(T_A)}, na devolutiva.</div>`;
 }
 const tcSeries1 = calc => [{ valores:TC_TRACOS.map(t => calc.tracos.find(x => x.id === t.id).pct), linha:'#6B3316', fundo:'rgba(107,51,22,.16)' }];
 const tcSeries2 = k => [{ valores:k.serie1, linha:TC_COR[1].linha, fundo:TC_COR[1].fundo }, { valores:k.serie2, linha:TC_COR[2].linha, fundo:TC_COR[2].fundo, tracejado:true }];
@@ -3267,6 +3277,7 @@ $('#tc-entrar').addEventListener('click', async () => {
   if(r.teste === 'mpcc' && typeof mpEntrar === 'function'){ mpEntrar(codigo, r); return; }
   if(r.teste === 'disc' && typeof dcEntrar === 'function'){ dcEntrar(codigo, r); return; }
   if(r.teste === 'ansiedade' && typeof anEntrar === 'function'){ anEntrar(codigo, r); return; }
+  if(typeof maEh === 'function' && maEh(r.teste)){ maEntrar(codigo, r); return; }
   if(typeof miLista === 'function' && miLista().indexOf(r.teste) > -1){ miEntrar(codigo, r); return; }
   if(r.teste !== 'tracos'){ location.href = location.pathname + '?t=' + encodeURIComponent(T_SLUG) + '&c=' + encodeURIComponent(codigo); return; }   // é código do Teste de Travas
   tcEntrar(codigo, r);
@@ -3656,6 +3667,8 @@ tcAlternar('#tc-alt-tipo', v => { tcTipoSel = v; $('#tc-dica-tipo').textContent 
   : 'Um código por pessoa, que vale uma única vez.'; });
 tcAlternar('#tc-alt-mostrar', v => { tcMostrarSel = v === '1'; });
 mascaraTelefone($('#tc-cod-whats'));
+if(window.CO){ if(typeof dvUrgEscolhaTracos === 'function') dvUrgEscolhaTracos();   // mesmas opções do teste principal (codigo-opcoes.js)
+  CO.montar({ p:'tc', btn:'tc-gerar', caixa:'tc-caixa-codigo', teste:() => 'tracos', nome:'tc-cod-nome', zap:'tc-cod-whats', esconderNoComp:['tc-alt-tipo'], dicaUrgExtra:'Vale para o teste individual.' }); }
 function tcConvite(primeiro, codigo, tipo, mostrar){
   const casal = tipo === 'casal';
   return [(primeiro ? 'Oi, ' + primeiro + '!' : 'Oi!') + ' Aqui é ' + T_A + '.', '',
@@ -3670,6 +3683,9 @@ function tcConvite(primeiro, codigo, tipo, mostrar){
 }
 $('#tc-gerar').addEventListener('click', async () => {
   const b = $('#tc-gerar'), nomeCli = $('#tc-cod-nome').value.trim(), zapCli = $('#tc-cod-whats').value.trim(), tipo = tcTipoSel, mostrar = tcMostrarSel;
+  if(window.CO && CO.cfg.tc){ const t = CO.ler('tc').comp ? 'individual' : tipo;   // o casal não tem "mesmo código"
+    return CO.gerar({ p:'tc', teste:'tracos', base:{ mostrar_resultado:mostrar, teste:'tracos', tipo:t }, nome:nomeCli, zap:zapCli, mostrar, semUrg:t === 'casal',
+      resumo:t === 'casal' ? 'Casal' : 'Individual', quemVe:t === 'casal' ? 'o casal' : 'a pessoa', convite:(pr, cod) => tcConvite(pr, cod, t, mostrar), link:tcLink, depois:tcCarregarCodigos }); }
   const c = clienteMembros(), { data:sess } = await c.auth.getSession();
   if(!sess || !sess.session){ $('#tc-caixa-codigo').innerHTML = tcErro('A sua sessão expirou. Saia da área e entre de novo.'); return; }
   b.disabled = true; b.textContent = 'Gerando...';
@@ -3695,7 +3711,7 @@ async function tcCarregarCodigos(){
   const caixa = $('#tc-lista-codigos'); caixa.innerHTML = '<div class="carregando">Carregando...</div>';
   const c = clienteMembros(), { data:sess } = await c.auth.getSession(); if(!sess || !sess.session) return;
   const uid = sess.session.user.id;
-  const { data, error } = await c.from('travas_codigos').select('id,codigo,cliente,criado_em,usado,usado_por,usado_em,mostrar_resultado,tipo').eq('terapeuta_id', uid).eq('teste', 'tracos').order('criado_em', { ascending:false }).limit(300);
+  const { data, error } = await c.from('travas_codigos').select('id,codigo,cliente,criado_em,usado,usado_por,usado_em,mostrar_resultado,tipo' + (window.CO ? CO.COLUNAS_LISTA : '')).eq('terapeuta_id', uid).eq('teste', 'tracos').order('criado_em', { ascending:false }).limit(300);
   if(error){ caixa.innerHTML = tcErro('Não consegui carregar os códigos agora.'); return; }
   if(!data.length){ caixa.innerHTML = '<div class="vazio">Nenhum código ainda. Gere o primeiro acima.</div>'; return; }
   const casais = {};
@@ -3705,6 +3721,7 @@ async function tcCarregarCodigos(){
   }
   caixa.innerHTML = data.map(x => {
     const vis = `<span class="tag-vis">${x.tipo === 'casal' ? 'casal' : 'individual'}</span><span class="tag-vis">${x.mostrar_resultado === false ? 'só você vê' : (x.tipo === 'casal' ? 'casal vê' : 'pessoa vê')}</span>`;
+    if(x.compartilhado && window.CO) return CO.linhaComp(x, tcLink(x.codigo), tcQuando);
     if(x.tipo !== 'casal') return `<div class="linha-item" style="flex-wrap:wrap;cursor:default"><span class="esq"><span class="nome" style="white-space:normal">${x.codigo}${x.cliente ? ' · ' + escV(x.cliente) : ''}${vis}</span>
       <span class="sub">${x.usado ? 'respondido por ' + escV(x.usado_por || 'alguém') + ' · ' + tcQuando(x.usado_em) : 'criado em ' + tcQuando(x.criado_em)}</span></span>
       <span class="etiqueta ${x.usado ? 'usado' : 'livre'}">${x.usado ? 'usado' : 'disponível'}</span>
@@ -3808,7 +3825,7 @@ async function tcDetalheCasal(codigo){
   const desenharDvC = (ga, gb) => {
     g1 = ga; g2 = gb;
     const area = $('#dv-area');
-    area.innerHTML = `<div class="dv-barra dv-sem-print"><button type="button" class="mini-btn" data-dv-pdf>Baixar em PDF</button><button type="button" class="mini-btn" data-dv-editar>Editar o texto</button>
+    area.innerHTML = `<div class="dv-barra dv-sem-print">${pdfBotoes('mini-btn', 'data-dv-pdf')}<button type="button" class="mini-btn" data-dv-editar>Editar o texto</button>
       <label class="dv-trat">${escV(n1)} <select data-dv-ga><option value="">neutro</option><option value="f"${ga === 'f' ? ' selected' : ''}>feminino</option><option value="m"${ga === 'm' ? ' selected' : ''}>masculino</option></select></label>
       <label class="dv-trat">${escV(n2)} <select data-dv-gb><option value="">neutro</option><option value="f"${gb === 'f' ? ' selected' : ''}>feminino</option><option value="m"${gb === 'm' ? ' selected' : ''}>masculino</option></select></label></div>`
       + dvCasal({ a:{ nome:p1.nome, genero:ga, calc:k.p1, respostas:p1.dados && p1.dados.respostas }, b:{ nome:p2.nome, genero:gb, calc:k.p2, respostas:p2.dados && p2.dados.respostas }, k, data:String(data.concluido_em || '').slice(0, 10), terapeuta:true,
@@ -3882,23 +3899,26 @@ async function tcDetalheCasal(codigo){
 (function(){
   const d = window.__T && window.__T.dados, lista = d && Array.isArray(d.testes) ? d.testes : null;
   const tracos = !d || (lista && lista.indexOf('tracos') > -1), travas = !lista || lista.indexOf('travas') > -1, mpcc = !!(lista && lista.indexOf('mpcc') > -1), disc = !!(lista && lista.indexOf('disc') > -1), ansi = !!(lista && lista.indexOf('ansiedade') > -1);
-  const ativos = ['travas', 'tracos', 'mpcc', 'disc', 'ansiedade'].filter(k => k === 'travas' ? travas : k === 'tracos' ? tracos : k === 'mpcc' ? mpcc : k === 'disc' ? disc : ansi);
+  const MAPAS = ['vida', 'procrastinacao', 'profissional', 'autoestima', 'dinheiro'], mapas = !!(lista && MAPAS.some(k => lista.indexOf(k) > -1));   // os Mapas (devolutiva-mapas.js)
+  const ativos = ['travas', 'tracos', 'mpcc', 'disc', 'ansiedade'].filter(k => k === 'travas' ? travas : k === 'tracos' ? tracos : k === 'mpcc' ? mpcc : k === 'disc' ? disc : ansi).concat(MAPAS.filter(k => lista && lista.indexOf(k) > -1));
   const extras = typeof miLista === 'function' ? miLista() : [];   // Mente Serena, Esquemas e TDAH (só a página da Miralene)
-  if((mpcc || disc || ansi) && typeof mpAjustarTestes === 'function'){   // com o MPCC, o DISC e/ou a Ansiedade
+  if((mpcc || disc || ansi || mapas) && typeof mpAjustarTestes === 'function'){   // com o MPCC, o DISC, a Ansiedade e/ou os Mapas
     mpAjustarTestes(ativos);
     if(disc && typeof dcAjustarTestes === 'function') dcAjustarTestes(ativos);
     if(ansi && typeof anAjustarTestes === 'function') anAjustarTestes(ativos);
+    if(mapas && typeof maAjustarTestes === 'function') maAjustarTestes(ativos);
   }
+  else if(mapas && typeof maAjustarTestes === 'function') maAjustarTestes(ativos);   // sem o módulo do MPCC: os Mapas montam o próprio seletor
   else{
     if(tracos && travas && !extras.length) dvCapaDoisTestes();
     if(tracos && !travas && !extras.length) dvSoTracos();                // comprou só o Teste de Traços de Caráter
     if(!tracos && !travas && !extras.length) dvSemTeste();               // nenhum teste ativo (ex.: assinatura suspensa)
   }
   if(extras.length) miAjustarTestes(extras, ativos);
-  if((!d || d.capa_vendas !== false) && (ativos.length || extras.length)) dvCapaVendas(extras.length ? ativos.concat(extras) : (ativos.length === 1 && !disc && !ansi ? ativos[0] : (ativos.length === 2 && !mpcc && !disc && !ansi ? 'ambos' : ativos)));   // capa de vendas para todas
+  if((!d || d.capa_vendas !== false) && (ativos.length || extras.length)) dvCapaVendas(extras.length ? ativos.concat(extras) : (ativos.length === 1 && !disc && !ansi && !mapas ? ativos[0] : (ativos.length === 2 && !mpcc && !disc && !ansi && !mapas ? 'ambos' : ativos)));   // capa de vendas para todas
 })();
 /* O Teste de Traços de Caráter só aparece na área de quem tem o teste liberado (travas_paginas.dados.testes) */
-(function(){ const d = window.__T && __T.dados, ok = !!(d && Array.isArray(d.testes) && (d.testes.indexOf('tracos') > -1 || d.testes.indexOf('mpcc') > -1 || d.testes.indexOf('disc') > -1 || d.testes.indexOf('ansiedade') > -1)) || (typeof miLista === 'function' && miLista().length > 0);
+(function(){ const d = window.__T && __T.dados, ok = !!(d && Array.isArray(d.testes) && (d.testes.indexOf('tracos') > -1 || d.testes.indexOf('mpcc') > -1 || d.testes.indexOf('disc') > -1 || d.testes.indexOf('ansiedade') > -1 || ['vida', 'procrastinacao', 'profissional', 'autoestima', 'dinheiro'].some(k => d.testes.indexOf(k) > -1))) || (typeof miLista === 'function' && miLista().length > 0);
   if(!ok){ const c = $('#alt-teste'); if(c && c.closest('.campo')) c.closest('.campo').style.display = 'none'; } })();
 
 </script>
@@ -4137,7 +4157,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--f-cor);outline-o
     <div class="inc"><label class="check"><input type="checkbox" id="i-whats" checked><span><b>Contato por WhatsApp durante a semana</b> <span class="opc">(trabalho à parte: o valor é obrigatório)</span></span></label>
       <div class="linha"><div class="campo"><label for="t-whats">Como funciona <span class="opc">(opcional)</span></label><input type="text" id="t-whats" placeholder="Ex.: dias úteis, até 18h"></div>
       <div class="campo"><label for="v-whats">Valor</label><input type="number" id="v-whats" min="0" step="0.01" placeholder="R$"></div></div></div>
-    <div class="inc"><label class="check"><input type="checkbox" id="i-audio"><span><b>Áudio de destrave</b> <span class="opc">(opcional)</span></span></label>
+    <div class="inc"><label class="check"><input type="checkbox" id="i-audio"><span><b>Áudio guiado</b> <span class="opc">(opcional)</span></span></label>
       <div id="c-audio" class="oculto"><div class="campo"><label for="t-audio">Descrição <span class="opc">(opcional)</span></label><input type="text" id="t-audio" placeholder="Ex.: 15 minutos para ouvir à noite"></div>
         <div class="linha"><div class="campo"><label for="q-audio">Quantos áudios</label><input type="number" id="q-audio" min="1" max="30" value="1"></div>
         <div class="campo"><label for="v-audio">Valor de cada áudio</label><input type="number" id="v-audio" min="0" step="0.01" placeholder="R$"></div></div></div></div>
@@ -4260,7 +4280,7 @@ const OBJECOES = {
 let LEAD = null;
 /* vocabulário da apresentação: Teste de Travas (padrão) ou Teste de Traços de Caráter (vem do site) */
 const VOC_PADRAO = { pct:false, teste:'Teste de Travas Mentais', item:'trava', itens:'travas',
-  capaTit:'o seu mapa e o caminho para destravar.', capaSub:'Plano para trabalhar as travas que mais pesam em você hoje.',
+  capaTit:'o seu mapa e o caminho para avançar.', capaSub:'Plano para trabalhar as travas que mais pesam em você hoje.',
   mapaTit:'As suas 10 travas', caminhoTit:'Como vamos trabalhar as suas travas',
   fase1:'Começamos pela trava que mais pesa. Como trabalhamos: ', fase2:'Seguimos para as próximas travas em destaque, com os mesmos recursos. Como trabalhamos: ',
   evol:'Cada teste mostra, em números, se as travas altas estão baixando.',
@@ -4281,7 +4301,7 @@ function aplicarVoc(){
 /* ============================ ajuda "?" (toque no celular, passar o mouse no computador) ============================ */
 const AJUDA = {
  lead:['Resultado do teste','É de quem será esta apresentação. No site de verdade você abre o resultado da pessoa e toca em "Gerar apresentação"; este campo já vem preenchido. Tudo o que aparece (travas, notas, pontos de atenção) vem do teste dela.'],
- pacote:['Nome do pacote','É o título do acompanhamento na apresentação, na página do plano e na de valores. Use um nome curto e claro.\nEx.: "Jornada Destrava 12" ou "Acompanhamento de 12 sessões".'],
+ pacote:['Nome do pacote','É o título do acompanhamento na apresentação, na página do plano e na de valores. Use um nome curto e claro.\nEx.: "Jornada 12 Encontros" ou "Acompanhamento de 12 sessões".'],
  desc:['Descreva o acompanhamento','Escreva uma ideia por linha (toque Enter para pular de linha). Cada linha vira um item na página "O acompanhamento". Fale com a pessoa, em linguagem simples e sem prometer cura.\nEx.: "Sessões individuais com foco nas suas travas mais fortes."'],
  ajustar:['Ajustar as minhas frases','Marcada: o sistema arruma maiúsculas, pontuação, espaços e abreviações comuns ("vc", "q", "pq"). Ele não coloca acento em qualquer palavra, então releia antes de apresentar.\nDesmarcada: usamos exatamente o que você escreveu.'],
  modal:['Como serão as sessões','Marque online, presencial ou homecare (atendimento na casa da pessoa). Pode marcar mais de uma. Aparece no quadro "Formato" da apresentação.'],
@@ -4296,7 +4316,7 @@ const AJUDA = {
  whats:['Contato por WhatsApp','É um trabalho à parte (tempo de resposta e acompanhamento entre as sessões). Por isso é contado no valor e aparece na apresentação com o valor. O valor é obrigatório quando esta opção está marcada; se você não oferece esse contato, desmarque.'],
  twhats:['Como funciona o WhatsApp','Combine as regras para evitar mal-entendidos: dias, horários e tipo de contato.\nEx.: "dias úteis, até 18h, para dúvidas e apoio entre as sessões".\nNão é plantão: em situação de emergência, a pessoa deve procurar um serviço de urgência.'],
  vwhats:['Valor do WhatsApp','Quanto esse acompanhamento entre sessões vale dentro do pacote. Escreva o total do pacote (não por mês). Entra no valor de referência.'],
- audio:['Áudio de destrave','Marque se você entrega um áudio (meditação, orientação guiada ou outro) para a pessoa ouvir em casa. É algo que ela leva consigo, por isso conta no valor. Opcional.'],
+ audio:['Áudio guiado','Marque se você entrega um áudio (meditação, orientação guiada ou outro) para a pessoa ouvir em casa. É algo que ela leva consigo, por isso conta no valor. Opcional.'],
  qaudio:['Quantos áudios','Quantos áudios a pessoa recebe no pacote. Esse número multiplica o valor de cada áudio.'],
  vaudio:['Valor de cada áudio','Quanto vale cada áudio dentro do pacote. A apresentação mostra quantidade × valor. Em branco, aparece como "incluso".'],
  taudio:['Descrição do áudio','Uma frase simples sobre o áudio.\nEx.: "Áudio de 15 minutos para ouvir à noite e soltar a tensão do dia." Opcional.'],
@@ -4518,7 +4538,7 @@ function lerForm(){
   if($('#i-testes').checked){ const q = Math.max(1, parseInt($('#q-testes').value)||3);
     inc.push({k:'testes', nome:VOC.teste, detalhe:(q===3 ? '3 aplicações: no início, no meio e no fim' : q+(q===1?' aplicação':' aplicações')+' ao longo do processo'), qtd:q, unit:num($('#v-testes').value)}); }
   if($('#i-whats').checked) inc.push({k:'whats', nome:'Contato por WhatsApp durante a semana', detalhe:$('#t-whats').value.trim(), qtd:1, unit:num($('#v-whats').value)});
-  if($('#i-audio').checked){ const q = Math.max(1, parseInt($('#q-audio').value)||1); inc.push({k:'audio', nome:'Áudio de destrave', detalhe:$('#t-audio').value.trim(), qtd:q, unit:num($('#v-audio').value)}); }
+  if($('#i-audio').checked){ const q = Math.max(1, parseInt($('#q-audio').value)||1); inc.push({k:'audio', nome:'Áudio guiado', detalhe:$('#t-audio').value.trim(), qtd:q, unit:num($('#v-audio').value)}); }
   estado.testes.filter(t=>t.nome.trim()).forEach(t=>{ const q = Math.max(1, parseInt(t.qtd)||qAuto(t.quando, sess));
     inc.push({k:'outrot', nome:t.nome.trim(), detalhe:q+(q===1?' aplicação':' aplicações')+(QT[t.quando]?' · '+QT[t.quando]:''), qtd:q, unit:num(t.valor)}); });
   const tecnicas = estado.tecnicas.filter(t=>t.nome.trim()).map(t=>({nome:t.nome.trim(), desc:t.desc.trim(), qtd:1, unit:num(t.valor)}));
@@ -4711,7 +4731,7 @@ function montarSlides(d){
     const linhaV = (a, qtd, unit) => ({a, det:(qtd>1 && unit) ? `${qtd} × ${brl(unit)}` : '', v:(unit||0)*(qtd||1)});
     const linhasV = [];
     if(d.avulsa && pac.sess) linhasV.push(linhaV(`${pac.sess} sessões individuais`, pac.sess, d.avulsa));
-    const nomeV = i => i.k==='testes' || i.k==='outrot' ? `${i.qtd} ${i.qtd===1?'aplicação':'aplicações'} · ${i.nome}` : i.k==='audio' ? `${i.qtd} ${i.qtd===1?'áudio':'áudios'} de destrave` : i.nome;
+    const nomeV = i => i.k==='testes' || i.k==='outrot' ? `${i.qtd} ${i.qtd===1?'aplicação':'aplicações'} · ${i.nome}` : i.k==='audio' ? `${i.qtd} ${i.qtd===1?'áudio guiado':'áudios guiados'}` : i.nome;
     const porK = k => d.inc.filter(i=>i.k===k);
     porK('testes').forEach(i=>linhasV.push(linhaV(nomeV(i), i.qtd, i.unit)));
     d.tecnicas.forEach(t=>linhasV.push(linhaV('Técnica · '+t.nome, 1, t.unit)));

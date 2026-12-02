@@ -18,12 +18,12 @@ const AN = {
        'Dificuldade para relaxar', 'Ficar tão agitado(a) que se torna difícil permanecer sentado(a)', 'Ficar facilmente aborrecido(a) ou irritado(a)', 'Sentir medo como se algo horrível fosse acontecer'],
   GAD_OP:['Nenhuma vez', 'Vários dias', 'Mais da metade dos dias', 'Quase todos os dias'],
   CLASSE:{
-    minima:{ rot:'Ansiedade mínima', cor:'#3F8A62', faixa:'0 a 4', txt:'Os sinais de ansiedade das últimas 2 semanas estão baixos. É um bom momento para cuidar do que já está funcionando.' },
-    leve:{ rot:'Ansiedade leve', cor:'#B8901F', faixa:'5 a 9', txt:'Há sinais de ansiedade que merecem atenção. Cuidar agora evita que eles cresçam e passem a comandar o seu dia a dia.' },
-    moderada:{ rot:'Ansiedade moderada', cor:'#C9702F', faixa:'10 a 14', txt:'A ansiedade já está interferindo na sua rotina, no seu corpo ou no seu sono. Um acompanhamento faz muita diferença nesse ponto.' },
-    grave:{ rot:'Ansiedade grave', cor:'#B5432E', faixa:'15 a 21', txt:'A ansiedade está muito presente na sua vida. Converse com quem te atende o quanto antes e, se precisar, procure também um médico ou psicólogo.' }
+    minima:{ rot:'Poucos sinais no momento', cor:'#3F8A62', faixa:'0 a 4', txt:'Os sinais de ansiedade das últimas 2 semanas estão baixos. É um bom momento para cuidar do que já está funcionando.' },
+    leve:{ rot:'Alguns sinais de atenção', cor:'#B8901F', faixa:'5 a 9', txt:'Há sinais de ansiedade que merecem atenção. Cuidar agora evita que eles cresçam e passem a comandar o seu dia a dia.' },
+    moderada:{ rot:'Sinais que pedem cuidado', cor:'#C9702F', faixa:'10 a 14', txt:'A ansiedade já está interferindo na sua rotina, no seu corpo ou no seu sono. Um acompanhamento faz muita diferença nesse ponto.' },
+    grave:{ rot:'Muitos sinais: cuide disso agora', cor:'#B5432E', faixa:'15 a 21', txt:'A ansiedade está muito presente na sua vida. Converse com quem te atende o quanto antes e, se precisar, procure também um médico ou um serviço de saúde mental.' }
   },
-  NIVEL:{ baixo:{ rot:'Baixo', cor:'#5E9E7A' }, moderado:{ rot:'Moderado', cor:'#D9A93A' }, alto:{ rot:'Alto', cor:'#C8553D' } },
+  NIVEL:{ baixo:{ rot:'Tranquilo', cor:'#5E9E7A' }, moderado:{ rot:'Atenção', cor:'#D9A93A' }, alto:{ rot:'Prioridade', cor:'#C8553D' } },
   AREAS:[
     { k:'intensidade', nome:'Intensidade e controle', curto:'Intensidade',
       itens:[['Como está o seu nível de ansiedade hoje?', 'Muito calmo(a)', 'Muito ansioso(a)'],
@@ -138,7 +138,7 @@ function anSecoes(calc, hist){
       <div class="an-gadtxt"><h3>${cl.rot}</h3><p style="margin:0">${escV(cl.txt)}</p>
       ${ant ? `<p style="margin:6px 0 0;font-size:14px">Na aplicação anterior: <b>${ant.gad_total}</b> ${anSeta(calc.gad_total - ant.gad_total, 'pontos')}</p>` : ''}</div></div>
     <div class="an-faixa"><i></i><i></i><i></i><i></i><span class="an-marca" style="left:${marca}%"></span></div>
-    <div class="an-faixa-rot"><span>Mínima 0-4</span><span>Leve 5-9</span><span>Moderada 10-14</span><span>Grave 15-21</span></div>
+    <div class="an-faixa-rot"><span>Poucos 0-4</span><span>Alguns 5-9</span><span>Pedem cuidado 10-14</span><span>Muitos 15-21</span></div>
     <p class="an-nota-peq">GAD-7: escala de ansiedade validada no Brasil, sobre as últimas 2 semanas.</p>`;
   const mapa = `<h2>As 6 áreas da sua ansiedade</h2>
     <p style="margin:0 0 8px">Índice geral: <b style="font-size:20px">${calc.geral}</b> de 100 <span class="an-nivel ${anNivel(calc.geral)}">${AN.NIVEL[anNivel(calc.geral)].rot}</span>${ant ? ' · antes: ' + ant.geral + ' ' + anSeta(calc.geral - ant.geral) : ''}</p>
@@ -173,7 +173,89 @@ function anResumoTexto(nome, calc, hist, apl){
     'Áreas (0 = tranquilo, 100 = muito peso):',
     ...AN.AREAS.map(a => '- ' + a.nome + ': ' + calc.areas[a.k] + ' (' + AN.NIVEL[anNivel(calc.areas[a.k])].rot.toLowerCase() + ')' + (ant && ant.areas ? ' · antes: ' + ant.areas[a.k] : ''))].join('\n');
 }
-function anImprimir(r){
+/* ---- 2b. JORNADA 12 ENCONTROS (só para quem atende) ----
+   O roteiro sessão por sessão (roteiro-nucleo.js) a partir da faixa do GAD-7 e das áreas que mais pesam.
+   Mapa = as 2 áreas mais altas; Caminho = 2 práticas de cada uma, a 3ª área (se pesar) e o plano de prevenção.
+   Faixa alta (15 a 21, ou 10 a 14 com recursos esgotados, a mesma regra do aviso do CVV): bloco "Antes de tudo",
+   segurança na sessão 1 e a rede de apoio como primeira prática. Não é diagnóstico: fala em sinais e faixas. */
+const AN_RT = {
+  intensidade:{ sinal:'a ansiedade forte, que parece fugir do controle e aparece mesmo sem motivo claro', perg:['Em que momentos do dia a ansiedade sobe mais?', 'O que você costuma fazer quando sente que perdeu o controle?'],
+    a:{ titulo:'Nomear e medir', objetivo:'Dar nome ao que sente e medir de 0 a 10, para a ansiedade virar algo que dá para observar, e não um bloco único.', falar:'Quando a gente dá nome e nota, a ansiedade deixa de ser tudo e vira uma parte do dia que dá para observar.',
+      perguntas:['De 0 a 10, quanto estava hoje no pior momento?', 'O que fez o número subir ou descer?'], tarefa:'Três vezes por dia, anotar a ansiedade de 0 a 10 e o que estava acontecendo.' },
+    b:{ titulo:'Horário da preocupação', objetivo:'Reunir as preocupações num horário combinado, em vez de deixá-las espalhadas pelo dia.', falar:'As preocupações vão ter hora marcada. Fora desse horário, você anota e deixa para lá.',
+      perguntas:['Quais preocupações mais voltam?', 'Quais delas dependem de você e quais não?'], tarefa:'10 minutos por dia, no mesmo horário, para escrever as preocupações e separar o que tem ação do que não tem.' } },
+  corpo:{ sinal:'o corpo em alerta: tensão, respiração curta e desconfortos que vão e voltam', perg:['Onde, no corpo, a ansiedade aparece primeiro?', 'O que o seu corpo pede quando fica em alerta?'],
+    a:{ titulo:'Respiração com o ar saindo devagar', objetivo:'Dar ao corpo um jeito de sair do estado de alerta: soltar o ar mais devagar do que puxa.', falar:'Quando a gente solta o ar devagar, o corpo entende que pode baixar o alerta. Vamos treinar aqui.',
+      perguntas:['Como está a sua respiração agora?', 'O que mudou depois de 2 minutos?'], tarefa:'Respiração 4-6 (inspirar contando até 4, soltar contando até 6) por 2 minutos, 3 vezes ao dia; anotar a tensão antes e depois.' },
+    b:{ titulo:'Soltar a tensão', objetivo:'Perceber onde a tensão se acumula (ombros, mandíbula, estômago) e soltar ao longo do dia.', falar:'Vamos fazer um mapa da sua tensão e combinar pequenas pausas para soltar.',
+      perguntas:['Que região fica mais tensa no fim do dia?', 'Que movimento ajuda a soltar?'], tarefa:'Três pausas por dia para soltar ombros, mandíbula e barriga, com um lembrete no celular.' } },
+  mente:{ sinal:'a mente acelerada, as preocupações com o futuro e os pensamentos que se repetem', perg:['Qual pensamento mais se repete?', 'Quando a mente acelera, para onde ela vai: passado ou futuro?'],
+    a:{ titulo:'Fato ou medo?', objetivo:'Separar o que é fato do que é previsão: escrever o pensamento e buscar outras leituras.', falar:'Pensamento não é fato. Vamos colocar no papel e ver o que é fato e o que é medo.',
+      perguntas:['Que provas você tem de que isso vai acontecer? E de que pode não acontecer?', 'O que você diria a alguém querido com esse mesmo pensamento?'], tarefa:'Um registro por dia: situação, pensamento, emoção de 0 a 10 e outra forma de ver.' },
+    b:{ titulo:'Voltar para o agora', objetivo:'Treinar a atenção no presente quando a mente correr para o futuro.', falar:'Quando a mente for para o futuro, vamos trazê-la de volta pelos sentidos.',
+      perguntas:['O que você está vendo, ouvindo e tocando agora?', 'Em que momento do dia isso seria mais útil?'], tarefa:'Usar o 5-4-3 (5 coisas que vê, 4 que toca, 3 que ouve) sempre que perceber a mente acelerada e anotar quantas vezes usou.' } },
+  sono:{ sinal:'o sono que não descansa: demorar para dormir, acordar à noite ou levantar sem energia', perg:['Como é a sua última hora antes de deitar?', 'O que passa pela sua cabeça quando você acorda à noite?'],
+    a:{ titulo:'Ritual de desligar', objetivo:'Criar uma última hora do dia previsível, com menos luz e o celular longe da cama.', falar:'O sono começa uma hora antes de deitar. Vamos montar o seu ritual de desligar.',
+      perguntas:['O que você poderia tirar da última hora do dia?', 'O que ajuda você a relaxar?'], tarefa:'Uma hora antes de dormir: luz baixa, celular longe da cama e o mesmo horário para deitar; dar uma nota de 0 a 10 para o sono.' },
+    b:{ titulo:'Caderno de cabeceira', objetivo:'Tirar da cabeça, antes de dormir, o que fica girando.', falar:'O que estiver girando na cabeça vai para o papel: amanhã você cuida disso.',
+      perguntas:['O que mais aparece quando você deita?', 'O que dá para resolver amanhã?'], tarefa:'Antes de deitar, escrever o que está pensando e uma frase de fechamento ("amanhã eu cuido disso").' } },
+  rotina:{ sinal:'a ansiedade mudando a rotina: adiar, evitar situações, sobrecarga e alimentação fora do eixo', perg:['O que você tem adiado ou evitado por causa da ansiedade?', 'O que a ansiedade tira da sua rotina?'],
+    a:{ titulo:'Primeiro passo de 5 minutos', objetivo:'Começar a tarefa adiada por um passo tão pequeno que não dá para adiar.', falar:'Não precisa resolver tudo. Só o primeiro passo, de 5 minutos.',
+      perguntas:['Qual tarefa mais pesa hoje?', 'Qual é o menor passo que já conta como começar?'], tarefa:'Escolher a tarefa adiada e fazer só o primeiro passo de 5 minutos, todos os dias.' },
+    b:{ titulo:'Enfrentar aos poucos', objetivo:'Montar uma escada das situações evitadas, da mais leve à mais pesada, e subir um degrau de cada vez, com apoio.', falar:'Evitar alivia na hora, mas aumenta o medo depois. Vamos voltar a essas situações aos poucos.',
+      perguntas:['Qual é a situação evitada mais leve?', 'Quem pode estar junto no primeiro degrau?'], tarefa:'Subir um degrau da escada e anotar a ansiedade antes e depois, de 0 a 10.' } },
+  recursos:{ sinal:'o esgotamento, a cobrança alta e a sensação de que nada do que faz para se acalmar funciona', perg:['O que você já tentou para lidar com a ansiedade?', 'Com quem você pode contar de verdade?'],
+    a:{ titulo:'Rede de apoio e plano para os momentos difíceis', objetivo:'Fortalecer a rede de apoio e combinar um plano simples para quando a ansiedade apertar.', falar:'Você não precisa atravessar isso sem ninguém. Vamos montar juntos o seu plano para os momentos difíceis.',
+      perguntas:['Quem são as pessoas e os serviços com quem você pode contar?', 'Quais são os seus primeiros sinais de que o dia vai ficar pesado?'], tarefa:'Deixar no celular a lista de apoio (pessoas e o CVV, 188) e o plano: o que fazer, quem chamar e aonde ir.' },
+    b:{ titulo:'Possível em vez de perfeito', objetivo:'Baixar a cobrança e trocar o "dar conta de tudo" por "o que é possível hoje".', falar:'A pergunta deixa de ser se você deu conta de tudo e passa a ser: o que foi possível hoje?',
+      perguntas:['O que você exige de si que não exigiria de alguém que ama?', 'O que pode sair da sua lista nesta semana?'], tarefa:'No fim do dia, anotar 3 coisas que foram possíveis e uma que você escolheu deixar.' } }
+};
+const anAlta = calc => calc.gad_classe === 'grave' || (calc.gad_classe === 'moderada' && calc.areas.recursos >= 70);
+function anRoteiro(r){
+  if(typeof rtJornada !== 'function' || !r || !r.calc || !r.calc.areas) return null;
+  const calc = r.calc, cl = AN.CLASSE[calc.gad_classe] || AN.CLASSE.minima, alto = anAlta(calc), ab = (r.dados && r.dados.abertas) || {};
+  const ord = AN.AREAS.slice().sort((a, b) => calc.areas[b.k] - calc.areas[a.k]), a1 = ord[0], a2 = ord[1], a3 = ord[2], R = k => AN_RT[k], v = k => calc.areas[k];
+  const alerta = [], avisos = [];
+  if(alto){
+    alerta.push('A pontuação das últimas 2 semanas está na faixa mais alta (' + calc.gad_total + ' de 21' + (calc.gad_classe === 'grave' ? '' : ', com os recursos emocionais muito baixos') + '). Fale com a pessoa ainda hoje, pergunte diretamente sobre a segurança dela, passe o CVV (188) e o SAMU (192) e encaminhe para avaliação médica ou para o serviço de saúde mental.');
+    alerta.push('As sessões seguem junto com esse cuidado, nunca no lugar dele. Antes das técnicas, a primeira prática é a rede de apoio e o plano para os momentos difíceis.');
+  } else if(calc.gad_classe === 'moderada') avisos.push('Faixa de sinais que pedem cuidado (10 a 14): se não diminuírem nas primeiras semanas, recomende também avaliação médica.');
+  if(v('corpo') >= 60) avisos.push('Corpo com peso alto (' + v('corpo') + '): sintomas como palpitação ou aperto no peito merecem avaliação médica, para cuidar do corpo junto com as sessões.');
+  if(v('sono') >= 60) avisos.push('Sono com peso alto (' + v('sono') + '): se o sono ruim durar semanas, recomende avaliação médica.');
+  /* Caminho: sem repetir prática */
+  const usados = {}, toma = (k, q) => { const id = k + '.' + q; if(usados[id] || !R(k)) return null; usados[id] = 1; return Object.assign({}, R(k)[q], { perguntas:[RT_REVISAO].concat(R(k)[q].perguntas) }); };
+  const qualquer = lista => { for(const [k, q] of lista){ const x = toma(k, q); if(x) return x; } return null; };
+  const cam = [];
+  if(alto) cam.push(toma('recursos', 'a'));
+  [[a1.k, 'a'], [a2.k, 'a'], [a1.k, 'b'], [a2.k, 'b']].forEach(([k, q]) => { const x = toma(k, q); if(x) cam.push(x); });
+  if(cam.length < 5) cam.push(qualquer(v(a3.k) >= 30 ? [[a3.k, 'a'], ['corpo', 'a'], ['recursos', 'b']] : [['corpo', 'a'], ['recursos', 'b'], ['mente', 'b']]));
+  cam.length = 5;
+  cam.push({ titulo:'Plano de prevenção', objetivo:'Reunir o que funcionou, reconhecer os primeiros sinais de que a ansiedade está subindo e combinar o que fazer em cada nível.',
+    falar:'A ansiedade pode voltar a subir em algum momento, e tudo bem. O importante é você saber o que fazer quando isso acontecer.',
+    perguntas:[RT_REVISAO, 'Qual é o seu primeiro sinal de que a ansiedade está subindo?', 'Das práticas da jornada, quais funcionaram melhor para você?'], tarefa:'Escrever o plano em 3 níveis (leve, médio e forte): o sinal, o que fazer e a quem pedir ajuda.' });
+  const ajuda = String(ab.ajuda || '').trim(), mente = String(ab.mente || '').trim();
+  return rtJornada({ id:'ansiedade', nome:'Análise de Ansiedade', curto:'a análise', alerta, avisos,
+    base:'GAD-7: ' + calc.gad_total + ' de 21 (' + rtMin(cl.rot) + ') · índice geral ' + calc.geral + ' de 100 · áreas que mais pesam: ' + a1.nome + ' (' + v(a1.k) + ') e ' + a2.nome + ' (' + v(a2.k) + ')' + (r.hist && r.hist.length > 1 ? ' · ' + r.hist.length + 'ª aplicação' : '') + '.',
+    resumo:'que os sinais das últimas 2 semanas ficaram em ' + calc.gad_total + ' de 21 (' + rtMin(cl.rot) + ') e que as áreas que mais pesam são ' + a1.nome + ' e ' + a2.nome,
+    virada:alto ? { obj:'Antes de tudo, checar a segurança e a rede de apoio: a faixa está alta.', perg:'Nas últimas semanas, em algum momento você pensou em não querer mais viver ou em se machucar?' }
+      : { perg:'Como têm sido o seu sono e a sua energia nas últimas semanas?' },
+    destino:{ exemplo:'baixar a ansiedade do dia a dia de __ para __ (de 0 a 10) e voltar a fazer __, que hoje é evitado', recurso:ajuda ? 'nas palavras da pessoa, o que ajuda: "' + ajuda + '"' : '', medida:'a nota diária de 0 a 10 e, na reaplicação, o GAD-7, o índice geral e as 6 áreas' },
+    mapa:[
+      { titulo:'O que o resultado mostra: ' + a1.nome + ' (' + v(a1.k) + ')', objetivo:'Ler com a pessoa a área que mais pesa hoje, ' + R(a1.k).sinal + ', e a faixa das últimas 2 semanas (' + rtMin(cl.rot) + ').' + (mente ? ' O que mais ocupa a mente, nas palavras dela: "' + mente + '".' : ''),
+        falar:'A área que mais pesa hoje é ' + a1.nome + '. Isso não é um diagnóstico: é um retrato para a gente saber por onde começar. Como isso aparece no seu dia?',
+        perguntas:R(a1.k).perg.concat(['Em que situação da última semana isso apareceu?']), tarefa:'Registrar por 7 dias: quando a ansiedade subiu, a nota de 0 a 10, onde sentiu no corpo e o que fez.' },
+      { titulo:'No dia a dia: ' + a2.nome + ' (' + v(a2.k) + ') e o que já ajuda', objetivo:'Ver como ' + a2.nome + ' (' + R(a2.k).sinal + ') se liga à primeira área e o que já ajuda a pessoa' + (ajuda ? ' (nas palavras dela: "' + ajuda + '")' : '') + '. Fechar o mês com o caminho do mês 2.',
+        falar:'Além de ' + a1.nome + ', aparece ' + a2.nome + '. Vamos entender como uma alimenta a outra e o que já funciona para você.',
+        perguntas:[R(a2.k).perg[0], 'O que já ajuda você a se sentir melhor, mesmo que um pouco?', 'Quando a ansiedade começou a ocupar esse espaço?'], tarefa:'Anotar, a cada dia, o que ajudou, por menor que seja.' }],
+    caminho:cam,
+    reaplicar6:'reaplicar a Análise de Ansiedade pelo mesmo link (no acompanhamento, "Liberar nova aplicação agora", se a data ainda não chegou)',
+    reaplicar12:'reaplicar a Análise de Ansiedade pelo mesmo link',
+    proximo:(v(a3.k) >= 30 ? a3.nome + ' (' + v(a3.k) + '), ' : '') + 'as áreas que ainda estiverem em atenção na última aplicação e, se fizer sentido, o Mapa da Vida' });
+}
+/* PDF: modo "cliente" sem o roteiro das sessões; modo "terapeuta" com a Jornada 12 Encontros. Arquivo: "Ansiedade - <cliente>" */
+function anImprimir(r, modo, botao){
+  const ter = modo === 'terapeuta' && !!r.terapeuta;
+  r = Object.assign({}, r, { terapeuta:ter });
   const s = anSecoes(r.calc, r.hist), d = r.dados || {}, ab = d.abertas || {};
   const abertas = AN.ABERTAS.filter(([k]) => ab[k]).map(([k, q]) => `<p><b>${escV(q)}</b>${escV(ab[k])}</p>`).join('');
   const html = `<div class="an-rel">
@@ -183,12 +265,9 @@ function anImprimir(r){
     <section class="an-pag">${s.gad}${s.sos}</section>
     <section class="an-pag">${s.mapa}</section>
     ${s.evol ? `<section class="an-pag">${s.evol}</section>` : ''}
-    <section class="an-pag">${s.leitura}${abertas ? '<h2 style="margin-top:16px">Nas suas palavras</h2><div class="an-abertas">' + abertas + '</div>' : ''}<p class="an-nota-peq">${escV(AN.AVISO)}</p></section></div>`;
-  const caixa = document.createElement('div'); caixa.id = 'an-impressao'; caixa.innerHTML = html;
-  document.body.appendChild(caixa); document.body.classList.add('an-imprimindo');
-  const fim = () => { document.body.classList.remove('an-imprimindo'); caixa.remove(); window.removeEventListener('afterprint', fim); };
-  window.addEventListener('afterprint', fim);
-  setTimeout(() => { window.print(); setTimeout(() => { if(document.getElementById('an-impressao')) fim(); }, 1500); }, 250);
+    <section class="an-pag">${s.leitura}${abertas ? '<h2 style="margin-top:16px">Nas suas palavras</h2><div class="an-abertas">' + abertas + '</div>' : ''}<p class="an-nota-peq">${escV(AN.AVISO)}</p></section>
+    ${r.terapeuta && typeof rtHTML === 'function' ? `<section class="an-pag">${rtHTML(anRoteiro(r), { print:true })}</section>` : ''}</div>`;
+  pdfBaixar({ nome:pdfNomeArquivo('Ansiedade', r.nome, ter), id:'an-impressao', classe:'an-imprimindo', html, botao });
 }
 
 /* ---- 3. TELAS DA PESSOA ---- */
@@ -267,6 +346,7 @@ async function anClicarEntrar(){
     return avisar('#an-aviso-codigo', st && st.ok && st.encerrado ? 'Este acompanhamento foi encerrado. Fale com ' + anAp() + '.' : r.msg);
   }
   if(r.teste === 'ansiedade') return anEntrar(codigo, r);
+  if(typeof maEh === 'function' && maEh(r.teste)) return maEntrar(codigo, r);   // um dos Mapas (devolutiva-mapas.js)
   if(r.teste === 'disc' && typeof dcEntrar === 'function') return dcEntrar(codigo, r);
   if(r.teste === 'mpcc' && typeof mpEntrar === 'function') return mpEntrar(codigo, r);
   if(r.teste === 'tracos' && typeof tcEntrar === 'function') return tcEntrar(codigo, r);
@@ -426,7 +506,7 @@ function anResultadoPessoa(r){
     </div></div>
     <p class="an-nota-peq">${escV(AN.AVISO)}</p></div>`;
   mostrarTela('#tela-an-resultado'); window.scrollTo({ top:0, behavior:'auto' });
-  document.querySelectorAll('#an-resultado [data-an-pdf]').forEach(b => b.addEventListener('click', () => anImprimir(r)));
+  document.querySelectorAll('#an-resultado [data-an-pdf]').forEach(b => b.addEventListener('click', () => anImprimir(r, 'cliente', b)));
 }
 
 /* ---- 4. ÁREA DA TERAPEUTA ---- */
@@ -476,6 +556,8 @@ function anAdminMontar(){
   document.getElementById('an-exportar').addEventListener('click', anExportar);
   document.getElementById('an-voltar-lista').addEventListener('click', () => { const a = document.querySelector('#an-abas button.ativa'); anAdminAba(a ? a.dataset.anAba : 'respostas'); });
   document.getElementById('an-gerar').addEventListener('click', () => anGerar(mostrarSel));
+  if(window.CO) CO.montar({ p:'an', btn:'an-gerar', caixa:'an-caixa-codigo', teste:() => 'ansiedade', nome:'an-cod-nome', zap:'an-cod-whats', esconderNoComp:['an-cod-int'],
+    dicaQtd:'Cada código é de uma pessoa: ela refaz pelo mesmo link, no intervalo escolhido.' });   // mesmas opções do teste principal (codigo-opcoes.js)
 }
 function anAdminAba(q){
   document.querySelectorAll('#an-abas button').forEach(x => x.classList.toggle('ativa', x.dataset.anAba === q));
@@ -489,12 +571,15 @@ function anConvite(primeiro, codigo, mostrar, dias){
     'É só tocar no link abaixo. O código já vai preenchido:', anLink(codigo), '',
     'Se o link não abrir direto, o código é: *' + codigo + '*', '',
     'Leva cerca de 7 minutos. Não existe resposta certa ou errada.',
-    'A cada ' + dias + ' dias você responde de novo, pelo mesmo link, e a gente acompanha a sua evolução em números.',
-    mostrar ? 'No final, você vê o seu resultado e baixa o relatório em PDF.' : 'Quando terminar, eu analiso as suas respostas e a gente conversa.'].join('\n');
+    dias ? 'A cada ' + dias + ' dias você responde de novo, pelo mesmo link, e a gente acompanha a sua evolução em números.' : null,
+    mostrar ? 'No final, você vê o seu resultado e baixa o relatório em PDF.' : 'Quando terminar, eu analiso as suas respostas e a gente conversa.'].filter(x => x !== null).join('\n');
 }
 async function anGerar(mostrar){
   const b = document.getElementById('an-gerar'), nomeCli = document.getElementById('an-cod-nome').value.trim(), zapCli = document.getElementById('an-cod-whats').value.trim(), caixa = document.getElementById('an-caixa-codigo');
   const dias = +document.getElementById('an-cod-int').value || 15;
+  if(window.CO && CO.cfg.an) return CO.gerar({ p:'an', teste:'ansiedade', base:{ mostrar_resultado:mostrar, teste:'ansiedade', tipo:'individual', intervalo_dias:dias }, nome:nomeCli, zap:zapCli, mostrar,
+    resumo:CO.ler('an').comp ? 'Teste de Ansiedade' : 'Teste de Ansiedade · a cada ' + dias + ' dias', convite:(pr, cod, comp) => anConvite(pr, cod, mostrar, comp ? 0 : dias), link:anLink, depois:anCarregarCodigos,
+    avisoComp:'Coloque <b>este link</b> no seu anúncio, post, grupo ou página. Cada pessoa que entrar ocupa uma vaga numerada ({COD}-1, {COD}-2…) e tem 30 minutos para responder. No mesmo código, cada pessoa responde uma vez: o acompanhamento com reaplicação é do código individual.' });
   const c = clienteMembros(), { data:sess } = await c.auth.getSession();
   if(!sess || !sess.session){ caixa.innerHTML = anErro('A sua sessão expirou. Saia da área e entre de novo.'); return; }
   b.disabled = true; b.textContent = 'Gerando...';
@@ -517,11 +602,11 @@ async function anGerar(mostrar){
 async function anCarregarCodigos(){
   const caixa = document.getElementById('an-lista-codigos'); caixa.innerHTML = '<div class="carregando">Carregando...</div>';
   const c = clienteMembros(), { data:sess } = await c.auth.getSession(); if(!sess || !sess.session) return;
-  const { data, error } = await c.from('travas_codigos').select('id,codigo,cliente,whatsapp,criado_em,usado,usado_por,usado_em,mostrar_resultado,intervalo_dias,proxima_em').eq('terapeuta_id', sess.session.user.id).eq('teste', 'ansiedade').order('criado_em', { ascending:false }).limit(300);
+  const { data, error } = await c.from('travas_codigos').select('id,codigo,cliente,whatsapp,criado_em,usado,usado_por,usado_em,mostrar_resultado,intervalo_dias,proxima_em' + (window.CO ? CO.COLUNAS_LISTA : '')).eq('terapeuta_id', sess.session.user.id).eq('teste', 'ansiedade').order('criado_em', { ascending:false }).limit(300);
   if(error){ caixa.innerHTML = anErro('Não consegui carregar os códigos agora.'); return; }
   anCodigos = data || [];
   if(!anCodigos.length){ caixa.innerHTML = '<div class="vazio">Nenhum código ainda. Gere o primeiro acima.</div>'; return; }
-  caixa.innerHTML = anCodigos.map(x => `<div class="linha-item" style="flex-wrap:wrap;cursor:default"><span class="esq"><span class="nome" style="white-space:normal">${x.codigo}${x.cliente || x.usado_por ? ' · ' + escV(x.usado_por || x.cliente) : ''}<span class="tag-vis">a cada ${x.intervalo_dias || 15} dias</span><span class="tag-vis">${x.mostrar_resultado === false ? 'só você vê' : 'pessoa vê'}</span></span>
+  caixa.innerHTML = anCodigos.map(x => x.compartilhado && window.CO ? CO.linhaComp(x, anLink(x.codigo), anQuando) : `<div class="linha-item" style="flex-wrap:wrap;cursor:default"><span class="esq"><span class="nome" style="white-space:normal">${x.codigo}${x.cliente || x.usado_por ? ' · ' + escV(x.usado_por || x.cliente) : ''}<span class="tag-vis">a cada ${x.intervalo_dias || 15} dias</span><span class="tag-vis">${x.mostrar_resultado === false ? 'só você vê' : 'pessoa vê'}</span></span>
       <span class="sub">${x.usado ? 'acompanhamento encerrado' : x.usado_em ? 'última aplicação em ' + anQuando(x.usado_em) + ' · próxima em ' + anData(x.proxima_em) : 'criado em ' + anQuando(x.criado_em) + ' · ainda não respondeu'}</span></span>
       <span class="etiqueta ${x.usado ? 'usado' : 'livre'}">${x.usado ? 'encerrado' : 'ativo'}</span>
       <span style="display:flex;gap:8px;width:100%;margin-top:8px">${x.usado ? '' : `<button type="button" class="mini-btn" data-an-link="${x.codigo}">Copiar link</button>`}</span></div>`).join('');
@@ -624,7 +709,7 @@ function anAbrirDetalhe(codigo, idApl){
   const x = idApl ? gp.apls.find(a => a.id === idApl) || gp.ult : gp.ult, pos = gp.apls.indexOf(x);
   const d = x.dados || {}, calc = anDeRegistro(d), zap = zapNumero(d.whatsapp), prim = anPrim(x.nome), info = gp.info || {};
   const hist = gp.apls.slice(0, pos + 1).map(a => { const c = anDeRegistro(a.dados); return { aplicacao:a.aplicacao, em:a.criado_em, gad_total:c.gad_total, geral:c.geral, areas:c.areas }; });
-  const r = { nome:x.nome, calc, hist, apl:x.aplicacao, dataTxt:anData(x.criado_em), codigo, dados:d }, resumo = anResumoTexto(x.nome, calc, hist, x.aplicacao), s = anSecoes(calc, hist);
+  const r = { nome:x.nome, calc, hist, apl:x.aplicacao, dataTxt:anData(x.criado_em), codigo, dados:d, terapeuta:true }, resumo = anResumoTexto(x.nome, calc, hist, x.aplicacao), s = anSecoes(calc, hist);
   const prox = info.proxima_em, liberada = prox && new Date(prox).getTime() <= Date.now();
   document.getElementById('an-aba-codigos').style.display = 'none'; document.getElementById('an-aba-respostas').style.display = 'none';
   document.getElementById('an-detalhe').style.display = 'block';
@@ -644,19 +729,20 @@ function anAbrirDetalhe(codigo, idApl){
       <button type="button" class="btn btn-argila" data-an-apres><span class="duas">Gerar apresentação<small>proposta de acompanhamento para ${escV(prim)}</small></span></button>
       <button type="button" class="btn btn-argila" data-an-email="eu"><span class="duas">Enviar para o meu e-mail<small>${escV(CONFIG.emailTerapeuta || '')}</small></span></button>
       ${d.email ? `<button type="button" class="btn btn-contorno" data-an-email="pessoa"><span class="duas">Enviar para ${escV(prim)}<small>${escV(d.email)}</small></span></button>` : ''}
-      <button type="button" class="btn btn-contorno" data-an-pdf><span class="duas">Salvar em PDF ou imprimir<small>nível, mapa, evolução e leitura das áreas</small></span></button>
+      ${pdfBotoes('btn btn-contorno', 'data-an-pdf', { cliente:'nível, mapa, evolução e leitura das áreas, para enviar ao cliente', terapeuta:'tudo isso e a Jornada 12 Encontros, sessão por sessão' })}
       <button type="button" class="btn btn-contorno" data-an-copiar>Copiar a ficha completa</button>
     </div>
     <p style="text-align:right;margin:0 0 8px"><button type="button" class="mini-btn" data-an-excluir>Excluir esta aplicação (${x.aplicacao}ª)</button></p>
     <div class="an-rel-tela"><div class="an-secao">${s.gad}${s.sos}</div>${s.evol ? `<div class="an-secao">${s.evol}</div>` : ''}<div class="an-secao">${s.mapa}</div><div class="an-secao">${s.leitura}</div>
       ${abertas ? `<div class="an-secao an-abertas"><h2>Nas palavras de ${escV(prim)}</h2>${abertas}</div>` : ''}</div>
+    ${typeof rtHTML === 'function' ? rtHTML(anRoteiro(r)) : ''}
     <details class="an-resp tc-respostas"><summary>As 37 respostas desta aplicação</summary><table><thead><tr><th>Pergunta</th><th>Resposta</th></tr></thead><tbody>
       ${AN.GAD.map((q, i) => `<tr><td><small>GAD-7</small> ${escV(q)}</td><td>${Array.isArray(d.gad) && d.gad[i] != null ? escV(AN.GAD_OP[d.gad[i]]) : ''}</td></tr>`).join('')}
       ${AN.AREAS.map((a, j) => a.itens.map((it, k) => `<tr><td><small>${escV(a.curto)}</small> ${escV(it[0])}</td><td>${Array.isArray(d.itens) ? d.itens[j * 5 + k] : ''}</td></tr>`).join('')).join('')}</tbody></table></details>`;
   window.scrollTo({ top:0, behavior:'auto' });
   const raiz = document.getElementById('an-detalhe-conteudo');
   raiz.querySelectorAll('[data-an-apl]').forEach(b => b.addEventListener('click', () => anAbrirDetalhe(codigo, b.dataset.anApl)));
-  raiz.querySelector('[data-an-pdf]').addEventListener('click', () => anImprimir(r));
+  raiz.querySelectorAll('[data-an-pdf]').forEach(b => b.addEventListener('click', () => anImprimir(r, b.dataset.pdfModo, b)));
   raiz.querySelector('[data-an-apres]').addEventListener('click', () => anApresentar(x));
   raiz.querySelector('[data-an-copiar]').addEventListener('click', async e => { const b = e.currentTarget; try{ await navigator.clipboard.writeText(resumo); b.textContent = 'Ficha copiada!'; }catch(err){ b.textContent = 'Não consegui copiar'; } setTimeout(() => { b.textContent = 'Copiar a ficha completa'; }, 2200); });
   raiz.querySelectorAll('[data-an-email]').forEach(b => b.addEventListener('click', () => {
@@ -712,7 +798,7 @@ window.CV_EXTRA = Object.assign(window.CV_EXTRA || {}, { ansiedade:{
   descobre:'<b>como a ansiedade está pesando na sua vida e como ela muda com o cuidado</b>',
   recebe:q => 'No Teste de Ansiedade, o seu nível de ansiedade, o mapa das 6 áreas e a sua evolução a cada 15 dias',
   tempo:'o Teste de Ansiedade, cerca de 7 minutos',
-  faq:q => ['O Teste de Ansiedade é um diagnóstico?', 'Não. É uma ferramenta de autoconhecimento e acompanhamento, com uma escala validada (GAD-7) e perguntas sobre o corpo, a mente, o sono, a rotina e os seus recursos. Quem interpreta o resultado é ' + q + '. Se a ansiedade estiver muito forte, procure também um médico ou psicólogo.']
+  faq:q => ['O Teste de Ansiedade é um diagnóstico?', 'Não. É uma ferramenta de autoconhecimento e acompanhamento, com uma escala validada (GAD-7) e perguntas sobre o corpo, a mente, o sono, a rotina e os seus recursos. Quem interpreta o resultado é ' + q + '. Se a ansiedade estiver muito forte, procure também um médico ou um serviço de saúde mental.']
 } });
 function anInit(){
   if(anInit.feito) return; anInit.feito = true;
@@ -726,3 +812,4 @@ function anAjustarTestes(ativos){
   document.title = ativos.map(k => ROT[k] || k).join(' · ') + (window.T_NOME ? ' · ' + T_NOME : '');
 }
 window.anEntrar = anEntrar; window.anAjustarTestes = anAjustarTestes; window.anAbrirCapa = anAbrirCapa;
+

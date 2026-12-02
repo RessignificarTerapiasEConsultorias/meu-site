@@ -7,7 +7,7 @@
    Área do dono: avaliações, códigos, detalhe com gráficos e laudo, PDF, apresentação comercial, e-mail.
    O modelo da página chama dcAjustarTestes(ativos) quando o dono tem o DISC.
    ============================================================================ */
-const DC = { SIGLA:'DISC', NOME:'Análise Comportamental DISC', AVISO:'O DISC é uma ferramenta de análise comportamental para o ambiente de trabalho. Não é teste psicológico, avaliação clínica nem ferramenta terapêutica, e não deve ser usado como único critério de decisão.' };
+const DC = { SIGLA:'DISC', NOME:'Análise Comportamental DISC', AVISO:'O DISC é uma ferramenta de análise comportamental para o ambiente de trabalho. Não é teste psicológico, avaliação clínica nem ferramenta terapêutica, e não deve ser usado para contratar, promover ou demitir pessoas: serve para desenvolver pessoas e equipes.' };
 const dcPrim = n => String(n || '').trim().split(/\s+/)[0] || '';
 const dcEmail = v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(v || '').trim());
 const dcDig = v => String(v || '').replace(/\D/g, '');
@@ -42,12 +42,95 @@ function dcSecoes(calc){
     </div>`;
   return { topo, tabela, laudo };
 }
+/* ---- 1b. JORNADA 12 ENCONTROS (só para quem conduz) ----
+   O roteiro sessão por sessão (roteiro-nucleo.js) a partir do perfil: o fator predominante (2 práticas), o de apoio (1),
+   o fator que aparece menos (1, como recurso a desenvolver), a comunicação com outros perfis e, conforme a diferença
+   entre o Adaptado e o Natural, o custo da adaptação ou a liderança. É desenvolvimento no trabalho, não terapia,
+   e nunca serve para contratar, promover ou demitir. */
+const DC_RT = {
+  D:{ forte:'decidir rápido, tomar a frente e buscar resultado', atencao:'a impaciência, atropelar pessoas e processos e a dificuldade de delegar sem controlar',
+    meta:'ouvir ao menos __ pessoas antes das decisões importantes e delegar __ tarefas por semana, combinando só o resultado',
+    a:{ titulo:'Ouvir antes de decidir', objetivo:'Incluir as pessoas envolvidas antes das decisões importantes, sem perder a agilidade.', falar:'A sua rapidez é um recurso. Vamos somar a ela a escuta, para as pessoas irem junto com você.',
+      perguntas:['Em que decisão recente você teria ganhado ao ouvir antes?', 'Quem costuma ficar de fora quando você decide rápido?'], tarefa:'Antes de uma decisão da semana, perguntar a opinião de 2 pessoas envolvidas e registrar o que mudou.' },
+    b:{ titulo:'Delegar pelo resultado', objetivo:'Delegar combinando o resultado e o prazo, sem controlar cada passo.', falar:'Delegar é combinar aonde chegar e deixar o como com a outra pessoa.',
+      perguntas:['O que você poderia delegar ainda esta semana?', 'O que precisa estar combinado para você soltar o controle?'], tarefa:'Delegar uma tarefa com resultado e prazo combinados e só acompanhar no prazo.' },
+    l:{ titulo:'Firmeza e iniciativa', objetivo:'Desenvolver a Dominância, que aparece pouco: posicionar-se e decidir com mais rapidez quando é preciso.', falar:'Vamos treinar o seu lugar de decisão, primeiro em situações pequenas.',
+      perguntas:['Em que situação você espera demais para se posicionar?', 'O que você diria se soubesse que a sua opinião conta?'], tarefa:'Em uma reunião ou conversa da semana, dar a sua opinião primeiro e propor um encaminhamento.' } },
+  I:{ forte:'comunicar com entusiasmo, criar conexão e engajar pessoas', atencao:'prometer mais do que entrega, perder o foco em tarefas longas e evitar conversas duras',
+    meta:'registrar por escrito __ combinados por semana e ter a conversa difícil que hoje está adiada',
+    a:{ titulo:'Combinado por escrito', objetivo:'Transformar boas conversas em compromissos claros, com prazo e registro.', falar:'A sua energia engaja as pessoas. Vamos garantir que o combinado vire entrega.',
+      perguntas:['Que promessa recente ficou sem entrega?', 'Como você pode registrar os combinados sem perder a leveza?'], tarefa:'Depois de cada reunião importante, mandar por escrito o que foi combinado, quem faz e até quando.' },
+    b:{ titulo:'Conversa difícil com cuidado', objetivo:'Encarar as conversas duras com franqueza e respeito, em vez de adiar.', falar:'Dá para falar com franqueza e manter o vínculo. Vamos preparar essa conversa juntos.',
+      perguntas:['Qual conversa você está adiando?', 'O que você teme perder se falar com franqueza?'], tarefa:'Preparar em 3 frases a conversa adiada (o fato, o impacto e o pedido) e ter a conversa na semana.' },
+    l:{ titulo:'Conexão e influência', objetivo:'Desenvolver a Influência, que aparece pouco: aproximar-se das pessoas e compartilhar as próprias ideias.', falar:'Bons resultados também dependem de gente. Vamos treinar mostrar o seu trabalho e criar vínculos.',
+      perguntas:['De quem você poderia se aproximar no trabalho?', 'Que ideia sua merece ser mais conhecida?'], tarefa:'Uma conversa por semana com alguém de outra área e apresentar uma ideia numa reunião.' } },
+  S:{ forte:'constância, escuta, paciência e cooperação', atencao:'a resistência a mudanças bruscas, a dificuldade de dizer não e as decisões mais lentas',
+    meta:'dizer não aos pedidos que passam do limite em __ de cada 5 vezes e atravessar a mudança de __ com um plano em etapas',
+    a:{ titulo:'Dizer não e se posicionar', objetivo:'Ensaiar recusas e posicionamentos no trabalho, sem culpa.', falar:'Você sustenta muita coisa pela equipe. Vamos treinar dizer não quando o pedido passa do limite.',
+      perguntas:['Que pedido você aceitou querendo recusar?', 'Como seria dizer não com respeito?'], tarefa:'Responder a um pedido com "vou ver e te respondo" e, se for o caso, recusar com uma frase preparada.' },
+    b:{ titulo:'Mudança em etapas', objetivo:'Lidar melhor com as mudanças dividindo-as em etapas e buscando informação antes.', falar:'Mudança com antecedência e passo a passo fica mais leve. Vamos montar esse passo a passo.',
+      perguntas:['Que mudança no trabalho mais incomoda hoje?', 'O que você precisa saber para atravessar essa mudança com mais segurança?'], tarefa:'Escolher uma mudança e listar 3 etapas, com o que precisa perguntar a quem decide.' },
+    l:{ titulo:'Ritmo e escuta', objetivo:'Desenvolver a Estabilidade, que aparece pouco: dar continuidade, ouvir e manter a constância.', falar:'Vamos treinar a paciência e a escuta, que sustentam o que você começa.',
+      perguntas:['O que você começa e deixa no meio?', 'Em que conversa você poderia ouvir mais antes de responder?'], tarefa:'Em uma conversa por dia, repetir com as suas palavras o que a outra pessoa disse antes de responder.' } },
+  C:{ forte:'precisão, análise, organização e qualidade', atencao:'o perfeccionismo que atrasa entregas, a crítica excessiva e o desconforto com o improviso',
+    meta:'entregar no prazo, pelo critério de pronto combinado, __ tarefas que hoje atrasam por excesso de revisão',
+    a:{ titulo:'Bom o suficiente, no prazo', objetivo:'Definir antes o que é "pronto" para entregar no prazo, sem refazer sem fim.', falar:'A sua qualidade é um recurso. Vamos combinar quando o bom já é suficiente.',
+      perguntas:['Que entrega atrasou por estar sendo melhorada?', 'Qual é o critério mínimo para estar pronto?'], tarefa:'Para cada tarefa da semana, escrever antes o critério de pronto e entregar ao atingi-lo.' },
+    b:{ titulo:'Decidir com informação incompleta', objetivo:'Treinar decisões com prazo, mesmo sem todos os dados.', falar:'Nem sempre todos os dados chegam a tempo. Vamos treinar decidir com o que já se sabe.',
+      perguntas:['Que decisão está parada esperando mais informação?', 'O que de pior aconteceria se decidisse agora?'], tarefa:'Escolher uma decisão pendente, definir um prazo e decidir com no máximo 3 critérios.' },
+    l:{ titulo:'Método e revisão', objetivo:'Desenvolver a Conformidade, que aparece pouco: planejar, revisar e cuidar dos detalhes que importam.', falar:'Vamos colocar um pouco de método no seu jeito de fazer, sem perder a agilidade.',
+      perguntas:['Que erro se repete por falta de revisão?', 'Que lista de checagem simples ajudaria?'], tarefa:'Criar uma lista de checagem de 5 itens para uma tarefa recorrente e usar em toda entrega da semana.' } }
+};
+function dcRoteiro(r){
+  if(typeof rtJornada !== 'function' || !r || !r.calc || !r.calc.resultante) return null;
+  const c = r.calc, L = DISC.laudoCompleto(c), p = c.pico, s2 = c.secundario, ord = (c.ordem || DISC.ORDEM).slice(), baixo = ord[ord.length - 1];
+  const P = DC_RT[p], S2 = DC_RT[s2], B = DC_RT[baixo], pc = f => dcF(f).nome + ' (' + f + ' ' + c.resultante[f] + '%)', dif = +c.adaptacao || 0;
+  const cm = x => Object.assign({}, x, { perguntas:[RT_REVISAO].concat(x.perguntas) });
+  const crescer = String(L['Estilo de Liderança'] || '').split('Para crescer, ')[1] || '';
+  const s10 = dif >= 25
+    ? { titulo:'Sustentar sem se desgastar', objetivo:'Reduzir o custo da adaptação: o perfil Adaptado está bem diferente do Natural (' + dif + ' pontos em média). Ver o que no trabalho pede esse esforço e como recuperar a energia.',
+        falar:'Você está se ajustando bastante ao que o trabalho pede. Vamos ver se esse esforço é sustentável e o que ajuda a recarregar.', perguntas:[RT_REVISAO, 'Em que parte do trabalho você menos consegue ser do seu jeito?', 'O que devolve a sua energia no fim do dia?'],
+        tarefa:'Anotar por 7 dias as situações que mais cansam e um ajuste possível em cada uma (pausa, combinado ou pedido).' }
+    : { titulo:'Liderança de si e dos outros', objetivo:'Levar o perfil para a liderança: ' + (crescer ? 'para crescer, ' + rtMin(crescer) : 'o que fortalecer e o que ajustar no jeito de conduzir') ,
+        falar:'Cada perfil lidera de um jeito. Vamos escolher o próximo passo do seu jeito de conduzir.', perguntas:[RT_REVISAO, 'Que retorno você já recebeu sobre o seu jeito de liderar?', 'Qual é um comportamento que você quer praticar nas próximas semanas?'],
+        tarefa:'Escolher um comportamento de liderança para praticar todos os dias e pedir um retorno a alguém de confiança no fim da semana.' };
+  return rtJornada({ id:'disc', nome:'Análise DISC', curto:'a análise',
+    base:'Perfil predominante: ' + pc(p) + ' · apoio: ' + pc(s2) + ' · estilo ' + c.estilo + ' · o que aparece menos: ' + pc(baixo) + ' · diferença entre Adaptado e Natural: ' + dif + ' pontos.',
+    resumo:'o perfil ' + dcF(p).nome + ' (' + c.resultante[p] + '%), com apoio de ' + dcF(s2).nome + ' (' + c.resultante[s2] + '%): ' + P.forte,
+    avisos:['O DISC descreve tendências de comportamento no trabalho e serve para desenvolvimento: não é avaliação psicológica, nem terapia, e nunca deve ser usado para contratar, promover ou demitir.'],
+    virada:{ obj:'Deixar claro que o DISC mostra tendências de comportamento no trabalho, não a pessoa inteira, e que não existe perfil melhor ou pior.', perg:'Em que momentos do trabalho você se reconheceu nesse perfil?',
+      tarefa:'Anotar 3 situações de trabalho da semana em que o seu perfil apareceu: o que fez e qual foi o resultado.' },
+    destino:{ ponto:'O destino é de desenvolvimento no trabalho, combinado com a pessoa.', exemplo:P.meta, recurso:P.forte, medida:'uma nota semanal de 0 a 10 dada pela própria pessoa e, se ela quiser, o retorno de alguém de confiança' },
+    mapa:[
+      { titulo:'O que o perfil mostra: ' + dcF(p).nome, objetivo:'Ler com a pessoa o fator predominante (' + pc(p) + '): os pontos fortes (' + rtLista((L.detalhe.fortes || []).map(rtMin)) + ') e o que motiva (' + rtMin(String(L.detalhe.motiva || '').replace(/\.\s*$/, '')) + ').',
+        falar:'O fator que mais aparece é ' + dcF(p).nome + ': ' + P.forte + '. Onde isso ajuda você no trabalho?',
+        perguntas:['Em que situação recente esse jeito ajudou você?', 'Que tipo de tarefa faz o seu tempo voar?', 'E em que situação esse mesmo jeito atrapalhou?'], tarefa:'Registrar por 7 dias uma situação em que o perfil ajudou e uma em que atrapalhou.' },
+      { titulo:'No dia a dia: pontos de atenção e esforço de adaptação', objetivo:'Ver os pontos de atenção do perfil (' + P.atencao + ') e a diferença entre como a pessoa age no trabalho (Adaptado) e como reage sob pressão (Natural): ' + dif + ' pontos em média. Fechar o mês com o caminho do mês 2.',
+        falar:'Todo ponto forte tem um lado que, em excesso, pesa. Vamos olhar com calma para onde isso acontece com você.',
+        perguntas:['Qual destes pontos de atenção você reconhece mais?', 'No trabalho, você age muito diferente do seu jeito natural?', 'O que custa mais energia para você hoje?'], tarefa:'Escolher um ponto de atenção e anotar cada vez que ele aparecer: a situação, o que fez e o efeito nas pessoas.' }],
+    caminho:[cm(P.a), cm(P.b), cm(S2.a), cm(B.l),
+      { titulo:'Comunicar com cada perfil', objetivo:'Usar os 4 fatores para ajustar a comunicação com colegas, liderança e clientes, sem rotular ninguém.', falar:'Cada pessoa tem um jeito de receber a mensagem. Vamos ajustar a sua forma de falar sem mudar quem você é.',
+        perguntas:[RT_REVISAO, 'Com quem a comunicação está mais difícil hoje?', 'O que essa pessoa parece valorizar: resultado, conexão, segurança ou precisão?'], tarefa:'Escolher uma conversa da semana e prepará-la pensando no que a outra pessoa valoriza.' },
+      s10],
+    reaplicar6:'gerar um novo código e reaplicar o DISC (compare principalmente o perfil Adaptado, como a pessoa age no trabalho; o Natural tende a ser mais estável)',
+    reaplicar12:'reaplicar o DISC (novo código)',
+    proximo:'o fator que aparece menos (' + dcF(baixo).nome + ') e, se a pessoa quiser ir além do trabalho, o MPCC ou um dos Mapas',
+    s:{ 11:{ objetivo:'Rever a meta de 90 dias, reconhecer o que mudou e combinar o que a pessoa segue praticando no trabalho. Apresentar as opções de continuidade: um novo ciclo (novo pacote), encontros de manutenção ou encerramento. Para o próximo ciclo, considerar: o fator que aparece menos (' + dcF(baixo).nome + ') e, se a pessoa quiser ir além do trabalho, o MPCC ou um dos Mapas.' },
+      12:{ objetivo:'Comparar a nova aplicação da Análise DISC com a primeira, celebrar o caminho e decidir, por escrito, os próximos passos: um novo destino, encontros de manutenção ou encerramento.',
+        perguntas:['O que mudou entre a primeira aplicação e agora, no perfil e no dia a dia do trabalho?', 'O que você leva desta jornada e não quer perder?', 'Qual é o próximo passo: um novo destino, manutenção ou encerramento?'],
+        tarefa:'Registrar o acordo de continuidade (ou de encerramento) e marcar uma revisão em 30 dias.' } } });
+}
 function dcResumoTexto(nome, calc){
   const L = DISC.laudoCompleto(calc);
   return [nome + ' · ' + DC.NOME, 'Perfil predominante: ' + dcF(calc.pico).nome + ' (' + calc.pico + ') · estilo ' + calc.estilo, '',
     'Fator: Adaptado / Natural / Resultante',
     ...DISC.ORDEM.map(f => dcF(f).nome + ' (' + f + '): ' + calc.adaptado[f] + '% / ' + calc.natural[f] + '% / ' + calc.resultante[f] + '% · ' + (calc.resultante[f] >= 50 ? 'alto' : 'baixo')), '',
     'Áreas recomendadas: ' + L['Áreas Recomendadas'].join('; '), 'Estilo de liderança: ' + L['Estilo de Liderança']].join('\n');
+}
+/* no PDF de quem conduz, o roteiro vai numa página A4 por mês, para o PDF baixado direto (uma imagem por página) não cortar sessões */
+function dcRoteiroPaginas(r){
+  const j = r && r.terapeuta && typeof rtHTML === 'function' ? dcRoteiro(r) : null; if(!j) return '';
+  return [1, 2, 3].map(m => `<section class="dc-pag">${rtHTML(j, { print:true, meses:[m], semCabecalho:m > 1 })}</section>`).join('');
 }
 function dcHtmlRelatorio(r, img){
   const s = dcSecoes(r.calc), graf = img && img.adaptado ? `<div class="dc-graf-img"><img src="${img.adaptado}" alt="Perfil Adaptado"><img src="${img.natural}" alt="Perfil Natural"><img src="${img.resultante}" alt="Perfil Resultante"><img src="${img.radar}" alt="Radar dos 4 fatores"></div>` : '';
@@ -57,58 +140,14 @@ function dcHtmlRelatorio(r, img){
       <p style="margin-top:26px">${escV((window.T_NOME || '') + (window.T_NOME ? ' · ' : '') + 'Ressignificar')}</p></div></section>
     <section class="dc-pag">${s.topo}${s.tabela}</section>
     <section class="dc-pag"><h2>Gráficos</h2>${graf}</section>
-    <section class="dc-pag">${s.laudo}<p class="dc-nota-peq">${escV(DC.AVISO)}</p></section></div>`;
+    <section class="dc-pag">${s.laudo}<p class="dc-nota-peq">${escV(DC.AVISO)}</p></section>${dcRoteiroPaginas(r)}</div>`;
 }
-async function dcImprimir(r){
-  let img = {};
-  try{ img = await DISC.imagens(r.calc); }catch(e){}
-  const caixa = document.createElement('div'); caixa.id = 'dc-impressao'; caixa.innerHTML = dcHtmlRelatorio(r, img);
-  document.body.appendChild(caixa); document.body.classList.add('dc-imprimindo');
-  const fim = () => { document.body.classList.remove('dc-imprimindo'); caixa.remove(); window.removeEventListener('afterprint', fim); };
-  window.addEventListener('afterprint', fim);
-  setTimeout(() => { window.print(); setTimeout(() => { if(document.getElementById('dc-impressao')) fim(); }, 1500); }, 250);
-}
-/* baixa o relatório direto como arquivo PDF (sem abrir a janela de impressão); se não der, abre a impressão */
-function dcCarregarLib(src, ms){ return new Promise((ok, falha) => {
-  const s = document.createElement('script'); s.src = src;
-  const t = setTimeout(() => falha(new Error('demorou')), ms || 15000);     // sem isto, uma conexão lenta deixa o botão preso para sempre
-  s.onload = () => { clearTimeout(t); ok(); };
-  s.onerror = () => { clearTimeout(t); falha(new Error('lib')); };
-  document.head.appendChild(s);
-}); }
-/* nenhuma espera pode ser eterna: passou do prazo, seguimos (ou caímos na impressão) */
-function dcPrazo(promessa, ms, motivo){ return Promise.race([promessa, new Promise((_, f) => setTimeout(() => f(new Error(motivo || 'demorou')), ms))]); }
-async function dcBaixarPDF(r, botao){
-  const rotulo = botao ? botao.innerHTML : '';
-  if(botao){ botao.disabled = true; botao.innerHTML = '<span class="duas">Gerando o PDF...<small>só um instante</small></span>'; }
-  let caixa = null;
-  try{
-    if(!window.html2canvas) await dcCarregarLib('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
-    if(!(window.jspdf && window.jspdf.jsPDF)) await dcCarregarLib('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
-    let img = {}; try{ img = await dcPrazo(DISC.imagens(r.calc), 15000, 'graficos'); }catch(e){ console.log('graficos do PDF', e); }
-    caixa = document.createElement('div'); caixa.id = 'dc-pdf-box'; caixa.innerHTML = dcHtmlRelatorio(r, img); document.body.appendChild(caixa);
-    /* imagem que não carrega nem dá erro travava tudo: espera no máximo 8 segundos e segue */
-    await dcPrazo(Promise.all([...caixa.querySelectorAll('img')].map(i => i.complete ? 1 : new Promise(ok => { i.onload = i.onerror = ok; }))), 8000).catch(() => {});
-    const pdf = new window.jspdf.jsPDF({ unit:'mm', format:'a4', orientation:'portrait' });
-    const L = 210, A = 297; let primeira = true;
-    for(const pag of caixa.querySelectorAll('.dc-pag')){
-      const cv = await dcPrazo(window.html2canvas(pag, { scale:2, backgroundColor:'#ffffff', useCORS:true, logging:false }), 25000, 'html2canvas');
-      const altura = cv.height * L / cv.width;
-      for(let y = 0; y < altura - 0.5; y += A){
-        const fatia = document.createElement('canvas'); fatia.width = cv.width; fatia.height = Math.min(cv.height - Math.round(y * cv.width / L), Math.round(A * cv.width / L));
-        fatia.getContext('2d').drawImage(cv, 0, Math.round(y * cv.width / L), cv.width, fatia.height, 0, 0, cv.width, fatia.height);
-        if(!primeira) pdf.addPage(); primeira = false;
-        pdf.addImage(fatia.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, L, fatia.height * L / cv.width);
-      }
-    }
-    const nome = String(r.nome || 'perfil').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'perfil';
-    pdf.save('DISC-' + nome + '.pdf');
-  }catch(e){
-    console.log('dcBaixarPDF', e); dcImprimir(r);
-  }finally{
-    if(caixa) caixa.remove();
-    if(botao){ botao.disabled = false; botao.innerHTML = rotulo; }
-  }
+/* PDF baixado direto (pdf-baixar.js): modo "cliente" sem o roteiro das sessões; modo "terapeuta" com a Jornada 12 Encontros.
+   Arquivo: "DISC - <cliente>.pdf" (ou "... (terapeuta).pdf") */
+function dcBaixarPDF(r, botao, modo){
+  const ter = modo === 'terapeuta' && !!r.terapeuta, rr = Object.assign({}, r, { terapeuta:ter });
+  pdfBaixar({ nome:pdfNomeArquivo('DISC', r.nome, ter), id:'dc-impressao', classe:'dc-imprimindo', botao,
+    preparar:async () => { let img = {}; try{ img = await pdfPrazo(DISC.imagens(r.calc), 15000, 'graficos'); }catch(e){ console.log('graficos do PDF', e); } return { html:dcHtmlRelatorio(rr, img) }; } });
 }
 
 /* ---- 2. TELAS DA PESSOA ---- */
@@ -134,6 +173,7 @@ function dcMontarTelas(){
         <li>Em cada bloco você marca a palavra que MAIS e a que MENOS descreve você</li>
         <li>No final, 3 perfis (Adaptado, Natural e Resultante), gráficos e laudo</li>
         <li>Análise comportamental para o trabalho, não é avaliação psicológica nem terapia</li>
+        <li>Não serve para contratar, promover ou demitir: é para desenvolver pessoas e equipes</li>
       </ul>
       <div class="cartao">
         <div class="campo" style="margin-bottom:10px">
@@ -317,7 +357,7 @@ function dcResultadoPessoa(r){
     <p class="dc-nota-peq">${escV(DC.AVISO)}</p></div>`;
   mostrarTela('#tela-dc-resultado'); window.scrollTo({ top:0, behavior:'auto' });
   DISC.graficos(document.getElementById('dc-grafs-pessoa'), r.calc).catch(() => {});
-  document.querySelectorAll('#dc-resultado [data-dc-pdf]').forEach(b => b.addEventListener('click', () => dcBaixarPDF(r, b)));
+  document.querySelectorAll('#dc-resultado [data-dc-pdf]').forEach(b => b.addEventListener('click', () => dcBaixarPDF(r, b, 'cliente')));
 }
 
 /* ---- 3. ÁREA DO DONO DO TESTE ---- */
@@ -365,6 +405,7 @@ function dcAdminMontar(){
   document.getElementById('dc-exportar').addEventListener('click', dcExportar);
   document.getElementById('dc-voltar-lista').addEventListener('click', () => { const a = document.querySelector('#dc-abas button.ativa'); dcAdminAba(a ? a.dataset.dcAba : 'respostas'); });
   document.getElementById('dc-gerar').addEventListener('click', () => dcGerar(mostrarSel));
+  if(window.CO) CO.montar({ p:'dc', btn:'dc-gerar', caixa:'dc-caixa-codigo', teste:() => 'disc', nome:'dc-cod-nome', zap:'dc-cod-whats' });   // mesmas opções do teste principal (codigo-opcoes.js)
 }
 function dcAdminAba(q){
   document.querySelectorAll('#dc-abas button').forEach(x => x.classList.toggle('ativa', x.dataset.dcAba === q));
@@ -382,6 +423,8 @@ function dcConvite(primeiro, codigo, mostrar){
 }
 async function dcGerar(mostrar){
   const b = document.getElementById('dc-gerar'), nomeCli = document.getElementById('dc-cod-nome').value.trim(), zapCli = document.getElementById('dc-cod-whats').value.trim(), caixa = document.getElementById('dc-caixa-codigo');
+  if(window.CO && CO.cfg.dc) return CO.gerar({ p:'dc', teste:'disc', base:{ mostrar_resultado:mostrar, teste:'disc', tipo:'individual' }, nome:nomeCli, zap:zapCli, mostrar,
+    resumo:'DISC', convite:(pr, cod) => dcConvite(pr, cod, mostrar), link:dcLink, depois:dcCarregarCodigos });
   const c = clienteMembros(), { data:sess } = await c.auth.getSession();
   if(!sess || !sess.session){ caixa.innerHTML = dcErro('A sua sessão expirou. Saia da área e entre de novo.'); return; }
   b.disabled = true; b.textContent = 'Gerando...';
@@ -404,10 +447,10 @@ async function dcGerar(mostrar){
 async function dcCarregarCodigos(){
   const caixa = document.getElementById('dc-lista-codigos'); caixa.innerHTML = '<div class="carregando">Carregando...</div>';
   const c = clienteMembros(), { data:sess } = await c.auth.getSession(); if(!sess || !sess.session) return;
-  const { data, error } = await c.from('travas_codigos').select('id,codigo,cliente,criado_em,usado,usado_por,usado_em,mostrar_resultado').eq('terapeuta_id', sess.session.user.id).eq('teste', 'disc').order('criado_em', { ascending:false }).limit(300);
+  const { data, error } = await c.from('travas_codigos').select('id,codigo,cliente,criado_em,usado,usado_por,usado_em,mostrar_resultado' + (window.CO ? CO.COLUNAS_LISTA : '')).eq('terapeuta_id', sess.session.user.id).eq('teste', 'disc').order('criado_em', { ascending:false }).limit(300);
   if(error){ caixa.innerHTML = dcErro('Não consegui carregar os códigos agora.'); return; }
   if(!data.length){ caixa.innerHTML = '<div class="vazio">Nenhum código ainda. Gere o primeiro acima.</div>'; return; }
-  caixa.innerHTML = data.map(x => `<div class="linha-item" style="flex-wrap:wrap;cursor:default"><span class="esq"><span class="nome" style="white-space:normal">${x.codigo}${x.cliente ? ' · ' + escV(x.cliente) : ''}<span class="tag-vis">${x.mostrar_resultado === false ? 'só você vê' : 'pessoa vê'}</span></span>
+  caixa.innerHTML = data.map(x => x.compartilhado && window.CO ? CO.linhaComp(x, dcLink(x.codigo), dcQuando) : `<div class="linha-item" style="flex-wrap:wrap;cursor:default"><span class="esq"><span class="nome" style="white-space:normal">${x.codigo}${x.cliente ? ' · ' + escV(x.cliente) : ''}<span class="tag-vis">${x.mostrar_resultado === false ? 'só você vê' : 'pessoa vê'}</span></span>
       <span class="sub">${x.usado ? 'respondido por ' + escV(x.usado_por || 'alguém') + ' · ' + dcQuando(x.usado_em) : 'criado em ' + dcQuando(x.criado_em)}</span></span>
       <span class="etiqueta ${x.usado ? 'usado' : 'livre'}">${x.usado ? 'usado' : 'disponível'}</span>
       <span style="display:flex;gap:8px;width:100%;margin-top:8px">${x.usado ? '' : `<button type="button" class="mini-btn" data-dc-link="${x.codigo}">Copiar link</button>`}</span></div>`).join('');
@@ -486,7 +529,7 @@ async function dcEnviarEmail(destino, assunto, corpo, codigo, b){
 }
 function dcAbrirDetalhe(x){
   const d = x.dados || {}, calc = DISC.deRegistro(d), zap = zapNumero(d.whatsapp), prim = dcPrim(x.nome);
-  const r = { nome:x.nome, calc, dataTxt:dcData(x.criado_em), codigo:x.codigo }, resumo = dcResumoTexto(x.nome, calc), s = dcSecoes(calc);
+  const r = { nome:x.nome, calc, dataTxt:dcData(x.criado_em), codigo:x.codigo, terapeuta:true }, resumo = dcResumoTexto(x.nome, calc), s = dcSecoes(calc);
   document.getElementById('dc-aba-codigos').style.display = 'none'; document.getElementById('dc-aba-respostas').style.display = 'none';
   document.getElementById('dc-detalhe').style.display = 'block';
   const msgZap = ['Olá, ' + prim + '! Aqui é ' + dcAp() + '.', '', 'A sua análise DISC está pronta. Perfil predominante: ' + dcF(calc.pico).nome + ' (estilo ' + calc.estilo + ').', '', 'Vamos marcar a sua devolutiva para eu mostrar como usar o seu perfil a seu favor no trabalho?'].join('\n');
@@ -498,16 +541,17 @@ function dcAbrirDetalhe(x){
       <button type="button" class="btn btn-argila" data-dc-apres><span class="duas">Gerar apresentação<small>proposta de desenvolvimento para ${escV(prim)}</small></span></button>
       <button type="button" class="btn btn-argila" data-dc-email="eu"><span class="duas">Enviar para o meu e-mail<small>${escV(CONFIG.emailTerapeuta || '')}</small></span></button>
       ${d.email ? `<button type="button" class="btn btn-contorno" data-dc-email="pessoa"><span class="duas">Enviar para ${escV(prim)}<small>${escV(d.email)}</small></span></button>` : ''}
-      <button type="button" class="btn btn-argila" data-dc-pdf><span class="duas">Baixar relatório em PDF<small>capa, perfis, gráficos e laudo</small></span></button>
+      ${pdfBotoes('btn btn-argila', 'data-dc-pdf', { cliente:'capa, perfis, gráficos e laudo, para enviar ao cliente', terapeuta:'tudo isso e a Jornada 12 Encontros, sessão por sessão' })}
       <button type="button" class="btn btn-contorno" data-dc-copiar>Copiar a ficha completa</button>
     </div>
     <div class="dc-rel-tela"><div class="dc-secao">${s.topo}</div><div class="dc-secao"><h2>Os 3 perfis</h2><div id="dc-grafs-det"></div>${s.tabela}</div><div class="dc-secao">${s.laudo}</div></div>
+    ${typeof rtHTML === 'function' ? rtHTML(dcRoteiro(r)) : ''}
     ${Array.isArray(d.respostas) && d.respostas[0] && d.respostas[0].mais_texto ? `<details class="dc-resp tc-respostas"><summary>As 24 respostas</summary><table><thead><tr><th>Bloco</th><th>+ MAIS</th><th>− MENOS</th></tr></thead><tbody>
       ${d.respostas.map(z => `<tr><td>${z.bloco}</td><td>${escV(z.mais_texto)} <small>(${z.mais_fator})</small></td><td>${escV(z.menos_texto)} <small>(${z.menos_fator})</small></td></tr>`).join('')}</tbody></table></details>` : ''}`;
   window.scrollTo({ top:0, behavior:'auto' });
   DISC.graficos(document.getElementById('dc-grafs-det'), calc).catch(() => {});
   const raiz = document.getElementById('dc-detalhe-conteudo');
-  raiz.querySelector('[data-dc-pdf]').addEventListener('click', e => dcBaixarPDF(r, e.currentTarget));
+  raiz.querySelectorAll('[data-dc-pdf]').forEach(b => b.addEventListener('click', () => dcBaixarPDF(r, b, b.dataset.pdfModo)));
   raiz.querySelector('[data-dc-apres]').addEventListener('click', () => dcApresentar(x));
   raiz.querySelector('[data-dc-copiar]').addEventListener('click', async e => { const b = e.currentTarget; try{ await navigator.clipboard.writeText(resumo); b.textContent = 'Ficha copiada!'; }catch(err){ b.textContent = 'Não consegui copiar'; } setTimeout(() => { b.textContent = 'Copiar a ficha completa'; }, 2200); });
   raiz.querySelectorAll('[data-dc-email]').forEach(b => b.addEventListener('click', () => {
@@ -537,7 +581,7 @@ function dcSeletor(ativos){
 window.CV_EXTRA = Object.assign(window.CV_EXTRA || {}, { disc:{
   rot:'Análise Comportamental DISC', curto:'DISC', tag:'Individual · Ambiente corporativo', titulo:'Análise Comportamental DISC',
   objetivo:'Mostrar como você age no trabalho: como decide, se comunica, lida com ritmo e mudanças e com regras e detalhes. É análise comportamental para a vida profissional, não é terapia nem avaliação psicológica.',
-  como:['A maioria termina em cerca de 7 minutos', 'Em cada bloco, você marca a palavra que MAIS e a que MENOS descreve você', 'Feito para o ambiente de trabalho: seleção, equipes, liderança e vendas'],
+  como:['A maioria termina em cerca de 7 minutos', 'Em cada bloco, você marca a palavra que MAIS e a que MENOS descreve você', 'Feito para o ambiente de trabalho: desenvolvimento, equipes, liderança e vendas', 'Não serve para contratar, promover ou demitir: é para desenvolver pessoas e equipes'],
   resultado:q => 'Os seus 3 perfis (Adaptado, Natural e Resultante) em gráficos, o perfil predominante e um laudo com áreas recomendadas e estilo de liderança. Depois, a devolutiva com ' + q + '.',
   mapaTitulo:'Os 4 fatores que a análise mede',
   itens:['D', 'I', 'S', 'C'].map(f => ({ nome:DISC.FATORES[f].nome + ' (' + f + ')', desc:DISC.FATORES[f].eixo + ': ' + DISC.FATORES[f].palavras + '.' })),
@@ -562,3 +606,4 @@ function dcAjustarTestes(ativos){
   document.title = ativos.map(k => ROT[k] || k).join(' · ') + (window.T_NOME ? ' · ' + T_NOME : '');
 }
 window.dcEntrar = dcEntrar; window.dcAjustarTestes = dcAjustarTestes; window.dcAbrirCapa = dcAbrirCapa;
+

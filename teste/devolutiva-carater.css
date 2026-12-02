@@ -97,6 +97,7 @@
   #dv-impressao .dv-so-print{display:inline}
   #dv-impressao .dv-pico,#dv-impressao .dv-card,#dv-impressao .dv-acao,#dv-impressao .dv-sintese,#dv-impressao .dv-destaque,#dv-impressao .dv-final,#dv-impressao .dv-acordo,#dv-impressao tr{break-inside:avoid}
   #dv-impressao .dv-h2{break-after:avoid}
+  #dv-impressao .dv-roteiro{break-before:page}
   #dv-impressao .dv-2col,#dv-impressao .dv-plano{grid-template-columns:1fr 1fr}
   #dv-impressao .dv-dist{grid-template-columns:1fr}
   #dv-impressao .dv-tabela{overflow:visible}

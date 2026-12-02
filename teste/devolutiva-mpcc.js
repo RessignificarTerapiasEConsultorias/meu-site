@@ -258,6 +258,81 @@ function mpBlocoDevolutiva(href){
     <p>A devolutiva individual permite explorar seus resultados, compreender padrões de comportamento e identificar possibilidades de desenvolvimento de acordo com seus objetivos pessoais e profissionais.</p>
     ${href ? `<a class="btn btn-zap mp-zap" href="${href}" target="_blank" rel="noopener"><span class="duas">Quero agendar minha devolutiva<small>conversa com ${escV(mpComQuem())} pelo WhatsApp</small></span></a>` : ''}</div>`;
 }
+/* ---- 4b. JORNADA 12 ENCONTROS (só para quem atende) ----
+   O roteiro sessão por sessão (roteiro-nucleo.js) a partir das competências: Mapa = os 3 recursos (maiores médias) e as 3
+   oportunidades de desenvolvimento (menores médias, a partir da mais baixa); Caminho = uma prática de cada oportunidade, a 2ª prática da primeira,
+   o recurso mais forte a favor da oportunidade principal e a 2ª prática da segunda. O objetivo escrito no cadastro entra no Destino. */
+const MP_RT = {
+  autonomia:{ sinal:'a espera por orientação, ou pelo momento ideal, antes de começar', meta:'começar __ ações que hoje ficam esperando, sem aguardar o momento ideal',
+    a:{ titulo:'Primeiro passo sem esperar', objetivo:'Escolher uma ação adiada e definir o primeiro passo, com dia e hora.', falar:'Não precisa estar tudo pronto para começar. Vamos achar o primeiro passo.',
+      perguntas:['O que você está esperando para começar?', 'Qual é o menor passo possível ainda nesta semana?'], tarefa:'Fazer o primeiro passo de uma ação adiada e anotar como se sentiu.' },
+    b:{ titulo:'Duas saídas antes de pedir ajuda', objetivo:'Fortalecer a iniciativa diante dos problemas do dia a dia.', falar:'Antes de pedir ajuda, vamos treinar a sua própria resposta.',
+      perguntas:['Que problema da semana você poderia resolver por conta própria?', 'Que alternativas você enxerga?'], tarefa:'Diante de cada problema, anotar duas alternativas antes de pedir ajuda.' } },
+  comunicacao:{ sinal:'o hábito de guardar o que pensa ou sente para não desagradar', meta:'dizer o que pensa ou precisa em __ conversas por semana',
+    a:{ titulo:'Uma frase clara', objetivo:'Dizer em uma frase o que pensa ou precisa, nas conversas do dia a dia.', falar:'A sua opinião importa. Vamos treinar dizer em uma frase o que você pensa.',
+      perguntas:['O que você deixou de dizer nesta semana?', 'O que você teme que aconteça se disser?'], tarefa:'Uma vez por dia, dizer em uma frase o que pensa ou precisa.' },
+    b:{ titulo:'Escuta que confirma', objetivo:'Repetir com as próprias palavras o que o outro disse antes de responder.', falar:'Conversar bem também é ouvir bem. Vamos treinar a escuta que confirma.',
+      perguntas:['Em que conversa houve mal-entendido?', 'Como seria confirmar antes de responder?'], tarefa:'Em uma conversa por dia, repetir o que entendeu antes de responder.' } },
+  relacionamento:{ sinal:'as diferenças de opinião pesando na convivência', meta:'atravessar __ conversas difíceis por mês perguntando primeiro o que o outro precisa',
+    a:{ titulo:'Perguntar antes de explicar', objetivo:'Nas conversas difíceis, perguntar primeiro o que o outro precisa.', falar:'Quando a gente entende o outro primeiro, a conversa fica mais leve.',
+      perguntas:['Com quem a convivência está mais difícil?', 'Na sua opinião, do que essa pessoa precisa?'], tarefa:'Numa conversa difícil da semana, começar perguntando o que o outro precisa.' },
+    b:{ titulo:'Cultivar vínculos', objetivo:'Um gesto simples por semana para fortalecer um vínculo.', falar:'Vínculos se constroem com pequenos gestos repetidos.',
+      perguntas:['Que relação você quer fortalecer?', 'Que gesto seria natural para você?'], tarefa:'Um gesto por semana: uma mensagem, um convite ou uma escuta atenta.' } },
+  decisao:{ sinal:'a dúvida e a busca de que outra pessoa escolha', meta:'tomar __ decisões por semana com prazo e critérios, sem pedir que outra pessoa decida',
+    a:{ titulo:'Prazo e três critérios', objetivo:'Decidir com prazo e no máximo três critérios.', falar:'Decidir é um treino. Vamos começar com prazo e poucos critérios.',
+      perguntas:['Que decisão está parada?', 'Quais são os três critérios que importam de verdade?'], tarefa:'Escolher uma decisão pendente, definir prazo e critérios e decidir.' },
+    b:{ titulo:'Aprender sem se punir', objetivo:'Registrar o aprendizado de cada decisão, sem culpa.', falar:'Toda decisão ensina alguma coisa. Vamos olhar o aprendizado, não a culpa.',
+      perguntas:['Que decisão recente você ainda revisita?', 'O que ela ensinou?'], tarefa:'Depois de cada decisão da semana, anotar o que aprendeu com o resultado.' } },
+  flexibilidade:{ sinal:'o desconforto quando os planos mudam', meta:'reorganizar o plano em etapas diante de __ imprevistos, sem refazer tudo',
+    a:{ titulo:'O que continua possível', objetivo:'Diante de uma mudança, listar três alternativas antes de reagir.', falar:'Quando o plano muda, a pergunta é: o que continua possível?',
+      perguntas:['Que mudança recente pesou?', 'O que continuou possível, mesmo com ela?'], tarefa:'Diante de cada imprevisto, escrever três alternativas antes de reagir.' },
+    b:{ titulo:'Pequenas variações', objetivo:'Treinar a flexibilidade em coisas pequenas e seguras.', falar:'Vamos treinar a flexibilidade no pequeno, onde é seguro errar.',
+      perguntas:['Que rotina você poderia fazer de outro jeito?', 'Como você se sentiu ao mudar?'], tarefa:'Uma vez por semana, fazer uma tarefa de rotina de um jeito novo e anotar o que percebeu.' } },
+  organizacao:{ sinal:'a dificuldade de manter a rotina e de acompanhar as tarefas até o fim', meta:'cumprir as 3 prioridades do dia em __ de 5 dias úteis',
+    a:{ titulo:'Três prioridades do dia', objetivo:'Começar o dia escolhendo as três prioridades e deixar o resto para depois.', falar:'Nem tudo é para hoje. Vamos escolher as três coisas que importam.',
+      perguntas:['O que costuma tomar o lugar das prioridades?', 'Qual é a primeira prioridade de amanhã?'], tarefa:'Toda manhã, escrever as três prioridades e marcar no fim do dia o que foi feito.' },
+    b:{ titulo:'Rotina mínima', objetivo:'Montar uma rotina mínima (horário, lugar e duração) e manter por duas semanas antes de ampliar.', falar:'Rotina boa é a que dá para manter. Vamos começar pequeno.',
+      perguntas:['Que horário do dia é mais possível?', 'O que pode atrapalhar, e como se preparar?'], tarefa:'Cumprir a rotina mínima todos os dias e marcar no calendário.' } },
+  autoconfianca:{ sinal:'a dúvida sobre a própria capacidade, mesmo com preparo', meta:'aceitar __ desafios por mês, mesmo com receio, e registrar uma conquista por dia',
+    a:{ titulo:'Diário de conquistas', objetivo:'Anotar no fim do dia uma coisa que fez bem e o que isso mostra.', falar:'Você faz mais do que percebe. Vamos começar a registrar.',
+      perguntas:['O que você fez bem hoje e passou sem notar?', 'O que isso mostra sobre você?'], tarefa:'Todo dia, anotar uma coisa que fez bem e o que isso mostra.' },
+    b:{ titulo:'Um desafio pequeno por semana', objetivo:'Aceitar um desafio pequeno, mesmo com receio, e observar como lida.', falar:'Confiança vem depois da ação, não antes. Vamos escolher um desafio do seu tamanho.',
+      perguntas:['Que desafio pequeno você toparia?', 'Diante de um erro, o que você aprendeu, em vez do que isso diz sobre você?'], tarefa:'Aceitar um desafio pequeno na semana e anotar como lidou.' } },
+  regulacao:{ sinal:'as reações intensas sob pressão ou frustração', meta:'fazer uma pausa antes de reagir em __ de cada 10 situações de pressão',
+    a:{ titulo:'Pausa de três respirações', objetivo:'Criar um intervalo entre o que acontece e a reação.', falar:'Entre o que acontece e a sua reação, cabe uma pausa. Vamos treinar essa pausa.',
+      perguntas:['Que situação mais tira você do eixo?', 'O que o corpo sinaliza antes da reação?'], tarefa:'Antes de reagir a algo que irritou, fazer três respirações profundas e anotar o que mudou.' },
+    b:{ titulo:'Nomear a emoção', objetivo:'Dar nome à emoção antes de decidir o que fazer e recuperar o equilíbrio depois de dias difíceis.', falar:'Emoção com nome fica mais fácil de cuidar. Vamos treinar dar nome.',
+      perguntas:['Que emoção aparece com mais frequência?', 'O que restaura o seu equilíbrio depois de um dia difícil?'], tarefa:'Nomear a emoção em voz baixa antes de agir e reservar dez minutos por dia para algo que restaure o equilíbrio.' } }
+};
+function mpRoteiro(r, d){
+  if(typeof rtJornada !== 'function' || !r || !r.calc || !r.calc.baixo) return null;
+  d = d || {};
+  const c = r.calc, t0 = c.topo[0], b = c.baixo.slice().sort((x, y) => x.media - y.media), b0 = b[0], b1 = b[1], b2 = b[2], R = x => MP_RT[x.id], nt = x => x.nome + ' (' + mpNum(x.media) + ')';
+  const cm = x => Object.assign({}, x, { perguntas:[RT_REVISAO].concat(x.perguntas) });
+  const obj = String(d.objetivo || '').trim(), exp = String(d.expectativa || '').trim(), avisos = [];
+  if(c.dims.some(x => x.id === 'regulacao' && x.media < 2)) avisos.push('Regulação Emocional muito baixa: se as reações vierem com sofrimento intenso, recomende também acompanhamento profissional adequado.');
+  return rtJornada({ id:'mpcc', nome:'MPCC', fem:false, curto:'o MPCC', avisos,
+    base:'Recursos: ' + c.topo.map(nt).join(', ') + ' · oportunidades de desenvolvimento: ' + b.map(nt).join(', ') + ' · perfil geral ' + mpNum(c.geral.media, 2) + ' de 5 (' + rtMin(c.geral.faixa.nome) + ').',
+    resumo:'que os seus principais recursos são ' + rtLista(c.topo.map(x => x.nome)) + ', e que as dimensões com mais oportunidade de desenvolvimento agora são ' + rtLista(b.map(x => x.nome)),
+    virada:{ obj:'Começar pelos recursos e explicar que as dimensões mais baixas são oportunidades de desenvolvimento, não limites.' + (exp ? ' O que a pessoa espera compreender ou desenvolver: "' + exp + '".' : ''),
+      perg:'O que você esperava compreender ou desenvolver com esta análise?' },
+    destino:{ ponto:obj ? 'Ponto de partida, nas palavras da pessoa: "' + obj + '".' : '', exemplo:R(b0).meta, recurso:t0.nome, medida:'uma nota semanal de 0 a 10 e, na reaplicação, a média de ' + b0.nome + ' (hoje ' + mpNum(b0.media) + ')' },
+    mapa:[
+      { titulo:'O que o resultado mostra: os recursos', objetivo:'Começar pelo que já funciona: ' + rtLista(c.topo.map(nt)) + ' aparecem como recursos que vão sustentar o desenvolvimento.',
+        falar:'Antes de olhar o que falta, vamos olhar o que você já tem. ' + t0.nome + ' aparece como um dos seus maiores recursos.',
+        perguntas:['Em que situações ' + t0.nome + ' mais aparece em você?', 'Quem percebe esse recurso em você?', 'Como ele pode ajudar no que você quer desenvolver?'], tarefa:'Anotar, por 7 dias, uma situação em que usou um dos seus recursos.' },
+      { titulo:'No dia a dia: ' + b0.nome + ' e as outras oportunidades', objetivo:'Ler as dimensões com mais oportunidade de desenvolvimento (' + rtLista(b.map(nt)) + ') como pontos de treino, e ver onde aparecem: em ' + b0.nome + ', ' + R(b0).sinal + '. Fechar o mês com o caminho do mês 2.',
+        falar:'Isto não é uma limitação: é por onde vale começar a treinar. ' + b0.nome + ' é o primeiro ponto.',
+        perguntas:['Onde, na sua rotina, aparece ' + R(b0).sinal + '?', 'O que esse jeito de agir protege ou evita?', 'Se essa dimensão melhorasse um pouco, o que mudaria?'], tarefa:'Registrar, por 7 dias, cada vez que isso apareceu e o que fez.' }],
+    caminho:[cm(R(b0).a), cm(R(b1).a), cm(R(b2).a), cm(R(b0).b),
+      { titulo:'O recurso a favor: ' + t0.nome + ' para ' + b0.nome, objetivo:'Levar o recurso mais forte (' + nt(t0) + ') para a dimensão que mais pede desenvolvimento (' + nt(b0) + ').',
+        falar:'Você já tem ' + t0.nome + ' como recurso. Vamos usar isso para ajudar em ' + b0.nome + '.', perguntas:[RT_REVISAO, 'Como você usaria esse recurso nessa situação?', 'Que pequeno experimento dá para fazer nesta semana?'],
+        tarefa:'Planejar e fazer um experimento que use o seu recurso na dimensão em desenvolvimento.' },
+      cm(R(b1).b)],
+    reaplicar6:'gerar um novo código e reaplicar o MPCC (o detalhe da pessoa mostra o histórico e a comparação com a aplicação anterior, pelo mesmo e-mail)',
+    reaplicar12:'reaplicar o MPCC (novo código)',
+    proximo:(c.meio.length ? 'as dimensões intermediárias (' + rtLista(c.meio.map(x => x.nome)) + ')' : 'as dimensões que ainda estiverem baixas') + ' e, se fizer sentido, um dos Mapas' });
+}
 function mpHtmlRelatorio(r, img, href){
   const calc = r.calc, s = mpSecoes(calc, img), pag = h => `<section class="mp-pag">${h}</section>`;
   const brand = mpEhMeire() ? MP.AUTORIA : MP.AUTORIA + ' · aplicação de ' + (window.T_NOME || '');
@@ -266,6 +341,7 @@ function mpHtmlRelatorio(r, img, href){
       <div class="mp-capa-linha"></div><p class="mp-capa-nome">${escV(r.nome)}</p><p class="mp-capa-data">Data da avaliação: ${escV(r.dataTxt)}</p><p class="mp-capa-marca">${escV(brand)}</p></div></section>
     ${pag(s.visao)}${pag(s.grafico)}${pag(s.destaques)}${pag(s.desen)}
     ${pag(s.reco + `<div class="mp-final"><h3>Seu mapa de perfil</h3><p>${escV(MP_TEXTO_FINAL)}</p></div>` + mpBlocoDevolutiva(href) + `<p class="mp-nota-peq">${escV(MP_OBS)}</p>`)}
+    ${r.terapeuta && typeof rtHTML === 'function' ? pag(rtHTML(mpRoteiro(r, r.dados), { print:true })) : ''}
   </div>`;
 }
 function mpResumoTexto(nome, calc){
@@ -273,14 +349,11 @@ function mpResumoTexto(nome, calc){
     ...calc.dims.map(x => x.nome + ': ' + mpNum(x.media) + ' · ' + x.faixa.nome), '',
     'Principais recursos: ' + mpLista(calc.topo.map(x => x.nome)), 'Oportunidades de desenvolvimento: ' + mpLista(calc.baixo.map(x => x.nome))].join('\n');
 }
-function mpImprimir(r, href){
-  const html = mpHtmlRelatorio(r, mpRadarImagem(r.calc.dims), href);
-  const caixa = document.createElement('div'); caixa.id = 'mp-impressao'; caixa.innerHTML = html;
-  document.body.appendChild(caixa); document.body.classList.add('mp-imprimindo');
-  const fim = () => { document.body.classList.remove('mp-imprimindo'); caixa.remove(); window.removeEventListener('afterprint', fim); };
-  window.addEventListener('afterprint', fim);
-  const img = caixa.querySelector('img.mp-radar-img'), rodar = () => setTimeout(() => { window.print(); setTimeout(() => { if(document.getElementById('mp-impressao')) fim(); }, 1500); }, 150);
-  if(img && !img.complete) img.addEventListener('load', rodar); else rodar();
+/* PDF: modo "cliente" sem o roteiro das sessões; modo "terapeuta" com a Jornada 12 Encontros. Arquivo: "MPCC - <cliente>" */
+function mpImprimir(r, href, modo, botao){
+  const ter = modo === 'terapeuta' && !!r.terapeuta;
+  const html = mpHtmlRelatorio(Object.assign({}, r, { terapeuta:ter }), mpRadarImagem(r.calc.dims), href);
+  pdfBaixar({ nome:pdfNomeArquivo('MPCC', r.nome, ter), id:'mp-impressao', classe:'mp-imprimindo', html, botao });
 }
 
 /* ---- 5. TELAS DO CLIENTE ---- */
@@ -475,7 +548,7 @@ function mpResultadoCliente(r){
     <p class="mp-nota-peq">${escV(MP_OBS)}</p></div>`;
   mostrarTela('#tela-mp-resultado'); window.scrollTo({ top:0, behavior:'auto' });
   const raiz = document.getElementById('mp-resultado'); mpLigarRadar(raiz, r.calc.dims);
-  raiz.querySelectorAll('[data-mp-pdf]').forEach(b => b.addEventListener('click', () => mpImprimir(r, href)));
+  raiz.querySelectorAll('[data-mp-pdf]').forEach(b => b.addEventListener('click', () => mpImprimir(r, href, 'cliente', b)));
 }
 function mpZapTerNum(t){ return typeof dvZapNum === 'function' ? dvZapNum(t) : mpDig(t); }
 
@@ -528,6 +601,7 @@ function mpAdminMontar(){
   document.getElementById('mp-exportar').addEventListener('click', mpExportar);
   document.getElementById('mp-voltar-lista').addEventListener('click', () => { const a = document.querySelector('#mp-abas button.ativa'); mpAdminAba(a ? a.dataset.mpAba : 'respostas'); });
   document.getElementById('mp-gerar').addEventListener('click', () => mpGerar(mostrarSel));
+  if(window.CO) CO.montar({ p:'mp', btn:'mp-gerar', caixa:'mp-caixa-codigo', teste:() => 'mpcc', nome:'mp-cod-nome', zap:'mp-cod-whats' });   // mesmas opções do teste principal (codigo-opcoes.js)
 }
 function mpAdminAba(q){
   document.querySelectorAll('#mp-abas button').forEach(x => x.classList.toggle('ativa', x.dataset.mpAba === q));
@@ -545,6 +619,8 @@ function mpConvite(primeiro, codigo, mostrar){
 }
 async function mpGerar(mostrar){
   const b = document.getElementById('mp-gerar'), nomeCli = document.getElementById('mp-cod-nome').value.trim(), zapCli = document.getElementById('mp-cod-whats').value.trim(), caixa = document.getElementById('mp-caixa-codigo');
+  if(window.CO && CO.cfg.mp) return CO.gerar({ p:'mp', teste:'mpcc', base:{ mostrar_resultado:mostrar, teste:'mpcc', tipo:'individual' }, nome:nomeCli, zap:zapCli, mostrar,
+    resumo:MP.SIGLA, convite:(pr, cod) => mpConvite(pr, cod, mostrar), link:mpLink, depois:mpCarregarCodigos });
   const c = clienteMembros(), { data:sess } = await c.auth.getSession();
   if(!sess || !sess.session){ caixa.innerHTML = mpErro('A sua sessão expirou. Saia da área e entre de novo.'); return; }
   b.disabled = true; b.textContent = 'Gerando...';
@@ -567,10 +643,10 @@ async function mpGerar(mostrar){
 async function mpCarregarCodigos(){
   const caixa = document.getElementById('mp-lista-codigos'); caixa.innerHTML = '<div class="carregando">Carregando...</div>';
   const c = clienteMembros(), { data:sess } = await c.auth.getSession(); if(!sess || !sess.session) return;
-  const { data, error } = await c.from('travas_codigos').select('id,codigo,cliente,criado_em,usado,usado_por,usado_em,mostrar_resultado').eq('terapeuta_id', sess.session.user.id).eq('teste', 'mpcc').order('criado_em', { ascending:false }).limit(300);
+  const { data, error } = await c.from('travas_codigos').select('id,codigo,cliente,criado_em,usado,usado_por,usado_em,mostrar_resultado' + (window.CO ? CO.COLUNAS_LISTA : '')).eq('terapeuta_id', sess.session.user.id).eq('teste', 'mpcc').order('criado_em', { ascending:false }).limit(300);
   if(error){ caixa.innerHTML = mpErro('Não consegui carregar os códigos agora.'); return; }
   if(!data.length){ caixa.innerHTML = '<div class="vazio">Nenhum código ainda. Gere o primeiro acima.</div>'; return; }
-  caixa.innerHTML = data.map(x => `<div class="linha-item" style="flex-wrap:wrap;cursor:default"><span class="esq"><span class="nome" style="white-space:normal">${x.codigo}${x.cliente ? ' · ' + escV(x.cliente) : ''}<span class="tag-vis">${x.mostrar_resultado === false ? 'só você vê' : 'pessoa vê'}</span></span>
+  caixa.innerHTML = data.map(x => x.compartilhado && window.CO ? CO.linhaComp(x, mpLink(x.codigo), mpQuando) : `<div class="linha-item" style="flex-wrap:wrap;cursor:default"><span class="esq"><span class="nome" style="white-space:normal">${x.codigo}${x.cliente ? ' · ' + escV(x.cliente) : ''}<span class="tag-vis">${x.mostrar_resultado === false ? 'só você vê' : 'pessoa vê'}</span></span>
       <span class="sub">${x.usado ? 'respondido por ' + escV(x.usado_por || 'alguém') + ' · ' + mpQuando(x.usado_em) : 'criado em ' + mpQuando(x.criado_em)}</span></span>
       <span class="etiqueta ${x.usado ? 'usado' : 'livre'}">${x.usado ? 'usado' : 'disponível'}</span>
       <span style="display:flex;gap:8px;width:100%;margin-top:8px">${x.usado ? '' : `<button type="button" class="mini-btn" data-mp-link="${x.codigo}">Copiar link</button>`}</span></div>`).join('');
@@ -655,7 +731,7 @@ async function mpEnviarEmail(destino, assunto, corpo, codigo, b){
 
 function mpAbrirDetalhe(x){
   const d = x.dados || {}, calc = mpDeRegistro(d), zap = zapNumero(d.whatsapp), prim = mpPrim(x.nome);
-  const r = { nome:x.nome, calc, dataTxt:mpDataCurta(x.criado_em), codigo:x.codigo }, resumo = mpResumoTexto(x.nome, calc);
+  const r = { nome:x.nome, calc, dataTxt:mpDataCurta(x.criado_em), codigo:x.codigo, dados:d, terapeuta:true }, resumo = mpResumoTexto(x.nome, calc);
   document.getElementById('mp-aba-codigos').style.display = 'none'; document.getElementById('mp-aba-respostas').style.display = 'none';
   const det = document.getElementById('mp-detalhe'); det.style.display = 'block';
   const outras = mpCache.filter(o => o !== x && ((o.dados || {}).email || '').toLowerCase() === (d.email || '').toLowerCase() && d.email).sort((a, b) => new Date(a.criado_em) - new Date(b.criado_em));
@@ -674,15 +750,17 @@ function mpAbrirDetalhe(x){
       ${d.email ? `<button type="button" class="btn btn-contorno" data-mp-email="cliente"><span class="duas">Enviar para ${escV(prim)}<small>${escV(d.email)}</small></span></button>` : ''}
       <button type="button" class="btn btn-argila" data-mp-apres><span class="duas">Gerar apresentação<small>plano de acompanhamento para ${escV(prim)}</small></span></button>
       <button type="button" class="btn btn-contorno" data-mp-copiar>Copiar a ficha completa</button>
-      <button type="button" class="btn btn-contorno" data-mp-pdf><span class="duas">Salvar em PDF ou imprimir<small>relatório com capa + 5 páginas</small></span></button>
+      ${pdfBotoes('btn btn-contorno', 'data-mp-pdf', { cliente:'relatório com capa e 5 páginas, para enviar ao cliente', terapeuta:'o relatório e a Jornada 12 Encontros, sessão por sessão' })}
     </div>
     <div class="mp-rel-tela">${(() => { const s = mpSecoes(calc); return `<div class="mp-secao">${s.visao}</div><div class="mp-secao">${s.grafico}</div><div class="mp-secao">${s.destaques}</div><div class="mp-secao">${s.desen}</div><div class="mp-secao">${s.reco}</div>`; })()}</div>
+    ${typeof rtHTML === 'function' ? rtHTML(mpRoteiro(r, d)) : ''}
     ${hist}
     <details class="tc-respostas"><summary>As 40 respostas</summary><table><thead><tr><th>Nº</th><th>Afirmação</th><th>Dimensão</th><th>Resposta</th><th>Pontos</th></tr></thead><tbody>
       ${(d.respostas || []).map(z => `<tr><td>${z.n}</td><td>${escV(z.afirmacao)}</td><td>${escV((MP_DIM.find(m => m.id === z.dimensao) || {}).nome || z.dimensao)}</td><td>${z.valor} · ${escV(MP_ESCALA[z.valor - 1] || '')}</td><td>${z.pontos}${z.invertida ? ' <small>(invertida)</small>' : ''}</td></tr>`).join('')}
     </tbody></table></details>`;
   const raiz = document.getElementById('mp-detalhe-conteudo'); mpLigarRadar(raiz, calc.dims); window.scrollTo({ top:0, behavior:'auto' });
-  raiz.querySelector('[data-mp-pdf]').addEventListener('click', () => mpImprimir(r, zap ? 'https://wa.me/' + (CONFIG.whatsappNumero || '') + '?text=' + encodeURIComponent('Oi, ' + T_PRIM + '! Quero agendar a minha devolutiva do ' + MP.SIGLA + '.') : mpZapTer('Quero agendar a minha devolutiva do ' + MP.SIGLA + '.')));
+  const hrefPdf = zap ? 'https://wa.me/' + (CONFIG.whatsappNumero || '') + '?text=' + encodeURIComponent('Oi, ' + T_PRIM + '! Quero agendar a minha devolutiva do ' + MP.SIGLA + '.') : mpZapTer('Quero agendar a minha devolutiva do ' + MP.SIGLA + '.');
+  raiz.querySelectorAll('[data-mp-pdf]').forEach(b => b.addEventListener('click', () => mpImprimir(r, hrefPdf, b.dataset.pdfModo, b)));
   raiz.querySelector('[data-mp-copiar]').addEventListener('click', async e => { const b = e.currentTarget; try{ await navigator.clipboard.writeText(resumo); b.textContent = 'Ficha copiada!'; }catch(err){ b.textContent = 'Não consegui copiar'; } setTimeout(() => { b.textContent = 'Copiar a ficha completa'; }, 2200); });
   raiz.querySelector('[data-mp-apres]').addEventListener('click', () => mpApresentar(x));
   raiz.querySelectorAll('[data-mp-email]').forEach(b => b.addEventListener('click', () => {
@@ -728,3 +806,4 @@ function mpAjustarTestes(ativos){
   document.title = ativos.map(k => MP_ROTULOS[k]).join(' · ') + (window.T_NOME ? ' · ' + T_NOME : '');
   mpSeletor(ativos);
 }
+

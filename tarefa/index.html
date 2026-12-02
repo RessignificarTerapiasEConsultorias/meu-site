@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tarefas das aulas | Método Gestão Ressignificar Terapeuta 10x</title>
+<meta name="description" content="Envie a tarefa da aula e receba um retorno na hora.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#06142A">
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --deep:#06142A; --navy:#0B1F3A; --navy2:#13294B;
+  --gold:#C9A24A; --gold2:#E3C477; --goldtxt:#8A6A22;
+  --sand:#F4EFE5; --paper:#FFFDF8; --ink:#16203A; --muted:#4C5670; --line:#E3DCCD;
+  --erro:#B3261E; --ok:#1B7A44;
+  --serif:"Newsreader",Georgia,"Times New Roman",serif;
+  --sans:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:16px}
+body{font:400 16.5px/1.6 var(--sans);color:var(--ink);background:var(--sand);-webkit-font-smoothing:antialiased;min-height:100vh}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.12;letter-spacing:-.01em}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--gold2);outline-offset:3px;border-radius:6px}
+.w{max-width:760px;margin:0 auto;padding:0 20px}
+
+.topo{background:linear-gradient(180deg,var(--deep),var(--navy));color:#fff;padding:calc(28px + env(safe-area-inset-top,0px)) 0 54px}
+.marca{display:flex;align-items:center;gap:12px;margin-bottom:34px}
+.marca img{width:44px;height:44px;border-radius:50%}
+.marca b{font:600 19px/1.1 var(--serif)}
+.marca small{display:block;font-size:13px;color:#C7D0E2;margin-top:2px}
+.topo h1{font-size:clamp(30px,7.5vw,46px);margin-bottom:12px;text-wrap:balance}
+.topo h1 em{font-style:normal;color:var(--gold2)}
+.topo p{color:#DCE3F1;font-size:17.5px;max-width:560px}
+.ver-rank{display:inline-flex;align-items:center;margin-top:18px;min-height:46px;padding:10px 20px;border-radius:999px;border:1.5px solid var(--gold2);color:var(--gold2);font-weight:700;text-decoration:none}
+.ver-rank:hover{background:var(--gold2);color:var(--deep)}
+
+main{margin-top:-30px;padding-bottom:60px}
+.cartao{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:26px 22px;box-shadow:0 14px 34px rgba(11,31,58,.09);margin-bottom:26px}
+.cartao h2{font-size:27px;margin-bottom:6px}
+.cartao > p.sub{color:var(--muted);margin-bottom:20px}
+
+label{display:block;font-weight:600;font-size:15px;margin:16px 0 6px}
+.dica{font-weight:400;color:var(--muted);font-size:13.5px;margin-top:5px;display:block}
+input[type=text],input[type=tel],select{width:100%;font:inherit;color:var(--ink);background:#fff;border:1.5px solid #CFC6B3;border-radius:12px;padding:13px 14px;min-height:52px;appearance:none;-webkit-appearance:none}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%230B1F3A' stroke-width='2'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 16px center;padding-right:42px}
+input:focus,select:focus{border-color:var(--navy);outline:3px solid rgba(201,162,74,.35);outline-offset:0}
+input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--erro)}
+.campo-erro{color:var(--erro);font-size:13.5px;margin-top:5px;min-height:0}
+.aceite{display:flex;gap:12px;align-items:flex-start;margin-top:20px;font-size:14.5px;color:var(--muted)}
+.aceite input{width:22px;height:22px;margin-top:2px;flex-shrink:0;accent-color:var(--navy)}
+.armadilha{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;margin-top:24px;font:700 17px/1.2 var(--sans);color:var(--deep);background:var(--gold);border:0;border-radius:12px;cursor:pointer;box-shadow:0 8px 20px rgba(201,162,74,.3)}
+.btn:hover{background:var(--gold2)}
+.btn:active{transform:scale(.99)}
+.btn[disabled]{opacity:.65;cursor:progress}
+.aviso{margin-top:16px;padding:13px 15px;border-radius:12px;font-size:15px}
+.aviso.erro{background:#FBEAE8;color:#7C1B15;border:1px solid #F0C4C0}
+.sucesso{text-align:center;padding:10px 0 4px}
+.sucesso .check{width:64px;height:64px;border-radius:50%;background:var(--ok);color:#fff;display:grid;place-items:center;margin:0 auto 16px;font-size:34px}
+.sucesso h2{margin-bottom:10px}
+.sucesso p{color:var(--muted);max-width:480px;margin:0 auto 8px}
+.privacidade{font-size:13px;color:var(--muted);margin-top:16px}
+
+/* ranking */
+.ranking-cab{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.atualizar{font:600 14px var(--sans);color:var(--navy);background:none;border:1.5px solid var(--navy);border-radius:999px;padding:8px 14px;cursor:pointer;min-height:40px}
+.atualizar:hover{background:var(--navy);color:#fff}
+.lista{list-style:none;margin-top:14px}
+.lista li{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:14px 4px;border-top:1px solid var(--line)}
+.lista li:first-child{border-top:0}
+.pos{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 16px var(--sans);background:var(--sand);color:var(--navy)}
+.lista li:nth-child(1) .pos{background:var(--gold);color:var(--deep)}
+.lista li:nth-child(2) .pos{background:#D7DBE3;color:var(--deep)}
+.lista li:nth-child(3) .pos{background:#E2B98C;color:var(--deep)}
+.quem b{display:block;font-size:17px}
+.quem span{display:block;font-size:13.5px;color:var(--goldtxt);font-weight:600}
+.total{font:600 28px/1 var(--serif);color:var(--navy);text-align:right}
+.total small{display:block;font:500 12px var(--sans);color:var(--muted);margin-top:2px}
+.vazio{padding:22px 4px 8px;color:var(--muted)}
+.nota{font-size:13.5px;color:var(--muted);margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+
+/* faixas */
+.faixas{list-style:none;margin-top:12px}
+.faixas li{display:flex;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:15.5px}
+.faixas li:first-child{border-top:0}
+.faixas b{flex:0 0 112px;color:var(--navy)}
+.faixas li.max{background:linear-gradient(90deg,rgba(201,162,74,.16),transparent);border-radius:10px;padding-left:10px;margin-left:-10px}
+@media(max-width:420px){.faixas li{flex-direction:column;gap:2px}.faixas b{flex:none}}
+.rodape{text-align:center;font-size:13px;color:var(--muted);padding:6px 0 30px}
+
+textarea{width:100%;font:inherit;color:var(--ink);background:#fff;border:1.5px solid #CFC6B3;border-radius:12px;padding:13px 14px;min-height:112px;resize:vertical}
+textarea:focus{border-color:var(--navy);outline:3px solid rgba(201,162,74,.35);outline-offset:0}
+textarea[aria-invalid=true]{border-color:var(--erro)}
+.abas{display:flex;gap:8px;margin:4px 0 18px;flex-wrap:wrap}
+.aba{flex:1 1 90px;min-height:48px;font:700 15px var(--sans);color:var(--navy);background:#fff;border:1.5px solid #CFC6B3;border-radius:12px;cursor:pointer}
+.aba[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.regras{margin:6px 0 4px 20px;color:var(--muted);font-size:15px}
+.regras li{margin:3px 0}
+.enun{font-size:18px;font-weight:600;margin-bottom:6px}
+.retorno{list-style:none;margin:16px auto 8px;max-width:520px;text-align:left}
+.retorno li{display:flex;gap:12px;padding:11px 0;border-top:1px solid var(--line);font-size:15.5px}
+.retorno li:first-child{border-top:0}
+.retorno .ic{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;color:#fff;background:var(--ok)}
+.retorno li.ajuste .ic{background:var(--gold);color:var(--deep)}
+.btn.sec{background:none;border:1.5px solid var(--navy);color:var(--navy);box-shadow:none}
+.btn.sec:hover{background:var(--navy);color:#fff}
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="w">
+    <div class="marca">
+      <img src="../img/logo.png" alt="Logo Ressignificar" width="44" height="44">
+      <div><b>Mauricio Pinho</b><small>Ressignificar Terapias &amp; Consultorias</small></div>
+    </div>
+    <h1>Sua tarefa <em>da aula</em></h1>
+    <p>Leva 5 minutos. Você recebe um retorno automático na hora, e o Mauricio lê as respostas.</p>
+  </div>
+</header>
+
+<main>
+  <div class="w">
+    <section class="cartao" id="cartao-form" aria-labelledby="t-form">
+      <div id="bloco-form">
+        <div class="abas" id="abas" role="group" aria-label="Escolha a tarefa"></div>
+        <h2 id="t-form"></h2>
+        <p class="enun" id="enun"></p>
+        <ul class="regras" id="regras"></ul>
+
+        <form id="form" novalidate autocomplete="on">
+          <label for="nome">Seu nome</label>
+          <input type="text" id="nome" name="nome" maxlength="80" autocomplete="name" required>
+          <div class="campo-erro" id="e-nome" aria-live="polite"></div>
+
+          <label for="whatsapp">Seu WhatsApp, com DDD</label>
+          <input type="tel" id="whatsapp" name="whatsapp" inputmode="tel" autocomplete="tel-national" placeholder="(81) 99999-9999" maxlength="19" required>
+          <div class="campo-erro" id="e-whatsapp" aria-live="polite"></div>
+
+          <label for="resposta_1"><span id="l1"></span><span class="dica" id="d1"></span></label>
+          <textarea id="resposta_1" name="resposta_1" maxlength="1000" autocomplete="off" required></textarea>
+          <div class="campo-erro" id="e-resposta_1" aria-live="polite"></div>
+
+          <div id="bloco-r2">
+            <label for="resposta_2"><span id="l2"></span><span class="dica" id="d2"></span></label>
+            <textarea id="resposta_2" name="resposta_2" maxlength="1000" autocomplete="off" style="min-height:84px"></textarea>
+            <div class="campo-erro" id="e-resposta_2" aria-live="polite"></div>
+          </div>
+
+          <div class="armadilha" aria-hidden="true">
+            <label for="site">Não preencha este campo</label>
+            <input type="text" id="site" name="site" tabindex="-1" autocomplete="off">
+          </div>
+
+          <label class="aceite" for="autorizou">
+            <input type="checkbox" id="autorizou" name="autorizou" required>
+            <span>Autorizo o uso do meu nome e das minhas respostas para a equipe me dar retorno sobre a tarefa e enviar os avisos das aulas por WhatsApp.</span>
+          </label>
+          <div class="campo-erro" id="e-autorizou" aria-live="polite"></div>
+
+          <button class="btn" id="enviar" type="submit">Enviar minha tarefa</button>
+          <div id="aviso" role="alert"></div>
+        </form>
+        <p class="privacidade">Suas respostas ficam guardadas com a equipe e não aparecem para outras pessoas. <a href="../politica-de-privacidade.html">Política de privacidade</a>.</p>
+      </div>
+
+      <div class="sucesso" id="bloco-ok" hidden>
+        <div class="check" aria-hidden="true">✓</div>
+        <h2>Tarefa enviada! 🎉</h2>
+        <p id="ok-msg"></p>
+        <ul class="retorno" id="retorno"></ul>
+        <p class="privacidade">Este é um retorno automático, feito por regras simples. O Mauricio e a equipe leem as respostas e podem comentar na aula.</p>
+        <button class="btn sec" id="outra" type="button">Enviar outra tarefa</button>
+      </div>
+    </section>
+
+    <p class="rodape">© Ressignificar Terapias &amp; Consultorias</p>
+  </div>
+</main>
+
+<script src="../areademembros/js/config.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var BASE = (typeof SUPABASE_URL === "string") ? SUPABASE_URL : "";
+  var KEY = (typeof SUPABASE_ANON_KEY === "string") ? SUPABASE_ANON_KEY : "";
+
+  function rpc(nome, corpo) {
+    return fetch(BASE + "/rest/v1/rpc/" + nome, {
+      method: "POST",
+      headers: { "apikey": KEY, "Authorization": "Bearer " + KEY, "Content-Type": "application/json" },
+      body: JSON.stringify(corpo || {})
+    }).then(function (r) {
+      if (!r.ok) throw new Error("http " + r.status);
+      return r.json();
+    });
+  }
+
+  var TAREFAS = {
+    1: { aba: "Tarefa 1", titulo: "Tarefa 1 · A primeira mensagem",
+         enun: "Escreva a primeira mensagem que você mandaria a um possível cliente.",
+         regras: ["No máximo 3 linhas.", "Termine com uma pergunta de duas opções. Exemplo: “Prefere terça ou quarta?”", "Não fale de preço."],
+         l1: "Sua mensagem", d1: "", ph1: "Oi, Ana! Vi que você anda sobrecarregada e queria te ouvir um pouco. Prefere conversar terça ou quarta?", r2: false },
+    2: { aba: "Tarefa 2", titulo: "Tarefa 2 · A frase do seu público",
+         enun: "Escreva a frase do seu público e escolha 1 canal para captar.",
+         regras: ["Complete: “Eu ajudo [quem] a [conquistar o quê].”", "Escolha um canal que caiba na sua rotina desta semana."],
+         l1: "Sua frase do público", d1: "Eu ajudo [quem] a [conquistar o quê].", ph1: "Eu ajudo mulheres que se sentem sobrecarregadas a organizar a rotina e a emoção.",
+         r2: true, l2: "Um canal para captar nesta semana", d2: "", ph2: "Ex.: Instagram, indicação, parceria no bairro" },
+    3: { aba: "Tarefa 3", titulo: "Tarefa 3 · Meta e primeiro passo",
+         enun: "Defina a meta do mês e o primeiro passo da semana.",
+         regras: ["A meta com número e prazo.", "Um primeiro passo que seja possível em 7 dias."],
+         l1: "Meta do mês (com número e prazo)", d1: "", ph1: "Ex.: Fechar 3 pacotes até 31/12",
+         r2: true, l2: "Primeiro passo possível em 7 dias", d2: "", ph2: "Ex.: Mandar a mensagem para 5 pessoas da minha lista" }
+  };
+
+  function tarefaPadrao() {
+    var q = /[?&]t=([123])\b/.exec(location.search);
+    if (q) return parseInt(q[1], 10);
+    var h = new Date();
+    if (h.getMonth() === 11) { if (h.getDate() <= 1) return 1; if (h.getDate() === 2) return 2; return 3; }
+    return 1;
+  }
+  var atual = tarefaPadrao();
+  /* Cada tarefa tem o seu rascunho: o que se digita numa não aparece na outra. */
+  var rasc = { 1: { r1: "", r2: "" }, 2: { r1: "", r2: "" }, 3: { r1: "", r2: "" } };
+  var enviadas = { 1: false, 2: false, 3: false };
+  function guardarRascunho() { rasc[atual] = { r1: $("resposta_1").value, r2: $("resposta_2").value }; }
+  function proxima() {
+    for (var i = 1; i <= 3; i++) { var n = ((atual - 1 + i) % 3) + 1; if (!enviadas[n]) return n; }
+    return (atual % 3) + 1;
+  }
+
+  function norm(s) { return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+
+  /* ---------- abas e campos ---------- */
+  function desenharAbas() {
+    var box = $("abas"); box.textContent = "";
+    [1, 2, 3].forEach(function (n) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "aba"; b.textContent = TAREFAS[n].aba + (enviadas[n] ? " ✓" : "");
+      b.setAttribute("aria-pressed", n === atual ? "true" : "false");
+      b.addEventListener("click", function () { if (n === atual) return; guardarRascunho(); atual = n; aplicar(); });
+      box.appendChild(b);
+    });
+  }
+  function aplicar() {
+    var t = TAREFAS[atual];
+    desenharAbas();
+    $("t-form").textContent = t.titulo;
+    $("enun").textContent = t.enun;
+    var ul = $("regras"); ul.textContent = "";
+    t.regras.forEach(function (r) { var li = document.createElement("li"); li.textContent = r; ul.appendChild(li); });
+    $("l1").textContent = t.l1;
+    $("d1").textContent = t.d1 || ""; $("d1").style.display = t.d1 ? "block" : "none";
+    $("resposta_1").placeholder = t.ph1;
+    $("resposta_1").style.minHeight = atual === 1 ? "112px" : "84px";
+    $("bloco-r2").hidden = !t.r2;
+    if (t.r2) { $("l2").textContent = t.l2; $("d2").textContent = t.d2 || ""; $("resposta_2").placeholder = t.ph2; }
+    $("resposta_1").value = rasc[atual].r1;
+    $("resposta_2").value = t.r2 ? rasc[atual].r2 : "";
+    ["nome", "whatsapp", "resposta_1", "resposta_2", "autorizou"].forEach(function (c) { erro(c, ""); });
+    $("aviso").textContent = ""; $("aviso").className = "";
+  }
+
+  /* ---------- máscara do WhatsApp ---------- */
+  $("whatsapp").addEventListener("input", function (e) {
+    var d = e.target.value.replace(/\D/g, "");
+    if (d.indexOf("55") === 0 && d.length > 11) d = d.slice(2);
+    d = d.slice(0, 11);
+    var s = d;
+    if (d.length > 6) s = "(" + d.slice(0, 2) + ") " + d.slice(2, d.length - 4) + "-" + d.slice(-4);
+    else if (d.length > 2) s = "(" + d.slice(0, 2) + ") " + d.slice(2);
+    e.target.value = s;
+  });
+
+  var MSG = {
+    nome: "Escreva o seu nome.",
+    whatsapp: "Digite o WhatsApp com DDD, por exemplo (81) 99999-9999.",
+    resposta_1: "Escreva a sua resposta.",
+    resposta_2: "Preencha este campo.",
+    autorizou: "Marque a autorização para continuar."
+  };
+  function erro(campo, texto) {
+    var e = $("e-" + campo); if (e) e.textContent = texto || "";
+    var el = $(campo);
+    if (!el) return;
+    if (texto) el.setAttribute("aria-invalid", "true"); else el.removeAttribute("aria-invalid");
+  }
+
+  /* ---------- retorno automático (regras simples, no navegador) ---------- */
+  function retornoTarefa1(txt) {
+    var itens = [];
+    var linhas = txt.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
+    itens.push({ ok: linhas.length <= 3, ok_t: "Tem até 3 linhas.", aj_t: "Tem " + linhas.length + " linhas. Tente deixar em até 3." });
+    var fim = txt.trim();
+    var termina = /\?$/.test(fim);
+    var ult = fim.replace(/\?+$/, "").split(/[.!?]/).pop() || fim;
+    var duas = / ou /i.test(ult);
+    itens.push({ ok: termina && duas, ok_t: "Termina com uma pergunta de duas opções.", aj_t: "Termine com uma pergunta de duas opções, como “Prefere terça ou quarta?”." });
+    var preco = /r\$|reais|valor|preco|pacote|investimento/.test(norm(txt));
+    itens.push({ ok: !preco, ok_t: "Não fala de preço.", aj_t: "Parece falar de preço ou pacote. Na primeira mensagem, deixe isso para depois da conexão." });
+    return itens;
+  }
+  function retornoTarefa2(r1, r2) {
+    var n = norm(r1);
+    var itens = [];
+    itens.push({ ok: /eu ajudo .+ a .+/.test(n), ok_t: "A frase segue o modelo “Eu ajudo [quem] a [conquistar o quê]”.", aj_t: "Tente seguir o modelo: “Eu ajudo [quem] a [conquistar o quê]”." });
+    itens.push({ ok: r1.trim().length <= 160, ok_t: "A frase é curta o bastante para ser dita em voz alta.", aj_t: "A frase está longa. Uma versão mais curta é mais fácil de repetir." });
+    itens.push({ ok: r2.trim().length >= 3, ok_t: "Você escolheu um canal: " + r2.trim().slice(0, 60) + ".", aj_t: "Escolha um canal para esta semana." });
+    return itens;
+  }
+  function retornoTarefa3(r1, r2) {
+    var n = norm(r1);
+    var itens = [];
+    itens.push({ ok: /\d/.test(r1), ok_t: "A meta tem um número.", aj_t: "Coloque um número na meta, por exemplo quantos atendimentos ou pacotes." });
+    itens.push({ ok: /(\bdia|semana|mes\b|meses|\d{1,2}\/\d{1,2}|ate |dezembro|janeiro|fevereiro)/.test(n), ok_t: "A meta tem um prazo.", aj_t: "Coloque um prazo na meta, como “até 31/12”." });
+    itens.push({ ok: r2.trim().length >= 5, ok_t: "Você definiu um primeiro passo. Confira se dá para fazer em 7 dias.", aj_t: "Escreva um primeiro passo que dê para fazer em 7 dias." });
+    return itens;
+  }
+
+  function mostrarRetorno(itens) {
+    var ul = $("retorno"); ul.textContent = "";
+    var tudo = true;
+    itens.forEach(function (i) {
+      if (!i.ok) tudo = false;
+      var li = document.createElement("li");
+      if (!i.ok) li.className = "ajuste";
+      var ic = document.createElement("span"); ic.className = "ic"; ic.textContent = i.ok ? "✓" : "!";
+      ic.setAttribute("aria-hidden", "true");
+      var tx = document.createElement("span"); tx.textContent = i.ok ? i.ok_t : i.aj_t;
+      li.appendChild(ic); li.appendChild(tx); ul.appendChild(li);
+    });
+    $("ok-msg").textContent = tudo
+      ? "Que bom! Pelas regras simples, a sua tarefa está bem encaminhada. Veja o retorno automático:"
+      : "Obrigado por fazer a tarefa. Ela já está com a equipe. Veja alguns pontos que podem deixá-la ainda melhor:";
+  }
+
+  /* ---------- envio ---------- */
+  $("form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var f = $("form"), t = TAREFAS[atual];
+    var nome = f.nome.value.trim();
+    var dig = f.whatsapp.value.replace(/\D/g, "");
+    var r1 = f.resposta_1.value.trim();
+    var r2 = f.resposta_2.value.trim();
+    var aut = f.autorizou.checked;
+
+    var primeiro = null;
+    function marca(c, ok) { erro(c, ok ? "" : MSG[c]); if (!ok && !primeiro) primeiro = c; }
+    marca("nome", nome.length >= 2);
+    marca("whatsapp", dig.length === 10 || dig.length === 11 || ((dig.length === 12 || dig.length === 13) && dig.indexOf("55") === 0));
+    marca("resposta_1", r1.length >= 1);
+    if (t.r2) marca("resposta_2", r2.length >= 1); else erro("resposta_2", "");
+    marca("autorizou", aut);
+    $("aviso").textContent = ""; $("aviso").className = "";
+    if (primeiro) { $(primeiro).focus(); return; }
+
+    var btn = $("enviar");
+    btn.disabled = true; btn.textContent = "Enviando…";
+    function reabilitar() { btn.disabled = false; btn.textContent = "Enviar minha tarefa"; }
+
+    rpc("registrar_tarefa", {
+      p_tarefa: atual, p_nome: nome, p_whatsapp: f.whatsapp.value,
+      p_resposta_1: r1, p_resposta_2: t.r2 ? r2 : null, p_autorizou: aut, p_site: f.site.value
+    }).then(function (r) {
+      if (r && r.ok) {
+        mostrarRetorno(atual === 1 ? retornoTarefa1(r1) : atual === 2 ? retornoTarefa2(r1, r2) : retornoTarefa3(r1, r2));
+        /* limpa só a tarefa enviada; as outras mantêm o rascunho */
+        enviadas[atual] = true;
+        rasc[atual] = { r1: "", r2: "" };
+        $("resposta_1").value = ""; $("resposta_2").value = "";
+        var prox = proxima();
+        $("outra").textContent = enviadas[prox] ? "Voltar ao formulário" : "Fazer a Tarefa " + prox;
+        $("bloco-form").hidden = true;
+        $("bloco-ok").hidden = false;
+        $("cartao-form").scrollIntoView({ behavior: "smooth", block: "start" });
+        reabilitar();
+        return;
+      }
+      var cod = r && r.erro;
+      var texto = "Não foi possível enviar agora. Tente de novo em instantes.";
+      if (cod === "muitos_envios") texto = "Muitas pessoas estão enviando agora. Espere um minuto e tente de novo.";
+      if (cod === "repetido") texto = "Você já enviou esta tarefa há instantes. Espere um minuto para enviar de novo.";
+      if (MSG[cod]) { erro(cod, MSG[cod]); $(cod).focus(); texto = ""; }
+      if (texto) { $("aviso").className = "aviso erro"; $("aviso").textContent = texto; }
+      reabilitar();
+    }).catch(function () {
+      $("aviso").className = "aviso erro";
+      $("aviso").textContent = "Sem conexão com o servidor. Confira a internet e tente de novo.";
+      reabilitar();
+    });
+  });
+
+  $("outra").addEventListener("click", function () {
+    atual = proxima();
+    $("bloco-ok").hidden = true; $("bloco-form").hidden = false;
+    aplicar();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+
+  aplicar();
+})();
+</script>
+</body>
+</html>
