@@ -698,8 +698,9 @@ const mpJuntar = itens => { itens = itens.filter(Boolean); return itens.length >
 const DV_VIDEOS = {
   travas:{ mp4:'https://ressignificarterapiaseconsultorias.com/teste/video/travas-cliente.mp4', poster:'https://ressignificarterapiaseconsultorias.com/teste/video/travas-cliente.jpg',
     drive:'1NwcnDkixfrgvrN-CbTGhZ2k2M0LuS8pS', titulo:'Teste de Travas Mentais', legenda:'Assista antes de começar: o que são as travas mentais, como acessar o teste e como responder.' },
-  /* optin:true = só aparece na página que o pede em dados.videos (hoje: Tatiana). Para valer em todas as terapeutas, é só tirar o optin. */
-  tracos:{ optin:true, mp4:'https://ressignificarterapiaseconsultorias.com/teste/video/tracos-cliente.mp4', poster:'https://ressignificarterapiaseconsultorias.com/teste/video/tracos-cliente.jpg',
+  /* vídeo do Teste de Traços: vale para todas as páginas com o Traços (replicado a pedido do dono em 02/12/2026).
+     Para um vídeo novo valer só onde for pedido, use optin:true e liste o teste em dados.videos. */
+  tracos:{ mp4:'https://ressignificarterapiaseconsultorias.com/teste/video/tracos-cliente.mp4', poster:'https://ressignificarterapiaseconsultorias.com/teste/video/tracos-cliente.jpg',
     drive:'1hS1UzYhUi7z9VCEw57EPSbkvvr3VaXOy', titulo:'Teste de Traços de Caráter', legenda:'Assista antes de começar: como funciona o teste, como responder e o que você recebe no final.' }
 };
 function dvVideoHtml(k){
