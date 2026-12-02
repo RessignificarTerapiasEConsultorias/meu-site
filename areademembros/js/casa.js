@@ -8,7 +8,12 @@ window.Casa = (function () {
   C.esc = function (t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
   C.brl = function (v) { return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(Number(v) || 0); };
   C.hoje = hojeISO();
-  C.data = function (iso) { if (!iso) return ""; const p = String(iso).slice(0, 10).split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : ""; };
+  C.data = function (iso) {
+    if (!iso) return "";
+    let s = String(iso);
+    if (s.length > 10) { const d = new Date(s); if (!isNaN(d)) s = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }   // data com hora: mostra o dia no fuso de quem está usando
+    const p = s.slice(0, 10).split("-"); return p.length === 3 ? p[2] + "/" + p[1] + "/" + p[0] : "";
+  };
   C.dataCurta = function (iso) { return C.data(iso).slice(0, 5); };
   C.hora = function (h) { return h ? String(h).slice(0, 5) : ""; };
   C.diaLongo = function (iso) { const t = new Date(iso + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }); return t.charAt(0).toUpperCase() + t.slice(1); };
@@ -139,12 +144,13 @@ window.Casa = (function () {
   function rodape() {
     const slug = C.pagina && C.pagina.slug;
     return '<div class="k-menu-rodape">' +
+      '<button type="button" data-guia>🧭 Orientação guiada</button>' +
       (slug ? '<a href="/teste/?t=' + encodeURIComponent(slug) + '#admin">🧪 Área do teste</a>' : "") +
       '<a href="' + C.voltar + '">↩ Voltar ao painel</a><a href="conta.html">👤 Minha conta</a><button type="button" data-sair-casa>⎋ Sair</button>' + temaBtn() + "</div>";
   }
   C.desenharMenu = function () {
     const base = rotaBase(), d = C.pagina && C.pagina.dados || {};
-    $("menu").innerHTML = '<div class="t-marca">' + C.foto(d.nome || C.eu.nome, d.foto, "") + "<span>Minha Clínica</span></div>" +
+    $("menu").innerHTML = '<div class="t-marca">' + C.foto(d.nome || C.eu.nome, d.foto_url || d.foto, "") + "<span>Minha Clínica</span></div>" +
       '<button class="t-busca" type="button" data-buscar>🔍 Buscar cliente <kbd>Ctrl K</kbd></button>' +
       MENU().map(function (g) { return '<div class="t-grupo">' + g[0] + "</div>" + g[1].map(function (i) { return '<a class="t-item' + (base === i[0] || (base === "#/clientes" && i[0] === "#/clientes") ? " at" : "") + '" href="' + i[0] + '"><span class="i">' + i[1] + "</span>" + i[2] + i[3] + "</a>"; }).join(""); }).join("") + rodape();
     $("menu").querySelector(".t-marca .t-foto").style.cssText = "width:36px;height:36px;padding:2px";
@@ -241,6 +247,7 @@ window.Casa = (function () {
     window.addEventListener("hashchange", C.render);
     if (!location.hash) history.replaceState(null, "", "#/inicio");
     C.render();
+    if (C.botaoGuia) C.botaoGuia();
   };
   return C;
 })();

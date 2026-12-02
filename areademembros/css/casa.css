@@ -127,3 +127,15 @@
 }
 .tera .t-grade2>*{min-width:0}
 .tera .t-graf.k-roda{max-width:440px}
+
+/* ---------- orientação guiada ---------- */
+.tera .k-guia-bloq{position:fixed;inset:0;z-index:69;background:transparent}
+.tera .k-guia-foco{position:fixed;z-index:70;pointer-events:none;border-radius:16px;box-shadow:0 0 0 3px var(--t-ouro-bruto,#c9a24a),0 0 0 9999px rgba(3,6,12,.66);transition:top .25s ease,left .25s ease,width .25s ease,height .25s ease}
+.tera .k-guia-foco.sem{box-shadow:0 0 0 9999px rgba(3,6,12,.66)}
+.tera .k-guia-dica.topo{top:calc(12px + env(safe-area-inset-top));bottom:auto}
+.tera .k-guia-dica.meio{top:50%;bottom:auto;transform:translateY(-50%)}
+.tera .k-guia-dica h3{font-family:var(--t-serif)}
+.tera .k-guia-dica button:focus-visible{outline:3px solid #c9a24a;outline-offset:2px}
+.tera.k-guiando .k-guia-btn{display:none}
+.tera .k-guia-btn .longo{margin-left:2px}
+@media (prefers-reduced-motion:reduce){.tera .k-guia-foco{transition:none}}

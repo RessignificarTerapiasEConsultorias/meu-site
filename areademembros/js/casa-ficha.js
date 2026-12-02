@@ -21,7 +21,7 @@
     [2, 4, 6, 8, 10].forEach(function (v) { g += '<polygon points="' + nomes.map(function (_, i) { return pt(i, v).join(","); }).join(" ") + '" fill="none" stroke="var(--t-linha)" stroke-width="1"/>'; });
     nomes.forEach(function (nm, i) {
       const p = pt(i, 10), l = pt(i, 11.6), anc = l[0] < cx - 8 ? "end" : l[0] > cx + 8 ? "start" : "middle";
-      g += '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0] + '" y2="' + p[1] + '" stroke="var(--t-linha)"/><text x="' + l[0] + '" y="' + (l[1] + 4) + '" text-anchor="' + anc + '" font-size="13" fill="var(--t-suave)" font-family="Karla">' + esc(nm.length > 14 ? nm.slice(0, 13) + "…" : nm) + "</text>";
+      g += '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0] + '" y2="' + p[1] + '" stroke="var(--t-linha)"/><text x="' + l[0] + '" y="' + (l[1] + 4) + '" text-anchor="' + anc + '" font-size="13" fill="var(--t-suave)" font-family="Karla">' + esc(nm.length > 17 ? nm.slice(0, 16) + "…" : nm) + "</text>";
     });
     g += '<polygon points="' + inicio.map(function (v, i) { return pt(i, v).join(","); }).join(" ") + '" fill="color-mix(in srgb,var(--t-suave) 14%,transparent)" stroke="var(--t-suave)" stroke-dasharray="4 3" stroke-width="1.6"/>';
     g += '<polygon points="' + agora.map(function (v, i) { return pt(i, v).join(","); }).join(" ") + '" fill="color-mix(in srgb,var(--t-ouro-bruto) 34%,transparent)" stroke="var(--t-acao)" stroke-width="2.4"/>';
