@@ -291,8 +291,9 @@
         l.slice(0, 4).map(function (s) { return '<span class="k-ev ' + (s.situacao === "agendada" && s.data < C.hoje ? "passou" : s.situacao) + '">' + C.hora(s.hora) + " " + esc(C.primeiro(C.nome(s.perfil_id))) + "</span>"; }).join("") + (l.length > 4 ? '<span class="k-mini">+' + (l.length - 4) + "</span>" : "") + "</button>";
     }
     const sem = C.d.sessoes.filter(function (s) { return s.situacao === "agendada" && s.data < C.hoje; });
+    const nHoje = (porDia[C.hoje] || []).filter(function (s) { return s.situacao !== "cancelada"; }).length;
     corpo.innerHTML =
-      '<div class="k-cab"><div><h1>Agenda</h1><p>' + C.k.hoje + (C.k.hoje === 1 ? " sessão hoje" : " sessões hoje") + '</p></div><div class="k-dir"><button class="t-btn" type="button" data-agendar>+ Agendar sessão</button></div></div>' +
+      '<div class="k-cab"><div><h1>Agenda</h1><p>' + nHoje + (nHoje === 1 ? " sessão hoje" : " sessões hoje") + '</p></div><div class="k-dir"><button class="t-btn" type="button" data-agendar>+ Agendar sessão</button></div></div>' +
       (sem.length ? '<div class="t-aviso atencao" style="margin-bottom:14px">⚠ <span>' + sem.length + (sem.length === 1 ? " sessão que já passou está" : " sessões que já passaram estão") + ' sem registro. <a href="#/inicio" style="color:inherit;font-weight:700">Ver no Início</a></span></div>' : "") +
       '<section class="t-cartao"><div class="k-mes-cab"><a class="t-btn sec redondo mini" href="#/agenda/' + ant + '" aria-label="Mês anterior">‹</a><h2>' + Mes(mes) + " de " + ano + '</h2><span style="display:flex;gap:6px"><a class="t-btn sec mini" href="#/agenda/' + C.hoje.slice(0, 7) + '" data-ir-hoje>Hoje</a><a class="t-btn sec redondo mini" href="#/agenda/' + seg + '" aria-label="Próximo mês">›</a></span></div>' +
       '<div class="k-mes">' + g + "</div></section>" +
