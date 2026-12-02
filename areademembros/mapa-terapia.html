@@ -44,6 +44,77 @@
   .mp-dec li{margin-bottom:6px;line-height:1.45}
   .mp-cel{display:flex;gap:16px;flex-wrap:wrap}
   .mp-cel>div{flex:1;min-width:240px}
+
+  /* ---------- desenho das telas (maquetes) ---------- */
+  .dz{--dz-noite:#0B1F3A;--dz-ouro:#C9A24A;--dz-ouro2:#E3C477;--dz-creme:#F4EFE5;--dz-linha:#E3DCCD;font-family:var(--sans)}
+  .dz-rot{font:700 13px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--goldtxt);margin:18px 0 8px}
+  .dz-pc{display:flex;border:1px solid var(--dz-linha);border-radius:16px;overflow:hidden;background:var(--dz-creme);box-shadow:0 20px 40px -24px rgba(0,0,0,.45);min-height:520px}
+  .dz-menu{width:210px;flex:none;background:linear-gradient(180deg,#0B1F3A,#06142A);color:#fff;padding:14px 10px}
+  .dz-marca{display:flex;align-items:center;gap:8px;font:600 15px var(--serif);padding:2px 6px 12px}
+  .dz-marca i{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#3B6CB5,#0B1F3A);display:block}
+  .dz-busca{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:7px 10px;font-size:12.5px;color:rgba(255,255,255,.6);margin:0 4px 12px}
+  .dz-g{font:700 10.5px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--dz-ouro2);margin:12px 8px 4px}
+  .dz-i{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:9px;font-size:13.5px;color:rgba(255,255,255,.86)}
+  .dz-i.at{background:linear-gradient(90deg,rgba(201,162,74,.28),rgba(201,162,74,.08));color:#fff;font-weight:700;box-shadow:inset 3px 0 0 var(--dz-ouro)}
+  .dz-n{background:#E2553F;color:#fff;font:700 11px var(--sans);border-radius:999px;padding:1px 7px}
+  .dz-n.o{background:var(--dz-ouro);color:#1A1405}
+  .dz-corpo{flex:1;min-width:0;padding:16px 18px}
+  .dz-cab{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--dz-linha);border-radius:14px;padding:12px 14px;box-shadow:0 10px 18px -14px rgba(0,0,0,.4)}
+  .dz-foto{width:48px;height:48px;border-radius:50%;flex:none;background:conic-gradient(from 210deg,var(--dz-ouro2),#B88E35,var(--dz-ouro2));padding:3px}
+  .dz-foto b{display:flex;width:100%;height:100%;border-radius:50%;background:var(--dz-noite);color:var(--dz-ouro2);align-items:center;justify-content:center;font:600 17px var(--serif)}
+  .dz-cab h4{margin:0;font:600 18px var(--serif);color:var(--dz-noite)}
+  .dz-cab small{display:block;color:#5B6478;font-size:12.5px;margin-top:2px}
+  .dz-sit{display:inline-block;font:700 11px var(--sans);padding:2px 8px;border-radius:999px;background:#E7F4EC;color:#1D5B37;margin-left:6px;vertical-align:middle}
+  .dz-acs{margin-left:auto;display:flex;gap:6px}
+  .dz-bt{font:700 12.5px var(--sans);padding:8px 12px;border-radius:999px;background:linear-gradient(180deg,#F3DC9C,#D9B65E 55%,#B88E35);color:#1A1405;box-shadow:0 3px 0 #8F6E22;white-space:nowrap}
+  .dz-bt.z{background:linear-gradient(180deg,#2BC26D,#169552);color:#fff;box-shadow:0 3px 0 #0E6B3A}
+  .dz-bt.m{background:#fff;color:var(--dz-noite);border:1px solid var(--dz-linha);box-shadow:none}
+  .dz-abas{display:flex;gap:4px;margin:12px 0 0;border-bottom:2px solid var(--dz-linha);overflow-x:auto;scrollbar-width:none}
+  .dz-abas span{white-space:nowrap;font:600 13px var(--sans);color:#5B6478;padding:9px 11px;border-radius:10px 10px 0 0;position:relative}
+  .dz-abas span.at{color:var(--dz-noite);background:#fff;border:2px solid var(--dz-linha);border-bottom-color:#fff;margin-bottom:-2px}
+  .dz-abas span.at::before{content:"";position:absolute;left:10px;right:10px;top:-2px;height:3px;border-radius:3px;background:var(--dz-ouro)}
+  .dz-abas span em{font-style:normal;font-size:10px;margin-left:4px}
+  .dz-sel{display:flex;justify-content:space-between;align-items:center;margin:12px 0 10px}
+  .dz-sel b{font:600 16px var(--serif);color:var(--dz-noite)}
+  .dz-chip{font:700 11px var(--sans);padding:3px 9px;border-radius:999px;background:#FFF4D6;color:#6B5216;border:1px solid #E9CF85}
+  .dz-chip.so{background:#1B2233;color:#fff;border-color:#1B2233}
+  .dz-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .dz-k{background:#fff;border:1px solid var(--dz-linha);border-radius:12px;padding:10px}
+  .dz-k small{display:block;color:#5B6478;font-size:11px}
+  .dz-k b{font:600 22px var(--serif);color:var(--dz-noite)}
+  .dz-2{display:grid;grid-template-columns:1.1fr 1fr;gap:8px;margin-top:8px}
+  .dz-box{background:#fff;border:1px solid var(--dz-linha);border-radius:12px;padding:10px 12px;font-size:12.5px;color:#3B4458}
+  .dz-box h5{margin:0 0 6px;font:600 14px var(--serif);color:var(--dz-noite)}
+  .dz-roda{width:120px;height:120px;margin:4px auto;border-radius:50%;background:conic-gradient(from 0deg,rgba(201,162,74,.35) 0 12%,transparent 12% 14%,rgba(201,162,74,.5) 14% 30%,transparent 30% 32%,rgba(201,162,74,.28) 32% 52%,transparent 52% 54%,rgba(201,162,74,.6) 54% 74%,transparent 74% 76%,rgba(201,162,74,.4) 76% 98%,transparent 98%);border:1px solid var(--dz-linha)}
+  .dz-acao{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--dz-linha)}
+  .dz-acao i{width:16px;height:16px;border-radius:5px;border:2px solid #9AA3B5;flex:none}
+  .dz-acao i.ok{background:#1D5B37;border-color:#1D5B37}
+  .dz-cels{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+  .dz-cel{width:250px;height:500px;border-radius:30px;border:8px solid #10151F;position:relative;overflow:hidden;background:var(--dz-creme);box-shadow:0 20px 40px -20px rgba(0,0,0,.6);display:flex;flex-direction:column}
+  .dz-cel .t{padding:10px 12px 8px;background:var(--dz-noite);color:#fff;font:600 13px var(--serif);display:flex;justify-content:space-between}
+  .dz-cel .c{flex:1;padding:10px;overflow:hidden}
+  .dz-cel .dz-cab{padding:8px 10px}
+  .dz-cel .dz-cab h4{font-size:15px}
+  .dz-cel .dz-foto{width:38px;height:38px}
+  .dz-cel .dz-abas span{font-size:11.5px;padding:7px 8px}
+  .dz-bar{display:flex;background:#fff;border-top:1px solid var(--dz-linha);padding:6px 4px 10px}
+  .dz-bar span{flex:1;text-align:center;font:600 10.5px var(--sans);color:#5B6478;position:relative;padding-top:20px}
+  .dz-bar span::before{content:attr(data-i);position:absolute;top:0;left:0;right:0;font-size:16px}
+  .dz-bar span.at{color:var(--dz-noite)}
+  .dz-bar span.at::after{content:"";position:absolute;left:30%;right:30%;bottom:-6px;height:3px;border-radius:3px;background:var(--dz-ouro)}
+  .dz-bar span em{position:absolute;top:-3px;left:56%;background:#E2553F;color:#fff;font:700 9.5px var(--sans);border-radius:999px;padding:0 5px;font-style:normal}
+  /* área do cliente (Noite, cores da terapeuta: exemplo marrom) */
+  .dz-cel.cli{background:linear-gradient(180deg,#4D2510,#2A1208);color:#FBF0E8}
+  .dz-cel.cli .t{background:transparent}
+  .dz-cli-card{border-radius:14px;padding:10px;margin-bottom:8px;background:linear-gradient(150deg,rgba(255,255,255,.12),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.14);font-size:11.5px}
+  .dz-cli-card b{display:block;font:600 14px var(--serif)}
+  .dz-cli-card.bq{border-style:dashed;opacity:.85}
+  .dz-cli-card .bt{display:inline-block;margin-top:6px;font:700 11px var(--sans);padding:6px 10px;border-radius:999px;background:linear-gradient(180deg,#F2D2B4,#A8542B);color:#1b1206}
+  .dz-cel.cli .dz-bar{background:rgba(0,0,0,.35);border-top-color:rgba(255,255,255,.12)}
+  .dz-cel.cli .dz-bar span{color:rgba(251,240,232,.7)}
+  .dz-cel.cli .dz-bar span.at{color:#FBF0E8}
+  .dz-cel.cli .dz-bar span.at::after{background:#E8BD96}
+  @media(max-width:760px){.dz-pc{flex-direction:column;min-height:0}.dz-menu{width:auto}.dz-kpis{grid-template-columns:1fr 1fr}.dz-2{grid-template-columns:1fr}.dz-acs .dz-bt.m{display:none}}
   /* a área de membros esconde tudo na impressão (só a folha A3 aparece); aqui o mapa inteiro imprime */
   @media print{body *{visibility:visible!important}.topo-painel,.mp-indice,.voltar{display:none!important}.mp-tela,.mp-tab tr{break-inside:avoid}}
 </style>
@@ -61,8 +132,89 @@
       <h1>Mapa da terapia</h1>
       <p>Fase A · item A.1. Como a terapia fica organizada depois da Fase A: as três portas (terapeuta, cliente, você), os menus, a ficha do cliente, as janelas, para onde vai cada tela de hoje e os caminhos principais. Só leitura. Nada aqui muda o site: é o desenho para você aprovar antes de eu programar.</p>
       <nav class="mp-indice" aria-label="Partes do mapa">
-        <a href="#decisoes">Decisões</a><a href="#terapeuta">Terapeuta</a><a href="#ficha">Ficha do cliente</a><a href="#janelas">Janelas</a><a href="#cliente">Cliente</a><a href="#master">Você</a><a href="#hoje">Telas de hoje</a><a href="#fluxos">Caminhos</a><a href="#celular">Celular e endereços</a><a href="#aprovar">Para aprovar</a>
+        <a href="#desenho">Desenho das telas</a><a href="#decisoes">Decisões</a><a href="#terapeuta">Terapeuta</a><a href="#ficha">Ficha do cliente</a><a href="#janelas">Janelas</a><a href="#cliente">Cliente</a><a href="#master">Você</a><a href="#hoje">Telas de hoje</a><a href="#fluxos">Caminhos</a><a href="#celular">Celular e endereços</a><a href="#aprovar">Para aprovar</a>
       </nav>
+    </section>
+
+    <section class="cartao mp-sec dz" id="desenho">
+      <h2>Desenho das telas: menu e abas</h2>
+      <p class="ajuda">Maquete com dados de mentira, para você ver onde ficam o menu, as abas da ficha e a barra do celular. As cores finais vêm na Fase B: a terapeuta em tema Dia e o cliente em tema Noite, com as cores da terapeuta.</p>
+
+      <p class="dz-rot">1 · Terapeuta no computador: menu à esquerda e a ficha do cliente com as 9 abas</p>
+      <div class="dz-pc">
+        <aside class="dz-menu">
+          <div class="dz-marca"><i></i>Minha Clínica</div>
+          <div class="dz-busca">🔍 Buscar cliente, sessão, teste…</div>
+          <div class="dz-g">Início</div>
+          <div class="dz-i">O meu dia <span class="dz-n o">3</span></div>
+          <div class="dz-g">Atender</div>
+          <div class="dz-i at">Clientes <span class="dz-n">2</span></div>
+          <div class="dz-i">Agenda <span class="dz-n">1</span></div>
+          <div class="dz-g">Testes</div>
+          <div class="dz-i">Respostas dos testes <span class="dz-n o">4</span></div>
+          <div class="dz-i">Trazer para a Clínica</div>
+          <div class="dz-i">Agendar teste</div>
+          <div class="dz-g">Financeiro</div>
+          <div class="dz-i">A receber <span class="dz-n">1</span></div>
+          <div class="dz-i">Recebido</div>
+          <div class="dz-i">DRE</div>
+          <div class="dz-g">Ajustes</div>
+          <div class="dz-i">Valores e horários</div>
+          <div class="dz-i">Modelo de anamnese</div>
+          <div class="dz-i">Textos para o cliente</div>
+        </aside>
+        <div class="dz-corpo">
+          <div class="dz-cab">
+            <div class="dz-foto"><b>AP</b></div>
+            <div><h4>Ana Paula Exemplo <span class="dz-sit">Ativa</span></h4><small>Próxima sessão: quinta, 10h · 6ª sessão</small></div>
+            <div class="dz-acs"><span class="dz-bt">Registrar sessão</span><span class="dz-bt z">WhatsApp</span><span class="dz-bt m">⋯</span></div>
+          </div>
+          <div class="dz-abas"><span class="at">Resumo</span><span>Anamnese<em>🔵</em></span><span>Áreas e ações</span><span>Sessões</span><span>Testes</span><span>Evolução</span><span>O que o cliente vê</span><span>Cadastro</span><span>Financeiro</span></div>
+          <div class="dz-sel"><b>Resumo</b><span class="dz-chip">👁 O cliente vê</span></div>
+          <div class="dz-kpis">
+            <div class="dz-k"><small>Sessões</small><b>6</b></div>
+            <div class="dz-k"><small>Ações feitas</small><b>4/7</b></div>
+            <div class="dz-k"><small>Média das áreas</small><b>6,8</b></div>
+            <div class="dz-k"><small>Humor (última)</small><b>4 → 8</b></div>
+          </div>
+          <div class="dz-2">
+            <div class="dz-box"><h5>Roda da vida</h5><div class="dz-roda"></div><small>início e agora</small></div>
+            <div class="dz-box"><h5>Próximas ações</h5>
+              <div class="dz-acao"><i></i>Caminhar 3x na semana · até sex</div>
+              <div class="dz-acao"><i class="ok"></i>Conversar com a irmã · feito</div>
+              <div class="dz-acao"><i></i>Escrever 3 conquistas por dia</div>
+              <h5 style="margin-top:10px">Última sessão</h5>28/11 · tema: limites no trabalho <span class="dz-chip so" style="margin-left:4px">🔒 nota só sua</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="dz-rot">2 · No celular: a terapeuta (abas que deslizam + barra embaixo) e o cliente</p>
+      <div class="dz-cels">
+        <div class="dz-cel">
+          <div class="t"><span>Minha Clínica</span><span>🔍</span></div>
+          <div class="c">
+            <div class="dz-cab"><div class="dz-foto"><b>AP</b></div><div><h4>Ana Paula</h4><small>Qui, 10h · <span class="dz-sit" style="margin:0">Ativa</span></small></div></div>
+            <div class="dz-abas"><span class="at">Resumo</span><span>Anamnese</span><span>Áreas e ações</span><span>Sessões</span></div>
+            <div class="dz-sel"><b style="font-size:14px">Resumo</b><span class="dz-chip">👁 O cliente vê</span></div>
+            <div class="dz-kpis" style="grid-template-columns:1fr 1fr"><div class="dz-k"><small>Sessões</small><b>6</b></div><div class="dz-k"><small>Ações</small><b>4/7</b></div></div>
+            <div class="dz-box" style="margin-top:8px"><h5>Próximas ações</h5><div class="dz-acao"><i></i>Caminhar 3x na semana</div><div class="dz-acao"><i class="ok"></i>Conversar com a irmã</div></div>
+            <div style="text-align:center;margin-top:10px"><span class="dz-bt">Registrar sessão</span></div>
+          </div>
+          <div class="dz-bar"><span data-i="🏠">Início<em>3</em></span><span class="at" data-i="👥">Clientes<em>2</em></span><span data-i="📅">Agenda<em>1</em></span><span data-i="🧪">Testes</span><span data-i="☰">Mais</span></div>
+        </div>
+        <div class="dz-cel cli">
+          <div class="t"><span>Minha área</span><span>Sair</span></div>
+          <div class="c">
+            <div class="dz-cli-card"><b>Olá, Ana!</b>Próxima sessão: quinta, 10h com Tatiana</div>
+            <div class="dz-cli-card"><b>Minhas ações</b>☐ Caminhar 3x na semana<br>☑ Conversar com a irmã<span class="bt">Marcar como feito</span></div>
+            <div class="dz-cli-card"><b>Última sessão</b>Tarefa: escrever 3 conquistas por dia</div>
+            <div class="dz-cli-card bq"><b>🔒 Minha anamnese</b>Abre quando Tatiana liberar</div>
+          </div>
+          <div class="dz-bar"><span class="at" data-i="🏠">Início</span><span data-i="🧪">Testes</span><span data-i="✅">Ações<em>1</em></span><span data-i="📅">Sessões</span><span data-i="☰">Mais</span></div>
+        </div>
+      </div>
+      <p class="ajuda" style="margin-top:12px">No celular, as 9 abas da ficha deslizam para o lado com o dedo (só a fila de abas; a página nunca rola para o lado). Em “Mais” ficam Financeiro e Ajustes (terapeuta) e Evolução e Falar com a terapeuta (cliente).</p>
     </section>
     <div id="mapa"></div>
   </main>
