@@ -1,0 +1,31 @@
+/* ============================================================================
+   Tema da terapia (Fase B · B.2). Vale só dentro de html.tera (o estilo da área de membros não muda).
+   As cores --t-* vêm da paleta da terapeuta (js/terapia-cores.js). Abaixo, o padrão (Mauricio, tema Dia),
+   para a página nunca ficar sem cor enquanto o script carrega.
+   ============================================================================ */
+html.tera{
+  --t-fundo:#F4EFE5;--t-fundo2:#FFFDF8;--t-texto:#16203A;--t-suave:#4C5670;--t-titulo:#06142A;
+  --t-ouro:#8A6A22;--t-ouro-fundo:rgba(201,162,74,.16);--t-ouro-borda:rgba(201,162,74,.55);--t-ouro-bruto:#C9A24A;
+  --t-cartao:#FFFFFF;--t-cartao2:#FFFDF8;--t-borda:#E3DCCD;--t-linha:#E3DCCD;
+  --t-menu:#06142A;--t-menu-texto:#FFFFFF;--t-menu-ativo:rgba(201,162,74,.26);--t-menu-ouro:#E3C477;
+  --t-campo:#FFFFFF;--t-campo-borda:#CFC6B3;--t-sombra:0 18px 34px -22px rgba(20,16,10,.45);
+  --t-acao:#A8832F;--t-acao-claro:#CBB27A;--t-acao-escuro:#6D551F;--t-acao-texto:#1A1405;
+  --t-escuro:#06142A;--t-medio:#0B1F3A;
+  /* fixos: significado igual em todas as paletas */
+  --t-ok:#1D7A46;--t-ok-fundo:#E4F4EA;--t-atencao:#9A6A00;--t-atencao-fundo:#FFF3CF;--t-erro:#B3261E;--t-erro-fundo:#FCE8E6;
+  --t-zap1:#2BC26D;--t-zap2:#169552;
+  --t-so-fundo:#1B2233;--t-so-texto:#FFFFFF;
+  --t-r1:10px;--t-r2:14px;--t-r3:18px;--t-r4:22px;
+  --t-serif:'Fraunces',Georgia,serif;--t-sans:'Karla',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+html.tera.noite{--t-ok:#6FD79A;--t-ok-fundo:rgba(98,204,142,.14);--t-atencao:#F4C95D;--t-atencao-fundo:rgba(244,190,79,.14);--t-erro:#FF8A7A;--t-erro-fundo:rgba(255,122,100,.14);--t-so-fundo:#05070C}
+html.tera body{margin:0;min-height:100vh;font-family:var(--t-sans);font-size:16px;line-height:1.55;color:var(--t-texto);-webkit-font-smoothing:antialiased;background:var(--t-fundo)}
+/* o fundo em degradê fica numa camada fixa atrás de tudo (não depende de background-attachment, que o iPhone ignora) */
+html.tera body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(1100px 600px at 100% -10%,color-mix(in srgb,var(--t-ouro-bruto) 14%,transparent),transparent 60%),linear-gradient(180deg,var(--t-fundo2),var(--t-fundo))}
+html.tera.noite body::before{background:radial-gradient(1100px 650px at 90% -10%,color-mix(in srgb,var(--t-medio) 85%,transparent),transparent 62%),radial-gradient(800px 500px at -10% 110%,color-mix(in srgb,var(--t-ouro-bruto) 10%,transparent),transparent 60%),linear-gradient(180deg,var(--t-fundo),color-mix(in srgb,var(--t-fundo) 75%,#000))}
+html.tera h1,html.tera h2,html.tera h3,html.tera h4{font-family:var(--t-serif);font-weight:600;line-height:1.15;color:var(--t-titulo);margin:0}
+html.tera a{color:inherit}
+html.tera :focus-visible{outline:2px solid var(--t-ouro-bruto);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){html.tera *{animation:none!important;transition:none!important}}
+@media print{html.tera body{background:#fff!important;color:#111!important}}

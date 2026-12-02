@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prova visual da terapia | Ressignificar</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/terapia-tema.css?v=202612021">
+<link rel="stylesheet" href="css/terapia-componentes.css?v=202612021">
+<style>
+  /* só desta página de prova: a barra para trocar paleta, tema e tela */
+  .pv{position:fixed;left:50%;transform:translateX(-50%);top:10px;z-index:90;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;border-radius:14px;background:rgba(10,12,18,.88);color:#fff;font:600 13px 'Karla',sans-serif;box-shadow:0 10px 30px -10px rgba(0,0,0,.6)}
+  .pv b{margin:0 4px 0 6px;color:#E3C477}
+  .pv a{color:#fff;text-decoration:none;padding:5px 9px;border-radius:8px;background:rgba(255,255,255,.1)}
+  .pv a.at{background:#E3C477;color:#1A1405}
+  html.limpo .pv{display:none}
+</style>
+</head>
+<body>
+<nav class="pv" id="pv"></nav>
+<div id="tela"></div>
+
+<script src="js/terapia-cores.js?v=202612021"></script>
+<script>
+/* Prova visual (Fase B · B.1). Dados de mentira. ?p=mauricio|tatiana|meire  ?t=dia|noite  ?s=ficha|sessao|cliente  ?limpo=1 */
+const PALETAS = {
+  mauricio: { nome: "Mauricio Pinho", ini: "MP", p: {"--areia":"#F4EFE5","--borda":"#E3DCCD","--papel":"#FFFDF8","--tinta":"#16203A","--argila":"#A8832F","--salvia":"#C9A24A","--ardosia":"#0B1F3A","--tinta-suave":"#4C5670","--ardosia-escura":"#06142A"} },
+  tatiana: { nome: "Tatiana Barbosa", ini: "TB", p: {"--areia":"#FBF0E8","--borda":"#EAD6CC","--papel":"#FDFBFA","--tinta":"#401F0D","--argila":"#A8542B","--salvia":"#E8BD96","--ardosia":"#6B3316","--tinta-suave":"#897469","--ardosia-escura":"#4D2510"} },
+  meire: { nome: "Meire de Jesus", ini: "MJ", p: {"--areia":"#F2E5DD","--borda":"#E6D2CC","--papel":"#FDF8F6","--tinta":"#2A1621","--argila":"#A8405E","--salvia":"#D98FA6","--ardosia":"#861E3F","--tinta-suave":"#6B4A55","--ardosia-escura":"#5E1330"} }
+};
+const q = new URLSearchParams(location.search);
+const P = PALETAS[q.get("p")] ? q.get("p") : "mauricio", T = q.get("t") === "noite" ? "noite" : (q.get("t") === "dia" ? "dia" : null), S = ["ficha", "sessao", "cliente"].indexOf(q.get("s")) > -1 ? q.get("s") : "ficha";
+const tema = T || (S === "cliente" ? "noite" : "dia");    // decisão: terapeuta em Dia, cliente em Noite
+TeraCores.aplicar(PALETAS[P].p, tema);
+if (q.get("limpo") === "1") document.documentElement.classList.add("limpo");
+
+/* barra de troca */
+const link = (k, v, rot) => { const u = new URLSearchParams(location.search); u.set(k, v); const at = (k === "p" && P === v) || (k === "t" && tema === v) || (k === "s" && S === v); return '<a class="' + (at ? "at" : "") + '" href="?' + u + '">' + rot + "</a>"; };
+document.getElementById("pv").innerHTML = "<b>Tela</b>" + link("s", "ficha", "Ficha") + link("s", "sessao", "Registrar sessão") + link("s", "cliente", "Área do cliente") +
+  "<b>Cores</b>" + link("p", "mauricio", "Mauricio") + link("p", "tatiana", "Tatiana") + link("p", "meire", "Meire") + "<b>Tema</b>" + link("t", "dia", "Dia") + link("t", "noite", "Noite");
+
+/* ---------- gráficos em SVG (cores do tema) ---------- */
+const AREAS = ["Financeira", "Amorosa", "Família", "Saúde", "Carreira", "Autoestima", "Lazer", "Propósito"];
+function roda(inicio, agora) {
+  const cx = 160, cy = 150, R = 108, n = AREAS.length, pt = (i, v) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + Math.cos(a) * R * v / 10, cy + Math.sin(a) * R * v / 10]; };
+  let g = "";
+  [2, 4, 6, 8, 10].forEach(v => { g += '<polygon points="' + AREAS.map((_, i) => pt(i, v).join(",")).join(" ") + '" fill="none" stroke="var(--t-linha)" stroke-width="1"/>'; });
+  AREAS.forEach((nm, i) => { const [x, y] = pt(i, 10), [lx, ly] = pt(i, 12.4); g += '<line x1="' + cx + '" y1="' + cy + '" x2="' + x + '" y2="' + y + '" stroke="var(--t-linha)"/><text x="' + lx + '" y="' + (ly + 4) + '" text-anchor="middle" font-size="11" fill="var(--t-suave)" font-family="Karla">' + nm + "</text>"; });
+  g += '<polygon points="' + inicio.map((v, i) => pt(i, v).join(",")).join(" ") + '" fill="color-mix(in srgb,var(--t-suave) 14%,transparent)" stroke="var(--t-suave)" stroke-dasharray="4 3" stroke-width="1.6"/>';
+  g += '<polygon points="' + agora.map((v, i) => pt(i, v).join(",")).join(" ") + '" fill="color-mix(in srgb,var(--t-ouro-bruto) 34%,transparent)" stroke="var(--t-acao)" stroke-width="2.4"/>';
+  agora.forEach((v, i) => { const [x, y] = pt(i, v); g += '<circle cx="' + x + '" cy="' + y + '" r="3.6" fill="var(--t-acao)" stroke="var(--t-cartao)" stroke-width="1.5"/>'; });
+  return '<svg class="t-graf" viewBox="0 0 320 300" role="img" aria-label="Roda da vida: início e agora">' + g + "</svg>";
+}
+function humor(antes, depois) {
+  const W = 320, H = 150, x = i => 28 + i * (W - 48) / (antes.length - 1), y = v => H - 22 - v * (H - 40) / 10;
+  let g = "";
+  [0, 5, 10].forEach(v => { g += '<line x1="22" x2="' + (W - 12) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--t-linha)"/><text x="8" y="' + (y(v) + 4) + '" font-size="10" fill="var(--t-suave)" font-family="Karla">' + v + "</text>"; });
+  const linha = (arr, cor, tr) => '<polyline fill="none" stroke="' + cor + '" stroke-width="2.4" ' + (tr ? 'stroke-dasharray="5 4"' : "") + ' points="' + arr.map((v, i) => x(i) + "," + y(v)).join(" ") + '"/>' + arr.map((v, i) => '<circle cx="' + x(i) + '" cy="' + y(v) + '" r="3.4" fill="' + cor + '"/>').join("");
+  g += linha(antes, "var(--t-suave)", true) + linha(depois, "var(--t-acao)");
+  antes.forEach((_, i) => { g += '<text x="' + x(i) + '" y="' + (H - 4) + '" text-anchor="middle" font-size="10" fill="var(--t-suave)" font-family="Karla">' + "S" + (i + 1) + "</text>"; });
+  return '<svg class="t-graf" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Humor antes e depois de cada sessão">' + g + "</svg>";
+}
+
+/* ---------- peças das telas ---------- */
+const TER = PALETAS[P];
+const menu = `<aside class="t-menu">
+  <div class="t-marca"><span class="t-foto" style="width:36px;height:36px;padding:2px"><b style="font-size:14px">${TER.ini}</b></span>Minha Clínica</div>
+  <div class="t-busca">🔍 Buscar <kbd>Ctrl K</kbd></div>
+  <div class="t-grupo">Início</div><a class="t-item" href="#"><span class="i">🏠</span>O meu dia<span class="t-n o">3</span></a>
+  <div class="t-grupo">Atender</div><a class="t-item at" href="#"><span class="i">👥</span>Clientes<span class="t-n">2</span></a><a class="t-item" href="#"><span class="i">📅</span>Agenda<span class="t-n">1</span></a>
+  <div class="t-grupo">Testes</div><a class="t-item" href="#"><span class="i">🧪</span>Respostas dos testes<span class="t-n o">4</span></a><a class="t-item" href="#"><span class="i">⬇️</span>Trazer para a Clínica</a><a class="t-item" href="#"><span class="i">🗓️</span>Agendar teste</a>
+  <div class="t-grupo">Financeiro</div><a class="t-item" href="#"><span class="i">💳</span>A receber<span class="t-n">1</span></a><a class="t-item" href="#"><span class="i">📈</span>Recebido</a><a class="t-item" href="#"><span class="i">📊</span>DRE</a>
+  <div class="t-grupo">Ajustes</div><a class="t-item" href="#"><span class="i">⏱️</span>Valores e horários</a><a class="t-item" href="#"><span class="i">📝</span>Modelo de anamnese</a><a class="t-item" href="#"><span class="i">💬</span>Textos para o cliente</a>
+</aside>`;
+const topoCel = `<header class="t-topo"><span>Minha Clínica</span><span>🔍</span></header>`;
+const barraTer = `<nav class="t-barra"><a href="#"><span class="i">🏠</span>Início<span class="t-n o">3</span></a><a class="at" href="#"><span class="i">👥</span>Clientes<span class="t-n">2</span></a><a href="#"><span class="i">📅</span>Agenda<span class="t-n">1</span></a><a href="#"><span class="i">🧪</span>Testes</a><a href="#"><span class="i">☰</span>Mais</a></nav>`;
+const ABAS = ["Resumo", "Anamnese", "Áreas e ações", "Sessões", "Testes", "Evolução", "O que o cliente vê", "Cadastro", "Financeiro"];
+function ficha() {
+  return `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;color:var(--t-suave);font-size:14px"><span>Clientes › <b style="color:var(--t-titulo)">Ana Paula Exemplo</b></span><span class="t-tema"><span class="${tema === "dia" ? "at" : ""}">☀ Dia</span><span class="${tema === "noite" ? "at" : ""}">☾ Noite</span></span></div>
+  <section class="t-cab">
+    <div class="t-foto"><b>AP</b></div>
+    <div><h1>Ana Paula Exemplo</h1><div class="sub"><span class="t-selo ok">Ativa</span> &nbsp;Próxima sessão: quinta, 10h · sessão 6</div></div>
+    <div class="acoes"><a class="t-btn" href="#">Registrar sessão</a><a class="t-btn zap" href="#">WhatsApp</a><a class="t-btn sec redondo" href="#" aria-label="Mais ações">⋯</a></div>
+  </section>
+  <nav class="t-abas" role="tablist">${ABAS.map((a, i) => '<button class="t-aba' + (i === 0 ? " at" : "") + '" role="tab">' + a + (a === "Anamnese" ? '<span class="ponto" aria-label="anamnese nova"></span>' : "") + "</button>").join("")}</nav>
+  <div class="t-secao"><h2>Resumo</h2><span class="t-selo ve">👁 O cliente vê</span></div>
+  <div class="t-kpis">
+    <div class="t-kpi"><small>Sessões</small><b>6</b><em>+1 este mês</em></div>
+    <div class="t-kpi"><small>Ações feitas</small><b>4/7</b></div>
+    <div class="t-kpi"><small>Média das áreas</small><b>6,1</b><em>+1,8 desde o início</em></div>
+    <div class="t-kpi"><small>Humor na última</small><b>4 → 8</b></div>
+  </div>
+  <div class="t-grade2">
+    <div class="t-cartao"><h3>Roda da vida</h3>${roda([4, 3, 5, 6, 4, 3, 5, 4], [6, 5, 7, 7, 6, 6, 6, 5])}<div class="t-leg"><span><i style="background:var(--t-suave)"></i>Início</span><span><i style="background:var(--t-acao)"></i>Agora</span></div></div>
+    <div class="t-cartao"><h3>Próximas ações</h3>
+      <div class="t-acao"><span class="t-caixa"></span><div><span>Caminhar 3 vezes na semana</span><small>Saúde · até sexta</small></div></div>
+      <div class="t-acao feita"><span class="t-caixa ok">✓</span><div><span>Conversar com a irmã</span><small>Família · feito ontem</small></div></div>
+      <div class="t-acao"><span class="t-caixa"></span><div><span>Escrever 3 conquistas por dia</span><small>Autoestima · todo dia</small></div></div>
+      <h3 style="margin-top:16px">Última sessão</h3>
+      <div class="t-tempo"><div class="t-ses"><b>28/11 · Limites no trabalho</b><small>Humor <span class="t-humor-mini">4 → 8</span> · tarefa: dizer um “não” por dia</small><span class="t-selo so" style="margin-top:6px">🔒 Nota privada · só você vê</span></div></div>
+    </div>
+  </div>
+  <div class="t-grade2">
+    <div class="t-cartao"><h3>Humor antes e depois das sessões</h3>${humor([3, 4, 3, 5, 4, 4], [6, 7, 6, 8, 7, 8])}<div class="t-leg"><span><i style="background:var(--t-suave)"></i>Antes</span><span><i style="background:var(--t-acao)"></i>Depois</span></div></div>
+    <div class="t-cartao"><h3>Testes</h3>
+      <div class="t-acao"><span style="font-size:20px">🔑</span><div><span>Teste de Travas Mentais</span><small>Feito em 02/11 · 4 travas altas</small></div><span class="t-selo ve" style="margin-left:auto">👁 Liberado</span></div>
+      <div class="t-acao"><span style="font-size:20px">🌿</span><div><span>Teste de Traços de Caráter</span><small>Agendado para 05/12</small></div><span class="t-selo atencao" style="margin-left:auto">Agendado</span></div>
+      <div style="margin-top:14px"><a class="t-btn sec mini" href="#">+ Agendar teste</a></div>
+    </div>
+  </div>`;
+}
+function janela() {
+  const escala = at => Array.from({ length: 11 }, (_, i) => '<span class="' + (i === at ? "at" : "") + '">' + i + "</span>").join("");
+  return `<div class="t-veu"><div class="t-janela" role="dialog" aria-label="Registrar sessão">
+    <div class="t-jcab"><h2>Registrar sessão</h2><span class="t-selo neutro">Ana Paula · sessão 6</span><button class="x" aria-label="Fechar">✕</button></div>
+    <div class="t-jcorpo">
+      <div class="t-linha2"><div class="t-campo"><label>Data</label><input value="04/12/2026"></div><div class="t-campo"><label>Hora</label><input value="10:00"></div></div>
+      <div class="t-campo"><label>Como chegou (0 a 10)</label><div class="t-humor">${escala(4)}</div></div>
+      <div class="t-campo"><label>Como saiu (0 a 10)</label><div class="t-humor">${escala(8)}</div></div>
+      <div class="t-campo"><label>Tema da sessão</label><input value="Limites no trabalho"></div>
+      <div class="t-campo"><label>Resumo para a cliente <span class="t-selo ve">👁 O cliente vê</span></label><textarea>Hoje você percebeu que dizer “sim” para tudo é um jeito antigo de se proteger. Vamos treinar o “não” com calma.</textarea></div>
+      <div class="t-campo"><label>Tarefa da semana <span class="t-selo ve">👁 O cliente vê</span></label><input value="Dizer um “não” por dia e anotar como se sentiu"></div>
+      <div class="t-campo t-privado"><label>Notas privadas <span class="t-selo so">🔒 Só você vê</span></label><textarea>Relato de culpa ao recusar pedidos da chefe. Investigar a relação com a mãe (exigência). Próxima: trabalhar merecimento.</textarea><div class="ajuda">Nunca aparece para a cliente, mesmo com Sessões liberada.</div></div>
+      <div class="t-linha2"><div class="t-campo"><label>Valor da sessão</label><input value="R$ 180,00"></div><div class="t-campo"><label>Pagamento</label><div style="display:flex;align-items:center;gap:10px;padding:10px 0"><span class="t-chave on"></span><span>Pago · lança na DRE</span></div></div></div>
+    </div>
+    <div class="t-jpe"><a class="t-btn" href="#">Salvar sessão</a><a class="t-btn sec" href="#">Cancelar</a></div>
+  </div></div>`;
+}
+function cliente() {
+  return `<header class="c-topo"><span>Minha área</span><a class="t-btn sec mini" href="#">Sair</a></header>
+  <main class="c-corpo">
+    <section class="t-cartao c-hero"><div class="t-foto"><b>${TER.ini}</b></div><div><p class="c-olho">Sua área com ${TER.nome.split(" ")[0]}</p><h1>Olá, Ana!</h1><p>Próxima sessão: <b style="color:var(--t-titulo)">quinta, 10h</b></p></div></section>
+    <section class="t-cartao" style="margin-top:14px"><p class="c-olho">Tarefa da semana</p><h3 style="margin:0 0 4px">Dizer um “não” por dia e anotar como se sentiu</h3><p style="margin:0;color:var(--t-suave)">Combinada na sessão de 28/11.</p></section>
+    <div class="t-secao"><h2>O seu processo</h2><span class="t-selo neutro">3 de 5 liberados</span></div>
+    <div class="c-mods">
+      <div class="c-mod"><span class="ic">✅</span><h3>Minhas ações</h3>
+        <div class="t-acao"><span class="t-caixa"></span><span>Caminhar 3 vezes na semana</span></div>
+        <div class="t-acao feita"><span class="t-caixa ok">✓</span><span>Conversar com a irmã</span></div>
+        <span class="estado t-selo ok">Liberado</span></div>
+      <div class="c-mod"><span class="ic">📅</span><h3>Sessões</h3><p>28/11 · Limites no trabalho. Tarefa: dizer um “não” por dia.</p><span class="estado t-selo ok">Liberado</span></div>
+      <div class="c-mod"><span class="ic">🧪</span><h3>Meus testes</h3><p>Teste de Travas Mentais · feito em 02/11.</p><a class="t-btn mini" href="#" style="margin-top:8px">Ver o meu resultado</a></div>
+      <div class="c-mod bloq"><span class="ic">🔒</span><h3>Minha anamnese</h3><p>Conte a sua história com calma, no seu tempo.</p><span class="estado t-selo neutro">Abre quando ${TER.nome.split(" ")[0]} liberar</span></div>
+      <div class="c-mod bloq"><span class="ic">🔒</span><h3>Minha evolução</h3><p>A roda da vida e os gráficos de como você está mudando.</p><span class="estado t-selo neutro">Abre quando ${TER.nome.split(" ")[0]} liberar</span></div>
+    </div>
+  </main>
+  <nav class="t-barra"><a class="at" href="#"><span class="i">🏠</span>Início</a><a href="#"><span class="i">🧪</span>Testes</a><a href="#"><span class="i">✅</span>Ações<span class="t-n">1</span></a><a href="#"><span class="i">📅</span>Sessões</a><a href="#"><span class="i">☰</span>Mais</a></nav>
+  <button class="t-guia" type="button">🧭 <span>Orientação</span><span class="longo">&nbsp;guiada</span></button>`;
+}
+
+const tela = document.getElementById("tela");
+if (S === "cliente") tela.innerHTML = cliente();
+else tela.innerHTML = '<div class="t-app">' + menu + '<div>' + topoCel + '<main class="t-corpo">' + ficha() + "</main></div></div>" + barraTer + (S === "sessao" ? janela() : "");
+</script>
+</body>
+</html>
