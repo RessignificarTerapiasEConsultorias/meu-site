@@ -20,6 +20,7 @@
 <style>
 .tf-hero{background:radial-gradient(120% 90% at 85% 0%,#1B355F 0%,var(--deep) 60%);color:#DCE3F1;padding-block:56px 64px}
 .tf-hero h1{color:#fff;max-width:860px}
+.tf-hero .hero-grid>div{text-align:left;min-width:0}
 .tf-hero h1 em{font-style:normal;color:var(--gold2)}
 .tf-hero .lead{color:#C9D2E4;max-width:720px;margin-top:14px}
 .tf-kicker{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2);margin-bottom:12px}
@@ -107,21 +108,81 @@
 .barra-tf{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(6,20,42,.96);padding:10px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));display:flex;gap:10px;align-items:center;justify-content:center;transform:translateY(110%);transition:transform .25s}
 .barra-tf.on{transform:none}
 .barra-tf .btn{max-width:420px}
+
+/* fotos e galerias */
+.hero-grid{display:grid;gap:28px;align-items:center}
+@media(min-width:860px){.hero-grid{grid-template-columns:1.25fr .75fr}}
+.foto-mauricio{position:relative;max-width:340px;margin:0 auto;width:100%}
+.foto-mauricio img{border-radius:22px;border:2px solid rgba(227,196,119,.55);box-shadow:0 30px 60px rgba(0,0,0,.45);aspect-ratio:4/5;object-fit:cover;width:100%;height:auto}
+.foto-mauricio figcaption{position:absolute;left:12px;right:12px;bottom:12px;background:rgba(6,20,42,.88);border:1px solid rgba(227,196,119,.4);border-radius:14px;padding:10px 12px;font-size:14px;color:#DCE3F1;line-height:1.35}
+.foto-mauricio figcaption b{color:var(--gold2);display:block;font-size:15px}
+.galeria{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 2px 14px;margin-top:22px;-webkit-overflow-scrolling:touch}
+.galeria img{flex:0 0 auto;width:min(210px,58vw);aspect-ratio:9/16;object-fit:cover;border-radius:16px;scroll-snap-align:start;box-shadow:0 16px 34px rgba(6,20,42,.28)}
+.duo{display:grid;gap:18px;align-items:center;margin-top:20px}
+@media(min-width:760px){.duo{grid-template-columns:1fr 1fr}}
+.retrato{display:flex;gap:14px;align-items:center;background:var(--navy);color:#DCE3F1;border-radius:18px;padding:12px;margin-top:6px}
+.retrato img{width:84px;height:84px;border-radius:14px;object-fit:cover;object-position:top;flex:none}
+.retrato b{color:var(--gold2);display:block;font-family:var(--serif);font-size:20px}
+.peca .tela-pc{margin:4px 0 2px}
+.peca .tela-pc img{aspect-ratio:16/10;object-fit:cover;object-position:top}
+
+/* ganchos: nos cantos no computador, entre as seções no celular */
+body{background:var(--deep)}
+.palco{display:block}
+.trilho{display:none}
+.gancho-m{background:linear-gradient(135deg,#0B1F3A,#13294B);color:#fff;padding-block:22px;text-align:center}
+.gancho-m p{font:600 clamp(21px,5.4vw,28px)/1.25 var(--serif);max-width:640px;margin:0 auto;text-wrap:balance}
+.gancho-m p em{font-style:normal;color:var(--gold2)}
+.gancho-m small{display:block;margin-top:6px;color:#C9D2E4;font:500 14.5px/1.4 var(--sans)}
+main.miolo{background:var(--sand)}
+@media(min-width:1240px){
+  .palco{display:grid;grid-template-columns:minmax(210px,1fr) minmax(0,880px) minmax(210px,1fr);gap:26px;padding-inline:max(18px,env(safe-area-inset-left,0px)) max(18px,env(safe-area-inset-right,0px));background:radial-gradient(80% 50% at 50% 0%,#132B52 0%,var(--deep) 70%)}
+  main.miolo{border-radius:0 0 26px 26px;overflow:hidden;box-shadow:0 0 80px rgba(0,0,0,.45)}
+  main.miolo .w{max-width:820px}
+  .gancho-m{display:none}
+  .trilho{display:flex;flex-direction:column;justify-content:space-around;gap:40px;padding-block:40px 120px;max-width:300px}
+  .trilho.esq{justify-self:end}
+  .trilho.dir{justify-self:start}
+  .g{background:rgba(255,255,255,.04);border:1px solid rgba(227,196,119,.28);border-radius:18px;padding:18px;color:#DCE3F1}
+  .g .chega{display:block;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#F08C83;margin-bottom:6px}
+  .g .chega.verde{color:#8FD6A5}
+  .g p{font:600 22px/1.25 var(--serif);color:#fff;text-wrap:balance}
+  .g p em{font-style:normal;color:var(--gold2)}
+  .g small{display:block;margin-top:8px;font-size:14px;line-height:1.45;color:#B9C4DA}
+  .g img{border-radius:14px;margin-bottom:12px;width:100%;aspect-ratio:4/5;object-fit:cover;object-position:top;border:1px solid rgba(227,196,119,.35)}
+  .g.logo{text-align:center}
+  .g.logo img{width:86px;height:86px;aspect-ratio:1;border-radius:50%;margin:0 auto 12px;border:2px solid var(--gold)}
+  .g .tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+  .g .tags span{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold2);border:1px solid rgba(227,196,119,.4);border-radius:999px;padding:3px 9px}
+  .g a.btn{margin-top:12px;font-size:15px;padding:11px 14px}
+}
 </style>
 </head>
 <body>
 <header class="topo"><div class="w"><a class="marca" href="../"><img src="../img/logo.png" alt=""><b>Ressignificar<small>Terapias &amp; Consultorias</small></b></a></div></header>
 
-<main>
+<div class="palco">
+<aside class="trilho esq" aria-label="Por que agora">
+  <div class="g"><img src="../img/mauricio.jpg" alt="Mauricio Pinho" loading="lazy"><p>Só ensina o caminho <em>quem já passou por ele.</em></p><small>Mauricio Pinho, terapeuta e consultor. Tudo o que está aqui roda no meu próprio consultório antes de chegar no seu.</small></div>
+  <div class="g"><span class="chega">Chega de</span><p>procrastinar <em>o seu próprio consultório.</em></p><small>Você cuida da vida de todo mundo. Agora é a vez da sua empresa.</small></div>
+  <div class="g"><span class="chega">Chega de</span><p>investir em curso <em>e não ter resultado.</em></p><small>Aqui você sai com o sistema funcionando, não só com anotações.</small></div>
+  <div class="g"><span class="chega">Chega de</span><p>responder cliente <em>às 11 da noite.</em></p><small>A Lia atende, faz o follow-up e agenda. Você entra para fechar.</small></div>
+  <div class="g"><span class="chega">Chega de</span><p>vender sessão avulsa <em>e torcer para a pessoa voltar.</em></p><small>Os Mapas mostram o próximo passo, e o pacote vira consequência.</small></div>
+  <div class="g"><span class="chega">Chega de</span><p>não saber <em>quanto sobrou no fim do mês.</em></p><small>A DRE mostra entrada, saída e lucro, com a meta do mês.</small></div>
+</aside>
+<main class="miolo">
 <section class="tf-hero">
-  <div class="w">
+  <div class="w hero-grid"><div>
     <span class="tf-kicker">Turma fundadora · Método Gestão Ressignificar Terapeuta 10x</span>
     <h1>O seu consultório <em>organizado, captando e vendendo</em>, com tudo o que você viu nas 3 aulas.</h1>
     <p class="lead">O CRM com a Lia, os 10 Mapas, a DRE, o Consultório e as aulas da mentoria, num carrinho só. Você escolhe o plano anual ou o mensal, e cada acesso é liberado na sua conta assim que o pagamento cai.</p>
     <div class="relogio" id="relogio" aria-live="polite"></div>
     <div class="cta-linha"><a class="btn" href="#carrinho">Ver o carrinho</a><small>Pix ou cartão em até 12x</small></div>
   </div>
+  <figure class="foto-mauricio"><img src="../img/mauricio.jpg" alt="Mauricio Pinho" width="960" height="1200"><figcaption><b>Mauricio Pinho</b>Terapeuta, consultor e criador do Método Gestão Ressignificar</figcaption></figure>
+  </div>
 </section>
+<div class="gancho-m"><div class="w"><p>Chega de <em>investir e não ter resultado.</em></p><small>Aqui você sai com o sistema funcionando no seu consultório.</small></div></div>
 
 <section>
   <div class="w">
@@ -134,6 +195,11 @@
         <h3>CRM com WhatsApp oficial + Lia</h3>
         <p>As conversas, o funil, os disparos e as automações do seu WhatsApp oficial num lugar só, no celular e no computador. A Lia, a assistente com IA, responde, faz o follow-up e agenda, e você entra para fechar.</p>
         <ul><li>A Lia vem junto, sem custo a mais (até 1.000 mensagens por dia)</li><li>Pagamento automatizado: link, conferência e baixa no financeiro</li><li>Ativação acompanhada: ligamos o seu número oficial junto com você</li></ul>
+        <div class="tela-pc clara"><img src="../produtos/img/crm-conversas.jpg" alt="Tela de conversas do CRM" loading="lazy"></div>
+        <div class="duo">
+          <div class="retrato"><img src="img/lia.jpg" alt="Lia" loading="lazy"><span><b>Lia</b>A assistente com IA que atende no seu tom, de dia e de noite.</span></div>
+          <div class="retrato"><img src="img/bob.jpg" alt="Bob" loading="lazy"><span><b>Bob</b>O estrategista da Lia. Chega de brinde no lançamento de janeiro.</span></div>
+        </div>
         <p class="brinde">🎁 <b>De brinde: o Bob</b>, o estrategista da Lia, chega para você no lançamento de janeiro.</p>
         <p class="v">Separado: <b>R$ 347 por mês</b> ou <b>R$ 2.497 por ano</b></p>
       </article>
@@ -142,6 +208,7 @@
         <h3>Os 10 Mapas Ressignificar</h3>
         <p>As análises que a pessoa responde no seu link e que mostram, com o seu nome, onde ela está e qual é o próximo passo. Uma porta de entrada pronta para o seu pacote.</p>
         <ul><li>Entram na sua página de testes (se você já tem algum mapa ou teste, tudo fica junto)</li><li>Relatório para a pessoa e para você</li></ul>
+        <div class="tela-pc"><img src="img/mapa-roda.jpg" alt="A roda das 12 áreas do Mapa da Vida" loading="lazy" style="aspect-ratio:9/12"></div>
         <p class="v">Separado: <b>R$ 59 por mês</b> ou <b>R$ 497 por ano</b></p>
       </article>
       <article class="peca">
@@ -149,6 +216,7 @@
         <h3>Consultório: área do terapeuta e do cliente</h3>
         <p>A gestão do processo terapêutico: agenda, fichas, sessões e a área do cliente com login, para a pessoa ver a própria evolução.</p>
         <ul><li>Agenda e sessões organizadas</li><li>Ficha de cada cliente e testes no mesmo lugar</li></ul>
+        <div class="tela-pc clara"><img src="../produtos/img/clinica-agenda.jpg" alt="Agenda do Consultório" loading="lazy"></div>
         <p class="v">Separado: <b>R$ 97 por mês</b> ou <b>R$ 790 por ano</b></p>
       </article>
       <article class="peca">
@@ -156,6 +224,7 @@
         <h3>DRE e painel financeiro</h3>
         <p>Quanto entrou, quanto saiu e quanto sobrou, com a meta do mês e um plano de ação. Sem planilha.</p>
         <ul><li>Vendas do site entram sozinhas como recebidas</li><li>Gráficos e leituras do mês</li></ul>
+        <div class="tela-pc clara"><img src="../produtos/img/dre-graficos.jpg" alt="Gráficos da DRE" loading="lazy"></div>
         <p class="v">Separado: <b>R$ 97 por mês</b> ou <b>R$ 790 por ano</b></p>
       </article>
       <article class="peca">
@@ -169,6 +238,25 @@
   </div>
 </section>
 
+<div class="gancho-m"><div class="w"><p>Chega de responder cliente <em>às 11 da noite.</em></p><small>A Lia atende, faz o follow-up e agenda. Você entra para fechar.</small></div></div>
+<section>
+  <div class="w">
+    <span class="olho">Inovação a favor do terapeuta</span>
+    <h2>Veja a Lia e os Mapas trabalhando</h2>
+    <p class="lead">Arraste para o lado. São as telas que você viu nas aulas.</p>
+    <div class="galeria">
+      <img src="img/lia-noite.jpg" alt="Dez da noite. Quem responde?" loading="lazy">
+      <img src="img/lia-tom.jpg" alt="No seu tom. Também à noite." loading="lazy">
+      <img src="img/lia-confirma.jpg" alt="Você confirma com um toque" loading="lazy">
+      <img src="img/lia-resumo.jpg" alt="Resumo, próximo passo e lead quente" loading="lazy">
+      <img src="img/mapa-areas.jpg" alt="Por que adia e por onde começar" loading="lazy">
+      <img src="img/mapa-60s.jpg" alt="60 segundos para falar com você" loading="lazy">
+      <img src="img/mapa-antes.jpg" alt="Antes e agora" loading="lazy">
+      <img src="img/mapa-sessao.jpg" alt="Sessão por sessão" loading="lazy">
+    </div>
+  </div>
+</section>
+<div class="gancho-m"><div class="w"><p>Chega de <em>procrastinar o seu próprio consultório.</em></p><small>Você cuida da vida de todo mundo. Agora é a vez da sua empresa.</small></div></div>
 <section class="escuro">
   <div class="w">
     <span class="tf-kicker">O valor de cada peça</span>
@@ -233,6 +321,7 @@
   </div>
 </section>
 
+<div class="gancho-m"><div class="w"><p>Só ensina o caminho <em>quem já passou por ele.</em></p><small>Tudo o que está aqui roda no consultório do Mauricio antes de chegar no seu.</small></div></div>
 <section class="escuro">
   <div class="w">
     <span class="tf-kicker">O risco é meu</span>
@@ -291,6 +380,15 @@
   </div>
 </section>
 </main>
+<aside class="trilho dir" aria-label="O que você ganha">
+  <div class="g logo"><img src="../img/logo.png" alt="Ressignificar"><p>Inovação e tecnologia <em>a favor do terapeuta.</em></p><div class="tags"><span>CRM</span><span>IA</span><span>Mapas</span><span>DRE</span></div></div>
+  <div class="g"><img src="img/lia.jpg" alt="Lia" loading="lazy"><span class="chega verde">Vem junto</span><p>A Lia atende <em>enquanto você está em sessão.</em></p><small>Responde, faz o follow-up e agenda no seu WhatsApp oficial.</small></div>
+  <div class="g"><img src="img/bob.jpg" alt="Bob" loading="lazy"><span class="chega verde">De brinde em janeiro</span><p>O Bob, <em>o estrategista da Lia.</em></p><small>Para quem levar o CRM na turma fundadora.</small></div>
+  <div class="g"><span class="chega verde">Prova real</span><p>Pacote de <em>R$ 3.000</em> com uma pessoa na Suécia.</p><small>A Lia fez o follow-up e agendou. A Marijane fechou.</small></div>
+  <div class="g"><span class="chega verde">Super bônus</span><p>Quem decide primeiro <em>leva mais.</em></p><small>Até sábado, 5/12, às 23h59.</small><a class="btn" href="#carrinho">Ver o carrinho</a></div>
+  <div class="g"><span class="chega verde">Garantia dupla</span><p>15 dias sem condição <em>e a Garantia do Retorno.</em></p><small>O risco é do Mauricio, não seu.</small></div>
+</aside>
+</div>
 
 <footer><div class="w"><p><b>Ressignificar Terapias &amp; Consultorias</b> · <a href="../politica-de-privacidade.html">Política de Privacidade</a></p></div></footer>
 <div class="barra-tf" id="barra"><a class="btn" href="#carrinho">Ver o carrinho</a></div>
