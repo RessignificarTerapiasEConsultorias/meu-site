@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="dre-casa">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,6 +8,7 @@
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/estilo.css?v=202611130100">
+<link rel="stylesheet" href="css/dre-casa.css?v=202612032">
 </head>
 <body>
 <div class="carregando" id="carregando">Carregando...</div>
@@ -24,7 +25,7 @@
     <div class="cartao erro-pagina" id="falha" hidden><h2>Não foi possível abrir</h2><p class="ajuda" id="falhaMsg"></p></div>
 
     <div id="areaDre" hidden>
-      <div class="empresa-titulo"><h1 id="nomeEmpresa">DRE</h1><span class="selo" id="tipoEmpresa"></span><a class="btn peq contorno" id="linkVendas" href="#" hidden>Vendas por vendedor</a><a class="btn peq contorno" id="linkModulos" href="#" hidden>Módulos</a><<button class="btn peq" type="button" id="btnProLabore" hidden>Tirar pró-labore</button></div>
+      <div class="empresa-titulo"><h1 id="nomeEmpresa">DRE</h1><span class="selo" id="tipoEmpresa"></span><a class="btn peq contorno" id="linkVendas" href="#" hidden>Vendas por vendedor</a><a class="btn peq contorno" id="linkModulos" href="#" hidden>Módulos</a><button class="btn peq" type="button" id="btnProLabore" hidden>Tirar pró-labore</button></div>
 
       <div class="resumo-meta-dre" id="resumoMetaDre" hidden>
         <div class="rm-item"><span class="rm-dot" id="dotPlano"></span><b>Plano de ação:</b> <span id="txtPlano"></span></div>
@@ -49,10 +50,27 @@
         <button class="aba" type="button" data-aba="fluxo" aria-selected="false">Fluxo 30 dias</button>
       </div>
 
+      <!-- ===== O MEU MÊS (Fase A) ===== -->
+      <section data-painel="inicio" hidden><div id="dreInicio"></div></section>
+      <!-- ===== EMPRESAS (só master e suporte) ===== -->
+      <section data-painel="empresas" hidden><div id="dreEmpresas"></div></section>
+
       <!-- ===== LANÇAR ===== -->
-      <section data-painel="lancar">
+      <section data-painel="lancar" hidden>
         <div class="lancar-grade">
           <div class="cartao">
+            <h2 id="tituloMes">Lançamentos do mês</h2>
+            <div class="totais-mes" id="totaisMes"></div>
+            <div class="f" style="max-width:340px;margin-bottom:12px"><input id="filtroLanc" placeholder="Filtrar por conta, produto ou descrição" aria-label="Filtrar lançamentos"></div>
+            <div class="tabela-wrap" style="max-height:620px"><table class="t" id="tabLanc">
+              <thead><tr><th>Data</th><th>Conta</th><th class="col-prod">Produto / canal</th><th>Descrição</th><th class="n">Valor</th><th></th></tr></thead>
+              <tbody></tbody>
+            </table></div>
+          </div>
+        </div>
+      </section>
+      <dialog class="janela dre-jan" id="janLancar" aria-labelledby="tituloForm">
+        <div class="dre-jan-corpo">
             <h2 id="tituloForm">Novo lançamento</h2>
             <form id="formLanc" class="f" novalidate>
               <div class="tipos" id="tipos">
@@ -66,26 +84,17 @@
               </div>
               <div style="margin-top:14px"><label for="lConta">Conta</label><select id="lConta" required></select></div>
               <div style="margin-top:14px" id="blocoProduto"><label for="lProduto">Produto ou canal <span class="vazio">(opcional)</span></label><select id="lProduto"></select>
-                <small>Cadastre seus produtos e canais na aba "Produtos e contas".</small></div>
+                <small>Cadastre seus produtos e canais em Ajustes › Produtos e canais.</small></div>
               <div style="margin-top:14px"><label for="lDesc">Descrição <span class="vazio">(opcional)</span></label><input id="lDesc" maxlength="140" placeholder="Ex.: venda balcão, fornecedor X"></div>
               <div class="acoes">
                 <button class="btn auto" type="submit" id="lSalvar">Salvar lançamento</button>
+                <button class="btn auto contorno" type="submit" id="lSalvarOutro" data-outro="1">Salvar e lançar outro</button>
                 <button class="btn auto contorno" type="button" id="lCancelar" hidden>Cancelar edição</button>
+                <button class="btn auto contorno" type="button" id="lFechar">Fechar</button>
               </div>
             </form>
           </div>
-
-          <div class="cartao">
-            <h2 id="tituloMes">Lançamentos do mês</h2>
-            <div class="totais-mes" id="totaisMes"></div>
-            <div class="f" style="max-width:340px;margin-bottom:12px"><input id="filtroLanc" placeholder="Filtrar por conta, produto ou descrição" aria-label="Filtrar lançamentos"></div>
-            <div class="tabela-wrap" style="max-height:620px"><table class="t" id="tabLanc">
-              <thead><tr><th>Data</th><th>Conta</th><th class="col-prod">Produto / canal</th><th>Descrição</th><th class="n">Valor</th><th></th></tr></thead>
-              <tbody></tbody>
-            </table></div>
-          </div>
-        </div>
-      </section>
+      </dialog>
 
       <!-- ===== DRE ===== -->
       <section data-painel="geral" hidden>
@@ -147,7 +156,7 @@
             <h2 id="tituloLive">Nova live</h2>
             <form id="formLive" class="f" novalidate>
               <div class="grade g2">
-                <div><label for="lData">Data</label><input id="lData" type="date" required></div>
+                <div><label for="lvData">Data</label><input id="lvData" type="date" required></div>
                 <div><label for="lDia">Dia da semana</label><select id="lDia"><option value="">—</option><option>SEGUNDA</option><option>TERÇA</option><option>QUARTA</option><option>QUINTA</option><option>SEXTA</option><option>SÁBADO</option><option>DOMINGO</option></select></div>
                 <div><label for="lBruto">Valor bruto (R$)</label><input id="lBruto" inputmode="decimal" placeholder="0,00" required></div>
                 <div><label for="lDiasTraf">Dias de tráfego pago</label><input id="lDiasTraf" type="number" min="0" placeholder="0"></div>
@@ -170,7 +179,7 @@
                 <span>Líquido estimado: <b id="liquidoEst">R$ 0,00</b></span>
                 <span>ROI: <b id="roiEst">—</b></span>
               </div>
-              <div class="acoes"><button class="btn auto" type="submit" id="lSalvar">Salvar live</button><button class="btn auto contorno" type="button" id="lCancelar" hidden>Cancelar</button></div>
+              <div class="acoes"><button class="btn auto" type="submit" id="lvSalvar">Salvar live</button><button class="btn auto contorno" type="button" id="lvCancelar" hidden>Cancelar</button></div>
             </form>
           </div>
 
@@ -500,6 +509,7 @@
 <script src="js/i18n.js?v=202611110736"></script>
 <script src="js/fluxo.js?v=202611120412"></script>
 <script src="js/painel-geral.js?v=202611120412"></script>
-<script src="js/dre.js?v=202611120412"></script>
+<script src="js/dre.js?v=202612032"></script>
+<script src="js/dre-casa.js?v=202612032"></script>
 </body>
 </html>

@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mapa da DRE | Ressignificar</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilo.css?v=202611130100">
+<style>
+  /* Mapa da DRE (Fase A · A.1): só leitura, só para o master. Os dados do mapa ficam no fim desta página. */
+  .mp-intro{background:var(--navy);color:#fff;border-radius:18px;padding:20px 22px;margin-bottom:18px}
+  .mp-intro h1{color:#fff;margin:0 0 6px}
+  .mp-intro p{margin:0;color:rgba(255,255,255,.85);line-height:1.5}
+  .mp-indice{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+  .mp-indice a{color:var(--deep);background:var(--gold2);text-decoration:none;font-weight:700;font-size:14px;padding:7px 12px;border-radius:999px}
+  .mp-sec{scroll-margin-top:16px}
+  .mp-porta{border-left:6px solid var(--gold);padding-left:14px;margin:6px 0 14px}
+  .mp-porta p{margin:4px 0;color:var(--muted)}
+  .mp-grupo{margin:18px 0 8px;font:700 13px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--goldtxt)}
+  .mp-grade{display:grid;gap:12px;grid-template-columns:1fr}
+  @media(min-width:760px){.mp-grade{grid-template-columns:1fr 1fr}}
+  .mp-tela{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .mp-tela h3{margin:0 0 6px;font-size:19px}
+  .mp-tela p{margin:0 0 8px;font-size:15px;line-height:1.45}
+  .mp-l{display:grid;grid-template-columns:118px 1fr;gap:4px 10px;font-size:14px;margin-top:6px}
+  .mp-l dt{color:var(--muted);font-weight:600}
+  .mp-l dd{margin:0}
+  .mp-chip{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;margin:0 4px 4px 0;border:1px solid var(--line);background:#F7F3EA;color:var(--navy)}
+  .mp-chip.so{background:#1B2233;color:#fff;border-color:#1B2233}
+  .mp-chip.ve{background:#FFF4D6;color:#6B5216;border-color:#E9CF85}
+  .mp-chip.nv{background:#E7F4EC;color:#1D5B37;border-color:#BFE2CC}
+  .mp-chip.cont{background:#FDE8E4;color:#8A2B1D;border-color:#F3C3B9}
+  .mp-tab{width:100%;border-collapse:collapse;font-size:14.5px}
+  .mp-tab th,.mp-tab td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  .mp-tab th{background:#F7F3EA;color:var(--navy)}
+  .mp-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .mp-fluxo{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 14px}
+  .mp-fluxo span{background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:14px}
+  .mp-fluxo i{font-style:normal;color:var(--goldtxt);font-weight:700}
+  .mp-barra{display:flex;gap:6px;flex-wrap:wrap}
+  .mp-barra span{flex:1;min-width:64px;text-align:center;background:var(--navy);color:#fff;border-radius:10px;padding:10px 6px;font-weight:700;font-size:14px}
+  .mp-dec li{margin-bottom:6px;line-height:1.45}
+  .mp-cel{display:flex;gap:16px;flex-wrap:wrap}
+  .mp-cel>div{flex:1;min-width:240px}
+
+  /* ---------- desenho das telas (maquetes) ---------- */
+  .dz{--dz-noite:#0B1F3A;--dz-ouro:#C9A24A;--dz-ouro2:#E3C477;--dz-creme:#F4EFE5;--dz-linha:#E3DCCD;font-family:var(--sans)}
+  .dz-rot{font:700 13px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--goldtxt);margin:18px 0 8px}
+  .dz-pc{display:flex;border:1px solid var(--dz-linha);border-radius:16px;overflow:hidden;background:var(--dz-creme);box-shadow:0 20px 40px -24px rgba(0,0,0,.45);min-height:520px}
+  .dz-menu{width:210px;flex:none;background:linear-gradient(180deg,#0B1F3A,#06142A);color:#fff;padding:14px 10px}
+  .dz-marca{display:flex;align-items:center;gap:8px;font:600 15px var(--serif);padding:2px 6px 12px}
+  .dz-marca i{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#3B6CB5,#0B1F3A);display:block}
+  .dz-busca{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:7px 10px;font-size:12.5px;color:rgba(255,255,255,.6);margin:0 4px 12px}
+  .dz-g{font:700 10.5px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--dz-ouro2);margin:12px 8px 4px}
+  .dz-i{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:9px;font-size:13.5px;color:rgba(255,255,255,.86)}
+  .dz-i.at{background:linear-gradient(90deg,rgba(201,162,74,.28),rgba(201,162,74,.08));color:#fff;font-weight:700;box-shadow:inset 3px 0 0 var(--dz-ouro)}
+  .dz-n{background:#E2553F;color:#fff;font:700 11px var(--sans);border-radius:999px;padding:1px 7px}
+  .dz-n.o{background:var(--dz-ouro);color:#1A1405}
+  .dz-corpo{flex:1;min-width:0;padding:16px 18px}
+  .dz-cab{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--dz-linha);border-radius:14px;padding:12px 14px;box-shadow:0 10px 18px -14px rgba(0,0,0,.4)}
+  .dz-foto{width:48px;height:48px;border-radius:50%;flex:none;background:conic-gradient(from 210deg,var(--dz-ouro2),#B88E35,var(--dz-ouro2));padding:3px}
+  .dz-foto b{display:flex;width:100%;height:100%;border-radius:50%;background:var(--dz-noite);color:var(--dz-ouro2);align-items:center;justify-content:center;font:600 17px var(--serif)}
+  .dz-cab h4{margin:0;font:600 18px var(--serif);color:var(--dz-noite)}
+  .dz-cab small{display:block;color:#5B6478;font-size:12.5px;margin-top:2px}
+  .dz-sit{display:inline-block;font:700 11px var(--sans);padding:2px 8px;border-radius:999px;background:#E7F4EC;color:#1D5B37;margin-left:6px;vertical-align:middle}
+  .dz-acs{margin-left:auto;display:flex;gap:6px}
+  .dz-bt{font:700 12.5px var(--sans);padding:8px 12px;border-radius:999px;background:linear-gradient(180deg,#F3DC9C,#D9B65E 55%,#B88E35);color:#1A1405;box-shadow:0 3px 0 #8F6E22;white-space:nowrap}
+  .dz-bt.z{background:linear-gradient(180deg,#2BC26D,#169552);color:#fff;box-shadow:0 3px 0 #0E6B3A}
+  .dz-bt.m{background:#fff;color:var(--dz-noite);border:1px solid var(--dz-linha);box-shadow:none}
+  .dz-abas{display:flex;gap:4px;margin:12px 0 0;border-bottom:2px solid var(--dz-linha);overflow-x:auto;scrollbar-width:none}
+  .dz-abas span{white-space:nowrap;font:600 13px var(--sans);color:#5B6478;padding:9px 11px;border-radius:10px 10px 0 0;position:relative}
+  .dz-abas span.at{color:var(--dz-noite);background:#fff;border:2px solid var(--dz-linha);border-bottom-color:#fff;margin-bottom:-2px}
+  .dz-abas span.at::before{content:"";position:absolute;left:10px;right:10px;top:-2px;height:3px;border-radius:3px;background:var(--dz-ouro)}
+  .dz-abas span em{font-style:normal;font-size:10px;margin-left:4px}
+  .dz-sel{display:flex;justify-content:space-between;align-items:center;margin:12px 0 10px}
+  .dz-sel b{font:600 16px var(--serif);color:var(--dz-noite)}
+  .dz-chip{font:700 11px var(--sans);padding:3px 9px;border-radius:999px;background:#FFF4D6;color:#6B5216;border:1px solid #E9CF85}
+  .dz-chip.so{background:#1B2233;color:#fff;border-color:#1B2233}
+  .dz-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .dz-k{background:#fff;border:1px solid var(--dz-linha);border-radius:12px;padding:10px}
+  .dz-k small{display:block;color:#5B6478;font-size:11px}
+  .dz-k b{font:600 22px var(--serif);color:var(--dz-noite)}
+  .dz-2{display:grid;grid-template-columns:1.1fr 1fr;gap:8px;margin-top:8px}
+  .dz-box{background:#fff;border:1px solid var(--dz-linha);border-radius:12px;padding:10px 12px;font-size:12.5px;color:#3B4458}
+  .dz-box h5{margin:0 0 6px;font:600 14px var(--serif);color:var(--dz-noite)}
+  .dz-roda{width:120px;height:120px;margin:4px auto;border-radius:50%;background:conic-gradient(from 0deg,rgba(201,162,74,.35) 0 12%,transparent 12% 14%,rgba(201,162,74,.5) 14% 30%,transparent 30% 32%,rgba(201,162,74,.28) 32% 52%,transparent 52% 54%,rgba(201,162,74,.6) 54% 74%,transparent 74% 76%,rgba(201,162,74,.4) 76% 98%,transparent 98%);border:1px solid var(--dz-linha)}
+  .dz-acao{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--dz-linha)}
+  .dz-acao i{width:16px;height:16px;border-radius:5px;border:2px solid #9AA3B5;flex:none}
+  .dz-acao i.ok{background:#1D5B37;border-color:#1D5B37}
+  .dz-cels{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+  .dz-cel{width:250px;height:500px;border-radius:30px;border:8px solid #10151F;position:relative;overflow:hidden;background:var(--dz-creme);box-shadow:0 20px 40px -20px rgba(0,0,0,.6);display:flex;flex-direction:column}
+  .dz-cel .t{padding:10px 12px 8px;background:var(--dz-noite);color:#fff;font:600 13px var(--serif);display:flex;justify-content:space-between}
+  .dz-cel .c{flex:1;padding:10px;overflow:hidden}
+  .dz-cel .dz-cab{padding:8px 10px}
+  .dz-cel .dz-cab h4{font-size:15px}
+  .dz-cel .dz-foto{width:38px;height:38px}
+  .dz-cel .dz-abas span{font-size:11.5px;padding:7px 8px}
+  .dz-bar{display:flex;background:#fff;border-top:1px solid var(--dz-linha);padding:6px 4px 10px}
+  .dz-bar span{flex:1;text-align:center;font:600 10.5px var(--sans);color:#5B6478;position:relative;padding-top:20px}
+  .dz-bar span::before{content:attr(data-i);position:absolute;top:0;left:0;right:0;font-size:16px}
+  .dz-bar span.at{color:var(--dz-noite)}
+  .dz-bar span.at::after{content:"";position:absolute;left:30%;right:30%;bottom:-6px;height:3px;border-radius:3px;background:var(--dz-ouro)}
+  .dz-bar span em{position:absolute;top:-3px;left:56%;background:#E2553F;color:#fff;font:700 9.5px var(--sans);border-radius:999px;padding:0 5px;font-style:normal}
+  /* área do cliente (Noite, cores da terapeuta: exemplo marrom) */
+  .dz-cel.cli{background:linear-gradient(180deg,#4D2510,#2A1208);color:#FBF0E8}
+  .dz-cel.cli .t{background:transparent}
+  .dz-cli-card{border-radius:14px;padding:10px;margin-bottom:8px;background:linear-gradient(150deg,rgba(255,255,255,.12),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.14);font-size:11.5px}
+  .dz-cli-card b{display:block;font:600 14px var(--serif)}
+  .dz-cli-card.bq{border-style:dashed;opacity:.85}
+  .dz-cli-card .bt{display:inline-block;margin-top:6px;font:700 11px var(--sans);padding:6px 10px;border-radius:999px;background:linear-gradient(180deg,#F2D2B4,#A8542B);color:#1b1206}
+  .dz-cel.cli .dz-bar{background:rgba(0,0,0,.35);border-top-color:rgba(255,255,255,.12)}
+  .dz-cel.cli .dz-bar span{color:rgba(251,240,232,.7)}
+  .dz-cel.cli .dz-bar span.at{color:#FBF0E8}
+  .dz-cel.cli .dz-bar span.at::after{background:#E8BD96}
+  @media(max-width:760px){.dz-pc{flex-direction:column;min-height:0}.dz-menu{width:auto}.dz-kpis{grid-template-columns:1fr 1fr}.dz-2{grid-template-columns:1fr}.dz-acs .dz-bt.m{display:none}}
+  /* a área de membros esconde tudo na impressão (só a folha A3 aparece); aqui o mapa inteiro imprime */
+  @media print{body *{visibility:visible!important}.topo-painel,.mp-indice,.voltar{display:none!important}.mp-tela,.mp-tab tr{break-inside:avoid}}
+  /* ---------- só do mapa da DRE ---------- */
+  .dz-lin{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed var(--dz-linha);font-size:12.5px}
+  .dz-lin b{font-weight:700}
+  .dz-pos{color:#1D7A45}.dz-neg{color:#B3261E}
+  .dz-barras{display:flex;align-items:flex-end;gap:6px;height:92px;padding:6px 2px 0;border-bottom:1px solid var(--dz-linha)}
+  .dz-barras div{flex:1;display:flex;gap:2px;align-items:flex-end;height:100%}
+  .dz-barras i{flex:1;border-radius:4px 4px 0 0;background:#C9A24A;display:block}
+  .dz-barras i.s{background:#5B6478}
+  .dz-meses{display:flex;gap:6px;font-size:10.5px;color:#5B6478;padding-top:3px}.dz-meses span{flex:1;text-align:center}
+  .dz-alerta{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px dashed var(--dz-linha);font-size:12.5px}
+  .dz-alerta em{font-style:normal;margin-left:auto;font:700 10.5px var(--sans);padding:2px 8px;border-radius:999px;background:#FDE8E4;color:#8A2B1D;white-space:nowrap}
+  .dz-alerta em.o{background:#FFF4D6;color:#6B5216}
+  .dz-emp{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:7px 10px;margin:0 4px 12px;font-size:12.5px}
+  .dz-emp small{margin-left:auto;color:var(--dz-ouro2)}
+  .dz-meta{height:10px;border-radius:999px;background:#EDE6D6;overflow:hidden;margin:6px 0 2px}.dz-meta i{display:block;height:100%;width:74%;background:linear-gradient(90deg,#D9B65E,#B88E35)}
+  .dz-bar span.mais{padding-top:0}
+  .dz-bar span.mais::before{display:none}
+  .dz-bar span.mais b{display:flex;width:40px;height:40px;margin:-14px auto 2px;border-radius:50%;align-items:center;justify-content:center;font-size:24px;color:#1A1405;background:linear-gradient(180deg,#F3DC9C,#D9B65E 55%,#B88E35);box-shadow:0 3px 0 #8F6E22}
+  .dz-jan{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;padding:12px;box-shadow:0 -10px 30px -10px rgba(0,0,0,.45);font-size:12px}
+  .dz-jan h5{margin:0 0 8px;font:600 15px var(--serif);color:var(--dz-noite)}
+  .dz-tg{display:flex;gap:6px;margin-bottom:8px}.dz-tg span{flex:1;text-align:center;padding:7px;border-radius:999px;border:1px solid var(--dz-linha);font-weight:700}
+  .dz-tg span.at{background:#E7F4EC;border-color:#BFE2CC;color:#1D5B37}
+  .dz-cp{border:1px solid var(--dz-linha);border-radius:10px;padding:7px 9px;margin-bottom:6px;color:#3B4458}
+  .dz-cp small{display:block;color:#5B6478;font-size:10.5px}
+  .dz-cel{position:relative}
+  .mp-pergunta{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;background:#fff}
+  .mp-pergunta h3{margin:0 0 6px;font-size:17px}
+  .mp-pergunta p{margin:0 0 6px;line-height:1.45}
+  .mp-pergunta .sug{background:#E7F4EC;border:1px solid #BFE2CC;color:#1D5B37;border-radius:10px;padding:8px 10px;font-size:14.5px}
+</style>
+</head>
+<body>
+<div class="carregando" id="carregando">Carregando...</div>
+<div id="painel" hidden>
+  <header class="topo-painel">
+    <div class="marca"><img src="img/logo.png" alt=""><b>Ressignificar</b></div>
+    <div class="usuario"><span data-nome-usuario></span><button class="sair" data-sair>Sair</button></div>
+  </header>
+  <main class="conteudo-painel largo">
+    <a class="voltar" href="painel-master.html">← Voltar ao painel</a>
+    <section class="mp-intro">
+      <h1>Mapa da DRE</h1>
+      <p>Fase A · item A.1. O mesmo caminho da terapia, agora para a DRE: como ela fica organizada, com menu lateral por grupos, a tela “O meu mês” na entrada, janelas no lugar dos formulários soltos, a barra do celular e para onde vai cada aba de hoje. Só leitura. Nada aqui muda o site: é o desenho para você aprovar antes de eu começar. As cores e o acabamento vêm na Fase B.</p>
+      <nav class="mp-indice" aria-label="Partes do mapa">
+        <a href="#desenho">Desenho das telas</a><a href="#perguntas">Decisões para você</a><a href="#sugeridas">O que sugiro</a><a href="#dono">Dono da empresa</a><a href="#janelas">Janelas</a><a href="#terapeuta">Terapeuta</a><a href="#master">Você</a><a href="#hoje">Telas de hoje</a><a href="#fluxos">Caminhos</a><a href="#celular">Celular</a><a href="#aprovar">Aprovar</a>
+      </nav>
+    </section>
+
+    <section class="cartao mp-sec dz" id="desenho">
+      <h2>Desenho das telas: menu e “O meu mês”</h2>
+      <p class="ajuda">Maquete com dados de mentira (uma empresa de exemplo), para você ver onde ficam o menu, a troca de empresa, a tela de entrada e a barra do celular. As cores finais vêm na Fase B: fundo escuro (Noite) como a terapia, com o botão ☀ Dia.</p>
+
+      <p class="dz-rot">1 · No computador: menu à esquerda e a tela de entrada “O meu mês”</p>
+      <div class="dz-pc">
+        <aside class="dz-menu">
+          <div class="dz-marca"><i></i>Minha DRE</div>
+          <div class="dz-emp">🏢 Studio Exemplo <small>trocar ▾</small></div>
+          <div class="dz-busca">🔍 Buscar lançamento, conta, cartão…</div>
+          <div class="dz-g">Início</div>
+          <div class="dz-i at">O meu mês <span class="dz-n o">4</span></div>
+          <div class="dz-g">Dia a dia</div>
+          <div class="dz-i">Lançamentos <span class="dz-n">2</span></div>
+          <div class="dz-i">Cartões <span class="dz-n">1</span></div>
+          <div class="dz-g">Resultados</div>
+          <div class="dz-i">DRE</div>
+          <div class="dz-i">Gráficos e leituras</div>
+          <div class="dz-g">Planejar</div>
+          <div class="dz-i">Fluxo 30 dias <span class="dz-n">3</span></div>
+          <div class="dz-i">Dívidas</div>
+          <div class="dz-i">Projeção</div>
+          <div class="dz-i">Serviços futuros</div>
+          <div class="dz-i">Meta e ações <span class="dz-n">1</span></div>
+          <div class="dz-g">Ajustes</div>
+          <div class="dz-i">Produtos e canais</div>
+          <div class="dz-i">Plano de contas</div>
+        </aside>
+        <div class="dz-corpo">
+          <div class="dz-cab">
+            <div><h4>Dezembro de 2026</h4><small>Studio Exemplo · ‹ mês anterior · próximo ›</small></div>
+            <div class="dz-acs"><span class="dz-bt">+ Lançar</span><span class="dz-bt m">Tirar pró-labore</span></div>
+          </div>
+          <div class="dz-kpis" style="margin-top:10px">
+            <div class="dz-k"><small>Entradas</small><b>18.450</b></div>
+            <div class="dz-k"><small>Saídas</small><b>12.980</b></div>
+            <div class="dz-k"><small>Resultado</small><b class="dz-pos">5.470</b></div>
+            <div class="dz-k"><small>Margem</small><b>29,6%</b></div>
+          </div>
+          <div class="dz-2">
+            <div class="dz-box"><h5>Pede a sua atenção</h5>
+              <div class="dz-alerta">💳 Fatura do cartão fecha em 3 dias<em class="o">R$ 2.140</em></div>
+              <div class="dz-alerta">📄 Aluguel vence amanhã<em>R$ 2.500</em></div>
+              <div class="dz-alerta">🏷️ 2 lançamentos sem conta<em class="o">arrumar</em></div>
+              <div class="dz-alerta">🎯 Ação corretiva atrasada<em>1</em></div>
+              <h5 style="margin-top:10px">Meta do mês</h5>
+              <div class="dz-meta"><i></i></div><small>R$ 18.450 de R$ 25.000 · 74% · faltam 28 dias</small>
+            </div>
+            <div class="dz-box"><h5>Entradas x saídas (6 meses)</h5>
+              <div class="dz-barras">
+                <div><i style="height:55%"></i><i class="s" style="height:48%"></i></div>
+                <div><i style="height:62%"></i><i class="s" style="height:50%"></i></div>
+                <div><i style="height:58%"></i><i class="s" style="height:61%"></i></div>
+                <div><i style="height:70%"></i><i class="s" style="height:52%"></i></div>
+                <div><i style="height:76%"></i><i class="s" style="height:57%"></i></div>
+                <div><i style="height:66%"></i><i class="s" style="height:47%"></i></div>
+              </div>
+              <div class="dz-meses"><span>jul</span><span>ago</span><span>set</span><span>out</span><span>nov</span><span>dez</span></div>
+              <h5 style="margin-top:10px">Próximos 7 dias</h5>
+              <div class="dz-lin"><span>04/12 · Recebimento cliente A</span><b class="dz-pos">+ 3.200</b></div>
+              <div class="dz-lin"><span>05/12 · Aluguel</span><b class="dz-neg">− 2.500</b></div>
+              <div class="dz-lin"><span>08/12 · Fatura do cartão</span><b class="dz-neg">− 2.140</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p class="dz-rot">2 · No celular: “O meu mês” e a janela de lançar (o botão + do meio)</p>
+      <div class="dz-cels">
+        <div class="dz-cel">
+          <div class="t"><span>Studio Exemplo ▾</span><span>🔍</span></div>
+          <div class="c">
+            <div class="dz-sel" style="margin-top:0"><b style="font-size:15px">Dezembro</b><span class="dz-chip">‹ ›</span></div>
+            <div class="dz-kpis" style="grid-template-columns:1fr 1fr"><div class="dz-k"><small>Entradas</small><b style="font-size:17px">18.450</b></div><div class="dz-k"><small>Saídas</small><b style="font-size:17px">12.980</b></div></div>
+            <div class="dz-k" style="margin-top:8px"><small>Resultado do mês</small><b class="dz-pos" style="font-size:20px">R$ 5.470</b> <small style="display:inline">· margem 29,6%</small></div>
+            <div class="dz-box" style="margin-top:8px"><h5>Pede a sua atenção</h5>
+              <div class="dz-alerta">💳 Cartão fecha em 3 dias<em class="o">2.140</em></div>
+              <div class="dz-alerta">📄 Aluguel vence amanhã<em>2.500</em></div>
+            </div>
+          </div>
+          <div class="dz-bar"><span class="at" data-i="🏠">Início<em>4</em></span><span data-i="🧾">Lançamentos</span><span class="mais"><b>+</b>Lançar</span><span data-i="📊">DRE</span><span data-i="☰">Mais</span></div>
+        </div>
+        <div class="dz-cel">
+          <div class="t"><span>Studio Exemplo ▾</span><span>🔍</span></div>
+          <div class="c" style="opacity:.35">
+            <div class="dz-k"><small>Resultado do mês</small><b style="font-size:20px">R$ 5.470</b></div>
+          </div>
+          <div class="dz-jan">
+            <h5>Lançar</h5>
+            <div class="dz-tg"><span class="at">↑ Entrada</span><span>↓ Saída</span></div>
+            <div class="dz-cp"><small>Valor</small><b style="font-size:18px">R$ 450,00</b></div>
+            <div class="dz-cp"><small>Conta</small>Serviços · Atendimento</div>
+            <div class="dz-cp"><small>Data</small>Hoje, 03/12</div>
+            <div class="dz-cp"><small>Descrição (opcional)</small>Cliente B</div>
+            <div style="display:flex;gap:6px;margin-top:8px"><span class="dz-bt" style="flex:1;text-align:center">Salvar</span><span class="dz-bt m" style="flex:1;text-align:center">Salvar e outro</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="ajuda" style="margin-top:12px">No celular, o botão <b>+</b> do meio abre a janela de lançar de qualquer tela (entrada ou saída, valor, conta, data). Em “Mais” ficam Cartões, Fluxo 30 dias, Dívidas, Projeção, Serviços futuros, Meta e ações, Gráficos, Ajustes, a troca de empresa e o botão Dia/Noite.</p>
+    </section>
+    <div id="mapa"></div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js?v=202611120412"></script>
+<script src="js/auth.js?v=202611120412"></script>
+<script>
+/* ======================= DADOS DO MAPA ======================= */
+const QUEM = { d: ["Dono da empresa", ""], f: ["Funcionário (se liberado)", "ve"], t: ["Terapeuta (DRE do consultório)", ""], m: ["Você e o suporte", ""], so: ["Só você liga", "so"] };
+
+/* perguntas que só você pode responder (a minha sugestão vem marcada) */
+const PERGUNTAS = [
+  { t: "1 · Terapeuta: a sessão paga entra sozinha na DRE?",
+    p: "Hoje a terapeuta lança à mão o que recebe. Com a Minha Clínica, quando ela marca uma sessão como paga, o valor pode entrar sozinho na DRE do consultório, na conta “Sessões de terapia”, e sair se ela desmarcar.",
+    s: "Sugiro que sim: entra sozinho, com o nome do cliente escondido (aparece só “Sessão · 03/12”), para a DRE não mostrar dado clínico." },
+  { t: "2 · Funcionário: o que ele vê?",
+    p: "Hoje existe 1 funcionário ligado a uma empresa. Na casa nova dá para separar: ele lança, mas não vê o resultado da empresa.",
+    s: "Sugiro: o funcionário vê só Lançamentos e Cartões (lança e confere o que lançou). DRE, Gráficos, Meta, Dívidas e Projeção só o dono, você e o suporte." },
+  { t: "3 · Cores da DRE de cada um",
+    p: "Na terapia, cada terapeuta tem as cores dela. Na DRE das empresas não há cores escolhidas.",
+    s: "Sugiro: terapeuta com as cores dela (igual à Minha Clínica); empresas e orçamentos pessoais com as cores da Ressignificar (azul-noite e dourado). Todos abrem no fundo escuro (Noite), com o botão ☀ Dia." },
+  { t: "4 · Empresa e orçamento pessoal juntos",
+    p: "Quem tem mais de uma (por exemplo, a empresa e o pessoal) hoje volta ao painel para trocar.",
+    s: "Sugiro a troca no topo do menu (“Studio Exemplo ▾”), sem sair da DRE. No pessoal os nomes mudam sozinhos: Renda, Gastos e Sobra do mês (como já é hoje)." }
+];
+
+const DECISOES = [
+  "Mesmo caminho da terapia: <b>Fase A</b> (este mapa e a base) e depois <b>Fase B</b> (a prova visual com o tema e as cores), e só então a troca das telas.",
+  "Menu lateral aberto no computador, com grupos: <b>Início · Dia a dia · Resultados · Planejar · Ajustes</b>.",
+  "Ao entrar, cai em <b>O meu mês</b>: entradas, saídas, resultado, margem, meta, o que pede atenção e os próximos 7 dias.",
+  "<b>+ Lançar</b> sempre à mão: no topo de cada tela no computador e no botão do meio da barra do celular. Abre uma janela, não um formulário no meio da página.",
+  "As 7 abas e as 5 sub-abas do Fluxo de hoje viram telas do menu, cada uma com o seu endereço (dá para voltar e mandar o link).",
+  "Nada se perde: os lançamentos, contas, produtos, cartões, dívidas, metas e lives continuam os mesmos, só mudam de lugar.",
+  "Os alertas que hoje ficam no topo (pró-labore e ação corretiva) passam para “Pede a sua atenção”, com contadores no menu.",
+  "Lives e Vendas por vendedor continuam como módulos: só aparecem no menu da empresa em que você ligou.",
+  "Visual (Fase B): fundo escuro (Noite) como padrão, botão ☀ Dia / ☾ Noite lembrado em cada aparelho."
+];
+
+/* Telas, por grupo do menu */
+const TELAS = [
+  { grupo: "Início", telas: [
+    { nome: "O meu mês", para: "Abrir o mês sabendo como está: entradas, saídas, resultado, margem, a meta, o que pede atenção e os próximos 7 dias.", acao: "+ Lançar · Tirar pró-labore", filtros: "mês ‹ ›", janelas: "Lançar · Tirar pró-labore", contador: "alertas do mês", quem: ["d", "t", "m"], hoje: "dre.html › Visão geral + avisos do topo (pró-labore e ação corretiva)" } ] },
+  { grupo: "Dia a dia", telas: [
+    { nome: "Lançamentos", para: "Tudo o que entrou e saiu no mês, com busca. Tocar num lançamento abre para editar.", acao: "+ Lançar", filtros: "mês · entradas · saídas · conta · produto ou canal · busca", janelas: "Lançar · Editar lançamento", contador: "lançamentos sem conta", quem: ["d", "f", "t", "m"], hoje: "dre.html › Lançar (formulário + lista do mês)" },
+    { nome: "Cartões", para: "Cada cartão com a fatura do mês, fechamento, vencimento, limite e as compras parceladas.", acao: "+ Gasto no cartão", filtros: "cartão · mês da fatura", janelas: "Novo cartão · Gasto no cartão", contador: "fatura fechando (3 dias)", quem: ["d", "f", "t", "m"], hoje: "dre.html › Fluxo 30 dias › Cartões" },
+    { nome: "Lives (módulo)", para: "Cada live com o bruto, os custos (tráfego, energia, sacolas, blogueira…), as compras e o resultado. Só aparece se você ligar o módulo.", acao: "+ Nova live", filtros: "mês", janelas: "Nova live", contador: "—", quem: ["d", "m", "so"], hoje: "dre.html › Lives" } ] },
+  { grupo: "Resultados", telas: [
+    { nome: "DRE", para: "A DRE do mês e do ano, linha a linha (receita, custos, despesas, resultado), com a comparação com o mês anterior.", acao: "Imprimir / PDF (novo)", filtros: "mês · ano", janelas: "—", contador: "—", quem: ["d", "t", "m"], hoje: "dre.html › DRE" },
+    { nome: "Gráficos e leituras", para: "Entradas x saídas por mês, resultado por mês, para onde vai o dinheiro, entradas por canal e as leituras do mês em texto simples.", acao: "—", filtros: "ano", janelas: "—", contador: "—", quem: ["d", "t", "m"], hoje: "dre.html › Painel e leituras" } ] },
+  { grupo: "Planejar", telas: [
+    { nome: "Fluxo 30 dias", para: "Calendário dos próximos 30 dias: o que vai entrar e sair a cada dia e o saldo previsto.", acao: "+ Recebimento previsto", filtros: "30 dias · mês", janelas: "Recebimento previsto", contador: "contas a vencer (7 dias)", quem: ["d", "t", "m"], hoje: "dre.html › Fluxo 30 dias › Calendário" },
+    { nome: "Dívidas", para: "Cada dívida com o saldo, a parcela e quando acaba.", acao: "+ Dívida", filtros: "abertas · quitadas", janelas: "Nova dívida", contador: "—", quem: ["d", "t", "m"], hoje: "dre.html › Fluxo 30 dias › Dívidas" },
+    { nome: "Projeção", para: "Os próximos meses com o que já se sabe: eventos futuros, parcelas e serviços.", acao: "+ Evento futuro", filtros: "3 · 6 · 12 meses", janelas: "Evento futuro", contador: "—", quem: ["d", "t", "m"], hoje: "dre.html › Fluxo 30 dias › Projeção" },
+    { nome: "Serviços futuros", para: "Serviços agendados com os custos de cada um e os itens usados.", acao: "+ Serviço agendado", filtros: "mês", janelas: "Serviço agendado · Item", contador: "—", quem: ["d", "m"], hoje: "dre.html › Fluxo 30 dias › Serviços futuros" },
+    { nome: "Meta e ações", para: "A meta de receita do mês, quanto falta, o ritmo e as ações corretivas quando o mês aperta.", acao: "Definir meta · + Ação corretiva", filtros: "mês", janelas: "Definir meta · Ação corretiva", contador: "ações atrasadas", quem: ["d", "t", "m"], hoje: "dre.html › Fluxo 30 dias › Meta e ações + Meus orçamentos (meta no topo)" } ] },
+  { grupo: "Ajustes", telas: [
+    { nome: "Produtos e canais", para: "O que a empresa vende e por onde (loja, Instagram, indicação…), para separar as entradas.", acao: "+ Produto ou canal", filtros: "—", janelas: "Produto ou canal", contador: "—", quem: ["d", "m"], hoje: "dre.html › Produtos e contas" },
+    { nome: "Plano de contas", para: "As contas de entrada e de saída, por grupo (receita, custo, despesa).", acao: "+ Conta", filtros: "entradas · saídas", janelas: "Nova conta", contador: "—", quem: ["d", "m"], hoje: "dre.html › Produtos e contas" },
+    { nome: "Pessoas da empresa", para: "Quem acessa esta DRE: o dono e os funcionários (o que cada um vê).", acao: "+ Funcionário", filtros: "—", janelas: "Convidar funcionário", contador: "—", quem: ["d", "m"], hoje: "painel master › Pessoas e acessos (não há tela na DRE)" },
+    { nome: "Módulos", para: "Ligar Lives e Vendas por vendedor nesta empresa.", acao: "Ligar · Desligar", filtros: "—", janelas: "—", contador: "—", quem: ["m", "so"], hoje: "modulos.html" } ] }
+];
+
+const JANELAS = [
+  ["Lançar", "entrada ou saída, valor, data (hoje já vem marcado), conta, produto ou canal, descrição; botões Salvar e Salvar e outro", "O meu mês, Lançamentos, botão + do celular"],
+  ["Editar lançamento", "os mesmos campos, com Excluir em vermelho (pede confirmação)", "Lançamentos"],
+  ["Tirar pró-labore", "valor sugerido (o que sobrou), data e descrição; lança a saída na empresa e a entrada no pessoal", "O meu mês"],
+  ["Novo cartão", "nome, bandeira, dia de fechamento, dia de vencimento, limite", "Cartões"],
+  ["Gasto no cartão", "cartão, descrição, categoria, valor total, parcelas, data da compra", "Cartões, botão + (opção “no cartão”)"],
+  ["Recebimento previsto", "descrição, categoria, valor, data prevista", "Fluxo 30 dias"],
+  ["Nova dívida", "credor, saldo, parcela, dia, quantas faltam", "Dívidas"],
+  ["Evento futuro", "o que é, valor, mês, se entra ou sai", "Projeção"],
+  ["Serviço agendado · Item", "serviço, data, custos e itens usados", "Serviços futuros"],
+  ["Definir meta · Ação corretiva", "meta de receita do mês; ação, responsável, prazo", "Meta e ações, O meu mês"],
+  ["Nova live", "data, bruto, dias e valor de tráfego, custos operacionais, compras, observação", "Lives"],
+  ["Produto ou canal · Nova conta", "nome, tipo e grupo", "Ajustes"]
+];
+
+const PORTA_T = [
+  ["Por onde entra", "Minha Clínica › Financeiro › DRE (o mesmo endereço da DRE, já na empresa do consultório)."],
+  ["O que muda para ela", "A mesma casa da DRE, com as cores dela. As sessões pagas entram sozinhas (se você aprovar a pergunta 1)."],
+  ["Sem a DRE", "O item DRE da Minha Clínica aparece bloqueado, com a chamada para contratar (como já é hoje no painel)."],
+  ["Sigilo", "A DRE mostra só “Sessão · data” e o valor. O nome do cliente e qualquer dado clínico ficam só na Minha Clínica."]
+];
+
+const PORTA_M = [
+  ["Empresas (nova)", "A lista de todas as DREs que você acompanha (empresas e orçamentos pessoais), com: último lançamento, resultado do mês, meta (%) e alertas. Filtros: Empresas · Pessoais · Sem lançar há 7 dias ou mais · Resultado negativo. Um toque abre a DRE da empresa como o dono vê."],
+  ["A sua DRE", "A Ressignificar e o seu Pessoal na troca do topo. “Meus orçamentos” vira o seu O meu mês (a meta continua em cima)."],
+  ["Financeiro (cobranças)", "Fica como está e continua lançando sozinho na sua DRE quando um cliente paga."],
+  ["Suporte", "Vê as mesmas DREs que vê hoje (como gestor), sem ligar módulos."]
+];
+
+const HOJE = [
+  ["dre.html (7 abas + 5 sub-abas do Fluxo)", "a DRE de cada empresa", "a casa da DRE: menu + uma tela para cada aba", "mesmo endereço"],
+  ["orcamentos.html (Meus orçamentos)", "o seu Pessoal, o do cliente e a meta no topo", "o seu O meu mês, com a troca de empresa no topo", "redireciona"],
+  ["painel master › Pessoas › Abrir DRE", "abrir a DRE de um cliente", "Você › Empresas (lista com a saúde de cada DRE)", "o botão continua e leva para a casa"],
+  ["painel-cliente.html › Minhas empresas", "o cliente abre e lança", "leva direto para O meu mês da empresa", "fica"],
+  ["modulos.html", "ligar Lives e Vendas por vendedor", "Ajustes › Módulos (só você)", "fica"],
+  ["vendas.html", "vendas por vendedor (módulo)", "fica igual; o link “DRE” leva para a casa", "fica"],
+  ["financeiro.html", "o seu financeiro de cobranças", "fica igual; continua lançando na sua DRE", "fica"],
+  ["Minha Clínica › Financeiro › DRE", "a DRE da terapeuta", "abre a casa da DRE do consultório, com as cores dela", "fica"]
+];
+
+const FLUXOS = [
+  ["Dia a dia", ["+ Lançar (de qualquer tela)", "Entrada ou saída", "Valor, conta, data", "Aparece no mês, na DRE e nos gráficos"]],
+  ["Fim do mês", ["O meu mês", "DRE do mês", "Tirar pró-labore", "Meta do próximo mês"]],
+  ["Compra no cartão", ["Gasto no cartão (parcelado)", "Parcelas nas próximas faturas", "Fluxo 30 dias", "Vencimento em “Pede a sua atenção”"]],
+  ["Mês apertado", ["Leitura do mês avisa", "Gerar ação corretiva", "Meta e ações", "Contador até concluir"]],
+  ["Terapeuta", ["Sessão paga na Minha Clínica", "Entra sozinha como “Sessões de terapia”", "DRE do consultório"]],
+  ["Você acompanhando", ["Você › Empresas", "Selo “sem lançar há 12 dias”", "Abre a DRE da empresa", "Fala com o cliente no WhatsApp"]]
+];
+
+const ENDERECOS = ["#/inicio", "#/lancamentos/2026-12", "#/cartoes", "#/dre/2026-12", "#/graficos/2026", "#/fluxo", "#/dividas", "#/projecao", "#/servicos", "#/meta", "#/lives", "#/ajustes/produtos", "#/ajustes/contas", "#/ajustes/pessoas"];
+
+const APROVAR = [
+  "As 4 decisões para você (terapeuta, funcionário, cores, troca de empresa): pode responder só com o número e “ok” ou “não”.",
+  "Os grupos do menu (Início, Dia a dia, Resultados, Planejar, Ajustes) e os nomes das telas.",
+  "A tela de entrada “O meu mês” (o desenho lá em cima).",
+  "A barra do celular: Início, Lançamentos, + Lançar, DRE, Mais.",
+  "A sua parte: “Empresas” com a saúde de cada DRE e “Meus orçamentos” virando o seu O meu mês.",
+  "Para onde vai cada tela de hoje (tabela “Telas de hoje”)."
+];
+
+/* ======================= DESENHO ======================= */
+const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const chipsQuem = l => l.map(k => '<span class="mp-chip ' + QUEM[k][1] + '">' + QUEM[k][0] + "</span>").join("");
+function cartaoTela(x) {
+  return '<div class="mp-tela"><h3>' + esc(x.nome) + "</h3><p>" + esc(x.para) + '</p><dl class="mp-l">' +
+    "<dt>Ação principal</dt><dd>" + esc(x.acao) + "</dd><dt>Filtros</dt><dd>" + esc(x.filtros) + "</dd><dt>Janelas</dt><dd>" + esc(x.janelas) + "</dd>" +
+    "<dt>No menu</dt><dd>" + (x.contador && x.contador !== "—" ? '<span class="mp-chip cont">' + esc(x.contador) + "</span>" : "—") + "</dd>" +
+    "<dt>Quem vê</dt><dd>" + chipsQuem(x.quem) + "</dd><dt>Hoje está em</dt><dd>" + esc(x.hoje) + "</dd></dl></div>";
+}
+const tabela = (cab, linhas) => '<div class="mp-wrap"><table class="mp-tab"><thead><tr>' + cab.map(c => "<th>" + c + "</th>").join("") + "</tr></thead><tbody>" +
+  linhas.map(l => "<tr>" + l.map((c, i) => "<td>" + (i === 0 ? "<b>" + esc(c) + "</b>" : esc(c)) + "</td>").join("") + "</tr>").join("") + "</tbody></table></div>";
+function montar() {
+  let h = "";
+  h += '<section class="cartao mp-sec" id="perguntas"><h2>Decisões para você</h2><p class="ajuda">Só você pode responder. A minha sugestão vem em verde; se concordar com tudo, basta dizer “aprovado”.</p>' +
+    PERGUNTAS.map(q => '<div class="mp-pergunta"><h3>' + esc(q.t) + "</h3><p>" + esc(q.p) + '</p><div class="sug">💡 ' + esc(q.s) + "</div></div>").join("") + "</section>";
+
+  h += '<section class="cartao mp-sec" id="sugeridas"><h2>O que sugiro (igual ao que você aprovou na terapia)</h2><ol class="mp-dec">' + DECISOES.map(d => "<li>" + d + "</li>").join("") + "</ol></section>";
+
+  h += '<section class="cartao mp-sec" id="dono"><h2>Porta 1 · Dono da empresa (e o orçamento pessoal)</h2><div class="mp-porta"><p><b>Quem:</b> o cliente que tem a DRE (hoje 4 empresas e 7 orçamentos pessoais). <b>Entra por:</b> o painel dele › Minhas empresas, direto em “O meu mês”. <b>Com DRE suspensa por falta de pagamento:</b> vê o aviso de hoje, e os lançamentos continuam guardados.</p></div>';
+  TELAS.forEach(g => { h += '<div class="mp-grupo">' + esc(g.grupo) + '</div><div class="mp-grade">' + g.telas.map(cartaoTela).join("") + "</div>"; });
+  h += "</section>";
+
+  h += '<section class="cartao mp-sec" id="janelas"><h2>Janelas</h2><p class="ajuda">No lugar dos formulários no meio da página. No celular, sobem de baixo e ocupam a tela. Salvar à esquerda, Cancelar à direita.</p>' +
+    tabela(["Janela", "O que tem", "Onde abre"], JANELAS) + "</section>";
+
+  h += '<section class="cartao mp-sec" id="terapeuta"><h2>Porta 2 · Terapeuta (DRE do consultório)</h2>' + tabela(["", ""], PORTA_T) + "</section>";
+
+  h += '<section class="cartao mp-sec" id="master"><h2>Porta 3 · Você (master) e o suporte</h2>' + tabela(["Tela", "O que tem"], PORTA_M) + "</section>";
+
+  h += '<section class="cartao mp-sec" id="hoje"><h2>Telas de hoje → para onde vão</h2><p class="ajuda">Nada some sem aviso: o endereço antigo leva para o lugar novo e, na primeira vez, aparece “Agora isto fica em…”.</p>' +
+    tabela(["Hoje", "O que é", "Vai para", "Endereço"], HOJE) + "</section>";
+
+  h += '<section class="cartao mp-sec" id="fluxos"><h2>Caminhos principais</h2>' + FLUXOS.map(f => '<h3 style="font-size:17px;margin:14px 0 2px">' + esc(f[0]) + '</h3><div class="mp-fluxo">' + f[1].map(p => "<span>" + esc(p) + "</span>").join("<i>→</i>") + "</div>").join("") + "</section>";
+
+  h += '<section class="cartao mp-sec" id="celular"><h2>Celular, busca, contadores e endereços</h2>' +
+    '<h3 style="font-size:17px">Barra do celular</h3><div class="mp-barra"><span>Início</span><span>Lançamentos</span><span>+ Lançar</span><span>DRE</span><span>Mais</span></div>' +
+    '<h3 style="font-size:17px;margin-top:16px">Busca (Ctrl+K ou / no computador, lupa no celular)</h3><p>Só na empresa aberta: descrição do lançamento (com e sem acento), valor, conta, produto ou canal, cartão e dívida.</p>' +
+    '<h3 style="font-size:17px">Contadores</h3><p><span class="mp-chip cont">O meu mês: alertas do mês</span><span class="mp-chip cont">Lançamentos: sem conta</span><span class="mp-chip cont">Cartões: fatura fechando em 3 dias</span><span class="mp-chip cont">Fluxo: contas a vencer em 7 dias</span><span class="mp-chip cont">Meta e ações: ações atrasadas</span></p>' +
+    '<h3 style="font-size:17px">Endereços (sem nome, e-mail ou valor)</h3><p><code>dre.html?e=…</code> + ' + ENDERECOS.map(e => "<code>" + esc(e) + "</code>").join(" · ") + "</p></section>";
+
+  h += '<section class="cartao mp-sec" id="aprovar"><h2>O que preciso que você aprove</h2><ol class="mp-dec">' + APROVAR.map(a => "<li>" + esc(a) + "</li>").join("") +
+    '</ol><p class="ajuda">Depois do seu ok, faço a base (Fase A: a troca de empresa, o funcionário e, se aprovado, a sessão paga entrando sozinha) e em seguida a Fase B: a prova visual da DRE no fundo escuro, com dados de mentira, para você aprovar antes de trocar as telas de verdade.</p></section>';
+  document.getElementById("mapa").innerHTML = h;
+}
+
+(async function () {
+  const eu = await protegerPagina("master");
+  if (!eu) return;
+  montar();
+})();
+</script>
+</body>
+</html>

@@ -1,10 +1,11 @@
-/* Tela da DRE: lançar, ver a DRE do ano, painel com gráficos e leituras, produtos e plano de contas. */
+/* Tela da DRE: lançar, ver a DRE do ano, painel com gráficos e leituras, produtos e plano de contas.
+   A moldura (menu, O meu mês, endereços, janela de lançar) fica no dre-casa.js, que usa o window.DRE daqui. */
 (async function () {
-  const eu = await protegerPagina(["master", "suporte", "cliente"]);
+  const eu = await protegerPagina(["master", "suporte", "cliente", "profissional"]);
   if (!eu) return;
   document.getElementById("voltar").href = PAINEL_DO_PAPEL[eu.papel];
   if (new URLSearchParams(location.search).get("voltar") === "orcamentos" && eu.papel === "master") document.getElementById("voltar").href = "orcamentos.html";
-  const gestor = eu.papel !== "cliente";
+  const gestor = eu.papel === "master" || eu.papel === "suporte";
   if (!gestor) document.querySelectorAll(".so-gestor").forEach(function (el) { el.remove(); });
 
   function falha(msg) {
@@ -77,13 +78,16 @@
 
   /* ---------- carregar dados ---------- */
   async function carregarCadastros() {
-    const rc = await supa().from("contas").select("id,tipo,grupo,nome,ordem,ativo").eq("empresa_id", eid).order("ordem");
-    const rp = await supa().from("produtos").select("id,nome,canal,ativo").eq("empresa_id", eid).order("nome");
+    const [rc, rp] = await Promise.all([
+      supa().from("contas").select("id,tipo,grupo,nome,ordem,ativo").eq("empresa_id", eid).order("ordem"),
+      supa().from("produtos").select("id,nome,canal,ativo").eq("empresa_id", eid).order("nome")
+    ]);
     contas = rc.data || []; produtos = rp.data || [];
     contaMap = {}; contas.forEach(function (c) { contaMap[c.id] = c; });
     produtoMap = {}; produtos.forEach(function (p) { produtoMap[p.id] = p; });
   }
   async function carregarAno() {
+    const pUlt = supa().from("lancamentos").select("data").eq("empresa_id", eid).order("data", { ascending: false }).limit(1);
     try {
       lanc = await buscarTudo(function () {
         return supa().from("lancamentos").select("id,conta_id,produto_id,data,valor,descricao")
@@ -91,7 +95,7 @@
           .order("data", { ascending: false }).order("criado_em", { ascending: false });
       });
     } catch (e) { lanc = []; aviso("Não foi possível carregar os lançamentos.", true); }
-    const u = await supa().from("lancamentos").select("data").eq("empresa_id", eid).order("data", { ascending: false }).limit(1);
+    const u = await pUlt;
     ultimoLanc = u.data && u.data[0] ? u.data[0].data : null;
   }
 
@@ -185,13 +189,15 @@
     botao.disabled = false;
     if (r.error) { aviso("Não foi possível salvar o lançamento.", true); return; }
     aviso(editId ? "Lançamento atualizado." : "Lançamento salvo: " + brl(valor));
+    const outro = !!(e.submitter && e.submitter.dataset.outro);
     const anoLanc = +lData.value.slice(0, 4), mesLanc = +lData.value.slice(5, 7) - 1;
     limparForm();
     if (anoLanc !== ano) { ano = anoLanc; selAno.value = ano; }
     mes = mesLanc; selMes.value = mes;
     await carregarAno();
     desenharTudo();
-    lValor.focus();
+    document.dispatchEvent(new CustomEvent("dre-salvou", { detail: { outro: outro } }));
+    if (outro) lValor.focus();
   });
 
   function desenharLancamentos() {
@@ -213,7 +219,7 @@
     const tb = document.querySelector("#tabLanc tbody");
     const cols = pessoal ? 5 : 6;
     if (!lista.length) {
-      tb.innerHTML = '<tr><td colspan="' + cols + '" class="vazio">' + (doMes.length ? "Nada encontrado com esse filtro." : "Nenhum lançamento neste mês ainda. Use o formulário ao lado.") + "</td></tr>";
+      tb.innerHTML = '<tr><td colspan="' + cols + '" class="vazio">' + (doMes.length ? "Nada encontrado com esse filtro." : "Nenhum lançamento neste mês ainda. Toque em + Lançar.") + "</td></tr>";
       return;
     }
     tb.innerHTML = lista.map(function (l) {
@@ -245,7 +251,7 @@
       document.getElementById("tituloForm").textContent = "Editando lançamento";
       document.getElementById("lSalvar").textContent = "Salvar alteração";
       document.getElementById("lCancelar").hidden = false;
-      fLanc.scrollIntoView({ behavior: "smooth", block: "start" });
+      document.dispatchEvent(new CustomEvent("dre-editar"));
       lValor.focus();
     }
     if (bd) {
@@ -499,6 +505,7 @@
     desenharKpis(d);
     desenharLeituras(d);
     if (abaAtual === "painel") desenharGraficos(calcular());
+    document.dispatchEvent(new CustomEvent("dre-desenhou"));
   }
 
   /* ================= LIVES ================= */
@@ -593,14 +600,14 @@
   function limparFormLive() {
     editLiveId = null;
     document.getElementById("formLive").reset();
-    document.getElementById("lData").value = hojeISO();
+    document.getElementById("lvData").value = hojeISO();
     document.getElementById("tituloLive").textContent = "Nova live";
-    document.getElementById("lSalvar").textContent = "Salvar live";
-    document.getElementById("lCancelar").hidden = true;
+    document.getElementById("lvSalvar").textContent = "Salvar live";
+    document.getElementById("lvCancelar").hidden = true;
     document.getElementById("resumoLive").hidden = true;
   }
 
-  document.getElementById("lCancelar").addEventListener("click", limparFormLive);
+  document.getElementById("lvCancelar").addEventListener("click", limparFormLive);
 
   document.getElementById("formLive").addEventListener("submit", async function(e) {
     e.preventDefault();
@@ -608,7 +615,7 @@
     if (!(bruto > 0)) { aviso("Informe o valor bruto da live.", true); return; }
     var reg = {
       empresa_id: eid,
-      data: document.getElementById("lData").value,
+      data: document.getElementById("lvData").value,
       dia_semana: document.getElementById("lDia").value || null,
       valor_bruto: bruto,
       dias_trafego: parseInt(document.getElementById("lDiasTraf").value)||null,
@@ -622,7 +629,7 @@
       observacao: document.getElementById("lObs").value.trim()||null,
       criado_por: (await supa().auth.getUser()).data.user.id
     };
-    var b = document.getElementById("lSalvar"); b.disabled = true;
+    var b = document.getElementById("lvSalvar"); b.disabled = true;
     var r = editLiveId
       ? await supa().from("lives_loja").update(reg).eq("id", editLiveId)
       : await supa().from("lives_loja").insert(reg);
@@ -638,7 +645,7 @@
     if (be) {
       var l = lives.find(function(x){return x.id===be.dataset.edlive;}); if (!l) return;
       editLiveId = l.id;
-      document.getElementById("lData").value = l.data;
+      document.getElementById("lvData").value = l.data;
       document.getElementById("lDia").value = l.dia_semana||"";
       document.getElementById("lBruto").value = String(l.valor_bruto).replace(".",",");
       document.getElementById("lDiasTraf").value = l.dias_trafego||"";
@@ -651,8 +658,8 @@
       document.getElementById("lHora").value = l.custo_hora_extra||"";
       document.getElementById("lObs").value = l.observacao||"";
       document.getElementById("tituloLive").textContent = "Editando live de "+dataBR(l.data);
-      document.getElementById("lSalvar").textContent = "Salvar alteração";
-      document.getElementById("lCancelar").hidden = false;
+      document.getElementById("lvSalvar").textContent = "Salvar alteração";
+      document.getElementById("lvCancelar").hidden = false;
       atualizarResumoLive();
       document.getElementById("formLive").scrollIntoView({behavior:"smooth",block:"start"});
     }
@@ -668,6 +675,7 @@
   var fluxoIniciado = false;
   var abrirAbaDre = ligarAbas(document.getElementById("abas"), async function (nome) {
     abaAtual = nome;
+    if (nome === "inicio" || nome === "geral") desenharGeral();
     if (nome === "painel") desenharGraficos(calcular());
     if (nome === "lives") { await carregarLives(); desenharLives(); }
     if (nome === "fluxo" && !fluxoIniciado) {
@@ -676,27 +684,13 @@
     }
   });
 
-  /* chegou com ?aba=fluxo (e opcionalmente &sub=meta): pula direto para lá, sem precisar clicar */
-  var qp = new URLSearchParams(location.search), abaPedida = qp.get("aba"), subPedida = qp.get("sub");
-  if (abaPedida === "fluxo") {
-    abrirAbaDre("fluxo");
-    if (subPedida) {
-      var tentativas = 0;
-      var esperar = setInterval(function () {
-        tentativas++;
-        var b = document.querySelector('#abasFluxo [data-aba="' + subPedida + '"]');
-        if (b) { clearInterval(esperar); b.click(); b.scrollIntoView({ block: "start", behavior: "smooth" }); }
-        else if (tentativas > 40) clearInterval(esperar);
-      }, 100);
-    }
-  }
-
   /* ---------- pró-labore (só em empresa, nunca em pessoal) e visão geral (empresas + pessoal da mesma pessoa) ---------- */
-  let donoDesta = null;
-  (async function () {
+  let donoDesta = null, minhaFuncao = null;
+  const membrosProntos = (async function () {
     const rm = await supa().from("empresa_membros").select("perfil_id,funcao").eq("empresa_id", eid);
     const membros = rm.data || [];
     donoDesta = (membros.find(function (m) { return m.funcao === "dono"; }) || membros[0] || {}).perfil_id || eu.id;
+    minhaFuncao = (membros.find(function (m) { return m.perfil_id === eu.id; }) || {}).funcao || null;
   })();
   if (!pessoal) {
     const btnPl = document.getElementById("btnProLabore"), jpl = document.getElementById("janelaProLabore");
@@ -720,10 +714,12 @@
     });
   }
   let geralCarregado = false;
-  document.getElementById("abas").addEventListener("click", function (e) {
-    const b = e.target.closest('[data-aba="geral"]'); if (!b) return;
-    if (!geralCarregado) { geralCarregado = true; renderPainelGeral(document.getElementById("painelGeralDre"), donoDesta); }
-  });
+  async function desenharGeral() {
+    if (geralCarregado || !document.getElementById("painelGeralDre")) return;
+    geralCarregado = true;
+    await membrosProntos;
+    renderPainelGeral(document.getElementById("painelGeralDre"), donoDesta);
+  }
 
   /* ---------- resumo de meta e plano de ação (sempre visível, qualquer aba) ---------- */
   async function desenharResumoMeta() {
@@ -781,16 +777,30 @@
       btn.hidden = false; btn.classList.add("piscar");
     } else { sugestao.hidden = true; btn.hidden = true; btn.classList.remove("piscar"); }
   }
-  document.getElementById("btnGerarAcaoRapido").addEventListener("click", async function () {
-    document.querySelector('[data-aba="fluxo"]').click();
-    if (!fluxoIniciado) { fluxoIniciado = true; await window.iniciarFluxo(eid, eu.id); }
-    setTimeout(function () { var b = document.querySelector('#abasFluxo [data-aba="meta"]'); if (b) b.click(); }, 150);
-  });
+  document.getElementById("btnGerarAcaoRapido").addEventListener("click", function () { location.hash = "#/meta"; });
 
   await carregarCadastros();
   escolherTipo("receita");
   desenharCadastros();
   await carregarAno();
+  await membrosProntos;
+
+  /* ---------- o que a moldura (dre-casa.js) usa ---------- */
+  window.DRE = {
+    eu: eu, eid: eid, emp: emp, pessoal: pessoal, gestor: gestor, T: T,
+    get funcao() { return minhaFuncao; }, get dono() { return donoDesta; },
+    get ano() { return ano; }, get mes() { return mes; },
+    get ultimoLanc() { return ultimoLanc; },
+    calcular: calcular,
+    abrir: function (nome) { abrirAbaDre(nome); },
+    novo: function () { limparForm(); lData.value = hojeISO(); },
+    irMes: async function (a, m) {
+      mes = m; selMes.value = m;
+      if (a !== ano) { ano = a; selAno.value = a; await carregarAno(); }
+      desenharTudo();
+    }
+  };
+  document.dispatchEvent(new CustomEvent("dre-pronta"));
   desenharTudo();
   await desenharResumoMeta();
 })();
