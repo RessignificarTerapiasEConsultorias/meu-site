@@ -1,4 +1,4 @@
-/* Minha Clínica · versão nova (mapa-terapia-2). Só vale com C.v2 ligado (por enquanto: o master, ou ?prova=1).
+/* Minha Clínica · versão nova (mapa-terapia-2). Só vale com C.v2 ligado (todas as terapeutas; ?v1=1 volta à anterior).
    Aqui: menu com ícones, barra do celular com o "+ Sessão", O meu dia, Clientes em cartões e a Agenda (semana, dia e mês).
    A ficha com 4 abas fica em casa-ficha.js (usa as peças de lá). */
 (function (C) {
@@ -270,7 +270,7 @@
     const linha = C.linhaDia(C.hoje);
     corpo.innerHTML =
       '<div class="k-cab k-cab2"><div><span class="k-sobre">' + esc(C.diaLongo(C.hoje)) + "</span><h1>" + (h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite") + ", " + esc(nome) + "</h1><p>" + proxTxt + '</p></div><div class="k-dir">' + btnSessao() + "</div></div>" +
-      kpis +
+      kpis + (d.clientes.length ? "" : '<section class="t-cartao" style="margin-bottom:14px"><h3>Comece por aqui</h3><p style="margin:6px 0 12px;color:var(--t-suave)">Cadastre o seu primeiro cliente ou traga quem já respondeu o seu teste.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="t-btn" type="button" data-novo-cliente>+ Novo cliente</button><a class="t-btn sec" href="#/testes/trazer">Trazer quem fez o teste</a></div></section>') +
       '<div class="t-grade2">' +
       '<section class="t-cartao k-hoje"><div class="k-bh"><h3>Hoje</h3><span class="k-apoio">' + (hoje.length ? plural(hoje.filter(function (s) { return s.situacao === "realizada"; }).length, "feita", "feitas") + " de " + hoje.length : "") + '</span><a class="k-link" href="#/agenda/dia/' + C.hoje + '">Agenda →</a></div>' +
       (linha || '<div class="t-vazio"><b>Nenhuma sessão hoje</b>' + (E.dias.indexOf(new Date().getDay()) > -1 ? "Toque em “+ Sessão” para marcar." : "Hoje não é dia de atendimento.") + "</div>") + "</section>" +
@@ -278,8 +278,7 @@
       (al.length ? al.slice(0, MAXAL).join("") + (al.length > MAXAL ? '<p class="k-apoio" style="margin:6px 2px 0">e mais ' + (al.length - MAXAL) + ". Resolva estes primeiro.</p>" : "") : '<div class="k-tudo">' + ic("ok") + "<span><b>Tudo em dia</b>Nenhuma sessão sem registro, anamnese nova, ação atrasada ou cobrança parada.</span></div>") + "</section></div>" +
       '<div class="t-grade2 k-igual">' +
       '<section class="t-cartao"><div class="k-bh"><h3>Últimas 8 semanas</h3><span class="k-leg"><i class="o"></i>realizadas<i class="e"></i>faltas</span></div>' + (nSem || sem.some(function (s) { return s.falta; }) ? barrasSemanas(sem) : '<p class="k-apoio" style="margin:0">O gráfico aparece quando você registrar as primeiras sessões.</p>') + "</section>" +
-      '<section class="t-cartao"><div class="k-bh"><h3>Próximos 7 dias</h3><a class="k-link" href="#/agenda/semana/' + C.somaDias(C.hoje, 1) + '">Semana →</a></div>' + (px || '<p class="k-apoio" style="margin:0">Nada agendado nos próximos dias.</p>') + "</section></div>" +
-      (d.clientes.length ? "" : '<section class="t-cartao" style="margin-top:14px"><h3>Comece por aqui</h3><p style="margin:6px 0 12px;color:var(--t-suave)">Cadastre o seu primeiro cliente ou traga quem já respondeu o seu teste.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="t-btn" type="button" data-novo-cliente>+ Novo cliente</button><a class="t-btn sec" href="#/testes/trazer">Trazer quem fez o teste</a></div></section>');
+      '<section class="t-cartao"><div class="k-bh"><h3>Próximos 7 dias</h3><a class="k-link" href="#/agenda/semana/' + C.somaDias(C.hoje, 1) + '">Semana →</a></div>' + (px || '<p class="k-apoio" style="margin:0">Nada agendado nos próximos dias.</p>') + "</section></div>";
   };
 
   /* ================= CLIENTES ================= */
