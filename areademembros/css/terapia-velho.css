@@ -1,5 +1,5 @@
-/* Processo terapêutico (terapia.html) na visão do cliente: as peças antigas vestidas com o visual da terapia
-   (tema Noite/Dia e as cores da terapeuta). Só vale com html.tera.velho, que o terapia.js põe para quem não é master. */
+/* Processo terapêutico (terapia.html): as peças antigas vestidas com o visual da terapia
+   (tema Noite/Dia e as cores da terapeuta). Só vale com html.tera.velho, que o terapia.js põe ao abrir a página. */
 html.tera.velho{--deep:var(--t-menu);--navy:var(--t-titulo);--navy2:var(--t-titulo);--gold:var(--t-ouro-bruto);--gold2:var(--t-ouro);--goldtxt:var(--t-ouro);
   --sand:var(--t-fundo);--paper:var(--t-cartao);--ink:var(--t-texto);--muted:var(--t-suave);--line:var(--t-borda);--serif:var(--t-serif);--sans:var(--t-sans)}
 html.tera.velho body{background:var(--t-fundo);color:var(--t-texto);font-family:var(--t-sans)}
@@ -51,3 +51,13 @@ html.tera.velho .sugestoes button{background:var(--t-campo);border-color:var(--t
 /* tabelas */
 html.tera.velho table.t th{background:var(--t-cartao2);color:var(--t-titulo)}
 html.tera.velho table.t th,html.tera.velho table.t td{border-bottom-color:var(--t-borda)}
+
+/* peças que só o master vê */
+html.tera.velho .checks label{color:var(--t-texto)}
+html.tera.velho .checks input{accent-color:var(--t-ouro-bruto)}
+html.tera.velho .acesso-tabela td,html.tera.velho .acesso-tabela th{color:var(--t-texto)}
+html.tera.velho .tabela-wrap{background:var(--t-cartao2);border-color:var(--t-borda)}
+html.tera.velho .btn.perigo{background:transparent;color:var(--t-erro);border:1.5px solid color-mix(in srgb,var(--t-erro) 45%,transparent);box-shadow:none}
+html.tera.velho .btn.perigo:hover{background:var(--t-erro-fundo)}
+html.tera.velho .toast{background:var(--t-cartao2);color:var(--t-texto);border:1px solid var(--t-borda)}
+html.tera.velho .toast.erro{background:var(--t-erro-fundo);color:var(--t-erro)}
