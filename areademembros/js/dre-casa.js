@@ -451,7 +451,7 @@
   /* ---------- Fase B: tema Noite / Dia e as cores do dono da DRE ----------
      Terapeuta com página do teste: as cores dela (igual à Minha Clínica). Sem paleta: azul-noite e dourado da Ressignificar.
      Abre em Noite; o botão ☀ Dia / ☾ Noite fica guardado em cada aparelho (o mesmo da terapia). */
-  var TEMA_PARA_TODOS = false;   // prova visual: por enquanto só o master vê (e quem abrir com ?prova=1). Depois do ok, vira true.
+  var TEMA_PARA_TODOS = true;    // liberado para todos em 03/12/2026 (aprovação do dono). Com false, só o master e ?prova=1 veem.
   var paletaDona = null, temaAtual = "noite";
   function hx(h) { h = String(h || "").replace("#", ""); if (h.length === 3) h = h.replace(/./g, "$&$&"); var n = parseInt(h, 16); return isNaN(n) ? [0, 0, 0] : [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
   function mix(a, b, t) { var x = hx(a), y = hx(b); return "#" + x.map(function (v, i) { var c = Math.max(0, Math.min(255, Math.round(v + (y[i] - v) * t))); return (c < 16 ? "0" : "") + c.toString(16); }).join("").toUpperCase(); }
@@ -545,9 +545,11 @@
     } catch (e) {
       /* se algo falhar aqui, a DRE volta às abas de antes (nada se perde) */
       console.error(e);
-      H.classList.remove("dre-casa", "dre-ok", "dre-func");
+      H.classList.remove("dre-casa", "dre-ok", "dre-func", "dre-tema", "noite", "dia");
       if (D && D.abrir) D.abrir("lancar");
     }
   }
+  /* o tema entra antes de a DRE carregar, para a tela não piscar clara (as cores do dono chegam logo depois) */
+  if (TEMA_PARA_TODOS && window.TeraCores) { try { pintar(TeraCores.temaSalvo("noite")); } catch (e) {} }
   if (window.DRE) iniciar(); else document.addEventListener("dre-pronta", iniciar);
 })();
