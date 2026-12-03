@@ -1,0 +1,162 @@
+/* DRE · Fase B: tema Noite / Dia nas cores do dono da DRE.
+   Só vale com html.dre-tema: o js/dre-casa.js põe as variáveis --d-* (calculadas da paleta, com contraste conferido) e a classe .noite ou .dia.
+   Sem html.dre-tema a DRE fica exatamente como na Fase A. As regras de cor fixa do estilo.css ficam no fim (só no Noite). */
+html.dre-tema{
+  --sand:var(--d-fundo);--paper:var(--d-card);--ink:var(--d-texto);--muted:var(--d-apoio);--line:var(--d-borda);
+  --navy:var(--d-titulo);--navy2:var(--d-titulo);--goldtxt:var(--d-ouro);--gold:var(--d-ouro-bruto);--gold2:var(--d-menu-ouro);--deep:var(--d-menu);
+  --ok:var(--d-ok);--erro:var(--d-erro);--alerta:var(--d-at);--dre-trilho:var(--d-trilho)
+}
+html.dre-tema.noite{color-scheme:dark}
+html.dre-tema body{background:var(--d-fundo);color:var(--d-texto)}
+/* o degradê fica numa camada fixa atrás de tudo (o iPhone ignora background-attachment) */
+html.dre-tema.noite body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(1100px 650px at 92% -12%,color-mix(in srgb,var(--d-card2) 85%,transparent),transparent 62%),radial-gradient(800px 500px at 10% 115%,color-mix(in srgb,var(--d-ouro-bruto) 9%,transparent),transparent 60%),linear-gradient(180deg,var(--d-fundo),color-mix(in srgb,var(--d-fundo) 72%,#000))}
+html.dre-tema h1,html.dre-tema h2,html.dre-tema h3{color:var(--d-titulo)}
+html.dre-tema :focus-visible{outline-color:var(--d-ouro-bruto)}
+
+/* ---------- peças ---------- */
+html.dre-tema .cartao{background:var(--d-card);border-color:var(--d-borda);box-shadow:var(--d-sombra)}
+html.dre-tema .btn{background:linear-gradient(180deg,var(--d-btn-claro),var(--d-btn) 55%,var(--d-btn-escuro));color:var(--d-btn-txt);border:1px solid var(--d-btn-escuro);box-shadow:0 2px 0 var(--d-btn-escuro),0 10px 18px -12px rgba(0,0,0,.5)}
+html.dre-tema .btn:hover{filter:brightness(1.06)}
+html.dre-tema .btn:active{transform:translateY(1px);box-shadow:0 1px 0 var(--d-btn-escuro)}
+html.dre-tema .btn.contorno{background:transparent;color:var(--d-titulo);border:1.5px solid var(--d-campo);box-shadow:none}
+html.dre-tema.noite .btn.contorno{background:rgba(255,255,255,.04)}
+html.dre-tema .btn.contorno:hover{background:var(--d-neutro-bg);filter:none}
+html.dre-tema .btn.perigo{background:transparent;color:var(--d-erro);border:1.5px solid var(--d-erro-borda);box-shadow:none}
+html.dre-tema .btn.perigo:hover{background:var(--d-erro-bg);filter:none}
+html.dre-tema .f input,html.dre-tema .f select,html.dre-tema .f textarea,html.dre-tema .barra-periodo select{background:var(--d-card2);border-color:var(--d-campo);color:var(--d-texto)}
+html.dre-tema .f input:focus,html.dre-tema .f select:focus,html.dre-tema .f textarea:focus{border-color:var(--d-ouro-bruto);box-shadow:0 0 0 3px color-mix(in srgb,var(--d-ouro-bruto) 30%,transparent)}
+html.dre-tema input::placeholder,html.dre-tema textarea::placeholder{color:var(--d-apoio);opacity:.8}
+html.dre-tema input[type=checkbox],html.dre-tema input[type=radio]{accent-color:var(--d-ouro-bruto)}
+html.dre-tema .f label,html.dre-tema label{color:var(--d-titulo)}
+html.dre-tema .tabela-wrap{background:var(--d-card2);border-color:var(--d-borda)}
+html.dre-tema table.t th{background:color-mix(in srgb,var(--d-card) 55%,var(--d-fundo));color:var(--d-titulo)}
+html.dre-tema table.t th,html.dre-tema table.t td{border-bottom-color:var(--d-borda)}
+html.dre-tema .selo{background:var(--d-neutro-bg);color:var(--d-texto)}
+html.dre-tema dialog.janela{background:var(--d-card);color:var(--d-texto);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+html.dre-tema.noite dialog.janela{border:1px solid var(--d-borda)}
+html.dre-tema dialog.janela::backdrop{background:rgba(0,0,0,.6)}
+html.dre-tema .toast{background:var(--d-ouro-bruto);color:var(--d-sobre-ouro)}
+html.dre-tema .aviso.erro{background:var(--d-erro-bg);color:var(--d-erro);border:1px solid var(--d-erro-borda)}
+html.dre-tema .aviso.ok{background:var(--d-ok-bg);color:var(--d-ok);border:1px solid var(--d-ok-borda)}
+html.dre-tema .v-receita{color:var(--d-ok)}
+html.dre-tema .v-saida,html.dre-tema .v-despesa{color:var(--d-erro)}
+
+/* ---------- casca ---------- */
+html.dre-tema #dreMenu{background:var(--d-menu);color:var(--d-menu-txt)}
+html.dre-tema.noite #dreMenu{border-right:1px solid var(--d-borda)}
+html.dre-tema .dre-i{color:var(--d-menu-apoio)}
+html.dre-tema .dre-i:hover{color:var(--d-menu-txt)}
+html.dre-tema .dre-i[aria-current]{background:linear-gradient(90deg,var(--d-menu-ativo),transparent);color:var(--d-menu-txt);box-shadow:inset 3px 0 0 var(--d-ouro-bruto)}
+html.dre-tema #dreEmpBtn{border-color:color-mix(in srgb,var(--d-menu-ouro) 40%,transparent);color:var(--d-menu-txt)}
+html.dre-tema #dreEmpLista{background:var(--d-menu2);border-color:color-mix(in srgb,var(--d-menu-ouro) 35%,transparent)}
+html.dre-tema #dreEmpLista a:hover,html.dre-tema #dreEmpLista a[aria-current]{background:var(--d-menu-ativo)}
+html.dre-tema .dre-n.ouro{background:var(--d-ouro-bruto);color:var(--d-sobre-ouro)}
+html.dre-tema .dre-busca:focus-within{box-shadow:0 0 0 2px var(--d-menu-ouro)}
+/* botão ☀ Dia / ☾ Noite no rodapé do menu */
+.dre-tema-bt{display:flex;gap:4px;padding:3px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+.dre-tema-bt button{flex:1;border:0;background:none;color:var(--d-menu-apoio,rgba(255,255,255,.75));font:700 13px var(--sans);padding:7px 10px;border-radius:999px;cursor:pointer;min-height:34px}
+.dre-tema-bt button[aria-pressed="true"]{background:var(--d-ouro-bruto,#C9A24A);color:var(--d-sobre-ouro,#1A1405)}
+html.dre-tema .dre-jan-x{background:var(--d-neutro-bg);color:var(--d-titulo)}
+html.dre-tema .dre-jan-x:hover{background:var(--d-menu-ativo)}
+html.dre-tema dialog.dre-jan .acoes{background:var(--d-card)}
+html.dre-tema #dreBarra{background:var(--d-card);border-top-color:var(--d-borda)}
+html.dre-tema.noite #dreBarra{box-shadow:0 -8px 24px -10px rgba(0,0,0,.7)}
+html.dre-tema #dreBarra [aria-current]::after{background:var(--d-ouro-bruto)}
+html.dre-tema .dre-barra-lancar b{background:linear-gradient(180deg,var(--d-btn-claro),var(--d-btn) 55%,var(--d-btn-escuro));color:var(--d-btn-txt);box-shadow:0 3px 0 var(--d-btn-escuro),0 8px 18px -6px rgba(0,0,0,.45)}
+
+/* ---------- O meu mês ---------- */
+html.dre-tema .dre-k{background:var(--d-card);border-color:var(--d-borda);border-top-color:var(--d-ouro-bruto);box-shadow:var(--d-sombra)}
+html.dre-tema .dre-var.bom{background:var(--d-ok-bg);color:var(--d-ok)}
+html.dre-tema .dre-var.ruim{background:var(--d-erro-bg);color:var(--d-erro)}
+html.dre-tema .dre-alertas a{background:var(--d-at-bg);border-color:color-mix(in srgb,var(--d-at) 38%,transparent);color:var(--d-texto)}
+html.dre-tema .dre-alertas li.erro a{background:var(--d-erro-bg);border-color:var(--d-erro-borda)}
+html.dre-tema .dre-alertas em{color:var(--d-ouro)}
+html.dre-tema .dre-alertas li.erro em{color:var(--d-erro)}
+html.dre-tema .dre-tudo-ok{background:var(--d-ok-bg);color:var(--d-ok)}
+html.dre-tema .dre-meta-barra{background:var(--d-trilho)}
+html.dre-tema .dre-meta-barra i{background:linear-gradient(90deg,var(--d-btn-claro),var(--d-btn))}
+html.dre-tema .dre-chips button{background:var(--d-card);border-color:var(--d-borda);color:var(--d-titulo)}
+html.dre-tema .dre-chips button[aria-pressed="true"]{background:var(--d-forte);border-color:var(--d-forte);color:var(--d-sobre-forte)}
+html.dre-tema .dre-chips button[aria-pressed="true"] small{color:inherit;opacity:.75}
+html.dre-tema .dre-tag.ok{background:var(--d-ok-bg);color:var(--d-ok)}
+html.dre-tema .dre-tag.alerta{background:var(--d-at-bg);color:var(--d-at)}
+html.dre-tema .dre-tag.erro{background:var(--d-erro-bg);color:var(--d-erro)}
+html.dre-tema .dre-emp:hover{box-shadow:0 14px 30px -18px rgba(0,0,0,.6)}
+
+/* ---------- Noite: cores fixas do estilo.css (mesma base do CRM) ---------- */
+html.dre-tema.noite .campo input{border:1.5px solid var(--d-campo);background:var(--d-card2)}
+html.dre-tema.noite .aviso.erro{background:var(--d-erro-bg);color:var(--d-erro);border:1px solid var(--d-erro-borda)}
+html.dre-tema.noite .aviso.ok{background:var(--d-ok-bg);color:var(--d-ok);border:1px solid var(--d-ok-borda)}
+html.dre-tema.noite .sair:hover{border-color:var(--d-borda)}
+html.dre-tema.noite .f input,html.dre-tema.noite .f select,html.dre-tema.noite .f textarea{border:1.5px solid var(--d-campo);background:var(--d-card2)}
+html.dre-tema.noite .btn.perigo{background:var(--d-card2);color:var(--d-erro);border:1.5px solid var(--d-erro-borda)}
+html.dre-tema.noite .btn.perigo:hover{background:var(--d-erro-bg)}
+html.dre-tema.noite .tabela-wrap{background:var(--d-card2)}
+html.dre-tema.noite table.t th,html.dre-tema.noite table.t td{border-bottom:1px solid var(--d-borda)}
+html.dre-tema.noite table.t th{background:var(--d-card2)}
+html.dre-tema.noite .selo{background:var(--d-neutro-bg)}
+html.dre-tema.noite .selo.off{background:var(--d-erro-bg);color:var(--d-erro)}
+html.dre-tema.noite .selo.ok{background:var(--d-ok-bg);color:var(--d-ok)}
+html.dre-tema.noite .tipo{border:2px solid var(--d-campo);background:var(--d-card2)}
+html.dre-tema.noite .tipo[aria-pressed="true"]{background:var(--d-card2)}
+html.dre-tema.noite .tipo[data-tipo="receita"][aria-pressed="true"]{background:var(--d-ok-bg)}
+html.dre-tema.noite .tipo[data-tipo="despesa"][aria-pressed="true"]{background:var(--d-card2)}
+html.dre-tema.noite .v-receita{color:var(--d-ok)}
+html.dre-tema.noite .v-saida{color:var(--d-erro)}
+html.dre-tema.noite .dre-tab th:first-child{background:var(--d-card2)}
+html.dre-tema.noite .dre-tab tr{background:var(--d-card2)}
+html.dre-tema.noite .dre-tab tr.tot{background:var(--d-card2)}
+html.dre-tema.noite .dre-tab tr.res{background:var(--d-ouro-bruto);color:var(--d-sobre-ouro)}
+html.dre-tema.noite .dre-tab tr.grp td{background:var(--d-card2)}
+html.dre-tema.noite .dre-tab td.neg{color:var(--d-erro)}
+html.dre-tema.noite .sobe{color:var(--d-ok)!important}
+html.dre-tema.noite .desce{color:var(--d-erro)!important}
+html.dre-tema.noite .insights li{background:var(--d-card2)}
+html.dre-tema.noite .acao{background:var(--d-card2)}
+html.dre-tema.noite .acao.atrasada{border-color:var(--d-erro-borda);background:var(--d-card2)}
+html.dre-tema.noite .acao select{border:1.5px solid var(--d-campo);background:var(--d-card2)}
+html.dre-tema.noite .sessao{background:var(--d-card2)}
+html.dre-tema.noite .produto{background:var(--d-card2)}
+html.dre-tema.noite .meta-card{background:linear-gradient(160deg,var(--d-card2),var(--d-card) 70%);color:var(--d-texto);border:1px solid var(--d-ouro-borda)}
+html.dre-tema.noite .resumo-live{background:var(--d-card2)}
+html.dre-tema.noite .cal-dia{background:var(--d-card2)}
+html.dre-tema.noite .cal-dia.hoje{background:var(--d-card2)}
+html.dre-tema.noite .cal-item.vermelho{background:var(--d-erro-bg);color:var(--d-erro)}
+html.dre-tema.noite .cal-item.amarelo{background:var(--d-card2);color:var(--d-ouro)}
+html.dre-tema.noite .cal-item.laranja{background:var(--d-card2);color:var(--d-erro)}
+html.dre-tema.noite .cal-item.verde{background:var(--d-ok-bg);color:var(--d-ok)}
+html.dre-tema.noite .badge-status.vermelho{background:var(--d-erro-bg);color:var(--d-erro)}
+html.dre-tema.noite .badge-status.amarelo{background:var(--d-card2);color:var(--d-ouro)}
+html.dre-tema.noite .badge-status.laranja{background:var(--d-card2);color:var(--d-erro)}
+html.dre-tema.noite .badge-status.verde{background:var(--d-ok-bg);color:var(--d-ok)}
+html.dre-tema.noite .proj-positivo{color:var(--d-ok)}
+html.dre-tema.noite .proj-negativo{color:var(--d-erro)}
+html.dre-tema.noite #tabelaProjecao tbody tr.mes-atual{background:var(--d-card2)}
+html.dre-tema.noite .tipo-receita{color:var(--d-ok)}
+html.dre-tema.noite .tipo-custo{color:var(--d-erro)}
+html.dre-tema.noite .tipo-antecipada{color:var(--d-ouro)}
+html.dre-tema.noite .cal-item.roxo{background:var(--d-card2);color:#9CC4FF}
+html.dre-tema.noite .resumo-meta-dre{background:var(--d-ouro-bruto);color:var(--d-sobre-ouro)}
+html.dre-tema.noite .rm-dot.amarelo{background:var(--d-at-bg)}
+html.dre-tema.noite .selo.pendente{background:var(--d-at-bg);color:var(--d-ouro);border:1px solid var(--d-erro-borda)}
+html.dre-tema.noite .v-pendente{color:var(--d-ouro)}
+html.dre-tema.noite tr.sub>td{background:var(--d-card2)}
+html.dre-tema.noite .btn.contorno,html.dre-tema.noite .btn.perigo{background:rgba(255,255,255,.04)}
+html.dre-tema.noite .selo.ouro{background:var(--d-ouro-bruto);color:var(--d-sobre-ouro)}
+html.dre-tema.noite .selo.pendente{background:var(--d-at-bg);color:var(--d-at)}
+html.dre-tema.noite .tipo[aria-pressed="true"]{border-color:var(--d-ouro-bruto)}
+html.dre-tema.noite .tipo[data-tipo="receita"][aria-pressed="true"]{border-color:var(--d-ok)}
+html.dre-tema.noite .tipo[data-tipo="despesa"][aria-pressed="true"]{border-color:var(--d-erro);background:var(--d-erro-bg)}
+html.dre-tema.noite .tipo{color:var(--d-titulo)}
+html.dre-tema.noite .cal-dia{border-color:var(--d-borda)}
+html.dre-tema.noite .cal-dia.hoje{border-color:var(--d-ouro-bruto);background:color-mix(in srgb,var(--d-ouro-bruto) 14%,var(--d-card2))}
+html.dre-tema.noite .cal-item.amarelo{background:var(--d-at-bg);color:var(--d-at)}
+html.dre-tema.noite .cal-item.laranja{background:var(--d-at-bg);color:#FFB27A}
+html.dre-tema.noite .cal-item.roxo{background:rgba(156,196,255,.14)}
+html.dre-tema.noite .dre-tab tr.res td{color:var(--d-sobre-ouro)}
+html.dre-tema.noite .resumo-meta-dre *{color:inherit}
+html.dre-tema.noite table.t tr:hover td{background:rgba(255,255,255,.03)}
+html.dre-tema .dre-busca{color:var(--d-menu-apoio)}
+html.dre-tema .dre-busca input{color:var(--d-menu-txt)}
+html.dre-tema .dre-busca input::placeholder{color:var(--d-menu-apoio)}

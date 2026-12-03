@@ -442,7 +442,7 @@ window.iniciarFluxo = async function(eid, pid) {
         (d.categoria?'<span class="selo">'+esc(d.categoria)+'</span>':"") +
         '</div>' +
         '<div style="font-size:15px;font-weight:700;color:var(--navy)">'+brl(d.valor_parcela)+'/mês</div>' +
-        '<div style="margin:6px 0 4px"><div style="background:#EEE8DC;border-radius:20px;height:8px;overflow:hidden"><div style="background:var(--gold);height:100%;width:'+pct+'%;border-radius:20px"></div></div></div>' +
+        '<div style="margin:6px 0 4px"><div style="background:var(--dre-trilho,#EEE8DC);border-radius:20px;height:8px;overflow:hidden"><div style="background:var(--gold);height:100%;width:'+pct+'%;border-radius:20px"></div></div></div>' +
         '<span class="acao-info">'+d.parcelas_pagas+"/"+d.parcelas+" pagas · "+restantes+" restantes · término "+mesLabel(ultimaMes)+'</span>' +
         '<div class="acoes" style="margin-top:6px">' +
         (restantes>0?'<button class="btn peq" type="button" data-pagar-div="'+d.id+'">Marcar parcela paga</button>':"")+
@@ -667,7 +667,7 @@ window.iniciarFluxo = async function(eid, pid) {
         "</tr>";
     }).join("") : "<tr><td colspan='11' class='vazio'>Nenhuma ação cadastrada para este mês.</td></tr>";
     if (atrasadas>0) {
-      var avEl = document.createElement("p"); avEl.className="ajuda"; avEl.style.color="#8C2016"; avEl.style.margin="8px 0 0";
+      var avEl = document.createElement("p"); avEl.className="ajuda"; avEl.style.color="var(--d-erro,#8C2016)"; avEl.style.margin="8px 0 0";
       avEl.textContent = "⚠️ "+atrasadas+" ação(ões) com prazo vencido. Adicione novas ações ou atualize os prazos.";
       document.getElementById("tabelaAcoesMeta").parentElement.appendChild(avEl);
     }
@@ -898,7 +898,7 @@ window.iniciarFluxo = async function(eid, pid) {
         "<td><button class='btn peq perigo' type='button' data-del-si='"+i.id+"'>Remover</button></td></tr>";
     }).join("") : "<tr><td colspan='6' class='vazio'>Nenhum item adicionado.</td></tr>";
     document.getElementById("jisTotais").innerHTML = itens.length ?
-      "<tr style='font-weight:700;background:#F4EFE5'><td colspan='2'>TOTAL</td><td class='n'>"+brl(totalHoje)+"</td><td></td><td class='n'><b>"+brl(totalFuturo)+"</b></td><td></td></tr>" +
+      "<tr style='font-weight:700;background:var(--sand)'><td colspan='2'>TOTAL</td><td class='n'>"+brl(totalHoje)+"</td><td></td><td class='n'><b>"+brl(totalFuturo)+"</b></td><td></td></tr>" +
       "<tr><td colspan='6' class='acao-info'>Diferença pela inflação: "+brl(totalFuturo-totalHoje)+"</td></tr>" : "";
   }
   document.getElementById("jisFechar").addEventListener("click", function(){ jis.close(); desenharServicos(); });
