@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mapa da Terapia 2 | Ressignificar</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@600;700&family=Figtree:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilo.css?v=202611130100">
+<style>
+  /* Mapa da Terapia, versão 2 (A.1 refeito, mais visual): só leitura, só para o master. Dados de mentira. */
+  .mp-intro{background:var(--navy);color:#fff;border-radius:18px;padding:20px 22px;margin-bottom:18px}
+  .mp-intro h1{color:#fff;margin:0 0 6px}
+  .mp-intro p{margin:0;color:rgba(255,255,255,.85);line-height:1.5}
+  .mp-indice{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 0}
+  .mp-indice a{color:var(--deep);background:var(--gold2);text-decoration:none;font-weight:700;font-size:14px;padding:7px 12px;border-radius:999px}
+  .mp-sec{scroll-margin-top:16px}
+  .mp-tab{width:100%;border-collapse:collapse;font-size:14.5px}
+  .mp-tab th,.mp-tab td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  .mp-tab th{background:#F7F3EA;color:var(--navy)}
+  .mp-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .mp-fluxo{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 14px}
+  .mp-fluxo span{background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-size:14px}
+  .mp-fluxo i{font-style:normal;color:var(--goldtxt);font-weight:700}
+  .mp-barra{display:flex;gap:6px;flex-wrap:wrap}
+  .mp-barra span{flex:1;min-width:64px;text-align:center;background:var(--navy);color:#fff;border-radius:10px;padding:10px 6px;font-weight:700;font-size:14px}
+  .mp-barra span.mais{background:linear-gradient(180deg,#F3DC9C,#D9B65E 55%,#B88E35);color:#1A1405}
+  .mp-dec li{margin-bottom:6px;line-height:1.45}
+  .mp-chip{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;margin:0 4px 4px 0;border:1px solid var(--line);background:#F7F3EA;color:var(--navy)}
+  .mp-chip.cont{background:#FDE8E4;color:#8A2B1D;border-color:#F3C3B9}
+  .mp-pergunta{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;background:#fff}
+  .mp-pergunta h3{margin:0 0 6px;font-size:17px}
+  .mp-pergunta p{margin:0 0 6px;line-height:1.45}
+  .mp-pergunta .sug{background:#E7F4EC;border:1px solid #BFE2CC;color:#1D5B37;border-radius:10px;padding:8px 10px;font-size:14.5px}
+  .mp-rot{font:700 13px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--goldtxt);margin:22px 0 8px}
+  .mp-legenda{font-size:14.5px;color:var(--muted);margin:6px 0 0;line-height:1.5}
+  .mp-legenda b{color:var(--ink)}
+  /* antes e depois */
+  .ad-grade{display:grid;gap:10px;grid-template-columns:1fr}
+  @media(min-width:760px){.ad-grade{grid-template-columns:1fr 1fr}}
+  .ad{border:1px solid var(--line);border-radius:14px;background:#fff;padding:12px 14px}
+  .ad small{display:block;font:700 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--goldtxt);margin-bottom:6px}
+  .ad-l{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:14.5px;line-height:1.35}
+  .ad-l .a{color:#8A2B1D;background:#FDF1EE;border-radius:10px;padding:6px 9px;text-decoration:line-through;text-decoration-color:rgba(138,43,29,.45)}
+  .ad-l .d{color:#1D5B37;background:#E7F4EC;border-radius:10px;padding:6px 9px;font-weight:700}
+  .ad-l i{font-style:normal;color:var(--goldtxt);font-weight:700}
+
+  /* ================= MAQUETES (Noite, cores da Ressignificar) ================= */
+  .tz{--txt:#EEF1F7;--apoio:#9DA8BE;--linha:rgba(255,255,255,.08);--borda:rgba(227,196,119,.18);--ouro:#D9B65E;--ouro2:#F3DC9C;--ouro3:#B88E35;--ok:#4CC98C;--erro:#F2846F;--at:#EBC15F;--info:#8DB4EE;--c1:rgba(255,255,255,.065);--c2:rgba(255,255,255,.02);font-family:Karla,var(--sans);color:var(--txt);text-align:left}
+  .tz *{box-sizing:border-box}
+  svg.ic{width:18px;height:18px;flex:none}
+  .tz-busca svg{width:16px;height:16px}
+  .tz h3,.tz h4,.tz h5{font-family:Fraunces,var(--serif);color:var(--txt);margin:0;letter-spacing:0}
+  .tz-esc{position:relative;overflow:hidden;border-radius:18px;cursor:zoom-in;margin:4px 0}
+  .tz-esc.zoom{overflow-x:auto;cursor:zoom-out;-webkit-overflow-scrolling:touch}
+  .tz-esc .dica{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.6);color:#fff;font:700 12px var(--sans);padding:5px 10px;border-radius:999px;pointer-events:none}
+  .tz-esc.zoom .dica{display:none}
+  .tz-tela{width:1180px;display:flex;align-items:stretch;border-radius:18px;transform-origin:0 0;background:radial-gradient(110% 70% at 85% 0%,#17305A 0%,#0C1F3C 38%,#060E1C 100%);box-shadow:0 30px 60px -30px rgba(0,0,0,.6);overflow:hidden}
+  .tz-tela.so{display:block;padding:26px 28px}
+  .tz-menu{width:236px;flex:none;background:linear-gradient(180deg,rgba(3,8,17,.82),rgba(3,8,17,.55));border-right:1px solid var(--linha);padding:20px 14px;display:flex;flex-direction:column;gap:2px}
+  .tz-marca{display:flex;align-items:center;gap:10px;font:700 17px Fraunces,var(--serif);padding:0 4px 14px}
+  .tz-av{width:40px;height:40px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;font:700 14px Fraunces,var(--serif);color:var(--ouro2);background:#0B1A31;border:2px solid var(--ouro);box-shadow:0 0 0 3px rgba(217,182,94,.12)}
+  .tz-av.g{background:radial-gradient(circle at 35% 30%,#3F66A8,#0B1F3A)}
+  .tz-av.p{width:34px;height:34px;font-size:12px;border-width:1.5px;box-shadow:none}
+  .tz-busca{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:9px 11px;font-size:13.5px;color:var(--apoio);margin-bottom:10px}
+  .tz-busca kbd{margin-left:auto;font:700 10.5px var(--sans);border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:1px 6px;color:var(--apoio)}
+  .tz-g{font:700 10.5px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ouro);margin:14px 10px 4px}
+  .tz-i{display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:11px;font-size:14.5px;color:rgba(238,241,247,.85);text-decoration:none}
+  .tz-i svg{width:19px;height:19px;flex:none;color:rgba(238,241,247,.7)}
+  .tz-i em{margin-left:auto;font:700 11px var(--sans);font-style:normal;border-radius:999px;padding:1px 8px;background:#D9533F;color:#fff}
+  .tz-i em.o{background:var(--ouro);color:#1A1405}
+  .tz-i.at{background:linear-gradient(90deg,rgba(217,182,94,.26),rgba(217,182,94,.05));color:#fff;font-weight:700;box-shadow:inset 3px 0 0 var(--ouro)}
+  .tz-i.at svg{color:var(--ouro2)}
+  .tz-rod{margin-top:auto;border-top:1px solid var(--linha);padding-top:10px}
+  .tz-rod .tz-i{font-size:13.5px;padding:7px 11px}
+  .tz-tema{display:flex;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:3px;margin:10px 4px 0}
+  .tz-tema span{flex:1;text-align:center;font:700 12.5px var(--sans);padding:6px;border-radius:999px;color:var(--apoio)}
+  .tz-tema span.at{background:linear-gradient(180deg,#F3DC9C,#D9B65E 55%,#B88E35);color:#1A1405}
+  .tz-corpo{flex:1;min-width:0;padding:26px 28px 28px}
+  .tz-cab{display:flex;align-items:flex-start;gap:16px;margin-bottom:16px}
+  .tz-cab h3{font-size:30px;line-height:1.1}
+  .tz-cab p{margin:5px 0 0;color:var(--apoio);font-size:14.5px}
+  .tz-sobre{display:block;font:700 11px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ouro);margin-bottom:4px}
+  .tz-acs{margin-left:auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+  .tz-bt{display:inline-flex;align-items:center;gap:7px;font:700 14px var(--sans);padding:11px 18px;border-radius:999px;background:linear-gradient(180deg,#F5E0A6,#D9B65E 55%,#B88E35);color:#1A1405;box-shadow:0 4px 0 #7F611D,0 10px 20px -10px rgba(217,182,94,.7);white-space:nowrap}
+  .tz-bt svg{width:16px;height:16px}
+  .tz-bt.m{background:rgba(255,255,255,.06);color:var(--txt);border:1px solid rgba(255,255,255,.16);box-shadow:none}
+  .tz-bt.z{background:linear-gradient(180deg,#34CF7A,#169552);color:#fff;box-shadow:0 4px 0 #0E6B3A}
+  .tz-bt.q{padding:11px 14px}
+  .tz-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+  .tz-k,.tz-box{position:relative;background:linear-gradient(160deg,var(--c1),var(--c2));border:1px solid var(--borda);border-radius:18px;padding:15px 16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+  .tz-k::before{content:"";position:absolute;left:18px;right:18px;top:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--ouro),transparent);opacity:.8}
+  .tz-k small{display:block;color:var(--apoio);font-size:12.5px;font-weight:600}
+  .tz-k b{display:block;font:700 27px Fraunces,var(--serif);margin:3px 0 6px;letter-spacing:-.01em}
+  .tz-k-anel{display:flex;align-items:center;gap:10px}
+  .tz-k-anel svg{width:58px;height:58px;flex:none;margin-left:auto}
+  .tz-k svg.faisca{display:block;width:100%;height:26px;margin-top:6px}
+  .tz-apoio{color:var(--apoio);font-size:12.5px}
+  .tz-link{color:var(--ouro2);font:700 12.5px var(--sans)}
+  .tz-pill{display:inline-flex;align-items:center;gap:4px;font:700 11.5px var(--sans);padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--txt);border:1px solid rgba(255,255,255,.1);white-space:nowrap}
+  .tz-pill.ok{background:rgba(76,201,140,.14);color:#7FE0AE;border-color:rgba(76,201,140,.3)}
+  .tz-pill.erro{background:rgba(242,132,111,.14);color:#FFAD9C;border-color:rgba(242,132,111,.32)}
+  .tz-pill.at,.tz-pill.o{background:rgba(235,193,95,.14);color:#F3D27E;border-color:rgba(235,193,95,.32)}
+  .tz-pill.info{background:rgba(141,180,238,.14);color:#AECBF5;border-color:rgba(141,180,238,.3)}
+  .tz-pill.so{background:#05080F;color:#fff;border-color:rgba(255,255,255,.18)}
+  .tz-pontos{display:flex;gap:6px;margin-top:2px}
+  .tz-pontos span{font:700 11.5px var(--sans);padding:3px 8px;border-radius:999px;border:1px dashed rgba(255,255,255,.25);color:var(--apoio)}
+  .tz-pontos span.ok{border-style:solid;background:rgba(76,201,140,.14);border-color:rgba(76,201,140,.35);color:#7FE0AE}
+  .tz-pontos span.ag{border-style:solid;background:rgba(235,193,95,.16);border-color:rgba(235,193,95,.45);color:#F3D27E}
+  .tz-2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:12px;margin-top:12px}
+  .tz-2.igual{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .tz-bh{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .tz-bh h4{font-size:18px}
+  .tz-bh>:last-child:not(h4){margin-left:auto}
+  .tz-n{font:700 11px var(--sans);border-radius:999px;padding:1px 8px;background:var(--ouro);color:#1A1405}
+  .tz-leg{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--apoio)}
+  .tz-leg i{width:10px;height:10px;border-radius:3px;display:inline-block;margin-left:6px}
+  .tz-leg i.o{background:var(--ouro)}.tz-leg i.c{background:#6E7A92}.tz-leg i.e{background:#B4574A}
+  /* linha do dia */
+  .tz-dia{position:relative;padding-left:62px}
+  .tz-dia::before{content:"";position:absolute;left:54px;top:6px;bottom:6px;width:2px;background:linear-gradient(180deg,rgba(217,182,94,.5),rgba(255,255,255,.08))}
+  .tz-h{position:relative;margin-bottom:9px}
+  .tz-h time{position:absolute;left:-62px;top:12px;width:46px;text-align:right;font:700 14px Fraunces,var(--serif);color:var(--apoio)}
+  .tz-h::before{content:"";position:absolute;left:-12px;top:17px;width:10px;height:10px;border-radius:50%;background:#0C1F3C;border:2px solid rgba(255,255,255,.35)}
+  .tz-h.ok::before{background:var(--ok);border-color:var(--ok)}
+  .tz-h.prox::before{background:var(--ouro);border-color:var(--ouro2);box-shadow:0 0 0 5px rgba(217,182,94,.2)}
+  .tz-h.prox time{color:var(--ouro2)}
+  .tz-ses{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+  .tz-ses b{display:block;font-size:14.5px}
+  .tz-ses small{display:block;color:var(--apoio);font-size:12.5px;margin-top:1px}
+  .tz-ses .tz-pill{margin-left:auto}
+  .tz-ses.dest{background:linear-gradient(120deg,rgba(217,182,94,.2),rgba(217,182,94,.04));border-color:rgba(217,182,94,.45)}
+  .tz-h.ok .tz-ses{opacity:.78}
+  .tz-agora{position:relative;margin:2px 0 10px;height:14px}
+  .tz-agora::before{content:"";position:absolute;left:-12px;right:0;top:7px;height:2px;background:linear-gradient(90deg,#F2846F,rgba(242,132,111,0))}
+  .tz-agora span{position:absolute;left:-62px;top:0;width:46px;text-align:right;font:700 11px var(--sans);color:#FFAD9C}
+  .tz-livre{border:1.5px dashed rgba(255,255,255,.2);border-radius:14px;padding:10px 12px;font-size:13px;color:var(--apoio)}
+  .tz-livre b{color:var(--ouro2)}
+  /* pede atenção */
+  .tz-al{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:13px;margin-bottom:8px;border:1px solid;background:rgba(255,255,255,.03)}
+  .tz-al svg{width:20px;height:20px;flex:none}
+  .tz-al b{display:block;font-size:14px}
+  .tz-al small{display:block;color:var(--apoio);font-size:12px;margin-top:1px}
+  .tz-al>span{margin-left:auto;font:700 12px var(--sans);white-space:nowrap}
+  .tz-al.erro{border-color:rgba(242,132,111,.35);background:linear-gradient(90deg,rgba(242,132,111,.16),rgba(242,132,111,.03))}
+  .tz-al.erro svg,.tz-al.erro>span{color:#FFAD9C}
+  .tz-al.at{border-color:rgba(235,193,95,.35);background:linear-gradient(90deg,rgba(235,193,95,.15),rgba(235,193,95,.03))}
+  .tz-al.at svg,.tz-al.at>span{color:#F3D27E}
+  .tz-al.info{border-color:rgba(141,180,238,.32);background:linear-gradient(90deg,rgba(141,180,238,.14),rgba(141,180,238,.03))}
+  .tz-al.info svg,.tz-al.info>span{color:#AECBF5}
+  /* próximos 7 dias */
+  .tz-px{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px dashed rgba(255,255,255,.1)}
+  .tz-px:last-of-type{border-bottom:0}
+  .tz-d{width:46px;flex:none;text-align:center;border-radius:12px;padding:5px 0;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+  .tz-d b{display:block;font:700 19px Fraunces,var(--serif);line-height:1.1}
+  .tz-d small{font:700 10px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--ouro)}
+  .tz-pxl{display:flex;gap:6px;flex-wrap:wrap}
+  .tz-pxl span{font-size:12.5px;padding:5px 10px;border-radius:999px;background:rgba(217,182,94,.12);border:1px solid rgba(217,182,94,.28)}
+  .tz-pxl span b{color:var(--ouro2);margin-right:4px}
+  .tz-pxl span.livre{background:transparent;border-style:dashed;border-color:rgba(255,255,255,.2);color:var(--apoio)}
+  :where(svg.tzg){display:block;width:100%;height:auto}
+  .g-trilho{stroke:rgba(255,255,255,.1)}
+  .g-grade{stroke:rgba(255,255,255,.08)}
+  .g-txt{fill:#8E9AB2;font:600 11px Karla,sans-serif}
+  .g-txt.f{font-size:12px;fill:#B7C0D2}
+  .g-ouro{stroke:#D9B65E}.g-ouro-f{fill:#D9B65E}
+  .g-cinza{stroke:#7D89A0}.g-cinza-f{fill:#7D89A0}
+  .g-falta{fill:#B4574A}
+  /* ficha */
+  .tz-migalha{font-size:13px;color:var(--apoio);margin-bottom:10px}
+  .tz-migalha b{color:var(--txt)}
+  .tz-heroi{display:flex;align-items:center;gap:16px;padding:16px 18px;border-radius:20px;background:linear-gradient(120deg,rgba(217,182,94,.16),rgba(255,255,255,.03) 55%);border:1px solid rgba(217,182,94,.32)}
+  .tz-heroi h3{font-size:25px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tz-heroi>div:nth-child(2){flex:1;min-width:0}
+  .tz-heroi p{margin:6px 0 0;color:var(--apoio);font-size:14px;display:flex;gap:6px 8px;align-items:center;flex-wrap:wrap}
+  .tz-heroi .tz-acs{flex-wrap:nowrap}
+  .tz-heroi .tz-bt{padding:10px 14px;font-size:13.5px}
+  .tz-heroi p b{color:var(--txt)}
+  .tz-anel-av{position:relative;width:74px;height:74px;flex:none}
+  .tz-anel-av svg{position:absolute;inset:0;width:100%;height:100%}
+  .tz-anel-av span{position:absolute;inset:9px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#0B1A31;font:700 20px Fraunces,var(--serif);color:var(--ouro2)}
+  .tz-anel-av.s{width:52px;height:52px}
+  .tz-anel-av.s span{inset:6px;font-size:14px}
+  .tz-abas{display:flex;gap:6px;margin:16px 0 14px;padding:5px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);width:max-content}
+  .tz-abas span{font:700 14px var(--sans);padding:9px 18px;border-radius:999px;color:var(--apoio);display:inline-flex;gap:6px;align-items:center}
+  .tz-abas span.at{background:linear-gradient(180deg,#F5E0A6,#D9B65E 55%,#B88E35);color:#1A1405;box-shadow:0 3px 0 #7F611D}
+  .tz-abas em{font-style:normal;font-size:11px;border-radius:999px;padding:0 7px;background:rgba(255,255,255,.12);color:var(--txt)}
+  .tz-abas em.erro{background:#D9533F;color:#fff}
+  .tz-prog{height:8px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:4px}
+  .tz-prog i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#F3DC9C,#B88E35)}
+  .tz-ac{display:flex;gap:11px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed rgba(255,255,255,.1)}
+  .tz-ac:last-child{border-bottom:0}
+  .tz-ac>i{width:22px;height:22px;border-radius:7px;border:2px solid rgba(255,255,255,.35);flex:none;margin-top:1px}
+  .tz-ac.ok>i{background:var(--ok);border-color:var(--ok);position:relative}
+  .tz-ac.ok>i::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#0B1A31;font:900 13px var(--sans)}
+  .tz-ac.ok b{text-decoration:line-through;color:var(--apoio)}
+  .tz-ac.erro>i{border-color:#F2846F}
+  .tz-ac b{display:block;font-size:14px}
+  .tz-ac small{color:var(--apoio);font-size:12px}
+  .tz-ac.erro small{color:#FFAD9C}
+  .tz-tema-s{font:700 19px Fraunces,var(--serif);margin:0 0 8px}
+  .tz-humor{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .tz-humor span{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--apoio)}
+  .tz-humor b{display:inline-flex;width:36px;height:36px;border-radius:50%;align-items:center;justify-content:center;font:700 16px Fraunces,var(--serif);background:rgba(255,255,255,.08);color:var(--txt)}
+  .tz-humor b.o{background:linear-gradient(180deg,#F5E0A6,#B88E35);color:#1A1405}
+  .tz-humor .seta{color:var(--ouro2);font-size:18px}
+  /* meias telas */
+  .tz-meias{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+  .tz-mrot{font:700 11px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ouro);margin-bottom:8px}
+  .tz-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+  .tz-chips span{font:700 12.5px var(--sans);padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.14);color:var(--apoio)}
+  .tz-chips span.at{background:var(--ouro);border-color:var(--ouro);color:#1A1405}
+  .tz-mes{font:700 11px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--apoio);margin:12px 0 6px 46px}
+  .tz-lt{position:relative;display:flex;gap:12px;padding:0 0 12px}
+  .tz-lt::before{content:"";position:absolute;left:17px;top:36px;bottom:0;width:2px;background:rgba(255,255,255,.08)}
+  .tz-lt>svg{width:36px;height:36px;flex:none;padding:8px;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+  .tz-lt.ses>svg{color:var(--ouro2);border-color:rgba(217,182,94,.4)}
+  .tz-lt.teste>svg{color:#AECBF5;border-color:rgba(141,180,238,.4)}
+  .tz-lt.lt-acao>svg,.tz-lt.falta>svg{color:#FFAD9C;border-color:rgba(242,132,111,.4)}
+  .tz-lt.anam>svg{color:#7FE0AE;border-color:rgba(76,201,140,.4)}
+  .tz-lt>div{flex:1;min-width:0;padding:8px 12px;border-radius:13px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07)}
+  .tz-lt b{display:block;font-size:13.5px}
+  .tz-lt small{display:block;color:var(--apoio);font-size:12px;margin:2px 0 5px}
+  .tz-lt.falta>div{border-color:rgba(242,132,111,.35);border-style:dashed}
+  .tz-areas{display:grid;gap:9px;margin-bottom:14px}
+  .tz-ar{display:grid;grid-template-columns:118px 1fr 52px;gap:10px;align-items:center;font-size:13px}
+  .tz-ar b{text-align:right;font:700 14px Fraunces,var(--serif);color:var(--ouro2)}
+  .tz-ar-b{position:relative;height:12px;border-radius:999px;background:rgba(255,255,255,.07)}
+  .tz-ar-b i{position:absolute;left:0;top:0;bottom:0;border-radius:999px}
+  .tz-ar-b i.ag{background:linear-gradient(90deg,rgba(217,182,94,.35),#D9B65E)}
+  .tz-ar-b i.ini{background:transparent;border-right:2px solid #fff;border-radius:0;z-index:1;opacity:.6}
+  .tz-kan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .tz-kan>div{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:14px;padding:8px}
+  .tz-kan h5{font:700 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--apoio);margin:2px 2px 8px;display:flex;justify-content:space-between}
+  .tz-kan h5 em{font-style:normal;color:var(--txt)}
+  .tz-kc{border-radius:11px;padding:8px 9px;margin-bottom:6px;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.03));border:1px solid rgba(255,255,255,.1)}
+  .tz-kc b{display:block;font-size:12.5px;line-height:1.3}
+  .tz-kc small{color:var(--apoio);font-size:11px}
+  .tz-kc.erro{border-color:rgba(242,132,111,.45)}.tz-kc.erro small{color:#FFAD9C}
+  .tz-kc.ok{opacity:.75}.tz-kc.ok b::before{content:"✓ ";color:var(--ok)}
+  /* clientes */
+  .tz-filtros{display:flex;gap:10px;align-items:center;margin-bottom:14px}
+  .tz-campo{flex:1;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);border-radius:999px;padding:11px 16px;font-size:13.5px;color:var(--apoio)}
+  .tz-filtros .tz-chips{margin:0}
+  .tz-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .tz-cc{background:linear-gradient(160deg,var(--c1),var(--c2));border:1px solid var(--borda);border-radius:18px;padding:14px}
+  .tz-cc-top{display:flex;align-items:center;gap:11px}
+  .tz-cc-top b{display:block;font:700 16px Fraunces,var(--serif)}
+  .tz-cc-top small{color:var(--apoio);font-size:12px}
+  .tz-cc-mid{display:flex;align-items:center;gap:10px;margin:10px 0 8px;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.18)}
+  .tz-cc-mid small{color:var(--apoio);font-size:11.5px;line-height:1.25;width:86px;flex:none}
+  .tz-cc-mid svg{flex:1;height:28px}
+  .tz-cc-pe{display:flex;gap:6px;flex-wrap:wrap}
+  /* agenda semana */
+  .tz-seg{display:flex;padding:3px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+  .tz-seg span{font:700 13px var(--sans);padding:8px 14px;border-radius:999px;color:var(--apoio)}
+  .tz-seg span.at{background:rgba(255,255,255,.14);color:var(--txt)}
+  .tz-sem{display:grid;grid-template-columns:52px repeat(6,minmax(0,1fr));grid-template-rows:44px repeat(12,40px);column-gap:6px;position:relative;background:repeating-linear-gradient(180deg,rgba(255,255,255,.06) 0 1px,transparent 1px 40px);background-position:0 44px;background-size:100% 480px;background-repeat:no-repeat}
+  .tz-sem .dh{grid-row:1;text-align:center;font:700 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--apoio);padding-top:2px}
+  .tz-sem .dh b{display:block;font:700 18px Fraunces,var(--serif);letter-spacing:0;color:var(--txt)}
+  .tz-sem .dh.hj{color:var(--ouro)}
+  .tz-sem .dh.hj b{display:flex;margin:2px auto 0;width:30px;height:30px;border-radius:50%;align-items:center;justify-content:center;background:var(--ouro);color:#1A1405}
+  .tz-sem .hh{grid-column:1;font:700 11.5px var(--sans);color:var(--apoio);text-align:right;padding-right:6px;transform:translateY(-7px)}
+  .tz-sem .col-hj{grid-column:5;grid-row:1/14;background:rgba(217,182,94,.06);border-radius:12px;border:1px solid rgba(217,182,94,.2)}
+  .tz-b{margin:2px 0;border-radius:10px;padding:5px 8px;font-size:12px;line-height:1.25;overflow:hidden;z-index:1;border-left:4px solid}
+  .tz-b b{display:block;font-size:12.5px}
+  .tz-b.real{background:rgba(76,201,140,.16);border-color:var(--ok)}
+  .tz-b.ag{background:rgba(217,182,94,.2);border-color:var(--ouro)}
+  .tz-b.sem{background:rgba(242,132,111,.1);border:1.5px dashed rgba(242,132,111,.6);border-left:4px solid #F2846F}
+  .tz-b.livre{background:transparent;border:1.5px dashed rgba(255,255,255,.2);color:var(--apoio);display:flex;align-items:center;justify-content:center;font-weight:700}
+  .tz-b.livre::before{content:"+ livre";}
+  .tz-agora-l{grid-column:5;z-index:2;align-self:start;height:2px;background:#F2846F;position:relative;margin-top:8px}
+  .tz-agora-l::before{content:"";position:absolute;left:-4px;top:-4px;width:10px;height:10px;border-radius:50%;background:#F2846F}
+  .tz-leg2{display:flex;gap:14px;margin-top:12px;font-size:12.5px;color:var(--apoio)}
+  .tz-leg2 span{display:flex;align-items:center;gap:6px}
+  .tz-leg2 i{width:14px;height:10px;border-radius:3px;display:inline-block}
+  /* master */
+  .tz-ter{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .tz-tc{background:linear-gradient(160deg,var(--c1),var(--c2));border:1px solid var(--borda);border-radius:18px;padding:14px}
+  .tz-tc-top{display:flex;gap:11px;align-items:center;margin-bottom:10px}
+  .tz-tc-top b{display:block;font:700 16px Fraunces,var(--serif)}
+  .tz-tc-top small{color:var(--apoio);font-size:12px}
+  .tz-tc dl{display:grid;grid-template-columns:1fr auto;gap:6px 8px;margin:0;font-size:13px}
+  .tz-tc dt{color:var(--apoio)}.tz-tc dd{margin:0;font-weight:700;text-align:right}
+  .tz-tc svg{display:block;width:100%;height:auto;margin:4px 0 10px}
+  .tz-tc .rot{font-size:11.5px;color:var(--apoio)}
+  .tz-cadeado{margin-top:14px;padding:11px 14px;border-radius:14px;border:1px dashed rgba(255,255,255,.2);color:var(--apoio);font-size:13.5px}
+
+  /* ================= CELULARES ================= */
+  .tc-fila{display:flex;gap:22px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+  .tc-item{width:300px}
+  .tc-item p{font-size:14px;color:var(--muted);line-height:1.45;margin:10px 4px 0}
+  .tc-item p b{color:var(--ink)}
+  .tc{position:relative;width:300px;height:620px;border-radius:38px;border:9px solid #0A0F18;overflow:hidden;display:flex;flex-direction:column;background:radial-gradient(130% 60% at 80% 0%,#17305A 0%,#0C1F3C 40%,#060E1C 100%);box-shadow:0 30px 50px -24px rgba(0,0,0,.65)}
+  .tc-topo{display:flex;align-items:center;gap:8px;padding:14px 14px 10px;font:700 15px Fraunces,var(--serif)}
+  .tc-topo .tz-av{width:30px;height:30px;font-size:11px;border-width:1.5px;box-shadow:none}
+  .tc-topo svg{width:20px;height:20px;margin-left:auto;color:var(--apoio)}
+  .tc-c{flex:1;overflow:hidden;padding:0 12px 10px}
+  .tc .tz-cab{margin-bottom:10px}
+  .tc .tz-cab h3{font-size:22px}
+  .tc .tz-cab p{font-size:12.5px}
+  .tc .tz-kpis{grid-template-columns:1fr 1fr;gap:8px}
+  .tc .tz-k{padding:10px 11px;border-radius:14px}
+  .tc .tz-k b{font-size:19px;margin:2px 0 3px}
+  .tc .tz-k small{font-size:11px}
+  .tc .tz-box{padding:11px 12px;border-radius:15px;margin-top:10px}
+  .tc .tz-bh h4{font-size:15px}
+  .tc .tz-dia{padding-left:48px}
+  .tc .tz-dia::before{left:40px}
+  .tc .tz-h time{left:-48px;width:36px;font-size:12px;top:10px}
+  .tc .tz-h::before{top:14px}
+  .tc .tz-ses{padding:8px 9px;gap:8px}
+  .tc .tz-ses b{font-size:13px}
+  .tc .tz-ses small{font-size:11px}
+  .tc .tz-al{padding:8px 10px;gap:8px;margin-bottom:6px}
+  .tc .tz-al b{font-size:12.5px}.tc .tz-al small{font-size:11px}
+  .tc-bar{display:flex;align-items:flex-end;background:rgba(3,8,17,.92);border-top:1px solid rgba(255,255,255,.08);padding:7px 4px 12px}
+  .tc-bar span{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font:700 10px var(--sans);color:var(--apoio);position:relative}
+  .tc-bar span svg{width:20px;height:20px}
+  .tc-bar span.at{color:var(--ouro2)}
+  .tc-bar span em{position:absolute;top:-4px;left:54%;background:#D9533F;color:#fff;font:700 9px var(--sans);border-radius:999px;padding:0 5px;font-style:normal}
+  .tc-bar span.mais b{display:flex;width:48px;height:48px;margin-top:-22px;border-radius:50%;align-items:center;justify-content:center;background:linear-gradient(180deg,#F5E0A6,#D9B65E 55%,#B88E35);color:#1A1405;box-shadow:0 4px 0 #7F611D,0 10px 20px -6px rgba(217,182,94,.7)}
+  .tc-bar span.mais b svg{width:24px;height:24px}
+  .tc-veu{position:absolute;inset:0;background:rgba(2,6,14,.62)}
+  .tc-jan{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#14284A,#0B1A31);border-top:1px solid rgba(217,182,94,.35);border-radius:24px 24px 0 0;padding:10px 14px 14px;box-shadow:0 -20px 40px -10px rgba(0,0,0,.6)}
+  .tc-jan::before{content:"";display:block;width:40px;height:4px;border-radius:4px;background:rgba(255,255,255,.25);margin:0 auto 10px}
+  .tc-jan h5{font-size:18px;margin-bottom:10px}
+  .tc-tg{display:flex;padding:3px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);margin-bottom:10px}
+  .tc-tg span{flex:1;text-align:center;font:700 13px var(--sans);padding:8px;border-radius:999px;color:var(--apoio)}
+  .tc-tg span.at{background:linear-gradient(180deg,#F5E0A6,#D9B65E 55%,#B88E35);color:#1A1405}
+  .tc-cp{border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);border-radius:12px;padding:7px 10px;margin-bottom:7px;font-size:13px}
+  .tc-cp small{display:block;color:var(--apoio);font-size:10.5px;font-weight:700;letter-spacing:.04em}
+  .tc-esc{display:flex;gap:3px;margin-top:4px}
+  .tc-esc i{flex:1;height:22px;border-radius:7px;background:rgba(255,255,255,.08);font:700 10px var(--sans);font-style:normal;display:flex;align-items:center;justify-content:center;color:var(--apoio)}
+  .tc-esc i.at{background:linear-gradient(180deg,#F5E0A6,#B88E35);color:#1A1405}
+  .tc-sw{display:flex;align-items:center;justify-content:space-between;font-size:12.5px}
+  .tc-sw i{width:34px;height:20px;border-radius:999px;background:var(--ok);position:relative}
+  .tc-sw i::after{content:"";position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+  .tc-bts{display:flex;gap:8px;margin-top:10px}
+  .tc-bts .tz-bt{flex:1;justify-content:center;padding:11px 10px;font-size:13px}
+  .tc .tz-heroi{padding:12px;gap:11px;border-radius:16px}
+  .tc .tz-heroi h3{font-size:18px}
+  .tc .tz-heroi p{font-size:11.5px;margin-top:3px}
+  .tc .tz-abas{width:auto;overflow:hidden;margin:10px 0;padding:3px;gap:2px}
+  .tc .tz-abas span{font-size:12px;padding:7px 11px;white-space:nowrap}
+  .tc-acs{display:flex;gap:6px;margin-top:10px}
+  .tc-acs .tz-bt{flex:1;justify-content:center;font-size:12.5px;padding:9px 6px}
+  .tc-acs .tz-bt.m{flex:0 0 auto;padding:9px 11px}
+  /* área do cliente */
+  .tc.cli{background:radial-gradient(130% 60% at 80% 0%,#21365C 0%,#0E2142 40%,#071022 100%)}
+  .tc-ola{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
+  .tc-ola .tz-av{width:46px;height:46px;font-size:15px}
+  .tc-ola small{display:block;font:700 10px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--ouro)}
+  .tc-ola b{display:block;font:700 21px Fraunces,var(--serif)}
+  .tc-prox{border-radius:18px;padding:13px 14px;background:linear-gradient(130deg,rgba(217,182,94,.3),rgba(217,182,94,.06));border:1px solid rgba(217,182,94,.5);margin-bottom:10px}
+  .tc-prox small{display:block;font:700 10.5px var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--ouro2)}
+  .tc-prox b{display:block;font:700 19px Fraunces,var(--serif);margin:3px 0 2px}
+  .tc-prox span{font-size:12px;color:var(--apoio)}
+  .tc-tarefa{display:flex;gap:11px;align-items:center;padding:10px 11px;border-radius:14px;margin-bottom:7px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+  .tc-tarefa i{width:30px;height:30px;border-radius:10px;border:2.5px solid rgba(255,255,255,.4);flex:none;position:relative}
+  .tc-tarefa.ok i{background:var(--ok);border-color:var(--ok)}
+  .tc-tarefa.ok i::after{content:"✓";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#0B1A31;font:900 16px var(--sans)}
+  .tc-tarefa.ok b{text-decoration:line-through;color:var(--apoio)}
+  .tc-tarefa b{display:block;font-size:13px;line-height:1.3}
+  .tc-tarefa small{color:var(--apoio);font-size:11px}
+  .tc-grande{text-align:center;margin:4px 0 8px}
+  .tc-grande small{display:block;color:var(--apoio);font-size:12px}
+  .tc-grande b{font:700 34px Fraunces,var(--serif);color:var(--ouro2)}
+  .tc-grande b span{color:var(--apoio);font-size:22px}
+  /* paleta de outra terapeuta (exemplo) */
+  .tc.cli.terra{--ouro:#E0A27A;--ouro2:#F6CDB0;background:radial-gradient(130% 60% at 80% 0%,#6A3520 0%,#3B1A0E 42%,#1E0C06 100%)}
+  .tc.cli.terra .tc-prox{background:linear-gradient(130deg,rgba(224,162,122,.32),rgba(224,162,122,.06));border-color:rgba(224,162,122,.55)}
+  .tc.cli.terra .tz-av{border-color:#E0A27A;color:#F6CDB0;background:#3B1A0E}
+  .tc.cli.terra .tc-bar{background:rgba(20,8,3,.9)}
+  .tc.cli.terra .g-ouro{stroke:#E0A27A}.tc.cli.terra .g-ouro-f{fill:#E0A27A}
+  .tc.cli.terra .tz-box{border-color:rgba(224,162,122,.25)}
+  @media print{body *{visibility:visible!important}.topo-painel,.mp-indice,.voltar{display:none!important}.mp-tab tr,.tc-item{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="carregando" id="carregando">Carregando...</div>
+<div id="painel" hidden>
+  <header class="topo-painel">
+    <div class="marca"><img src="img/logo.png" alt=""><b>Ressignificar</b></div>
+    <div class="usuario"><span data-nome-usuario></span><button class="sair" data-sair>Sair</button></div>
+  </header>
+  <main class="conteudo-painel largo">
+    <a class="voltar" href="painel-master.html">← Voltar ao painel</a>
+    <section class="mp-intro">
+      <h1>Mapa da Terapia · versão 2</h1>
+      <p>Fase A · item A.1, refeito do jeito da DRE: primeiro a pergunta do dia, o menu pelo que você quer fazer, um botão principal sempre no mesmo lugar e as telas desenhadas antes de mexer no site. Aqui as maquetes já vêm no fundo escuro (Noite), para você julgar o visual. Os nomes e números são de mentira. Só leitura: nada aqui muda o site.</p>
+      <nav class="mp-indice" aria-label="Partes do mapa">
+        <a href="#antes">Antes e depois</a><a href="#computador">Telas no computador</a><a href="#celular">No celular</a><a href="#cliente">Área do cliente</a><a href="#master">Você</a><a href="#perguntas">Decisões para você</a><a href="#sugeridas">O que sugiro</a><a href="#hoje">Telas de hoje</a><a href="#janelas">Janelas</a><a href="#fluxos">Caminhos</a><a href="#aprovar">Aprovar</a>
+      </nav>
+    </section>
+
+    <section class="cartao mp-sec" id="antes">
+      <h2>Antes e depois</h2>
+      <p class="ajuda">O que muda para a terapeuta, em uma olhada. Nada se perde: sessões, anamneses, ações, testes e pagamentos continuam os mesmos, só ficam mais à vista.</p>
+      <div class="ad-grade">
+        <div class="ad"><small>Menu</small><div class="ad-l"><span class="a">12 itens em 5 grupos, com emojis</span><i>→</i><span class="d">6 itens em 3 grupos + Ajustes no rodapé, ícones de linha como na DRE</span></div></div>
+        <div class="ad"><small>Botão principal</small><div class="ad-l"><span class="a">5 botões diferentes (Agendar sessão, Registrar, Agendar neste dia…)</span><i>→</i><span class="d">1 só: “+ Sessão”, sempre no mesmo lugar</span></div></div>
+        <div class="ad"><small>O meu dia</small><div class="ad-l"><span class="a">listas de texto com “Registrar” repetido</span><i>→</i><span class="d">a linha do dia com a hora de agora, os horários livres e cartões com gráfico</span></div></div>
+        <div class="ad"><small>Ficha do cliente</small><div class="ad-l"><span class="a">9 abas</span><i>→</i><span class="d">4 abas: Visão geral · Linha do tempo · Plano · Sobre</span></div></div>
+        <div class="ad"><small>Clientes</small><div class="ad-l"><span class="a">lista de nomes</span><i>→</i><span class="d">cartões com o progresso das ações e a curva do humor</span></div></div>
+        <div class="ad"><small>Agenda</small><div class="ad-l"><span class="a">mês com nomes miúdos</span><i>→</i><span class="d">semana com blocos coloridos e os horários livres</span></div></div>
+        <div class="ad"><small>Área do cliente</small><div class="ad-l"><span class="a">2 páginas (painel + processo com 5 abas)</span><i>→</i><span class="d">1 só, “Minha terapia”, com a próxima sessão e as tarefas na frente</span></div></div>
+        <div class="ad"><small>Testes, Financeiro e Ajustes</small><div class="ad-l"><span class="a">3 itens de menu cada</span><i>→</i><span class="d">1 tela cada, com botões no topo para trocar a parte</span></div></div>
+      </div>
+    </section>
+
+    <section class="cartao mp-sec" id="computador">
+      <h2>Telas no computador</h2>
+      <p class="ajuda">Toque numa maquete para ampliar (no celular, depois arraste para o lado).</p>
+
+      <p class="mp-rot">1 · O meu dia (a tela de entrada)</p>
+      <div class="tz-esc"><div class="tz tz-tela">
+        <aside class="tz-menu">
+          <div class="tz-marca"><span class="tz-av g">MP</span>Minha Clínica</div>
+          <div class="tz-busca"><i data-ic="busca"></i>Buscar cliente<kbd>Ctrl K</kbd></div>
+          <div class="tz-g">Início</div>
+          <span class="tz-i at"><i data-ic="inicio"></i>O meu dia<em class="o">5</em></span>
+          <div class="tz-g">Atender</div>
+          <span class="tz-i"><i data-ic="agenda"></i>Agenda<em>2</em></span>
+          <span class="tz-i"><i data-ic="clientes"></i>Clientes<em>2</em></span>
+          <span class="tz-i"><i data-ic="testes"></i>Testes<em class="o">1</em></span>
+          <div class="tz-g">Dinheiro</div>
+          <span class="tz-i"><i data-ic="dinheiro"></i>Financeiro<em>1</em></span>
+          <span class="tz-i"><i data-ic="dre"></i>DRE</span>
+          <div class="tz-rod">
+            <span class="tz-i"><i data-ic="ajustes"></i>Ajustes</span>
+            <span class="tz-i"><i data-ic="guia"></i>Orientação guiada</span>
+            <span class="tz-i"><i data-ic="voltar"></i>Voltar ao painel</span>
+            <div class="tz-tema"><span>☀ Dia</span><span class="at">☾ Noite</span></div>
+          </div>
+        </aside>
+        <div class="tz-corpo">
+          <div class="tz-cab">
+            <div><span class="tz-sobre">Quinta-feira, 3 de dezembro</span><h3>Boa tarde, Mauricio</h3><p>3 sessões hoje. A próxima é às 15:00, com a Helena.</p></div>
+            <div class="tz-acs"><span class="tz-bt"><i data-ic="mais"></i>Sessão</span></div>
+          </div>
+          <div class="tz-kpis">
+            <div class="tz-k"><small>Hoje</small><b>3 sessões</b><div class="tz-pontos"><span class="ok">10:00 ✓</span><span class="ag">15:00</span><span>18:00</span></div></div>
+            <div class="tz-k tz-k-anel"><div><small>Esta semana</small><b>6 de 10</b><span class="tz-apoio">ocupados · 4 livres</span></div><svg data-anel="60" class="tzg"></svg></div>
+            <div class="tz-k"><small>A receber</small><b>R$ 400</b><span class="tz-link">2 sessões · cobrar →</span></div>
+            <div class="tz-k"><small>Recebido em dezembro</small><b>R$ 400</b><span class="tz-apoio">novembro fechou em R$ 4.200</span><svg class="faisca" data-faisca="3.6,3.9,4.0,4.4,4.2"></svg></div>
+          </div>
+          <div class="tz-2">
+            <div class="tz-box">
+              <div class="tz-bh"><h4>Hoje</h4><span class="tz-apoio">o que já foi, o que vem e onde há espaço</span></div>
+              <div class="tz-dia">
+                <div class="tz-h ok"><time>10:00</time><div class="tz-ses"><span class="tz-av p">JC</span><div><b>Juliana Castro</b><small>Sessão 7 · humor 6 → 8</small></div><span class="tz-pill ok">✓ registrada</span></div></div>
+                <div class="tz-agora"><span>14:20</span></div>
+                <div class="tz-h prox"><time>15:00</time><div class="tz-ses dest"><span class="tz-av p">HP</span><div><b>Helena Prado</b><small>Sessão 15 · tarefa: ensaiar a apresentação</small></div><span class="tz-pill at">em 40 min</span></div></div>
+                <div class="tz-h"><time>16:00</time><div class="tz-livre">16:00 às 18:00 livre · <b>+ agendar</b></div></div>
+                <div class="tz-h"><time>18:00</time><div class="tz-ses"><span class="tz-av p">OR</span><div><b>Otávio Reis</b><small>primeira sessão · online</small></div><span class="tz-pill o">leia a anamnese</span></div></div>
+              </div>
+            </div>
+            <div class="tz-box">
+              <div class="tz-bh"><h4>Pede a sua atenção</h4><span class="tz-n">5</span></div>
+              <div class="tz-al erro"><i data-ic="registro"></i><div><b>2 sessões sem registro</b><small>Rafael 30/11 · Camila 02/12</small></div><span>registrar →</span></div>
+              <div class="tz-al at"><i data-ic="anamnese"></i><div><b>Otávio respondeu a anamnese</b><small>primeira sessão hoje, às 18:00</small></div><span>ler →</span></div>
+              <div class="tz-al erro"><i data-ic="acao"></i><div><b>1 ação atrasada</b><small>Camila · conversa com a mãe · desde 28/11</small></div><span>abrir →</span></div>
+              <div class="tz-al info"><i data-ic="testes"></i><div><b>Juliana fez o Teste de Traços</b><small>resultado pronto, ainda não liberado</small></div><span>ver →</span></div>
+              <div class="tz-al at"><i data-ic="dinheiro"></i><div><b>R$ 200 a receber há 9 dias</b><small>Diego · sessão de 24/11</small></div><span>cobrar →</span></div>
+            </div>
+          </div>
+          <div class="tz-2">
+            <div class="tz-box">
+              <div class="tz-bh"><h4>Seus atendimentos · 8 semanas</h4><span class="tz-leg"><i class="o"></i>realizadas<i class="e"></i>faltas</span></div>
+              <svg class="tzg" data-barras="5,1|6,0|5,1|6,0|6,0|5,1|6,0|4,0" data-rot="12/10,19/10,26/10,2/11,9/11,16/11,23/11,30/11"></svg>
+              <p class="tz-apoio" style="margin:8px 0 0">Média de 5,4 sessões por semana · 3 faltas em 8 semanas · a última barra é esta semana, ainda em andamento.</p>
+            </div>
+            <div class="tz-box">
+              <div class="tz-bh"><h4>Próximos 7 dias</h4><span class="tz-link">ver a agenda →</span></div>
+              <div class="tz-px"><div class="tz-d"><b>7</b><small>seg</small></div><div class="tz-pxl"><span><b>19:00</b>Rafael</span></div></div>
+              <div class="tz-px"><div class="tz-d"><b>8</b><small>ter</small></div><div class="tz-pxl"><span><b>11:00</b>Diego</span><span class="livre">14:00 livre</span></div></div>
+              <div class="tz-px"><div class="tz-d"><b>9</b><small>qua</small></div><div class="tz-pxl"><span><b>15:00</b>Camila</span></div></div>
+              <div class="tz-px"><div class="tz-d"><b>10</b><small>qui</small></div><div class="tz-pxl"><span><b>10:00</b>Juliana</span><span><b>15:00</b>Helena</span><span><b>18:00</b>Otávio</span></div></div>
+            </div>
+          </div>
+        </div>
+      </div><span class="dica">toque para ampliar</span></div>
+      <p class="mp-legenda"><b>O que mudou:</b> a linha do dia mostra a hora de agora, o que já foi registrado e o horário livre (um toque agenda ali). “Registrar” só aparece onde faz sentido, não em toda linha. Os alertas têm cor (vermelho é urgente, amarelo é para hoje, azul é novidade) e cada um leva direto ao lugar certo. Os números de cima têm um desenho junto (anel da semana, curva do recebido).</p>
+
+      <p class="mp-rot">2 · Ficha do cliente · aba “Visão geral”</p>
+      <div class="tz-esc"><div class="tz tz-tela">
+        <aside class="tz-menu">
+          <div class="tz-marca"><span class="tz-av g">MP</span>Minha Clínica</div>
+          <div class="tz-busca"><i data-ic="busca"></i>Buscar cliente<kbd>Ctrl K</kbd></div>
+          <div class="tz-g">Início</div>
+          <span class="tz-i"><i data-ic="inicio"></i>O meu dia<em class="o">5</em></span>
+          <div class="tz-g">Atender</div>
+          <span class="tz-i"><i data-ic="agenda"></i>Agenda<em>2</em></span>
+          <span class="tz-i at"><i data-ic="clientes"></i>Clientes<em>2</em></span>
+          <span class="tz-i"><i data-ic="testes"></i>Testes<em class="o">1</em></span>
+          <div class="tz-g">Dinheiro</div>
+          <span class="tz-i"><i data-ic="dinheiro"></i>Financeiro<em>1</em></span>
+          <span class="tz-i"><i data-ic="dre"></i>DRE</span>
+          <div class="tz-rod">
+            <span class="tz-i"><i data-ic="ajustes"></i>Ajustes</span>
+            <span class="tz-i"><i data-ic="guia"></i>Orientação guiada</span>
+            <span class="tz-i"><i data-ic="voltar"></i>Voltar ao painel</span>
+            <div class="tz-tema"><span>☀ Dia</span><span class="at">☾ Noite</span></div>
+          </div>
+        </aside>
+        <div class="tz-corpo">
+          <div class="tz-migalha">Clientes › <b>Camila Duarte Ribeiro</b></div>
+          <div class="tz-heroi">
+            <div class="tz-anel-av"><svg data-anel="43" class="tzg"></svg><span>CD</span></div>
+            <div><h3>Camila Duarte Ribeiro</h3><p><span class="tz-pill ok">Em terapia</span> há 3 meses · 10 sessões</p><p>Próxima: <b>quarta, 09/12 às 15:00</b></p></div>
+            <div class="tz-acs"><span class="tz-bt m"><i data-ic="olho"></i>Como a Camila vê</span><span class="tz-bt z">WhatsApp</span><span class="tz-bt">Registrar sessão</span><span class="tz-bt m q">⋯</span></div>
+          </div>
+          <nav class="tz-abas"><span class="at">Visão geral</span><span>Linha do tempo <em>14</em></span><span>Plano <em class="erro">1</em></span><span>Sobre</span></nav>
+          <div class="tz-kpis">
+            <div class="tz-k"><small>Sessões</small><b>10</b><span class="tz-apoio">desde 02/09 · 1 falta</span></div>
+            <div class="tz-k"><small>Ações feitas</small><b>3 de 7</b><div class="tz-prog"><i style="width:43%"></i></div></div>
+            <div class="tz-k"><small>Média das áreas</small><b>6,4</b><span class="tz-pill ok">▲ 3,0 desde o início</span></div>
+            <div class="tz-k"><small>Humor na última</small><b>7 → 9</b><span class="tz-apoio">antes → depois da sessão</span></div>
+          </div>
+          <div class="tz-2 igual">
+            <div class="tz-box"><div class="tz-bh"><h4>Roda da vida</h4><span class="tz-leg"><i class="c"></i>no início<i class="o"></i>agora</span></div><svg class="tzg" data-radar="Saúde emocional,Carreira,Família,Autoestima,Financeira|4,4,3,3,3|7,7,6,6,6"></svg></div>
+            <div class="tz-box"><div class="tz-bh"><h4>Humor em cada sessão</h4><span class="tz-leg"><i class="c"></i>antes<i class="o"></i>depois</span></div><svg class="tzg" data-linha="4,3,4,4,5,5,5,6,6,7|6,5,6,6,7,7,7,8,8,9"></svg></div>
+          </div>
+          <div class="tz-2 igual">
+            <div class="tz-box"><div class="tz-bh"><h4>Até a próxima sessão</h4><span class="tz-link">ver o plano →</span></div>
+              <div class="tz-ac erro"><i></i><div><b>Conversa franca com a mãe sobre as cobranças</b><small>Família · atrasada desde 28/11</small></div></div>
+              <div class="tz-ac"><i></i><div><b>Caminhada de 20 minutos, 3 vezes por semana</b><small>Saúde emocional · até 09/12</small></div></div>
+              <div class="tz-ac"><i></i><div><b>Pedir a reunião de reajuste com a gestora</b><small>Carreira · até 11/12</small></div></div>
+              <div class="tz-ac ok"><i></i><div><b>Lista de conquistas do ano</b><small>Autoestima · feita em 01/12</small></div></div>
+            </div>
+            <div class="tz-box"><div class="tz-bh"><h4>Última sessão · 25/11</h4><span class="tz-pill">Sessão 10</span></div>
+              <p class="tz-tema-s">Revisão do processo</p>
+              <div class="tz-humor"><span>antes <b>7</b></span><span class="seta">→</span><span>depois <b class="o">9</b></span></div>
+              <p class="tz-apoio" style="margin:0 0 10px">Tarefa: pedir a reunião de reajuste com a gestora (já virou ação no plano).</p>
+              <span class="tz-pill so">🔒 Nota privada · só você vê</span> <span class="tz-pill erro">02/12 sem registro · registrar</span>
+            </div>
+          </div>
+        </div>
+      </div><span class="dica">toque para ampliar</span></div>
+      <p class="mp-legenda"><b>O que mudou:</b> o topo da ficha virou um cartão com a foto dentro de um anel (quanto das ações ela já fez), a situação e a próxima sessão. As 9 abas viram 4. “O que o cliente vê” virou o botão <b>Como a Camila vê</b>, que abre a prévia e as chaves de liberar. A sessão de 02/12 sem registro aparece aqui também.</p>
+
+      <p class="mp-rot">3 · Ficha do cliente · abas “Linha do tempo” e “Plano”</p>
+      <div class="tz-esc"><div class="tz tz-tela so"><div class="tz-meias">
+        <div>
+          <div class="tz-mrot">Aba “Linha do tempo”: sessões, testes, ações, anamnese e pagamentos juntos</div>
+          <div class="tz-chips"><span class="at">Tudo</span><span>Sessões</span><span>Testes</span><span>Ações</span><span>Pagamentos 🔒</span></div>
+          <div class="tz-mes">Dezembro</div>
+          <div class="tz-lt falta"><i data-ic="registro"></i><div><b>02/12 · Sessão sem registro</b><small>estava marcada às 15:00 · registrar ou marcar falta</small></div></div>
+          <div class="tz-mes">Novembro</div>
+          <div class="tz-lt lt-acao"><i data-ic="acao"></i><div><b>28/11 · Ação ficou atrasada</b><small>Conversa franca com a mãe sobre as cobranças</small></div></div>
+          <div class="tz-lt ses"><i data-ic="sessao"></i><div><b>25/11 · Sessão 10 · Revisão do processo</b><small>humor 7 → 9 · tarefa: pedir a reunião de reajuste</small><span class="tz-pill so">🔒 nota privada</span> <span class="tz-pill ok">R$ 200 pago</span></div></div>
+          <div class="tz-lt ses"><i data-ic="sessao"></i><div><b>18/11 · Sessão 9 · Limites no trabalho</b><small>humor 6 → 8</small><span class="tz-pill ok">R$ 200 pago</span></div></div>
+          <div class="tz-mes">Outubro</div>
+          <div class="tz-lt teste"><i data-ic="testes"></i><div><b>26/10 · Teste de Travas Mentais</b><small>feito por ela · resultado liberado</small><span class="tz-pill info">ver o resultado</span></div></div>
+          <div class="tz-mes">Setembro</div>
+          <div class="tz-lt anam"><i data-ic="anamnese"></i><div><b>02/09 · Anamnese respondida</b><small>14 respostas · você leu em 02/09</small></div></div>
+        </div>
+        <div>
+          <div class="tz-mrot">Aba “Plano”: áreas da vida e ações combinadas</div>
+          <div class="tz-box" style="margin-bottom:12px">
+            <div class="tz-bh"><h4>Áreas da vida</h4><span class="tz-leg">traço branco = início · dourado = agora</span></div>
+            <div class="tz-areas">
+              <div class="tz-ar"><span>Saúde emocional</span><div class="tz-ar-b"><i class="ag" style="width:70%"></i><i class="ini" style="width:40%"></i></div><b>4 → 7</b></div>
+              <div class="tz-ar"><span>Carreira</span><div class="tz-ar-b"><i class="ag" style="width:70%"></i><i class="ini" style="width:40%"></i></div><b>4 → 7</b></div>
+              <div class="tz-ar"><span>Família</span><div class="tz-ar-b"><i class="ag" style="width:60%"></i><i class="ini" style="width:30%"></i></div><b>3 → 6</b></div>
+              <div class="tz-ar"><span>Autoestima</span><div class="tz-ar-b"><i class="ag" style="width:60%"></i><i class="ini" style="width:30%"></i></div><b>3 → 6</b></div>
+              <div class="tz-ar"><span>Financeira</span><div class="tz-ar-b"><i class="ag" style="width:60%"></i><i class="ini" style="width:30%"></i></div><b>3 → 6</b></div>
+            </div>
+          </div>
+          <div class="tz-kan">
+            <div><h5>A fazer <em>2</em></h5><div class="tz-kc erro"><b>Conversa franca com a mãe</b><small>Família · atrasada</small></div><div class="tz-kc"><b>Pedir a reunião de reajuste</b><small>Carreira · até 11/12</small></div></div>
+            <div><h5>Fazendo <em>2</em></h5><div class="tz-kc"><b>Caminhada 3 vezes por semana</b><small>Saúde · até 09/12</small></div><div class="tz-kc"><b>Diário da ansiedade</b><small>Saúde · até 16/12</small></div></div>
+            <div><h5>Feito <em>3</em></h5><div class="tz-kc ok"><b>Lista de conquistas do ano</b><small>Autoestima</small></div><div class="tz-kc ok"><b>Planilha de gastos</b><small>Financeira</small></div><div class="tz-kc ok"><b>Dormir antes da meia-noite</b><small>Saúde</small></div></div>
+          </div>
+        </div>
+      </div></div><span class="dica">toque para ampliar</span></div>
+      <p class="mp-legenda"><b>O que mudou:</b> Sessões, Testes, Evolução e os pagamentos (que estavam em 4 abas) viram uma só história, do mais novo para o mais antigo, com filtro no topo. Áreas e ações viram o “Plano”: cada área mostra de onde saiu e onde está, e as ações ficam em 3 colunas. Arrastar uma ação de coluna muda a situação. A aba <b>Sobre</b> junta Cadastro, Anamnese e Financeiro (🔒 só a terapeuta vê o financeiro).</p>
+
+      <p class="mp-rot">4 · Clientes</p>
+      <div class="tz-esc"><div class="tz tz-tela so">
+        <div class="tz-cab"><div><h3>Clientes</h3><p>6 em atendimento · 2 pedem a sua atenção</p></div><div class="tz-acs"><span class="tz-bt m"><i data-ic="mais"></i>Novo cliente</span><span class="tz-bt"><i data-ic="mais"></i>Sessão</span></div></div>
+        <div class="tz-filtros"><div class="tz-campo">Buscar por nome, e-mail ou WhatsApp</div><div class="tz-chips"><span class="at">Em atendimento 6</span><span>Pedem atenção 2</span><span>Pausados 1</span><span>Encerrados 4</span><span>Todos</span></div></div>
+        <div class="tz-cards">
+          <div class="tz-cc"><div class="tz-cc-top"><div class="tz-anel-av s"><svg data-anel="43" class="tzg"></svg><span>CD</span></div><div><b>Camila Duarte</b><small>Sessão 11 · qua 09/12, 15:00</small></div></div><div class="tz-cc-mid"><small>humor depois das sessões</small><svg data-faisca="6,7,7,8,8,9"></svg></div><div class="tz-cc-pe"><span class="tz-pill erro">1 ação atrasada</span><span class="tz-pill erro">02/12 sem registro</span></div></div>
+          <div class="tz-cc"><div class="tz-cc-top"><div class="tz-anel-av s"><svg data-anel="60" class="tzg"></svg><span>JC</span></div><div><b>Juliana Castro</b><small>Sessão 8 · qui 10/12, 10:00</small></div></div><div class="tz-cc-mid"><small>humor depois das sessões</small><svg data-faisca="5,6,6,7,7,8"></svg></div><div class="tz-cc-pe"><span class="tz-pill info">Teste de Traços pronto</span></div></div>
+          <div class="tz-cc"><div class="tz-cc-top"><div class="tz-anel-av s"><svg data-anel="85" class="tzg"></svg><span>HP</span></div><div><b>Helena Prado</b><small>Sessão 15 · hoje, 15:00</small></div></div><div class="tz-cc-mid"><small>humor depois das sessões</small><svg data-faisca="7,8,8,8,9,9"></svg></div><div class="tz-cc-pe"><span class="tz-pill ok">tudo em dia</span></div></div>
+          <div class="tz-cc"><div class="tz-cc-top"><div class="tz-anel-av s"><svg data-anel="70" class="tzg"></svg><span>DA</span></div><div><b>Diego Alves</b><small>Sessão 10 · ter 08/12, 11:00</small></div></div><div class="tz-cc-mid"><small>humor depois das sessões</small><svg data-faisca="6,6,7,7,8,8"></svg></div><div class="tz-cc-pe"><span class="tz-pill at">R$ 200 a receber</span></div></div>
+          <div class="tz-cc"><div class="tz-cc-top"><div class="tz-anel-av s"><svg data-anel="25" class="tzg"></svg><span>RM</span></div><div><b>Rafael Moreira</b><small>Sessão 4 · seg 07/12, 19:00</small></div></div><div class="tz-cc-mid"><small>humor depois das sessões</small><svg data-faisca="5,5,6"></svg></div><div class="tz-cc-pe"><span class="tz-pill erro">30/11 sem registro</span></div></div>
+          <div class="tz-cc"><div class="tz-cc-top"><div class="tz-anel-av s"><svg data-anel="0" class="tzg"></svg><span>OR</span></div><div><b>Otávio Reis</b><small>primeira sessão · hoje, 18:00</small></div></div><div class="tz-cc-mid"><small>a curva aparece depois de 2 sessões</small><svg data-faisca=""></svg></div><div class="tz-cc-pe"><span class="tz-pill o">anamnese nova</span><span class="tz-pill">veio do teste</span></div></div>
+        </div>
+      </div><span class="dica">toque para ampliar</span></div>
+      <p class="mp-legenda"><b>O que mudou:</b> cada cliente é um cartão: o anel em volta das iniciais é o quanto das ações já foi feito, a curva é o humor depois das sessões e os selos dizem o que está pendente. Quem tem foto aparece com a foto.</p>
+
+      <p class="mp-rot">5 · Agenda · semana</p>
+      <div class="tz-esc"><div class="tz tz-tela so">
+        <div class="tz-cab"><div><h3>Agenda</h3><p>Semana de 30/11 a 5/12 · 6 sessões · 4 horários livres</p></div><div class="tz-acs"><div class="tz-seg"><span>Dia</span><span class="at">Semana</span><span>Mês</span></div><span class="tz-bt m">‹ Hoje ›</span><span class="tz-bt"><i data-ic="mais"></i>Sessão</span></div></div>
+        <div class="tz-box">
+          <div class="tz-sem" id="semana"></div>
+          <div class="tz-leg2"><span><i style="background:rgba(76,201,140,.5)"></i>realizada</span><span><i style="background:rgba(217,182,94,.6)"></i>agendada</span><span><i style="border:1.5px dashed #F2846F"></i>passou sem registro</span><span><i style="border:1.5px dashed rgba(255,255,255,.4)"></i>horário livre (toque para agendar)</span><span><i style="background:#F2846F;height:3px"></i>agora</span></div>
+        </div>
+      </div><span class="dica">toque para ampliar</span></div>
+      <p class="mp-legenda"><b>O que mudou:</b> a agenda abre na semana, com cada sessão do tamanho da sua duração, na cor da situação, e os horários livres (tirados de “Valores e horários”) tracejados. O mês continua a um toque, e no celular a agenda abre no dia.</p>
+    </section>
+
+    <section class="cartao mp-sec" id="celular">
+      <h2>No celular (terapeuta)</h2>
+      <p class="ajuda">A barra de baixo fica fixa, com o <b>+</b> no meio, como na DRE. O + abre a janela da sessão de qualquer tela.</p>
+      <div class="tc-fila">
+        <div class="tc-item">
+          <div class="tz tc">
+            <div class="tc-topo"><span class="tz-av g">MP</span>Minha Clínica<i data-ic="busca"></i></div>
+            <div class="tc-c">
+              <div class="tz-cab"><div><span class="tz-sobre">Quinta, 3 de dezembro</span><h3>Boa tarde, Mauricio</h3><p>3 sessões hoje · próxima às 15:00</p></div></div>
+              <div class="tz-kpis">
+                <div class="tz-k"><small>Hoje</small><b>3</b><span class="tz-apoio">1 feita</span></div>
+                <div class="tz-k tz-k-anel"><div><small>Semana</small><b>6/10</b></div><svg data-anel="60" class="tzg" style="width:40px;height:40px"></svg></div>
+              </div>
+              <div class="tz-box">
+                <div class="tz-bh"><h4>Hoje</h4></div>
+                <div class="tz-dia">
+                  <div class="tz-h ok"><time>10:00</time><div class="tz-ses"><div><b>Juliana</b><small>✓ registrada</small></div></div></div>
+                  <div class="tz-agora"><span>14:20</span></div>
+                  <div class="tz-h prox"><time>15:00</time><div class="tz-ses dest"><div><b>Helena</b><small>em 40 min</small></div></div></div>
+                  <div class="tz-h"><time>18:00</time><div class="tz-ses"><div><b>Otávio</b><small>primeira sessão · leia a anamnese</small></div></div></div>
+                </div>
+              </div>
+              <div class="tz-box">
+                <div class="tz-bh"><h4>Pede a sua atenção</h4><span class="tz-n">5</span></div>
+                <div class="tz-al erro"><i data-ic="registro"></i><div><b>2 sessões sem registro</b><small>Rafael · Camila</small></div></div>
+                <div class="tz-al at"><i data-ic="anamnese"></i><div><b>Otávio respondeu a anamnese</b></div></div>
+              </div>
+            </div>
+            <div class="tc-bar"><span class="at"><i data-ic="inicio"></i>Início<em>5</em></span><span><i data-ic="agenda"></i>Agenda<em>2</em></span><span class="mais"><b><i data-ic="mais"></i></b>Sessão</span><span><i data-ic="clientes"></i>Clientes</span><span><i data-ic="menu"></i>Mais</span></div>
+          </div>
+          <p><b>O meu dia</b> no celular: os números principais, a linha de hoje e os alertas. Em “Mais” ficam Testes, Financeiro, DRE, Ajustes e o Dia/Noite.</p>
+        </div>
+        <div class="tc-item">
+          <div class="tz tc">
+            <div class="tc-topo"><span class="tz-av g">MP</span>Minha Clínica<i data-ic="busca"></i></div>
+            <div class="tc-c" style="opacity:.4"><div class="tz-cab"><div><h3>Boa tarde, Mauricio</h3></div></div></div>
+            <div class="tc-veu"></div>
+            <div class="tc-jan">
+              <h5>Sessão</h5>
+              <div class="tc-tg"><span>Agendar</span><span class="at">Registrar</span></div>
+              <div class="tc-cp"><small>CLIENTE</small>Helena Prado · hoje, 15:00</div>
+              <div class="tc-cp"><small>HUMOR ANTES (0 A 10)</small><div class="tc-esc"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i class="at">6</i><i>7</i><i>8</i><i>9</i><i>10</i></div></div>
+              <div class="tc-cp"><small>HUMOR DEPOIS</small><div class="tc-esc"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i class="at">8</i><i>9</i><i>10</i></div></div>
+              <div class="tc-cp"><small>TEMA E RESUMO (ELA VÊ, SE LIBERADO)</small>Medo de falar em público…</div>
+              <div class="tc-cp"><small>TAREFA ATÉ A PRÓXIMA</small><div class="tc-sw">Ensaiar 2 vezes em voz alta<i></i></div><small style="margin-top:3px">vira ação no plano</small></div>
+              <div class="tc-cp"><small>🔒 NOTA PRIVADA · SÓ VOCÊ VÊ</small>…</div>
+              <div class="tc-cp"><div class="tc-sw">Pago (R$ 200 · Pix)<i></i></div></div>
+              <div class="tc-bts"><span class="tz-bt">Salvar</span><span class="tz-bt m">Cancelar</span></div>
+            </div>
+          </div>
+          <p><b>O botão + (Sessão)</b>: a mesma janela agenda ou registra. Ao registrar, o humor é um toque na escala (sem digitar), a tarefa vira ação do plano e o pago já entra na DRE.</p>
+        </div>
+        <div class="tc-item">
+          <div class="tz tc">
+            <div class="tc-topo"><span style="color:var(--apoio);font:700 13px var(--sans)">‹ Clientes</span><i data-ic="busca"></i></div>
+            <div class="tc-c">
+              <div class="tz-heroi"><div class="tz-anel-av s"><svg data-anel="43" class="tzg"></svg><span>CD</span></div><div><h3>Camila Duarte</h3><p>10 sessões · próxima qua 09/12, 15:00</p></div></div>
+              <div class="tc-acs"><span class="tz-bt">Registrar</span><span class="tz-bt z">WhatsApp</span><span class="tz-bt m"><i data-ic="olho"></i></span></div>
+              <nav class="tz-abas"><span class="at">Visão geral</span><span>Linha do tempo</span><span>Plano</span></nav>
+              <div class="tz-kpis">
+                <div class="tz-k"><small>Ações feitas</small><b>3 de 7</b><div class="tz-prog"><i style="width:43%"></i></div></div>
+                <div class="tz-k"><small>Média das áreas</small><b>6,4</b><span class="tz-pill ok">▲ 3,0</span></div>
+              </div>
+              <div class="tz-box"><div class="tz-bh"><h4>Roda da vida</h4></div><svg class="tzg" data-radar="Saúde,Carreira,Família,Autoestima,Finanças|4,4,3,3,3|7,7,6,6,6"></svg></div>
+            </div>
+            <div class="tc-bar"><span><i data-ic="inicio"></i>Início<em>5</em></span><span><i data-ic="agenda"></i>Agenda<em>2</em></span><span class="mais"><b><i data-ic="mais"></i></b>Sessão</span><span class="at"><i data-ic="clientes"></i>Clientes</span><span><i data-ic="menu"></i>Mais</span></div>
+          </div>
+          <p><b>A ficha no celular</b>: o cartão da pessoa, os 3 botões (Registrar, WhatsApp e “como ela vê”) e as abas que deslizam para o lado.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="cartao mp-sec" id="cliente">
+      <h2>Área do cliente (o cliente da terapeuta)</h2>
+      <p class="ajuda">Hoje o cliente passa por 2 páginas: o painel com os cartões (Minha anamnese, Minhas ações, Sessões, Minha evolução) e “Seu processo terapêutico”, com 5 abas. Viram uma só, <b>Minha terapia</b>, com o que importa na frente: a próxima sessão e o que fazer na semana. O que a terapeuta não liberou continua com cadeado, e as notas privadas nunca aparecem.</p>
+      <div class="tc-fila">
+        <div class="tc-item">
+          <div class="tz tc cli">
+            <div class="tc-topo">Minha terapia<i data-ic="menu"></i></div>
+            <div class="tc-c">
+              <div class="tc-ola"><span class="tz-av">MP</span><div><small>Com Mauricio</small><b>Olá, Camila!</b></div></div>
+              <div class="tc-prox"><small>Próxima sessão</small><b>Quarta, 09/12 às 15:00</b><span>online · o link chega no WhatsApp</span></div>
+              <div class="tz-box" style="margin-top:0"><div class="tz-bh"><h4>Para esta semana</h4><span class="tz-apoio">1 de 3</span></div>
+                <div class="tc-tarefa ok"><i></i><div><b>Lista de conquistas do ano</b><small>feita em 01/12</small></div></div>
+                <div class="tc-tarefa"><i></i><div><b>Caminhada de 20 min, 3 vezes</b><small>até 09/12</small></div></div>
+                <div class="tc-tarefa"><i></i><div><b>Pedir a reunião de reajuste</b><small>até 11/12</small></div></div>
+              </div>
+              <div class="tz-box"><div class="tz-bh"><h4>Meus testes</h4></div><div class="tz-al info" style="margin:0"><i data-ic="testes"></i><div><b>Teste de Travas Mentais</b><small>ver o meu resultado</small></div><span>abrir →</span></div></div>
+            </div>
+            <div class="tc-bar"><span class="at"><i data-ic="inicio"></i>Início</span><span><i data-ic="acao"></i>Ações<em>2</em></span><span><i data-ic="sessao"></i>Sessões</span><span><i data-ic="testes"></i>Testes</span><span><i data-ic="menu"></i>Mais</span></div>
+          </div>
+          <p><b>Início</b>: a foto da terapeuta, a próxima sessão em destaque e as tarefas com a caixa grande de “feito” (um toque marca, e a terapeuta vê na ficha).</p>
+        </div>
+        <div class="tc-item">
+          <div class="tz tc cli">
+            <div class="tc-topo">Minha evolução<i data-ic="menu"></i></div>
+            <div class="tc-c">
+              <div class="tc-grande"><small>A média das suas áreas foi de</small><b>3,4 <span>→</span> 6,4</b><small>desde o começo, em setembro</small></div>
+              <div class="tz-box" style="margin-top:4px"><div class="tz-bh"><h4>Roda da vida</h4><span class="tz-leg"><i class="c"></i>início<i class="o"></i>agora</span></div><svg class="tzg" data-radar="Saúde,Carreira,Família,Autoestima,Finanças|4,4,3,3,3|7,7,6,6,6"></svg></div>
+              <div class="tz-box"><div class="tz-bh"><h4>Como você sai das sessões</h4></div><svg class="tzg" data-linha="4,3,4,4,5,5,5,6,6,7|6,5,6,6,7,7,7,8,8,9" data-mini="1"></svg></div>
+            </div>
+            <div class="tc-bar"><span><i data-ic="inicio"></i>Início</span><span><i data-ic="acao"></i>Ações<em>2</em></span><span><i data-ic="sessao"></i>Sessões</span><span><i data-ic="testes"></i>Testes</span><span class="at"><i data-ic="menu"></i>Mais</span></div>
+          </div>
+          <p><b>Minha evolução</b> (em “Mais”): uma frase grande com o quanto mudou, a roda da vida e a curva do humor. Só leitura.</p>
+        </div>
+        <div class="tc-item">
+          <div class="tz tc cli terra">
+            <div class="tc-topo">Minha terapia<i data-ic="menu"></i></div>
+            <div class="tc-c">
+              <div class="tc-ola"><span class="tz-av">SM</span><div><small>Com Sofia</small><b>Olá, Diego!</b></div></div>
+              <div class="tc-prox"><small>Próxima sessão</small><b>Terça, 08/12 às 11:00</b><span>no consultório</span></div>
+              <div class="tz-box" style="margin-top:0"><div class="tz-bh"><h4>Para esta semana</h4><span class="tz-apoio">2 de 2</span></div>
+                <div class="tc-tarefa ok"><i></i><div><b>Anotar 3 momentos bons por dia</b><small>feita em 02/12</small></div></div>
+                <div class="tc-tarefa ok"><i></i><div><b>Responder a anamnese</b><small>feita em 30/11</small></div></div>
+              </div>
+              <div class="tz-box"><div class="tz-bh"><h4>Sessões</h4></div><div class="tz-al" style="margin:0;border-color:rgba(255,255,255,.12)"><i data-ic="sessao"></i><div><b>01/12 · Rotina de sono</b><small>resumo e tarefa da sessão</small></div></div></div>
+            </div>
+            <div class="tc-bar"><span class="at"><i data-ic="inicio"></i>Início</span><span><i data-ic="acao"></i>Ações</span><span><i data-ic="sessao"></i>Sessões</span><span><i data-ic="testes"></i>Testes</span><span><i data-ic="menu"></i>Mais</span></div>
+          </div>
+          <p><b>As cores de cada terapeuta</b>: a mesma tela, no cliente de outra terapeuta (exemplo de mentira), com as cores da página dela.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="cartao mp-sec" id="master">
+      <h2>Você (master)</h2>
+      <p class="ajuda">Na Minha Clínica você é uma terapeuta como as outras, com os seus clientes. Além disso, ganha a tela <b>Terapeutas</b>, só com números, para acompanhar quem usa e quem precisa de ajuda.</p>
+      <div class="tz-esc"><div class="tz tz-tela so">
+        <div class="tz-cab"><div><span class="tz-sobre">Painel master</span><h3>Terapeutas</h3><p>3 terapeutas com a Minha Clínica · novembro</p></div><div class="tz-acs"><div class="tz-seg"><span class="at">Todas</span><span>Sem entrar há 7 dias</span><span>Pagamento atrasado</span></div></div></div>
+        <div class="tz-ter">
+          <div class="tz-tc"><div class="tz-tc-top"><span class="tz-av">RA</span><div><b>Renata Albuquerque</b><small>entrou hoje</small></div></div><span class="rot">sessões por semana · novembro</span><svg data-barras2="6,7,8,10" class="tzg"></svg><dl><dt>Clientes ativos</dt><dd>8</dd><dt>Sessões em novembro</dt><dd>31</dd><dt>Pagamento</dt><dd><span class="tz-pill ok">em dia</span></dd></dl></div>
+          <div class="tz-tc"><div class="tz-tc-top"><span class="tz-av">SM</span><div><b>Sofia Mendes</b><small>entrou há 12 dias</small></div></div><span class="rot">sessões por semana · novembro</span><svg data-barras2="5,5,4,4" class="tzg"></svg><dl><dt>Clientes ativos</dt><dd>5</dd><dt>Sessões em novembro</dt><dd>18</dd><dt>Pagamento</dt><dd><span class="tz-pill ok">em dia</span></dd></dl></div>
+          <div class="tz-tc"><div class="tz-tc-top"><span class="tz-av">PV</span><div><b>Paula Ventura</b><small>entrou há 3 dias</small></div></div><span class="rot">sessões por semana · novembro</span><svg data-barras2="1,1,1,1" class="tzg"></svg><dl><dt>Clientes ativos</dt><dd>2</dd><dt>Sessões em novembro</dt><dd>4</dd><dt>Pagamento</dt><dd><span class="tz-pill erro">atrasado 6 dias</span></dd></dl></div>
+        </div>
+        <div class="tz-cadeado">🔒 Você vê só números. Nomes dos clientes, sessões, anamneses e notas ficam só com cada terapeuta (sigilo e LGPD, como já foi decidido).</div>
+      </div><span class="dica">toque para ampliar</span></div>
+    </section>
+
+    <div id="mapa"></div>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js?v=202611120412"></script>
+<script src="js/auth.js?v=202611120412"></script>
+<script>
+/* ======================= DADOS DO MAPA ======================= */
+const PERGUNTAS = [
+  { t: "1 · Um botão principal só: “+ Sessão”",
+    p: "Hoje há “+ Agendar sessão”, “+ Novo cliente”, “Registrar” em cada linha, “+ Agendar neste dia” e “Registrar sessão” na ficha. Na DRE, o “+ Lançar” resolveu isso.",
+    s: "Sugiro “+ Sessão” no topo de toda tela e no meio da barra do celular, abrindo uma janela com Agendar ou Registrar (como Entrada ou Saída na DRE). “Novo cliente” fica na tela Clientes. “Registrar” só aparece nas sessões que já passaram." },
+  { t: "2 · Ficha do cliente com 4 abas em vez de 9",
+    p: "Resumo, Anamnese, Áreas e ações, Sessões, Testes, Evolução, O que o cliente vê, Cadastro e Financeiro: muitas abas, separadas pelo jeito que os dados são guardados.",
+    s: "Sugiro: Visão geral (resumo e gráficos) · Linha do tempo (sessões, testes, ações, anamnese e pagamentos juntos) · Plano (áreas e ações em colunas) · Sobre (cadastro, anamnese e financeiro). “O que o cliente vê” vira o botão “Como a Camila vê”." },
+  { t: "3 · Barra do celular da terapeuta",
+    p: "Hoje: Início, Clientes, Agenda, Testes, Mais.",
+    s: "Sugiro: Início, Agenda, + Sessão (no meio, dourado), Clientes, Mais. Testes passa para “Mais”, junto com Financeiro, DRE e Ajustes." },
+  { t: "4 · Uma só página para o cliente: “Minha terapia”",
+    p: "Hoje o cliente vê o painel com cartões e, ao abrir, uma página antiga com 5 abas e outro visual. Isso vale para os seus clientes em terapia e para os das outras terapeutas.",
+    s: "Sugiro juntar as duas em “Minha terapia”, nas cores da terapeuta, com a barra Início · Ações · Sessões · Testes · Mais. Na primeira vez aparece um aviso curto “a sua área mudou de cara”. Os endereços antigos levam para o lugar novo." },
+  { t: "5 · Agenda abre na semana",
+    p: "Hoje abre no mês, com os nomes pequenos dentro dos dias.",
+    s: "Sugiro abrir na semana no computador (blocos coloridos e horários livres) e no dia no celular. O mês continua a um toque." }
+];
+
+const DECISOES = [
+  "O mesmo caminho da DRE: este mapa (Fase A), depois a <b>prova visual</b> com as telas de verdade e dados de mentira (Fase B), e só então a troca.",
+  "Menu por intenção: <b>Início</b> (O meu dia) · <b>Atender</b> (Agenda, Clientes, Testes) · <b>Dinheiro</b> (Financeiro, DRE) e <b>Ajustes</b> no rodapé. Ícones de linha, iguais aos da DRE, no lugar dos emojis.",
+  "Testes, Financeiro e Ajustes viram uma tela cada, com botões no topo para trocar a parte (por exemplo, Testes: Respostas · Agendados · Trazer para a Clínica).",
+  "<b>O meu dia</b> com a linha do dia (hora de agora e horários livres), “Pede a sua atenção” com cores e um gráfico das últimas 8 semanas.",
+  "<b>Clientes</b> em cartões (anel das ações, curva do humor, selos do que está pendente), com a lista simples a um toque para quem preferir.",
+  "Registrar sessão mais rápido: humor por toque na escala de 0 a 10, a tarefa vira ação do plano e o “pago” já entra na DRE (como hoje).",
+  "Nada se perde: sessões, anamneses, áreas, ações, testes, notas privadas e pagamentos continuam os mesmos, só mudam de lugar.",
+  "Visual: fundo escuro (Noite) como padrão, botão ☀ Dia lembrado em cada aparelho, cada terapeuta com as cores dela (já aprovado).",
+  "Sigilo como hoje: notas privadas só a terapeuta; você vê só números das outras terapeutas."
+];
+
+const HOJE = [
+  ["Menu › O meu dia", "início da terapeuta", "O meu dia, com a linha do dia, alertas com cor e o gráfico das semanas"],
+  ["Menu › Clientes", "lista de nomes", "Clientes em cartões"],
+  ["Menu › Agenda", "mês", "Agenda na semana (Dia · Semana · Mês)"],
+  ["Menu › Respostas dos testes, Trazer para a Clínica, Agendar teste", "3 itens", "Testes (1 tela: Respostas · Agendados · Trazer)"],
+  ["Menu › A receber, Recebido", "2 itens", "Financeiro (1 tela: A receber · Recebido, com o gráfico por mês)"],
+  ["Menu › DRE", "abre a DRE", "fica igual"],
+  ["Menu › Valores e horários, Modelo de anamnese, Textos para o cliente", "3 itens", "Ajustes (1 tela, no rodapé do menu)"],
+  ["Ficha › Resumo e Evolução", "2 abas", "Visão geral"],
+  ["Ficha › Sessões, Testes e Financeiro (lista)", "3 abas", "Linha do tempo (com filtro)"],
+  ["Ficha › Áreas e ações", "1 aba", "Plano"],
+  ["Ficha › Anamnese, Cadastro e Financeiro (valor da sessão)", "3 abas", "Sobre"],
+  ["Ficha › O que o cliente vê", "1 aba", "botão “Como a [nome] vê” no topo da ficha"],
+  ["painel-paciente.html + terapia.html", "2 páginas do cliente", "Minha terapia (1 página)"]
+];
+
+const JANELAS = [
+  ["Sessão (o +)", "Agendar ou Registrar. Agendar: cliente, data, hora, duração, valor. Registrar: humor antes e depois por toque, tema e resumo, tarefa (vira ação), nota privada, pago", "+ de qualquer tela, linha do dia, ficha"],
+  ["Novo cliente", "nome, WhatsApp, e-mail, valor da sessão; cria a conta sem senha", "Clientes"],
+  ["Como a [nome] vê", "a prévia da área do cliente, as chaves de liberar cada parte e o convite para a área", "Ficha (botão do olho)"],
+  ["Nova área · Nota da área", "área da vida, meta, nota de 0 a 10", "Ficha › Plano"],
+  ["Nova ação", "o que fazer, área, prazo, quem faz", "Ficha › Plano, janela da Sessão"],
+  ["Agendar teste", "qual teste, data para liberar, mostrar o resultado ou não", "Testes, Ficha › Linha do tempo"],
+  ["Marcar como pago", "forma e data; lança na DRE se a terapeuta tiver", "Financeiro, Linha do tempo"],
+  ["Excluir cliente (vermelho)", "diz o que será apagado e pede confirmação", "Ficha (menu ⋯)"]
+];
+
+const FLUXOS = [
+  ["Dia de atendimento", ["O meu dia", "Toca na sessão das 15:00", "Ficha (o que ficou da última)", "+ Sessão › Registrar", "Humor, tarefa, pago", "Volta para O meu dia"]],
+  ["Cliente novo", ["Clientes › + Novo cliente", "Ficha", "Como ele vê › liberar a anamnese", "Convite no WhatsApp", "Alerta “respondeu a anamnese”"]],
+  ["Horário livre", ["Agenda (semana)", "Toca no tracejado", "Janela Sessão já com dia e hora", "Escolhe o cliente", "Salvar"]],
+  ["Cobrança", ["Alerta “R$ 200 há 9 dias”", "Cobrar no WhatsApp", "Marcar como pago", "Entra na DRE (sem o nome do cliente)"]],
+  ["Cliente na semana", ["Minha terapia", "Próxima sessão e tarefas", "Marca “feito”", "Aparece no Plano da terapeuta"]]
+];
+
+const ENDERECOS = {
+  t: ["#/inicio", "#/agenda/semana", "#/clientes", "#/clientes/ID", "#/clientes/ID/linha", "#/clientes/ID/plano", "#/clientes/ID/sobre", "#/testes/respostas", "#/financeiro/a-receber", "#/ajustes"],
+  c: ["#/inicio", "#/acoes", "#/sessoes", "#/testes", "#/evolucao", "#/anamnese"]
+};
+
+const APROVAR = [
+  "As 5 decisões para você (+ Sessão, ficha com 4 abas, barra do celular, Minha terapia, agenda na semana): pode responder só com o número e “ok” ou “não”.",
+  "O desenho de “O meu dia” (a linha do dia, os alertas com cor, o gráfico das semanas).",
+  "Clientes em cartões e a ficha com o cartão do topo.",
+  "O menu com 6 itens (Início · Atender · Dinheiro) e Ajustes no rodapé.",
+  "A área do cliente “Minha terapia”.",
+  "A tela “Terapeutas” para você, só com números."
+];
+
+/* ======================= DESENHO ======================= */
+const esc = t => String(t == null ? "" : t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const tabela = (cab, linhas) => '<div class="mp-wrap"><table class="mp-tab"><thead><tr>' + cab.map(c => "<th>" + c + "</th>").join("") + "</tr></thead><tbody>" +
+  linhas.map(l => "<tr>" + l.map((c, i) => "<td>" + (i === 0 ? "<b>" + esc(c) + "</b>" : esc(c)) + "</td>").join("") + "</tr>").join("") + "</tbody></table></div>";
+function montar() {
+  let h = "";
+  h += '<section class="cartao mp-sec" id="perguntas"><h2>Decisões para você</h2><p class="ajuda">Só você pode responder. A minha sugestão vem em verde; se concordar com tudo, basta dizer “aprovado”.</p>' +
+    PERGUNTAS.map(q => '<div class="mp-pergunta"><h3>' + esc(q.t) + "</h3><p>" + esc(q.p) + '</p><div class="sug">💡 ' + esc(q.s) + "</div></div>").join("") + "</section>";
+  h += '<section class="cartao mp-sec" id="sugeridas"><h2>O que sugiro</h2><ol class="mp-dec">' + DECISOES.map(d => "<li>" + d + "</li>").join("") + "</ol></section>";
+  h += '<section class="cartao mp-sec" id="hoje"><h2>Telas de hoje → para onde vão</h2><p class="ajuda">Os endereços antigos levam para o lugar novo e, na primeira vez, aparece “Agora isto fica em…”.</p>' +
+    tabela(["Hoje", "O que é", "Vai para"], HOJE) + "</section>";
+  h += '<section class="cartao mp-sec" id="janelas"><h2>Janelas</h2><p class="ajuda">No celular, sobem de baixo. Salvar à esquerda, Cancelar à direita.</p>' + tabela(["Janela", "O que tem", "Onde abre"], JANELAS) + "</section>";
+  h += '<section class="cartao mp-sec" id="fluxos"><h2>Caminhos principais</h2>' + FLUXOS.map(f => '<h3 style="font-size:17px;margin:14px 0 2px">' + esc(f[0]) + '</h3><div class="mp-fluxo">' + f[1].map(p => "<span>" + esc(p) + "</span>").join("<i>→</i>") + "</div>").join("") + "</section>";
+  h += '<section class="cartao mp-sec"><h2>Barras do celular, contadores e endereços</h2>' +
+    '<h3 style="font-size:17px">Terapeuta</h3><div class="mp-barra"><span>Início</span><span>Agenda</span><span class="mais">+ Sessão</span><span>Clientes</span><span>Mais</span></div>' +
+    '<h3 style="font-size:17px;margin-top:14px">Cliente</h3><div class="mp-barra"><span>Início</span><span>Ações</span><span>Sessões</span><span>Testes</span><span>Mais</span></div>' +
+    '<h3 style="font-size:17px;margin-top:16px">Contadores no menu</h3><p><span class="mp-chip cont">O meu dia: tudo o que pede atenção</span><span class="mp-chip cont">Agenda: sessões sem registro</span><span class="mp-chip cont">Clientes: anamneses novas + ações atrasadas</span><span class="mp-chip cont">Testes: respostas novas</span><span class="mp-chip cont">Financeiro: a receber há 7 dias ou mais</span></p>' +
+    '<h3 style="font-size:17px">Endereços (sem nome, e-mail ou telefone)</h3><p><b>Terapeuta:</b> ' + ENDERECOS.t.map(e => "<code>" + esc(e) + "</code>").join(" · ") + '</p><p><b>Cliente:</b> ' + ENDERECOS.c.map(e => "<code>" + esc(e) + "</code>").join(" · ") + "</p></section>";
+  h += '<section class="cartao mp-sec" id="aprovar"><h2>O que preciso que você aprove</h2><ol class="mp-dec">' + APROVAR.map(a => "<li>" + esc(a) + "</li>").join("") +
+    '</ol><p class="ajuda">Depois do seu ok, faço a Fase B: uma página de prova com as telas novas de verdade (O meu dia, Clientes, Ficha, Agenda e Minha terapia), com dados de mentira, no computador e no celular, para você ver e mexer antes de eu trocar as telas da Minha Clínica.</p></section>';
+  document.getElementById("mapa").innerHTML = h;
+}
+
+/* ---------- ícones de linha (os mesmos da DRE) ---------- */
+const IC = {
+  inicio: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  agenda: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  clientes: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.8c1.9.7 3.1 2.4 3.5 5.2"/>',
+  testes: '<path d="M9 3h6M10 3v6l-5.5 9.5A1.6 1.6 0 0 0 5.9 21h12.2a1.6 1.6 0 0 0 1.4-2.5L14 9V3"/><path d="M7.5 15h9"/>',
+  dinheiro: '<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18"/><circle cx="16.5" cy="15" r="1.3"/><path d="M6 6l9-3 2 3"/>',
+  dre: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+  ajustes: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+  guia: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+  voltar: '<path d="M9 14l-5-5 5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>',
+  busca: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+  olho: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  sessao: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/>',
+  acao: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12.5l3 3 5-6"/>',
+  anamnese: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 10h7M8.5 14h7M8.5 18h4"/>',
+  registro: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+  mais: '<path d="M12 5v14M5 12h14"/>',
+  menu: '<path d="M4 6h16M4 12h16M4 18h16"/>'
+};
+function icones() {
+  document.querySelectorAll("[data-ic]").forEach(el => {
+    const s = '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (IC[el.dataset.ic] || "") + "</svg>";
+    el.outerHTML = s;
+  });
+}
+
+/* ---------- gráficos das maquetes (SVG desenhado aqui, sem biblioteca) ---------- */
+const NS = "http://www.w3.org/2000/svg";
+let gid = 0;
+function gradOuro(id) { return '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F5E0A6"/><stop offset="1" stop-color="#B88E35"/></linearGradient></defs>'; }
+function anel(el) {
+  const p = Number(el.dataset.anel) || 0, id = "ga" + (++gid);
+  el.setAttribute("viewBox", "0 0 36 36");
+  el.innerHTML = '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F5E0A6"/><stop offset="1" stop-color="#B88E35"/></linearGradient></defs>' +
+    '<circle cx="18" cy="18" r="15.9" fill="none" class="g-trilho" stroke-width="3.2"/>' +
+    (p > 0 ? '<circle cx="18" cy="18" r="15.9" fill="none" stroke="url(#' + id + ')" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="' + p + ' 100" transform="rotate(-90 18 18)"/>' : "") +
+    (el.closest(".tz-anel-av") ? "" : '<text x="18" y="21.5" text-anchor="middle" style="font:700 9px Karla,sans-serif;fill:#F3DC9C">' + p + "%</text>");
+}
+function faisca(el) {
+  const v = (el.dataset.faisca || "").split(",").filter(Boolean).map(Number);
+  el.setAttribute("viewBox", "0 0 120 30"); el.setAttribute("preserveAspectRatio", "none");
+  if (v.length < 2) { el.innerHTML = '<path d="M2 15H118" class="g-trilho" stroke-dasharray="3 4" fill="none"/>'; return; }
+  const mn = Math.min.apply(0, v) - .5, mx = Math.max.apply(0, v) + .5;
+  const pts = v.map((y, i) => [2 + i * 116 / (v.length - 1), 27 - (y - mn) / (mx - mn) * 24]);
+  const d = pts.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join("");
+  el.innerHTML = '<path d="' + d + ' L118 30 L2 30Z" fill="rgba(217,182,94,.14)" stroke="none"/><path d="' + d + '" fill="none" class="g-ouro" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>';
+}
+function radar(el) {
+  const [lab, ini, ag] = el.dataset.radar.split("|"); const L = lab.split(","), A = ini.split(",").map(Number), B = ag.split(",").map(Number);
+  const W = 320, H = 230, cx = 160, cy = 120, R = 82, n = L.length;
+  const pt = (i, r) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
+  const poli = (vals) => vals.map((v, i) => pt(i, R * v / 10).map(x => x.toFixed(1)).join(",")).join(" ");
+  let s = "";
+  [2.5, 5, 7.5, 10].forEach(k => { s += '<polygon points="' + L.map((_, i) => pt(i, R * k / 10).map(x => x.toFixed(1)).join(",")).join(" ") + '" fill="none" class="g-grade"/>'; });
+  L.forEach((_, i) => { const p = pt(i, R); s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) + '" class="g-grade"/>'; });
+  s += '<polygon points="' + poli(A) + '" fill="rgba(125,137,160,.18)" class="g-cinza" stroke-width="1.6" stroke-dasharray="4 3"/>';
+  s += '<polygon points="' + poli(B) + '" fill="rgba(217,182,94,.26)" class="g-ouro" stroke-width="2.2" stroke-linejoin="round"/>';
+  B.forEach((v, i) => { const p = pt(i, R * v / 10); s += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.4" class="g-ouro-f"/>'; });
+  L.forEach((t, i) => { const p = pt(i, R + 18); const anc = Math.abs(p[0] - cx) < 8 ? "middle" : (p[0] > cx ? "start" : "end"); s += '<text x="' + p[0].toFixed(1) + '" y="' + (p[1] + 4).toFixed(1) + '" text-anchor="' + anc + '" class="g-txt f">' + esc(t) + "</text>"; });
+  el.setAttribute("viewBox", "0 0 " + W + " " + H); el.innerHTML = s;
+}
+function linha(el) {
+  const [a, b] = el.dataset.linha.split("|").map(x => x.split(",").map(Number)); const mini = el.dataset.mini;
+  const W = 340, H = mini ? 150 : 200, x0 = 26, x1 = W - 10, y0 = H - 24, y1 = 12;
+  const X = i => x0 + i * (x1 - x0) / (a.length - 1), Y = v => y0 - v / 10 * (y0 - y1);
+  let s = "";
+  [0, 5, 10].forEach(v => { s += '<line x1="' + x0 + '" x2="' + x1 + '" y1="' + Y(v) + '" y2="' + Y(v) + '" class="g-grade"/><text x="' + (x0 - 6) + '" y="' + (Y(v) + 4) + '" text-anchor="end" class="g-txt">' + v + "</text>"; });
+  const d = vals => vals.map((v, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1)).join("");
+  s += '<path d="' + d(b) + " L" + x1 + " " + y0 + " L" + x0 + " " + y0 + 'Z" fill="rgba(217,182,94,.12)"/>';
+  s += '<path d="' + d(a) + '" fill="none" class="g-cinza" stroke-width="1.8" stroke-dasharray="5 4"/>';
+  s += '<path d="' + d(b) + '" fill="none" class="g-ouro" stroke-width="2.6" stroke-linejoin="round"/>';
+  a.forEach((v, i) => { s += '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="2.6" class="g-cinza-f"/>'; });
+  b.forEach((v, i) => { s += '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="3.4" class="g-ouro-f"/>'; });
+  a.forEach((_, i) => { if (!mini || i % 3 === 0 || i === a.length - 1) s += '<text x="' + X(i).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" class="g-txt">S' + (i + 1) + "</text>"; });
+  el.setAttribute("viewBox", "0 0 " + W + " " + H); el.innerHTML = s;
+}
+function barras(el) {
+  const g = el.dataset.barras.split("|").map(x => x.split(",").map(Number)), rot = (el.dataset.rot || "").split(",");
+  const W = 560, H = 190, base = H - 26, top = 16, max = 7, id = "gb" + (++gid);
+  const gw = (W - 20) / g.length; let s = gradOuro(id);
+  [0, 3, 6].forEach(v => { const y = base - v / max * (base - top); s += '<line x1="10" x2="' + (W - 6) + '" y1="' + y + '" y2="' + y + '" class="g-grade"/>'; });
+  g.forEach((p, i) => {
+    const x = 14 + i * gw, bw = gw * .46, hr = p[0] / max * (base - top), hf = p[1] / max * (base - top), ult = i === g.length - 1;
+    s += '<rect x="' + x.toFixed(1) + '" y="' + (base - hr).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + hr.toFixed(1) + '" rx="6" fill="url(#' + id + ')"' + (ult ? ' opacity=".55"' : "") + "/>";
+    s += '<text x="' + (x + bw / 2).toFixed(1) + '" y="' + (base - hr - 6).toFixed(1) + '" text-anchor="middle" style="font:700 12px Karla,sans-serif;fill:#F3DC9C">' + p[0] + "</text>";
+    if (p[1]) s += '<rect x="' + (x + bw + 4).toFixed(1) + '" y="' + (base - hf).toFixed(1) + '" width="' + (bw * .45).toFixed(1) + '" height="' + hf.toFixed(1) + '" rx="4" class="g-falta"/>';
+    s += '<text x="' + (x + bw / 2 + 4).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle" class="g-txt">' + esc(rot[i] || "") + "</text>";
+  });
+  el.setAttribute("viewBox", "0 0 " + W + " " + H); el.innerHTML = s;
+}
+function barras2(el) {
+  const v = el.dataset.barras2.split(",").map(Number), W = 240, H = 56, id = "gc" + (++gid), mx = 10; let s = gradOuro(id);
+  const bw = W / v.length - 10;
+  v.forEach((n, i) => { const h = Math.max(3, n / mx * (H - 6)); s += '<rect x="' + (i * (bw + 10) + 5) + '" y="' + (H - h) + '" width="' + bw + '" height="' + h + '" rx="5" fill="url(#' + id + ')"/>'; });
+  el.setAttribute("viewBox", "0 0 " + W + " " + H); el.innerHTML = s;
+}
+function semana() {
+  const el = document.getElementById("semana"); if (!el) return;
+  const dias = [["seg", 30], ["ter", 1], ["qua", 2], ["qui", 3], ["sex", 4], ["sáb", 5]];
+  let s = '<div class="col-hj"></div>';
+  dias.forEach((d, i) => { s += '<div class="dh' + (i === 3 ? " hj" : "") + '" style="grid-column:' + (i + 2) + '">' + d[0] + "<b>" + d[1] + "</b></div>"; });
+  for (let h = 8; h <= 19; h++) s += '<div class="hh" style="grid-row:' + (h - 6) + '">' + String(h).padStart(2, "0") + ":00</div>";
+  const B = [[0, 19, "sem", "Rafael Moreira", "sem registro"], [1, 11, "real", "Diego Alves", "realizada"], [1, 14, "livre"], [2, 15, "sem", "Camila Duarte", "sem registro"], [3, 10, "real", "Juliana Castro", "realizada"], [3, 15, "ag", "Helena Prado", "em 40 min"], [3, 18, "ag", "Otávio Reis", "primeira sessão"], [4, 9, "livre"], [4, 14, "livre"], [5, 9, "livre"]];
+  B.forEach(b => { s += '<div class="tz-b ' + b[2] + '" style="grid-column:' + (b[0] + 2) + ";grid-row:" + (b[1] - 6) + '">' + (b[3] ? "<b>" + String(b[1]).padStart(2, "0") + ":00 · " + esc(b[3]) + "</b>" + esc(b[4]) : "") + "</div>"; });
+  s += '<div class="tz-agora-l" style="grid-row:' + (14 - 6) + ';margin-top:' + Math.round(20 / 60 * 40) + 'px"></div>';
+  el.innerHTML = s;
+}
+function graficos() {
+  semana(); icones();
+  document.querySelectorAll("svg[data-anel]").forEach(anel);
+  document.querySelectorAll("svg[data-faisca]").forEach(faisca);
+  document.querySelectorAll("svg[data-radar]").forEach(radar);
+  document.querySelectorAll("svg[data-linha]").forEach(linha);
+  document.querySelectorAll("svg[data-barras]").forEach(barras);
+  document.querySelectorAll("svg[data-barras2]").forEach(barras2);
+}
+
+/* ---------- maquetes do computador: encolhem para caber; um toque amplia ---------- */
+function escalar() {
+  document.querySelectorAll(".tz-esc").forEach(w => {
+    const t = w.querySelector(".tz-tela"), W = Number(t.dataset.w) || 1180;
+    if (w.classList.contains("zoom")) { t.style.transform = ""; w.style.height = ""; return; }
+    const s = Math.min(1, w.clientWidth / W);
+    t.style.transform = "scale(" + s + ")"; w.style.height = Math.ceil(t.offsetHeight * s) + "px";
+  });
+}
+document.addEventListener("click", e => { const w = e.target.closest(".tz-esc"); if (!w) return; w.classList.toggle("zoom"); escalar(); });
+window.addEventListener("resize", escalar);
+
+(async function () {
+  graficos();
+  const eu = await protegerPagina("master");
+  if (!eu) return;
+  montar();
+  escalar();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(escalar);
+  setTimeout(escalar, 600);
+})();
+</script>
+</body>
+</html>
