@@ -81,7 +81,8 @@
   const primeira = function (aid) { const l = notasDe(aid); return l.length ? l[0].nota : null; };
 
   /* ================= A FICHA ================= */
-  C.ficha = async function (corpo, id, aba) {
+  C.ficha = async function (corpo, id, aba, sub) {
+    if (C.v2) return ficha2(corpo, id, aba, sub);
     const c = C.d.porId[id];
     if (!c) { corpo.innerHTML = '<div class="t-vazio"><b>Cliente não encontrado</b>Esta pessoa não está na sua lista. <a href="#/clientes">Voltar aos clientes</a></div>'; return; }
     aba = ABAS.some(function (a) { return a[0] === aba; }) ? aba : "resumo";
@@ -447,5 +448,201 @@
         return '<div class="t-acao"><div style="flex:1;min-width:0"><span>Sessão de ' + C.data(s.data) + (s.situacao === "faltou" ? " · faltou" : "") + "</span><small>" + (s.pago ? "Recebido em " + C.data(s.pago_em || s.data) : (Number(s.valor) > 0 ? "A receber" : "Sem valor")) + "</small></div><b>" + (Number(s.valor) > 0 ? brl(s.valor) : "–") + "</b>" +
           (s.pago ? '<button class="t-btn mini sec" type="button" data-desfazer="' + s.id + '" aria-label="Desfazer recebimento">↩</button>' : (Number(s.valor) > 0 ? '<button class="t-btn mini" type="button" data-receber="' + s.id + '">Recebi</button>' : '<button class="t-btn mini sec" type="button" data-sessao="' + s.id + '">Pôr valor</button>')) + "</div>";
       }).join("") + "</section>" : '<div class="t-vazio"><b>Nada por aqui ainda</b>Os valores aparecem quando você registra as sessões.</div>');
+  };
+
+  /* ================= FICHA · versão nova (4 abas) =================
+     Visão geral · Linha do tempo · Plano · Sobre. "O que o cliente vê" vira o botão "Como [nome] vê".
+     Os endereços antigos (#/clientes/ID/sessoes etc.) continuam valendo: viram o da aba nova. */
+  const ABAS2 = [["visao", "Visão geral"], ["linha", "Linha do tempo"], ["plano", "Plano"], ["sobre", "Sobre"]];
+  const VELHA = { resumo: ["visao"], evolucao: ["visao"], sessoes: ["linha", "sessoes"], testes: ["linha", "testes"], areas: ["plano"], anamnese: ["sobre", "anamnese"], cadastro: ["sobre", "cadastro"], financeiro: ["sobre", "financeiro"] };
+  const MES_NOME = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+  const pill = function (cls, txt) { return '<span class="k-pill ' + cls + '">' + txt + "</span>"; };
+  function haQuanto(iso) {
+    if (!iso) return "";
+    const d0 = new Date(String(iso).slice(0, 10) + "T12:00:00"), d1 = new Date(C.hoje + "T12:00:00"), dias = Math.round((d1 - d0) / 864e5);
+    if (dias < 1) return "começou hoje";
+    if (dias < 14) return "há " + dias + (dias === 1 ? " dia" : " dias");
+    if (dias < 60) return "há " + Math.round(dias / 7) + " semanas";
+    const m = Math.round(dias / 30.4); return m < 24 ? "há " + m + " meses" : "há " + Math.round(m / 12) + " anos";
+  }
+  async function ficha2(corpo, id, aba, sub) {
+    const c = C.d.porId[id];
+    if (!c) { corpo.innerHTML = '<div class="t-vazio"><b>Cliente não encontrado</b>Esta pessoa não está na sua lista. <a href="#/clientes">Voltar aos clientes</a></div>'; return; }
+    if (VELHA[aba]) { const m = VELHA[aba]; aba = m[0]; sub = m[1] || sub; history.replaceState(null, "", "#/clientes/" + id + "/" + aba + (sub ? "/" + sub : "")); }
+    if (aba !== "cliente-ve" && !ABAS2.some(function (a) { return a[0] === aba; })) aba = "visao";
+    $topo(c.nome);
+    if (!C.f || C.f.id !== id || C.f.velho) {
+      if (!C.f || C.f.id !== id) corpo.innerHTML = '<div class="t-esq" style="width:40%;height:22px"></div><div class="t-esq" style="height:96px;border-radius:24px"></div><div class="t-esq"></div><div class="t-esq" style="width:80%"></div>';
+      await carregarFicha(id);
+      if ((location.hash || "").indexOf(id) === -1) return;   /* a pessoa já saiu desta ficha */
+    }
+    const ses = C.d.sessoes.filter(function (s) { return s.perfil_id === id; });
+    const real = ses.filter(function (s) { return s.situacao === "realizada"; }), p = C.proxima(id), sit = C.SITUACAO[c.situacao];
+    const acs = C.d.acoes.filter(function (a) { return a.perfil_id === id && a.status !== "cancelado"; }), feitas = acs.filter(function (a) { return a.status === "feito"; }).length;
+    const atr = acs.filter(C.atrasada).length, pri = C.primeiro(c.nome);
+    const zap = C.zap(c.telefone, "Oi, " + pri + "!");
+    const comeco = (ses[0] && ses[0].data) || c.desde;
+    corpo.innerHTML =
+      '<div class="k-trilha"><a href="#/clientes">Clientes</a> › <b>' + esc(c.nome) + "</b>" + (aba === "cliente-ve" ? " › Como " + esc(pri) + " vê" : "") + "</div>" +
+      '<section class="k-heroi">' + C.anelAv(c.nome, acs.length ? feitas / acs.length : 0, "g", feitas + " de " + acs.length + " ações feitas") +
+      "<div><h1>" + esc(c.nome) + "</h1><p>" + pill(sit[1] === "ok" ? "ok" : sit[1] === "atencao" ? "at" : "", sit[0]) +
+      "<span>" + [haQuanto(comeco), real.length ? real.length + (real.length === 1 ? " sessão" : " sessões") : "ainda sem sessão"].filter(Boolean).join(" · ") + "</span>" +
+      (p ? "<span>Próxima: <b>" + C.quando(p) + "</b></span>" : "") + "</p></div>" +
+      '<div class="k-heroi-acs"><a class="t-btn sec" href="#/clientes/' + id + '/cliente-ve" aria-label="Como ' + esc(pri) + ' vê a área dela">' + C.ic("olho") + '<span class="lg">Como ' + esc(pri) + " vê</span></a>" +
+      (zap ? '<a class="t-btn zap" target="_blank" rel="noopener" href="' + zap + '">WhatsApp</a>' : "") + C.btnSessao(id) +
+      '<button class="t-btn sec redondo" type="button" data-f-mais aria-label="Mais ações">⋯</button></div></section>' +
+      (aba === "cliente-ve" ? '<a class="k-voltar" href="#/clientes/' + id + '/visao">‹ Voltar à ficha</a>' :
+        '<nav class="k-abas" aria-label="Partes da ficha">' + ABAS2.map(function (a) {
+          return '<a href="#/clientes/' + id + "/" + a[0] + '"' + (a[0] === aba ? ' aria-current="page" class="at"' : "") + ">" + a[1] +
+            (a[0] === "plano" && atr ? '<em class="erro">' + atr + "</em>" : "") + (a[0] === "sobre" && C.anamneseNova(id) ? '<span class="ponto" aria-label="anamnese nova"></span>' : "") + "</a>";
+        }).join("") + "</nav>") +
+      '<div id="fCorpo"></div>';
+    const f = corpo.querySelector("#fCorpo");
+    f.onclick = null;
+    if (aba === "cliente-ve") { ABA["cliente-ve"](f, c); const h2 = f.querySelector(".t-secao h2"); if (h2) h2.textContent = "Como " + pri + " vê"; }
+    else ABA2[aba](f, c, sub);
+    const at = corpo.querySelector(".k-abas .at"); if (at && at.scrollIntoView && window.innerWidth < 860) at.scrollIntoView({ block: "nearest", inline: "center" });
+  }
+  const ABA2 = {};
+  const sub2 = function (id, aba, at, itens) { return '<nav class="k-chips2">' + itens.map(function (i) { return '<a href="#/clientes/' + id + "/" + aba + (i[0] ? "/" + i[0] : "") + '"' + (i[0] === at ? ' aria-current="true"' : "") + ">" + i[1] + "</a>"; }).join("") + "</nav>"; };
+
+  /* ---------- Visão geral ---------- */
+  ABA2.visao = function (f, c) {
+    const id = c.id, ses = C.d.sessoes.filter(function (s) { return s.perfil_id === id; });
+    const real = ses.filter(function (s) { return s.situacao === "realizada"; }), faltas = ses.filter(function (s) { return s.situacao === "faltou"; }).length;
+    const esteMes = real.filter(function (s) { return s.data.slice(0, 7) === C.hoje.slice(0, 7); }).length;
+    const acs = C.d.acoes.filter(function (a) { return a.perfil_id === id && a.status !== "cancelado"; }), feitas = acs.filter(function (a) { return a.status === "feito"; }).length;
+    const comNota = C.f.areas.filter(function (a) { return ultima(a.id) !== null; });
+    const media = function (fn) { return comNota.length ? comNota.reduce(function (t, a) { return t + fn(a.id); }, 0) / comNota.length : null; };
+    const mA = media(ultima), mI = media(primeira);
+    const comHumor = real.filter(function (s) { return s.humor_antes != null || s.humor_depois != null; }), uh = comHumor[comHumor.length - 1];
+    const pend = acs.filter(function (a) { return a.status === "a_fazer" || a.status === "em_andamento"; }).sort(function (a, b) { return (a.prazo || "9999") < (b.prazo || "9999") ? -1 : 1; });
+    const u = real[real.length - 1];
+    const semReg = ses.filter(function (s) { return s.situacao === "agendada" && C.passou(s); });
+    const hc = function (v, o) { return "<b" + (o ? ' class="o"' : "") + ">" + (v == null ? "–" : v) + "</b>"; };
+    f.innerHTML =
+      (semReg.length ? '<button type="button" class="k-al erro" data-sessao="' + semReg[0].id + '">' + C.ic("registro") + "<span><b>Sessão de " + C.quando(semReg[0]) + " sem registro</b><small>Registre para o humor, a tarefa e o valor entrarem.</small></span><em>Registrar →</em></button>" : "") +
+      '<div class="t-kpis k-kpis2">' +
+      '<div class="t-kpi"><small>Sessões</small><b>' + real.length + '</b><span class="k-apoio">' + [faltas ? faltas + (faltas === 1 ? " falta" : " faltas") : "nenhuma falta", esteMes ? "+" + esteMes + " este mês" : ""].filter(Boolean).join(" · ") + "</span></div>" +
+      '<div class="t-kpi"><small>Ações feitas</small><b>' + feitas + ' <span class="k-de">de ' + acs.length + '</span></b><div class="k-prog"><i style="width:' + (acs.length ? Math.round(feitas / acs.length * 100) : 0) + '%"></i></div></div>' +
+      '<div class="t-kpi"><small>Média das áreas</small><b>' + (mA === null ? "–" : num1(mA)) + "</b>" + (mA !== null && mI !== null && mA !== mI ? pill(mA > mI ? "ok" : "erro", (mA > mI ? "▲ " : "▼ ") + num1(Math.abs(mA - mI)) + " desde o início") : '<span class="k-apoio">' + (comNota.length ? "ainda sem comparação" : "sem notas ainda") + "</span>") + "</div>" +
+      '<div class="t-kpi"><small>Humor na última</small>' + (uh ? '<div class="k-humor">' + hc(uh.humor_antes) + '<span class="seta">→</span>' + hc(uh.humor_depois, true) + "</div>" : "<b>–</b>") + "</div></div>" +
+      '<div class="t-grade2 k-igual">' +
+      '<section class="t-cartao"><div class="k-bh"><h3>Roda da vida</h3>' + (comNota.length >= 3 ? leg("Início", "Agora") : "") + "</div>" + (comNota.length >= 3 ? roda(comNota.map(function (a) { return a.nome; }), comNota.map(function (a) { return primeira(a.id); }), comNota.map(function (a) { return ultima(a.id); })) : '<div class="t-vazio"><b>Ainda sem roda</b>Dê nota a pelo menos 3 áreas no <a href="#/clientes/' + id + '/plano">Plano</a>.</div>') + "</section>" +
+      '<section class="t-cartao"><div class="k-bh"><h3>Humor antes e depois</h3>' + (comHumor.length >= 2 ? leg("Antes", "Depois") : "") + "</div>" + (comHumor.length >= 2 ? linhas(comHumor.map(function (s) { return C.dataCurta(s.data); }), comHumor.map(function (s) { return s.humor_antes; }), comHumor.map(function (s) { return s.humor_depois; }), "Humor antes e depois de cada sessão") : '<p class="k-apoio" style="margin:0">Aparece depois de duas sessões com o humor marcado.</p>') + "</section></div>" +
+      '<div class="t-grade2">' +
+      '<section class="t-cartao"><div class="k-bh"><h3>Até a próxima sessão</h3><a class="k-link" href="#/clientes/' + id + '/plano">Ver o plano →</a></div>' + (pend.length ? pend.slice(0, 6).map(htmlAcao).join("") + (pend.length > 6 ? '<p class="k-apoio" style="margin:8px 0 0">e mais ' + (pend.length - 6) + " no plano.</p>" : "") : '<p class="k-apoio" style="margin:0">Nenhuma ação pendente. Combine uma no <a href="#/clientes/' + id + '/plano">Plano</a> ou pela tarefa da sessão.</p>') + "</section>" +
+      '<section class="t-cartao"><div class="k-bh"><h3>Última sessão</h3>' + (u ? '<span class="k-apoio">' + C.quando(u) + "</span>" : "") + "</div>" +
+      (u ? '<p class="k-tema-s">' + (u.tema ? esc(u.tema) : "Sessão " + real.length) + "</p>" +
+        (u.humor_antes != null || u.humor_depois != null ? '<div class="k-humor"><span>chegou</span>' + hc(u.humor_antes) + '<span class="seta">→</span>' + hc(u.humor_depois, true) + "<span>saiu</span></div>" : "") +
+        (u.tarefa ? '<p class="k-tarefa"><small>Tarefa</small>' + esc(u.tarefa) + "</p>" : "") +
+        '<div class="k-linha-pe">' + (C.f.notas[u.id] ? pill("so", "🔒 Nota privada · só você vê") : "") + '<button class="t-btn sec mini" type="button" data-sessao="' + u.id + '">Abrir a sessão</button></div>'
+        : '<p class="k-apoio" style="margin:0">Nenhuma sessão registrada ainda.</p>') + "</section></div>";
+  };
+
+  /* ---------- Linha do tempo ---------- */
+  ABA2.linha = function (f, c, sub) {
+    sub = sub === "sessoes" || sub === "testes" ? sub : "";
+    f.innerHTML = sub2(c.id, "linha", sub, [["", "Tudo"], ["sessoes", "Sessões"], ["testes", "Testes"]]) + '<div id="fSub"></div>';
+    const box = f.querySelector("#fSub");
+    if (sub) { ABA[sub](box, c); return; }
+    const id = c.id, ses = C.d.sessoes.filter(function (s) { return s.perfil_id === id && s.situacao !== "cancelada"; });
+    let n = 0; const numero = {}; ses.forEach(function (s) { if (s.situacao === "realizada") numero[s.id] = ++n; });
+    const ev = [], fut = [];
+    const item = function (cls, icone, b, small, extra) { return '<div class="k-lt ' + cls + '">' + C.ic(icone) + '<div><span class="k-lt-t"><b>' + b + "</b><small>" + small + "</small></span>" + (extra || "") + "</div></div>"; };
+    ses.forEach(function (s) {
+      if (s.situacao === "agendada" && !C.passou(s)) { fut.push({ d: s.data + (s.hora || ""), h: item("ses", "agenda", "Sessão agendada", C.quando(s), '<div class="k-linha-pe"><button class="t-btn sec mini" type="button" data-sessao="' + s.id + '">Remarcar</button></div>') }); return; }
+      const pend = s.situacao === "agendada", falt = s.situacao === "faltou";
+      const hum = s.humor_antes != null || s.humor_depois != null ? "humor " + (s.humor_antes == null ? "–" : s.humor_antes) + " → " + (s.humor_depois == null ? "–" : s.humor_depois) : "";
+      ev.push({ d: s.data + (s.hora || ""), h: item(pend || falt ? "falta" : "ses", pend ? "registro" : "sessao", pend ? "Sessão sem registro" : falt ? "Faltou à sessão" : "Sessão " + numero[s.id] + (s.tema ? " · " + esc(s.tema) : ""),
+        [C.quando(s), hum, s.tarefa ? "tarefa: " + esc(s.tarefa) : ""].filter(Boolean).join(" · "),
+        '<div class="k-linha-pe">' + (C.f.notas[s.id] ? pill("so", "🔒 Nota privada") : "") + (s.valor && s.situacao === "realizada" ? pill(s.pago ? "ok" : "at", brl(s.valor) + (s.pago ? " pago" : " a receber")) : "") +
+        '<button class="t-btn mini' + (pend ? "" : " sec") + '" type="button" data-sessao="' + s.id + '">' + (pend ? "Registrar" : "Abrir") + "</button></div>") });
+    });
+    C.d.testes.filter(function (t) { return t.perfil_id === id && t.status !== "cancelado"; }).forEach(function (t) {
+      const T = C.TESTE[t.teste] || ["🧪", t.teste];
+      if (t.status === "feito") ev.push({ d: String(t.feito_em || t.disponivel_em), h: item("teste", "testes", "Fez o " + esc(T[1]), "em " + C.data(t.feito_em || t.disponivel_em), '<div class="k-linha-pe">' + (t.mostrar_resultado ? pill("info", "👁 resultado liberado") : pill("so", "🔒 resultado só com você")) + '<a class="t-btn sec mini" href="#/clientes/' + id + '/linha/testes">Ver</a></div>') });
+      else (t.disponivel_em > C.hoje ? fut : ev).push(t.disponivel_em > C.hoje ? { d: t.disponivel_em, h: item("teste", "testes", esc(T[1]) + " agendado", "disponível a partir de " + C.data(t.disponivel_em) + " · código " + esc(t.codigo)) } : { d: t.disponivel_em, h: item("teste", "testes", esc(T[1]) + " liberado", "desde " + C.data(t.disponivel_em) + " · ainda não fez · código " + esc(t.codigo)) });
+    });
+    C.f.resultados.forEach(function (r) { ev.push({ d: r.data, h: item("teste", "teste", "Resultado: " + esc(r.teste), C.data(r.data) + (r.pontuacao != null ? " · pontuação " + esc(r.pontuacao) : "") + (r.observacao ? " · " + esc(r.observacao) : "")) }); });
+    C.f.travas.forEach(function (r) { const d = r.dados || {}; ev.push({ d: r.criado_em, h: item("teste", "testes", "Respondeu o seu Teste de Travas", C.data(r.criado_em) + (d.travaMaisForte ? " · trava mais forte: " + esc(d.travaMaisForte) : "")) }); });
+    if (C.f.anam) ev.push({ d: C.f.anam.atualizado_em, h: item("anam", "anamnese", C.f.anam.atualizado_por === id ? "Respondeu a anamnese" : "Anamnese atualizada", "em " + C.data(C.f.anam.atualizado_em), '<div class="k-linha-pe"><a class="t-btn sec mini" href="#/clientes/' + id + '/sobre/anamnese">Ler</a></div>') });
+    C.d.acoes.filter(function (a) { return a.perfil_id === id && a.status === "feito" && a.concluida_em; }).forEach(function (a) { ev.push({ d: a.concluida_em, h: item("acao-ok", "acao", "Ação feita: " + esc(a.titulo), "em " + C.data(a.concluida_em)) }); });
+    const porDia = {}; C.f.aval.forEach(function (v) { (porDia[v.data] = porDia[v.data] || []).push(v); });
+    Object.keys(porDia).forEach(function (d) { const l = porDia[d]; ev.push({ d: d, h: item("anam", "registro", l.length === 1 ? "Nota de área" : "Notas em " + l.length + " áreas", C.data(d) + " · " + l.map(function (v) { const a = C.f.areas.find(function (x) { return x.id === v.area_id; }); return (a ? esc(a.nome) : "área") + " " + v.nota; }).join(", ")) }); });
+    const atrasadas = C.d.acoes.filter(function (a) { return a.perfil_id === id && C.atrasada(a); });
+    ev.sort(function (a, b) { return String(a.d) < String(b.d) ? 1 : -1; });
+    let h = "";
+    if (atrasadas.length) h += '<div class="k-lt-mes">Agora</div>' + atrasadas.map(function (a) { return item("lt-acao", "acao", "Ação atrasada: " + esc(a.titulo), "o prazo era " + C.data(a.prazo), '<div class="k-linha-pe"><a class="t-btn sec mini" href="#/clientes/' + id + '/plano">Ver no plano</a></div>'); }).join("");
+    if (fut.length) h += '<div class="k-lt-mes">Próximas</div>' + fut.sort(function (a, b) { return String(a.d) < String(b.d) ? -1 : 1; }).map(function (e) { return e.h; }).join("");
+    let mes = "";
+    ev.forEach(function (e) { const m = String(e.d).slice(0, 7); if (m !== mes) { mes = m; h += '<div class="k-lt-mes">' + MES_NOME[Number(m.slice(5, 7)) - 1] + " de " + m.slice(0, 4) + "</div>"; } h += e.h; });
+    box.innerHTML = h ? '<section class="t-cartao"><div class="k-lts">' + h + "</div></section>" : '<div class="t-vazio"><b>Nada por aqui ainda</b>As sessões, os testes, a anamnese e as ações aparecem aqui, na ordem em que acontecem.</div>';
+  };
+
+  /* ---------- Plano: áreas da vida + ações em quadro ---------- */
+  const COLS = [["a_fazer", "A fazer"], ["em_andamento", "Fazendo"], ["feito", "Feito"]];
+  ABA2.plano = function (f, c) {
+    const id = c.id, ex = C.f.areas.map(function (a) { return a.nome.toLowerCase(); });
+    const livres = SUGESTOES.filter(function (s) { return ex.indexOf(s.toLowerCase()) === -1; });
+    const acs = C.d.acoes.filter(function (a) { return a.perfil_id === id && a.status !== "cancelado"; });
+    const feitas = acs.filter(function (a) { return a.status === "feito"; }).length;
+    const areas = C.f.areas.length ? C.f.areas.map(function (a) {
+      const nt = ultima(a.id), n0 = primeira(a.id);
+      return '<div class="k-ar"><span class="k-ar-n"><b>' + esc(a.nome) + "</b>" + (a.meta ? "<small>" + esc(a.meta) + "</small>" : "") + "</span>" +
+        '<span class="k-ar-b" title="' + (n0 !== null ? "Início " + n0 + " · agora " + nt : "Sem nota") + '"><i class="ag" style="width:' + ((nt || 0) * 10) + '%"></i>' + (n0 !== null && n0 !== nt ? '<i class="ini" style="left:' + (n0 * 10) + '%"></i>' : "") + "</span>" +
+        '<span class="k-ar-v">' + (nt === null ? '<span class="k-apoio">–</span>' : "<b>" + nt + "</b>") + (nt !== null && n0 !== null && nt !== n0 ? '<small class="' + (nt > n0 ? "sobe" : "desce") + '">' + (nt > n0 ? "▲" : "▼") + Math.abs(nt - n0) + "</small>" : "") + "</span>" +
+        '<span class="k-ar-acs"><button class="t-btn mini sec" type="button" data-nota-area="' + a.id + '">Dar nota</button><button class="k-ic-btn" type="button" data-ed-area="' + a.id + '" aria-label="Editar a área ' + esc(a.nome) + '">' + C.ic("registro") + "</button></span></div>";
+    }).join("") : '<div class="t-vazio" style="margin-bottom:10px"><b>Nenhuma área ainda</b>Escolha nas sugestões abaixo as áreas que ' + esc(C.primeiro(c.nome)) + " quer trabalhar.</div>";
+    const cartao = function (a) {
+      const area = C.f.areas.find(function (x) { return x.id === a.area_id; }), i = COLS.findIndex(function (x) { return x[0] === a.status; });
+      const info = [area ? esc(area.nome) : "", a.prazo ? (C.atrasada(a) ? "atrasada desde " + C.dataCurta(a.prazo) : (a.status === "feito" ? "" : "até " + C.dataCurta(a.prazo))) : "", a.status === "feito" && a.concluida_em ? "feita em " + C.dataCurta(a.concluida_em) : "", a.responsavel ? esc(a.responsavel) : ""].filter(Boolean).join(" · ");
+      return '<div class="k-kc' + (C.atrasada(a) ? " erro" : "") + (a.status === "feito" ? " ok" : "") + '" draggable="true" data-kc="' + a.id + '">' +
+        '<div class="k-kc-top"><button type="button" class="t-caixa' + (a.status === "feito" ? " ok" : "") + '" data-acao-ok="' + a.id + '" aria-label="' + (a.status === "feito" ? "Desmarcar" : "Marcar como feita") + '">' + (a.status === "feito" ? "✓" : "") + "</button><b>" + esc(a.titulo) + "</b></div>" +
+        (info ? "<small>" + info + "</small>" : "") + (a.comentario_cliente ? '<small class="k-com">“' + esc(a.comentario_cliente) + "”</small>" : "") +
+        '<div class="k-kc-pe">' + (i > 0 ? '<button type="button" data-mover="' + a.id + '" data-para="' + COLS[i - 1][0] + '" aria-label="Mover para ' + COLS[i - 1][1] + '">‹</button>' : "<span></span>") +
+        '<button type="button" data-acao-ed="' + a.id + '">Editar</button>' + (i > -1 && i < 2 ? '<button type="button" data-mover="' + a.id + '" data-para="' + COLS[i + 1][0] + '" aria-label="Mover para ' + COLS[i + 1][1] + '">›</button>' : "<span></span>") + "</div></div>";
+    };
+    const kan = COLS.map(function (col) {
+      let l = acs.filter(function (a) { return a.status === col[0]; });
+      if (col[0] === "feito") l = l.sort(function (a, b) { return String(a.concluida_em || "") < String(b.concluida_em || "") ? 1 : -1; });
+      else l = l.sort(function (a, b) { return (a.prazo || "9999") < (b.prazo || "9999") ? -1 : 1; });
+      const mostrar = col[0] === "feito" ? l.slice(0, 8) : l;
+      return '<div class="k-col" data-col="' + col[0] + '"><h4>' + col[1] + " <em>" + l.length + "</em></h4>" + mostrar.map(cartao).join("") + (l.length > mostrar.length ? '<p class="k-apoio" style="margin:4px 2px">e mais ' + (l.length - mostrar.length) + "</p>" : "") + (l.length ? "" : '<p class="k-col-vazia">' + (col[0] === "feito" ? "Nada feito ainda" : "Nada aqui") + "</p>") + "</div>";
+    }).join("");
+    f.innerHTML =
+      '<section class="t-cartao"><div class="k-bh"><h3>Áreas da vida</h3>' + seloSecao("areas") + '<button class="t-btn mini" type="button" data-nova-area>+ Área</button></div>' +
+      '<div class="k-areas">' + areas + "</div>" +
+      (C.f.areas.length ? '<p class="k-apoio k-ar-leg"><i class="ag"></i>agora <i class="ini"></i>no início</p>' : "") +
+      (livres.length ? '<details class="k-sug"' + (C.f.areas.length ? "" : " open") + '><summary>Sugestões de áreas</summary><div class="k-filtros">' + livres.map(function (s) { return '<button type="button" class="k-chip" data-sug="' + esc(s) + '">+ ' + esc(s) + "</button>"; }).join("") + "</div></details>" : "") + "</section>" +
+      '<section class="t-cartao" style="margin-top:14px"><div class="k-bh"><h3>Ações</h3><span class="k-apoio">' + feitas + " de " + acs.length + ' feitas</span><button class="t-btn mini" type="button" data-nova-acao="">+ Ação</button></div>' +
+      '<div class="k-kan">' + kan + '</div><p class="k-apoio" style="margin:10px 2px 0">Arraste um cartão para outra coluna, ou use ‹ ›. A tarefa de cada sessão também pode entrar aqui sozinha.</p></section>';
+    f.onclick = async function (e) {
+      const sug = e.target.closest("[data-sug]"); if (sug) return criarArea(id, sug.dataset.sug, "");
+      if (e.target.closest("[data-nova-area]")) return janelaArea(id, null);
+      const ea = e.target.closest("[data-ed-area]"); if (ea) return janelaArea(id, C.f.areas.find(function (x) { return x.id === ea.dataset.edArea; }));
+      const na = e.target.closest("[data-nota-area]"); if (na) return janelaNota(id, C.f.areas.find(function (x) { return x.id === na.dataset.notaArea; }));
+      const nac = e.target.closest("[data-nova-acao]"); if (nac) return janelaAcao(id, null, nac.dataset.novaAcao || null);
+      const mv = e.target.closest("[data-mover]"); if (mv) { mv.disabled = true; return mover(mv.dataset.mover, mv.dataset.para); }
+    };
+    /* arrastar e soltar (computador) */
+    let arr = null;
+    f.ondragstart = function (e) { const k = e.target.closest && e.target.closest("[data-kc]"); if (!k) return; arr = k.dataset.kc; k.classList.add("arrastando"); try { e.dataTransfer.setData("text/plain", arr); e.dataTransfer.effectAllowed = "move"; } catch (x) {} };
+    f.ondragend = function () { arr = null; f.querySelectorAll(".arrastando,.alvo").forEach(function (x) { x.classList.remove("arrastando", "alvo"); }); };
+    f.ondragover = function (e) { const col = e.target.closest && e.target.closest("[data-col]"); if (!col || !arr) return; e.preventDefault(); f.querySelectorAll(".k-col.alvo").forEach(function (x) { if (x !== col) x.classList.remove("alvo"); }); col.classList.add("alvo"); };
+    f.ondrop = function (e) { const col = e.target.closest && e.target.closest("[data-col]"); if (!col || !arr) return; e.preventDefault(); const a = arr; arr = null; mover(a, col.dataset.col); };
+  };
+  async function mover(aid, para) {
+    const a = C.d.acoes.find(function (x) { return x.id === aid; }); if (!a || a.status === para) { C.atualizar(); return; }
+    const r = await supa().from("acoes").update({ status: para, concluida_em: para === "feito" ? (a.concluida_em || C.hoje) : null }).eq("id", aid);
+    if (r.error) { C.toast("Não consegui mover a ação.", true); C.atualizar(); return; }
+    C.toast(para === "feito" ? "Ação concluída." : "Ação em “" + COLS.find(function (x) { return x[0] === para; })[1] + "”."); C.atualizar();
+  }
+
+  /* ---------- Sobre: cadastro, anamnese e financeiro ---------- */
+  ABA2.sobre = function (f, c, sub) {
+    sub = ["cadastro", "anamnese", "financeiro"].indexOf(sub) > -1 ? sub : "cadastro";
+    f.innerHTML = '<nav class="k-chips2">' + [["cadastro", "Cadastro"], ["anamnese", "Anamnese" + (C.anamneseNova(c.id) ? '<span class="ponto" aria-label="nova"></span>' : "")], ["financeiro", "Financeiro 🔒"]].map(function (i) { return '<a href="#/clientes/' + c.id + "/sobre/" + i[0] + '"' + (i[0] === sub ? ' aria-current="true"' : "") + ">" + i[1] + "</a>"; }).join("") + "</nav>" + '<div id="fSub"></div>';
+    ABA[sub](f.querySelector("#fSub"), c);
   };
 })(window.Casa);

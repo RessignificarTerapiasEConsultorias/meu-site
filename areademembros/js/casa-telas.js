@@ -40,6 +40,12 @@
   };
   const valorTxt = function (v) { return v == null ? "" : String(Number(v).toFixed(2)).replace(".", ","); };
   C.proxima = function (pid) { return C.d.sessoes.find(function (s) { return s.perfil_id === pid && s.situacao === "agendada" && s.data >= C.hoje; }); };
+  /* já começou (ou já passou)? Só aí aparece "Registrar". */
+  C.agoraMin = function () { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+  C.minutos = function (h) { if (!h) return null; const p = String(h).split(":"); return Number(p[0]) * 60 + Number(p[1] || 0); };
+  C.passou = function (s) { return s.data < C.hoje || (s.data === C.hoje && (!s.hora || C.minutos(s.hora) <= C.agoraMin())); };
+  /* versão nova: Agendar | Registrar na mesma janela */
+  C.alternar = function (at) { return '<div class="k-alt" role="group" aria-label="O que fazer">' + [["agendar", "Agendar"], ["registrar", "Registrar"]].map(function (o) { return '<button type="button" data-alt="' + o[0] + '" aria-pressed="' + (o[0] === at) + '">' + o[1] + "</button>"; }).join("") + "</div>"; };
   C.numSessao = function (s) { return C.d.sessoes.filter(function (x) { return x.perfil_id === s.perfil_id && x.situacao === "realizada" && (x.data < s.data || (x.data === s.data && x.id !== s.id && String(x.hora || "") < String(s.hora || ""))); }).length + 1; };
 
   /* ---------- função do servidor (novo cliente e convite) ---------- */
@@ -82,11 +88,11 @@
   };
 
   /* agendar uma sessão (ou várias, toda semana no mesmo horário) */
-  C.agendarSessao = function (pid, data) {
+  C.agendarSessao = function (pid, data, hora) {
     const aj = C.d.ajustes;
-    C.janela({ titulo: "Agendar sessão", corpo:
+    C.janela({ titulo: C.v2 ? "Sessão" : "Agendar sessão", semFoco: C.v2, corpo: (C.v2 ? C.alternar("agendar") : "") +
       '<div class="t-campo"><label for="jCli">Cliente</label>' + selCliente(pid) + "</div>" +
-      '<div class="t-linha2"><div class="t-campo"><label for="aData">Data</label><input id="aData" type="date" value="' + (data || C.hoje) + '"></div><div class="t-campo"><label for="aHora">Hora</label><input id="aHora" type="time" value="' + esc(C.hora(aj.inicio) || "") + '"></div></div>' +
+      '<div class="t-linha2"><div class="t-campo"><label for="aData">Data</label><input id="aData" type="date" value="' + (data || C.hoje) + '"></div><div class="t-campo"><label for="aHora">Hora</label><input id="aHora" type="time" value="' + esc(hora || C.hora(aj.inicio) || "") + '"></div></div>' +
       '<div class="t-linha2"><div class="t-campo"><label for="aDur">Duração (minutos)</label><input id="aDur" type="number" min="10" max="300" value="' + (aj.duracao_min || 50) + '"></div>' +
       '<div class="t-campo"><label for="aRep">Repetir</label><select id="aRep"><option value="1">Só esta</option><option value="4">Toda semana, 4 vezes</option><option value="8">Toda semana, 8 vezes</option><option value="12">Toda semana, 12 vezes</option><option value="q4">A cada 15 dias, 4 vezes</option></select></div></div>',
       botoes: [{ txt: "Agendar", acao: async function (j) {
@@ -99,7 +105,8 @@
         const r = await supa().from("terapia_sessoes").insert(linhas);
         if (r.error) { C.toast("Não consegui agendar. Tente de novo.", true); return; }
         j.fechar(); C.toast(vezes > 1 ? vezes + " sessões agendadas." : "Sessão agendada."); C.atualizar();
-      } }, { txt: "Cancelar", cls: "sec" }] });
+      } }, { txt: "Cancelar", cls: "sec" }],
+      aoAbrir: function (j) { const b = j.q('[data-alt="registrar"]'); if (b) b.addEventListener("click", function () { const p = j.q("#jCli").value; j.fechar(); C.registrarSessao(null, p); }); } });
   };
 
   /* registrar (ou editar) uma sessão: humor, tema, resumo, tarefa, notas privadas, valor e pagamento */
@@ -108,9 +115,11 @@
     let nota = "";
     if (s.id) { const rn = await supa().from("terapia_notas_privadas").select("texto").eq("sessao_id", s.id).maybeSingle(); nota = (rn.data && rn.data.texto) || ""; }
     const cli = C.d.porId[s.perfil_id];
-    const sit = s.situacao === "agendada" ? "realizada" : s.situacao;
+    const futura = C.v2 && s.id && s.situacao === "agendada" && !C.passou(s);   /* versão nova: sessão que ainda vai acontecer abre para remarcar, não para registrar */
+    const sit = s.situacao === "agendada" && !futura ? "realizada" : s.situacao;
     const valor = s.valor != null ? s.valor : (cli ? cli.valor : null);
-    const j = C.janela({ titulo: s.id ? (s.situacao === "agendada" ? "Registrar sessão" : "Sessão de " + C.data(s.data)) : "Registrar sessão", selo: cli ? C.primeiro(cli.nome) + " · sessão " + C.numSessao(s) : "", corpo:
+    const j = C.janela({ titulo: futura ? "Sessão agendada" : s.id ? (s.situacao === "agendada" ? "Registrar sessão" : "Sessão de " + C.data(s.data)) : (C.v2 ? "Sessão" : "Registrar sessão"), selo: cli ? C.primeiro(cli.nome) + " · sessão " + C.numSessao(s) : "", semFoco: C.v2, corpo:
+      (C.v2 && !s.id ? C.alternar("registrar") : "") +
       (cli ? "" : '<div class="t-campo"><label for="jCli">Cliente</label>' + selCliente("") + "</div>") +
       '<div class="t-linha2"><div class="t-campo"><label for="rData">Data</label><input id="rData" type="date" value="' + esc(s.data) + '"></div><div class="t-campo"><label for="rHora">Hora</label><input id="rHora" type="time" value="' + esc(C.hora(s.hora)) + '"></div></div>' +
       '<div class="t-campo"><label for="rSit">Como foi</label><select id="rSit">' + [["realizada", "Realizada"], ["faltou", "O cliente faltou"], ["cancelada", "Cancelada"], ["agendada", "Ainda vai acontecer (agendada)"]].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === sit ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></div>" +
@@ -119,7 +128,8 @@
       '<div class="t-campo"><span class="t-rot">Como saiu (0 a 10)</span>' + C.escala("depois", s.humor_depois) + "</div>" +
       '<div class="t-campo"><label for="rTema">Tema da sessão</label><input id="rTema" maxlength="160" value="' + esc(s.tema || "") + '"></div>' +
       '<div class="t-campo"><label for="rResumo">Resumo para o cliente <span class="t-selo ve">👁 O cliente pode ver</span></label><textarea id="rResumo" maxlength="4000">' + esc(s.resumo_cliente || "") + "</textarea></div>" +
-      '<div class="t-campo"><label for="rTarefa">Tarefa até a próxima sessão <span class="t-selo ve">👁 O cliente pode ver</span></label><input id="rTarefa" maxlength="400" value="' + esc(s.tarefa || "") + '"></div>' +
+      '<div class="t-campo"><label for="rTarefa">Tarefa até a próxima sessão <span class="t-selo ve">👁 O cliente pode ver</span></label><input id="rTarefa" maxlength="400" value="' + esc(s.tarefa || "") + '">' +
+        (C.v2 ? '<label class="k-check k-check-p">' + C.chave("tarefaAcao", true, "Também vira ação no plano") + "<span>Também vira ação no plano" + (cli ? " de " + esc(C.primeiro(cli.nome)) : "") + "</span></label>" : "") + "</div>" +
       '<div class="t-campo t-privado"><label for="rNota">Notas privadas <span class="t-selo so">🔒 Só você vê</span></label><textarea id="rNota" maxlength="10000">' + esc(nota) + '</textarea><div class="ajuda">Nunca aparecem para o cliente, mesmo com Sessões liberada.</div></div>' +
       "</div>" +
       '<div class="t-linha2"><div class="t-campo"><label for="rValor">Valor da sessão</label><input id="rValor" inputmode="decimal" value="' + esc(valorTxt(valor)) + '" placeholder="Sem valor"></div>' +
@@ -140,6 +150,17 @@
         const r = id ? await supa().from("terapia_sessoes").update(reg).eq("id", id) : await supa().from("terapia_sessoes").insert(reg).select("id").single();
         if (r.error) { C.toast("Não consegui salvar a sessão. Tente de novo.", true); return; }
         if (!id) id = r.data.id;
+        /* versão nova: a tarefa entra no plano como ação (sem repetir uma ação com o mesmo texto) */
+        if (C.v2 && reg.situacao === "realizada" && reg.tarefa && reg.tarefa !== (s.tarefa || "") && C.lerChave(jj.el, "tarefaAcao")) {
+          const igual = C.d.acoes.some(function (a) { return a.perfil_id === pid && a.status !== "cancelado" && String(a.titulo).trim().toLowerCase() === reg.tarefa.toLowerCase(); });
+          if (!igual) {
+            /* prazo: a próxima sessão marcada (nunca uma data que já passou); sem ela, 7 dias */
+            const base = reg.data > C.hoje ? reg.data : C.hoje;
+            const prox = C.d.sessoes.filter(function (x) { return x.perfil_id === pid && x.situacao === "agendada" && x.data > reg.data && x.data >= C.hoje; }).sort(function (a, b) { return a.data < b.data ? -1 : 1; })[0];
+            const ra = await supa().from("acoes").insert({ perfil_id: pid, contexto: "terapia", titulo: reg.tarefa.slice(0, 140), responsavel: C.primeiro(C.nome(pid)) || null, prazo: prox ? prox.data : C.somaDias(base, 7) });
+            if (ra.error) C.toast("A sessão foi salva, mas a tarefa não entrou no plano.", true);
+          }
+        }
         const texto = jj.q("#rNota").value.trim();
         if (texto || nota) {
           const rn = texto ? await supa().from("terapia_notas_privadas").upsert({ sessao_id: id, texto: texto, atualizado_em: new Date().toISOString() }, { onConflict: "sessao_id" }) : await supa().from("terapia_notas_privadas").delete().eq("sessao_id", id);
@@ -152,6 +173,8 @@
         if (r.error) { C.toast("Não consegui apagar.", true); return; }
         jj.fechar(); C.toast("Sessão apagada."); C.atualizar();
       } }] : []) });
+    const alt = j.q('[data-alt="agendar"]');
+    if (alt) alt.addEventListener("click", function () { const p = cli ? s.perfil_id : j.q("#jCli").value; j.fechar(); C.agendarSessao(p); });
     const det = j.q("#rDetalhe"), sel = j.q("#rSit");
     const ver = function () { det.hidden = sel.value !== "realizada"; };
     sel.addEventListener("change", ver); ver();
@@ -199,18 +222,18 @@
   /* linha de sessão usada no Início e na Agenda */
   C.linhaSessao = function (s, comData) {
     const c = C.d.porId[s.perfil_id] || {}, sel = C.SES[s.situacao] || ["", "neutro"];
-    const passou = s.situacao === "agendada" && s.data < C.hoje;
+    const passou = s.situacao === "agendada" && s.data < C.hoje, futura = C.v2 && s.situacao === "agendada" && !C.passou(s);
     return '<div class="k-linha">' + '<span class="k-hora">' + (C.hora(s.hora) || "—") + "</span>" +
       '<a class="k-meio" href="#/clientes/' + s.perfil_id + '" style="color:inherit;text-decoration:none"><b>' + esc(c.nome || "—") + "</b><small>" + (comData ? C.data(s.data) + " · " : "") + (s.tema ? esc(s.tema) : (s.duracao_min ? s.duracao_min + " min" : "")) + (s.valor ? " · " + brl(s.valor) : "") + "</small></a>" +
       '<span class="k-fim">' + (passou ? '<span class="t-selo atencao">Sem registro</span>' : '<span class="t-selo ' + sel[1] + '">' + sel[0] + "</span>") +
-      '<button class="t-btn mini' + (s.situacao === "agendada" ? "" : " sec") + '" type="button" data-sessao="' + s.id + '">' + (s.situacao === "agendada" ? "Registrar" : "Abrir") + "</button></span></div>";
+      '<button class="t-btn mini' + (s.situacao === "agendada" && !futura ? "" : " sec") + '" type="button" data-sessao="' + s.id + '">' + (s.situacao === "agendada" ? (futura ? "Remarcar" : "Registrar") : "Abrir") + "</button></span></div>";
   };
   document.addEventListener("click", function (e) {
     const b = e.target.closest("[data-sessao]"); if (b) { const s = C.d.sessoes.find(function (x) { return x.id === b.dataset.sessao; }); if (s) C.registrarSessao(s); return; }
     const r = e.target.closest("[data-receber]"); if (r) { const s = C.d.sessoes.find(function (x) { return x.id === r.dataset.receber; }); if (s) C.receber(s); return; }
     const d = e.target.closest("[data-desfazer]"); if (d) { const s = C.d.sessoes.find(function (x) { return x.id === d.dataset.desfazer; }); if (s) C.desfazerRecebido(s); return; }
     if (e.target.closest("[data-novo-cliente]")) { C.novoCliente(); return; }
-    const ag = e.target.closest("[data-agendar]"); if (ag) { C.agendarSessao(ag.dataset.agendar || "", ag.dataset.dia || ""); return; }
+    const ag = e.target.closest("[data-agendar]"); if (ag) { C.agendarSessao(ag.dataset.agendar || "", ag.dataset.dia || "", ag.dataset.hora || ""); return; }
     const at = e.target.closest("[data-agendar-teste]"); if (at) { C.agendarTeste(at.dataset.agendarTeste || ""); return; }
     if (e.target.closest("[data-nova-sessao]")) { C.registrarSessao(null, e.target.closest("[data-nova-sessao]").dataset.novaSessao || ""); }
   });
