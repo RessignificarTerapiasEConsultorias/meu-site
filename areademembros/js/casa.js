@@ -229,8 +229,8 @@ window.Casa = (function () {
     const eu = await protegerPagina(["cliente", "profissional", "master"]);
     if (!eu) return;
     C.eu = eu; C.ehMaster = eu.papel === "master";
-    /* versão nova (mapa-terapia-2): por enquanto só o master vê, ou quem abrir com ?prova=1. ?v1=1 volta para a de hoje. */
-    C.v2 = !/[?&]v1=1/.test(location.search) && (C.ehMaster || /[?&]prova=1/.test(location.search));
+    /* versão nova (mapa-terapia-2): liberada para todas as terapeutas. ?v1=1 volta para a versão anterior (reserva). */
+    C.v2 = !/[?&]v1=1/.test(location.search);
     document.documentElement.classList.toggle("k-v2", C.v2);
     C.voltar = PAINEL_DO_PAPEL[eu.papel] || "painel-cliente.html";
     $("voltarBloq").href = C.voltar;
