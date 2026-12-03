@@ -61,3 +61,5 @@ html.tera.velho .btn.perigo{background:transparent;color:var(--t-erro);border:1.
 html.tera.velho .btn.perigo:hover{background:var(--t-erro-fundo)}
 html.tera.velho .toast{background:var(--t-cartao2);color:var(--t-texto);border:1px solid var(--t-borda)}
 html.tera.velho .toast.erro{background:var(--t-erro-fundo);color:var(--t-erro)}
+html.tera.velho .grade label{display:block;font-weight:600;font-size:14px;color:var(--t-titulo);margin-bottom:6px}
+html.tera.velho .grade select,html.tera.velho .grade input{width:100%;padding:12px;border-radius:10px;font-size:16px}
