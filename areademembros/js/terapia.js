@@ -6,6 +6,16 @@
   const master = eu.papel === "master";
   if (!master) document.querySelectorAll(".so-master").forEach(function (el) { el.remove(); });
 
+  /* visão do cliente: o visual da terapia (tema Noite/Dia e as cores da terapeuta) */
+  if (!master && window.TeraCores) {
+    let paleta = null;
+    if (eu.papel === "paciente") { try { const rp0 = await supa().rpc("paciente_painel"); paleta = (rp0.data && rp0.data.terapeuta && rp0.data.terapeuta.paleta) || null; } catch (e) {} }
+    document.documentElement.classList.add("velho");
+    TeraCores.aplicar(paleta, TeraCores.temaSalvo("noite"));
+  }
+  const corVar = function (v, padrao) { return (getComputedStyle(document.documentElement).getPropertyValue(v) || "").trim() || padrao; };
+  const COR_FORTE = master ? "#0B1F3A" : corVar("--t-ouro", "#C9A24A");
+
   function falha(msg) { document.getElementById("falhaMsg").textContent = msg; document.getElementById("falha").hidden = false; }
 
   /* ---------- de quem é este processo ---------- */
@@ -73,13 +83,14 @@
       supa().from("areas_vida").select("id,nome,meta,ordem,ativo").eq("perfil_id", pid).order("ordem").order("criado_em"),
       supa().from("areas_avaliacoes").select("id,area_id,data,nota,comentario").eq("perfil_id", pid).order("data"),
       supa().from("acoes").select("id,area_id,titulo,plano,responsavel,prazo,status,comentario_cliente,concluida_em").eq("perfil_id", pid).eq("contexto", "terapia").order("prazo", { ascending: true, nullsFirst: false }),
-      supa().from("terapia_sessoes").select("id,data,duracao_min,tema,resumo_cliente,tarefa,humor_antes,humor_depois").eq("perfil_id", pid).order("data", { ascending: false }),
+      supa().from("terapia_sessoes").select("id,data,duracao_min,tema,resumo_cliente,tarefa,humor_antes,humor_depois,situacao").eq("perfil_id", pid).order("data", { ascending: false }),
       supa().from("testes_resultados").select("id,teste,data,pontuacao,menor_melhor,dimensoes,observacao").eq("perfil_id", pid).order("data"),
       supa().from("terapia_testes").select("id,teste,disponivel_em,mostrar_resultado,codigo,status,feito_em,resultado_id").eq("perfil_id", pid).neq("status", "cancelado").order("disponivel_em")
     ]);
     agendados = rg.data || [];
     areas = (ra.data || []).filter(function (a) { return a.ativo; });
-    avaliacoes = rv.data || []; acoes = rc.data || []; sessoes = rs.data || []; testes = rt.data || [];
+    avaliacoes = rv.data || []; acoes = rc.data || []; testes = rt.data || [];
+    sessoes = (rs.data || []).filter(function (x) { return !x.situacao || x.situacao === "realizada"; });   // só as que aconteceram (as agendadas ficam na agenda)
     notas = {};
     if (master && sessoes.length) {
       const rn = await supa().from("terapia_notas_privadas").select("sessao_id,texto").in("sessao_id", sessoes.map(function (s) { return s.id; }));
@@ -98,7 +109,14 @@
     const el = document.getElementById(id);
     if (el) graficos[id] = new Chart(el, cfg);
   }
-  if (typeof Chart !== "undefined") { Chart.defaults.font.family = "Figtree, system-ui, sans-serif"; Chart.defaults.color = "#4C5670"; }
+  if (typeof Chart !== "undefined") {
+    Chart.defaults.font.family = master ? "Figtree, system-ui, sans-serif" : "Karla, system-ui, sans-serif";
+    Chart.defaults.color = master ? "#4C5670" : corVar("--t-suave", "#4C5670");
+    if (!master) {
+      Chart.defaults.borderColor = corVar("--t-borda", "rgba(255,255,255,.12)");
+      try { Chart.defaults.scales.radialLinear.ticks.backdropColor = "transparent"; Chart.defaults.scales.radialLinear.grid.color = corVar("--t-borda", "rgba(255,255,255,.12)"); Chart.defaults.scales.radialLinear.angleLines.color = corVar("--t-borda", "rgba(255,255,255,.12)"); } catch (e) {}
+    }
+  }
 
   function htmlAcao(a, comArea) {
     const area = areas.find(function (x) { return x.id === a.area_id; });
@@ -159,7 +177,7 @@
     }
     grafico("gRoda", { type: "radar", data: { labels: comNota.map(function (a) { return a.nome; }), datasets: [
       { label: "Início", data: comNota.map(function (a) { return primeiraNota(a.id); }), borderColor: "#C9742F", backgroundColor: "rgba(201,116,47,.12)", pointRadius: 3 },
-      { label: "Agora", data: comNota.map(function (a) { return ultimaNota(a.id); }), borderColor: "#0B1F3A", backgroundColor: "rgba(201,162,74,.28)", pointRadius: 3 }] },
+      { label: "Agora", data: comNota.map(function (a) { return ultimaNota(a.id); }), borderColor: COR_FORTE, backgroundColor: "rgba(201,162,74,.28)", pointRadius: 3 }] },
       options: { maintainAspectRatio: false, scales: { r: { min: 0, max: 10, ticks: { stepSize: 2, backdropColor: "transparent" } } } } });
   }
 
@@ -209,7 +227,7 @@
     areas.forEach(function (a) {
       const l = avalDe(a.id);
       grafico("ga-" + a.id, { type: "line", data: { labels: l.map(function (v) { return dataBR(v.data).slice(0, 5); }),
-        datasets: [{ data: l.map(function (v) { return v.nota; }), borderColor: "#0B1F3A", backgroundColor: "rgba(201,162,74,.2)", fill: true, tension: .3, pointBackgroundColor: "#C9A24A", pointRadius: 4 }] },
+        datasets: [{ data: l.map(function (v) { return v.nota; }), borderColor: COR_FORTE, backgroundColor: "rgba(201,162,74,.2)", fill: true, tension: .3, pointBackgroundColor: "#C9A24A", pointRadius: 4 }] },
         options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { afterLabel: function (c) { return l[c.dataIndex].comentario || ""; } } } },
           scales: { y: { min: 0, max: 10, ticks: { stepSize: 2 } } } } });
     });
@@ -346,7 +364,7 @@
     const l = sessoes.slice().reverse().filter(function (s) { return s.humor_antes !== null || s.humor_depois !== null; });
     grafico("gHumor", { type: "line", data: { labels: l.map(function (s) { return dataBR(s.data).slice(0, 5); }), datasets: [
       { label: "Como chegou", data: l.map(function (s) { return s.humor_antes; }), borderColor: "#C9742F", backgroundColor: "#C9742F", tension: .3 },
-      { label: "Como saiu", data: l.map(function (s) { return s.humor_depois; }), borderColor: "#0B1F3A", backgroundColor: "#0B1F3A", tension: .3 }] },
+      { label: "Como saiu", data: l.map(function (s) { return s.humor_depois; }), borderColor: COR_FORTE, backgroundColor: COR_FORTE, tension: .3 }] },
       options: { maintainAspectRatio: false, scales: { y: { min: 0, max: 10, ticks: { stepSize: 2 } } } } });
   }
   document.getElementById("listaSessoes").addEventListener("click", async function (e) {
@@ -465,7 +483,7 @@
     nomes.forEach(function (nome, k) {
       const l = testes.filter(function (t) { return t.teste === nome; });
       const cp = l.filter(function (t) { return t.pontuacao !== null; });
-      grafico("gt-" + k, { type: "line", data: { labels: cp.map(function (t) { return dataBR(t.data); }), datasets: [{ data: cp.map(function (t) { return +t.pontuacao; }), borderColor: "#0B1F3A", backgroundColor: "#C9A24A", pointRadius: 5, tension: .3 }] },
+      grafico("gt-" + k, { type: "line", data: { labels: cp.map(function (t) { return dataBR(t.data); }), datasets: [{ data: cp.map(function (t) { return +t.pontuacao; }), borderColor: COR_FORTE, backgroundColor: "#C9A24A", pointRadius: 5, tension: .3 }] },
         options: { maintainAspectRatio: false, plugins: { legend: { display: false } } } });
       const prim = l.find(function (t) { return (t.dimensoes || []).length; });
       const ult = l.slice().reverse().find(function (t) { return (t.dimensoes || []).length; });
@@ -474,7 +492,7 @@
       [prim, ult].forEach(function (t) { (t.dimensoes || []).forEach(function (d) { if (nomesDim.indexOf(d.nome) === -1) nomesDim.push(d.nome); }); });
       const valor = function (t, n) { const d = (t.dimensoes || []).find(function (x) { return x.nome === n; }); return d ? d.nota : null; };
       const ds = [{ label: "Primeiro (" + dataBR(prim.data) + ")", data: nomesDim.map(function (n) { return valor(prim, n); }), backgroundColor: "#C9742F", borderRadius: 4 }];
-      if (ult && ult.id !== prim.id) ds.push({ label: "Último (" + dataBR(ult.data) + ")", data: nomesDim.map(function (n) { return valor(ult, n); }), backgroundColor: "#0B1F3A", borderRadius: 4 });
+      if (ult && ult.id !== prim.id) ds.push({ label: "Último (" + dataBR(ult.data) + ")", data: nomesDim.map(function (n) { return valor(ult, n); }), backgroundColor: COR_FORTE, borderRadius: 4 });
       grafico("gd-" + k, { type: "bar", data: { labels: nomesDim, datasets: ds }, options: { maintainAspectRatio: false } });
     });
   }

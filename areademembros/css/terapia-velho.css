@@ -1,0 +1,53 @@
+/* Processo terapêutico (terapia.html) na visão do cliente: as peças antigas vestidas com o visual da terapia
+   (tema Noite/Dia e as cores da terapeuta). Só vale com html.tera.velho, que o terapia.js põe para quem não é master. */
+html.tera.velho{--deep:var(--t-menu);--navy:var(--t-titulo);--navy2:var(--t-titulo);--gold:var(--t-ouro-bruto);--gold2:var(--t-ouro);--goldtxt:var(--t-ouro);
+  --sand:var(--t-fundo);--paper:var(--t-cartao);--ink:var(--t-texto);--muted:var(--t-suave);--line:var(--t-borda);--serif:var(--t-serif);--sans:var(--t-sans)}
+html.tera.velho body{background:var(--t-fundo);color:var(--t-texto);font-family:var(--t-sans)}
+html.tera.velho h1,html.tera.velho h2,html.tera.velho h3{color:var(--t-titulo);font-family:var(--t-serif)}
+html.tera.velho .carregando{color:var(--t-suave)}
+
+/* topo */
+html.tera.velho .topo-painel{background:color-mix(in srgb,var(--t-menu) 90%,transparent);color:var(--t-menu-texto);border-bottom:1px solid var(--t-borda);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+html.tera.velho .topo-painel .usuario,html.tera.velho .topo-painel .usuario a.lnk{color:var(--t-menu-texto)}
+html.tera.velho .topo-painel .marca b{font-family:var(--t-serif)}
+html.tera.velho .sair{border:1px solid var(--t-borda);color:var(--t-menu-texto);border-radius:999px}
+html.tera.velho .voltar{color:var(--t-ouro)}
+
+/* cabeçalho, avisos e abas */
+html.tera.velho .sub,html.tera.velho .ajuda,html.tera.velho .vazio,html.tera.velho .area-meta,html.tera.velho .acao-info,
+html.tera.velho .kpi small,html.tera.velho .nota-grande small,html.tera.velho .f small{color:var(--t-suave)}
+html.tera.velho .aviso-sigilo{background:var(--t-ouro-fundo);border:1px solid var(--t-ouro-borda);color:var(--t-texto);border-radius:var(--t-r2,12px)}
+html.tera.velho .abas{border-bottom:1px solid var(--t-borda);gap:6px;padding-bottom:2px}
+html.tera.velho .aba{color:var(--t-suave);border-radius:12px 12px 0 0}
+html.tera.velho .aba:hover{color:var(--t-titulo)}
+html.tera.velho .aba[aria-selected="true"]{color:var(--t-titulo);border-bottom-color:var(--t-ouro-bruto);background:var(--t-ouro-fundo)}
+
+/* cartões */
+html.tera.velho .cartao,html.tera.velho .kpi,html.tera.velho .area-card{background:var(--t-cartao);border:1px solid var(--t-borda);border-radius:var(--t-r3,18px);box-shadow:var(--t-sombra)}
+html.tera.velho .kpi{border-top:2px solid var(--t-ouro-borda)}
+html.tera.velho .kpi b,html.tera.velho .nota-grande,html.tera.velho .sessao-topo b{color:var(--t-titulo);font-family:var(--t-serif)}
+html.tera.velho .acao,html.tera.velho .sessao{background:var(--t-cartao2);border:1px solid var(--t-borda)}
+html.tera.velho .acao.atrasada{background:var(--t-erro-fundo);border-color:color-mix(in srgb,var(--t-erro) 45%,transparent)}
+html.tera.velho .rotulo{color:var(--t-ouro)}
+html.tera.velho .privado{background:var(--t-ouro-fundo);border-color:var(--t-ouro-borda)}
+
+/* selos */
+html.tera.velho .selo{background:var(--t-ouro-fundo);color:var(--t-ouro);border:1px solid var(--t-ouro-borda)}
+html.tera.velho .selo.ouro{background:var(--t-acao);color:var(--t-acao-texto);border-color:transparent}
+html.tera.velho .selo.off{background:var(--t-erro-fundo);color:var(--t-erro);border-color:transparent}
+
+/* botões e campos */
+html.tera.velho .btn{background:var(--t-acao);color:var(--t-acao-texto);border-radius:999px;box-shadow:0 6px 18px color-mix(in srgb,var(--t-acao) 30%,transparent)}
+html.tera.velho .btn:hover{background:var(--t-acao-claro,var(--t-acao))}
+html.tera.velho .btn.contorno{background:transparent;border:1.5px solid var(--t-ouro-borda);color:var(--t-titulo);box-shadow:none}
+html.tera.velho .f label{color:var(--t-titulo)}
+html.tera.velho .f input,html.tera.velho .f select,html.tera.velho .f textarea,html.tera.velho .acao select,
+html.tera.velho .mini-form input,html.tera.velho .mini-form select,html.tera.velho input,html.tera.velho select,html.tera.velho textarea{background:var(--t-campo);border:1.5px solid var(--t-campo-borda);color:var(--t-texto);color-scheme:dark}
+html.tera.dia.velho input,html.tera.dia.velho select,html.tera.dia.velho textarea{color-scheme:light}
+html.tera.velho .f input:focus,html.tera.velho .f select:focus,html.tera.velho .f textarea:focus,html.tera.velho input:focus,html.tera.velho select:focus,html.tera.velho textarea:focus{border-color:var(--t-ouro-bruto);box-shadow:0 0 0 3px var(--t-ouro-fundo);outline:none}
+html.tera.velho input[type=checkbox],html.tera.velho input[type=radio]{accent-color:var(--t-ouro-bruto)}
+html.tera.velho .sugestoes button{background:var(--t-campo);border-color:var(--t-campo-borda);color:var(--t-texto)}
+
+/* tabelas */
+html.tera.velho table.t th{background:var(--t-cartao2);color:var(--t-titulo)}
+html.tera.velho table.t th,html.tera.velho table.t td{border-bottom-color:var(--t-borda)}
