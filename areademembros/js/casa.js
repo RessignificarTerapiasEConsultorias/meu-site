@@ -124,6 +124,13 @@ window.Casa = (function () {
     k.atrasadas = d.acoes.filter(C.atrasada).length;
     k.aReceber = d.sessoes.filter(C.aReceber).length;
     k.alertas = k.semRegistro + k.anamneses + k.atrasadas;
+    /* versão nova: a receber há 7 dias ou mais, testes terminados e não liberados (últimos 14 dias) e clientes com ação atrasada */
+    const semana = C.somaDias(C.hoje, -7), quinze = C.somaDias(C.hoje, -14);
+    k.aReceber7 = d.sessoes.filter(function (s) { return C.aReceber(s) && s.data <= semana; }).length;
+    k.testesProntos = d.testes.filter(function (t) { return t.status === "feito" && !t.mostrar_resultado && String(t.feito_em || "").slice(0, 10) >= quinze; }).length;
+    const comAtraso = {}; d.acoes.filter(C.atrasada).forEach(function (a) { comAtraso[a.perfil_id] = 1; });
+    k.clientesAtraso = Object.keys(comAtraso).length;
+    k.atencao = k.semRegistro + k.anamneses + k.clientesAtraso + k.testesProntos + (k.aReceber7 ? 1 : 0);
     C.k = k;
   };
 
@@ -149,6 +156,7 @@ window.Casa = (function () {
       '<a href="' + C.voltar + '">↩ Voltar ao painel</a><a href="conta.html">👤 Minha conta</a><button type="button" data-sair-casa>⎋ Sair</button>' + temaBtn() + "</div>";
   }
   C.desenharMenu = function () {
+    if (C.v2 && C.desenharMenu2) return C.desenharMenu2();
     const base = rotaBase(), d = C.pagina && C.pagina.dados || {};
     $("menu").innerHTML = '<div class="t-marca">' + C.foto(d.nome || C.eu.nome, d.foto_url || d.foto, "") + "<span>Minha Clínica</span></div>" +
       '<button class="t-busca" type="button" data-buscar>🔍 Buscar cliente <kbd>Ctrl K</kbd></button>' +
@@ -188,12 +196,13 @@ window.Casa = (function () {
   C.render = function () {
     const h = (location.hash || "#/inicio").replace(/^#\/?/, "").split("/");
     const corpo = $("corpo");
+    const T = C.v2 && C.telas2 ? Object.assign({}, C.telas, C.telas2) : C.telas;   /* versão nova: as telas dela por cima das de hoje */
     let tela = h[0] || "inicio";
-    if (!C.telas[tela]) tela = "inicio";
+    if (!T[tela]) tela = "inicio";
     C.desenharMenu();
     $("topoTitulo").textContent = { inicio: "O meu dia", clientes: "Clientes", agenda: "Agenda", testes: "Testes", financeiro: "Financeiro", ajustes: "Ajustes" }[tela] || "Minha Clínica";
     corpo.innerHTML = "";
-    try { C.telas[tela](corpo, h[1], h[2]); } catch (e) { console.log(e); corpo.innerHTML = '<div class="t-aviso erro">Algo deu errado ao abrir esta tela. Atualize a página.</div>'; }
+    try { T[tela](corpo, h[1], h[2], h[3]); if (C.v2 && C.depois2) C.depois2(tela, corpo); } catch (e) { console.log(e); corpo.innerHTML = '<div class="t-aviso erro">Algo deu errado ao abrir esta tela. Atualize a página.</div>'; }
     if (!C.mesmaTela) window.scrollTo(0, 0);
     C.mesmaTela = false;
   };
@@ -220,6 +229,9 @@ window.Casa = (function () {
     const eu = await protegerPagina(["cliente", "profissional", "master"]);
     if (!eu) return;
     C.eu = eu; C.ehMaster = eu.papel === "master";
+    /* versão nova (mapa-terapia-2): por enquanto só o master vê, ou quem abrir com ?prova=1. ?v1=1 volta para a de hoje. */
+    C.v2 = !/[?&]v1=1/.test(location.search) && (C.ehMaster || /[?&]prova=1/.test(location.search));
+    document.documentElement.classList.toggle("k-v2", C.v2);
     C.voltar = PAINEL_DO_PAPEL[eu.papel] || "painel-cliente.html";
     $("voltarBloq").href = C.voltar;
     try { const rp = await supa().from("travas_paginas").select("slug,dados").eq("terapeuta_id", eu.id).order("atualizado_em", { ascending: false }).limit(1).maybeSingle(); C.pagina = rp.data || null; } catch (e) { C.pagina = null; }

@@ -15,9 +15,42 @@
     return (ativo || l[0] || {}).id || null;
   }
 
+  /* versão nova (mapa-terapia-2) */
+  function passos2(id, nome) {
+    return [
+      { rota: "#/inicio", alvo: function () { return cel() ? $("#barra") : $("#menu"); }, fixo: true, titulo: "Bem-vindo à sua Minha Clínica",
+        texto: cel() ? "Use a barra de baixo para ir de uma parte a outra. O botão dourado do meio é o “+ Sessão”: agenda ou registra em qualquer tela. Em “Mais” ficam Testes, Financeiro, DRE e Ajustes." : "O menu tem três partes: Início (o seu dia), Atender (agenda, clientes e testes) e Dinheiro (financeiro e DRE). Os números mostram o que pede a sua atenção." },
+      { rota: "#/inicio", alvo: function () { return $("#corpo .t-kpis"); }, titulo: "O seu dia em números",
+        texto: "As sessões de hoje, quantos horários da semana já estão ocupados, quanto falta receber e quanto já entrou no mês. Tudo sai das sessões que você registra." },
+      { rota: "#/inicio", alvo: function () { return cartao("Hoje"); }, titulo: "A linha do seu dia",
+        texto: "A linha vermelha é agora. Sessão que já começou ganha o botão “Registrar”; os horários livres aparecem tracejados: um toque e você agenda." },
+      { rota: "#/inicio", alvo: function () { return cartao("Pede a sua atenção"); }, titulo: "O que pede a sua atenção",
+        texto: "Vermelho: sessão sem registro ou ação atrasada. Amarelo: anamnese nova ou cobrança parada. Azul: teste terminado. Cada linha leva direto ao lugar certo." },
+      { rota: "#/inicio", alvo: function () { return cel() ? $("#barra .k-barra-mais") : $("#corpo .k-cab [data-mais-sessao]"); }, fixo: cel(), titulo: "+ Sessão: um botão para tudo",
+        texto: "Se uma sessão de hoje já começou, ele abre para registrar. Senão, abre para agendar. No alto da janela você troca entre Agendar e Registrar." },
+      { rota: "#/agenda", alvo: function () { return perto("#corpo .k-sem-caixa", ".t-cartao") || perto("#corpo .k-tira") ; }, titulo: "A agenda",
+        texto: cel() ? "O dia, com a semana em cima. Troque para Semana ou Mês no alto." : "A semana inteira com os horários livres tracejados. Toque num horário livre para agendar, ou numa sessão para registrar ou remarcar. Dia e Mês ficam no alto." },
+      { rota: "#/clientes", alvo: function () { return $("#corpo .k-cards") || $("#corpo .k-filtros"); }, titulo: "Os seus clientes",
+        texto: "O anel em volta das iniciais é o quanto das ações combinadas já foi feito; a linha é o humor ao sair das últimas sessões. Os selos mostram o que está pendente." },
+      { cliente: true, rota: "#/clientes/{id}/visao", alvo: function () { return $("#corpo .k-heroi"); }, titulo: "A ficha de " + nome,
+        texto: "Daqui você vê como " + nome + " enxerga a área dela, chama no WhatsApp e usa o “+ Sessão” só para ela. No ⋯: teste, convite e situação." },
+      { cliente: true, rota: "#/clientes/{id}/visao", alvo: function () { return $("#corpo .k-abas"); }, titulo: "Quatro abas",
+        texto: "Visão geral (os números e os gráficos), Linha do tempo (tudo o que aconteceu), Plano (áreas da vida e ações) e Sobre (cadastro, anamnese e financeiro)." },
+      { cliente: true, rota: "#/clientes/{id}/plano", alvo: function () { return perto("#fCorpo .k-kan", ".t-cartao"); }, titulo: "O plano em quadro",
+        texto: "As ações em três colunas: a fazer, fazendo e feito. Arraste o cartão ou use ‹ ›. A tarefa de cada sessão pode entrar aqui sozinha." },
+      { cliente: true, rota: "#/clientes/{id}/cliente-ve", alvo: function () { return perto("#fCorpo .k-ver", ".t-cartao"); }, titulo: "Você decide o que o cliente vê",
+        texto: "Ligue, parte por parte, o que aparece na área do cliente e o que ele pode editar. Notas privadas e financeiro nunca aparecem para ele." },
+      { rota: "#/testes/trazer", alvo: function () { return $("#tCorpo .k-lista") || $("#tCorpo .t-vazio"); }, titulo: "Do teste para a clínica",
+        texto: "Quem respondeu o seu teste e ainda não é seu cliente aparece aqui. Um toque e a pessoa vira cliente." },
+      { rota: "#/financeiro/a-receber", alvo: function () { return $("#corpo .t-kpis"); }, titulo: "O financeiro",
+        texto: "A receber, recebido e a DRE saem das sessões que você registra. Marque “Recebi” e lembre o cliente pelo WhatsApp com a mensagem pronta." },
+      { rota: null, alvo: null, titulo: "Pronto!",
+        texto: "Esse é o caminho. Quando quiser rever, é só tocar em “Orientação guiada”" + (cel() ? ", em Mais." : ", no menu.") }
+    ];
+  }
   function passos() {
     const id = clienteExemplo(), nome = id ? C.primeiro((C.d.porId[id] || {}).nome) : "";
-    const L = [
+    const L = C.v2 ? passos2(id, nome) : [
       { rota: "#/inicio", alvo: function () { return cel() ? $("#barra") : $("#menu"); }, fixo: true, titulo: "Bem-vindo à sua Minha Clínica",
         texto: cel() ? "Aqui fica o seu consultório inteiro. Use a barra de baixo para ir de uma parte a outra. Em “Mais” ficam o financeiro e os ajustes." : "Aqui fica o seu consultório inteiro: clientes, agenda, testes, financeiro e ajustes. Use este menu para ir de uma parte a outra." },
       { rota: "#/inicio", alvo: function () { return $("#corpo .t-kpis"); }, titulo: "O seu dia em números",
