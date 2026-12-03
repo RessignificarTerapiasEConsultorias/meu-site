@@ -96,8 +96,9 @@ input[aria-invalid=true],select[aria-invalid=true]{border-color:var(--erro)}
 textarea{width:100%;font:inherit;color:var(--ink);background:#fff;border:1.5px solid #CFC6B3;border-radius:12px;padding:13px 14px;min-height:112px;resize:vertical}
 textarea:focus{border-color:var(--navy);outline:3px solid rgba(201,162,74,.35);outline-offset:0}
 textarea[aria-invalid=true]{border-color:var(--erro)}
-.abas{display:flex;gap:8px;margin:4px 0 18px;flex-wrap:wrap}
-.aba{flex:1 1 90px;min-height:48px;font:700 15px var(--sans);color:var(--navy);background:#fff;border:1.5px solid #CFC6B3;border-radius:12px;cursor:pointer}
+.abas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:4px 0 18px}
+@media(max-width:400px){.abas{grid-template-columns:1fr 1fr}}
+.aba{min-height:48px;font:700 15px var(--sans);color:var(--navy);background:#fff;border:1.5px solid #CFC6B3;border-radius:12px;cursor:pointer}
 .aba[aria-pressed=true]{background:var(--navy);color:#fff;border-color:var(--navy)}
 .regras{margin:6px 0 4px 20px;color:var(--muted);font-size:15px}
 .regras li{margin:3px 0}
@@ -216,24 +217,32 @@ textarea[aria-invalid=true]{border-color:var(--erro)}
          enun: "Defina a meta do mês e o primeiro passo da semana.",
          regras: ["A meta com número e prazo.", "Um primeiro passo que seja possível em 7 dias."],
          l1: "Meta do mês (com número e prazo)", d1: "", ph1: "Ex.: Fechar 3 pacotes até 31/12",
-         r2: true, l2: "Primeiro passo possível em 7 dias", d2: "", ph2: "Ex.: Mandar a mensagem para 5 pessoas da minha lista" }
+         r2: true, l2: "Primeiro passo possível em 7 dias", d2: "", ph2: "Ex.: Mandar a mensagem para 5 pessoas da minha lista" },
+    4: { aba: "Tarefa 4", titulo: "Tarefa 4 · A árvore de objeções",
+         enun: "Antes da próxima reunião de venda, desenhe a objeção que você mais teme ouvir e prepare a sua resposta.",
+         regras: ["Escreva a objeção com as palavras do cliente. Exemplo: “Está caro.”", "Responda em 3 partes: empatia (verdadeira), argumento lógico e evidência.", "A evidência é um fato: um caso, um número ou algo que o cliente vê."],
+         l1: "A objeção, com as palavras do cliente", d1: "", ph1: "Ex.: “Agora não tenho dinheiro.”",
+         r2: true, l2: "A sua resposta", d2: "Preencha as 3 linhas abaixo.",
+         ph2: "Empatia: Faz todo sentido pensar duas vezes…\nArgumento lógico: Quanto custa continuar como está?…\nEvidência: Uma cliente que estava assim…",
+         modelo2: "Empatia: \nArgumento lógico: \nEvidência: " }
   };
 
   function tarefaPadrao() {
-    var q = /[?&]t=([123])\b/.exec(location.search);
+    var q = /[?&]t=([1234])\b/.exec(location.search);
     if (q) return parseInt(q[1], 10);
     var h = new Date();
-    if (h.getMonth() === 11) { if (h.getDate() <= 1) return 1; if (h.getDate() === 2) return 2; return 3; }
+    if (h.getMonth() === 11) { if (h.getDate() <= 1) return 1; if (h.getDate() === 2) return 2; if (h.getDate() === 3) return 3; return 4; }
     return 1;
   }
   var atual = tarefaPadrao();
   /* Cada tarefa tem o seu rascunho: o que se digita numa não aparece na outra. */
-  var rasc = { 1: { r1: "", r2: "" }, 2: { r1: "", r2: "" }, 3: { r1: "", r2: "" } };
-  var enviadas = { 1: false, 2: false, 3: false };
+  var rasc = { 1: { r1: "", r2: "" }, 2: { r1: "", r2: "" }, 3: { r1: "", r2: "" }, 4: { r1: "", r2: TAREFAS[4].modelo2 } };
+  var enviadas = { 1: false, 2: false, 3: false, 4: false };
   function guardarRascunho() { rasc[atual] = { r1: $("resposta_1").value, r2: $("resposta_2").value }; }
   function proxima() {
-    for (var i = 1; i <= 3; i++) { var n = ((atual - 1 + i) % 3) + 1; if (!enviadas[n]) return n; }
-    return (atual % 3) + 1;
+    var Q = 4;
+    for (var i = 1; i <= Q; i++) { var n = ((atual - 1 + i) % Q) + 1; if (!enviadas[n]) return n; }
+    return (atual % Q) + 1;
   }
 
   function norm(s) { return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
@@ -241,7 +250,7 @@ textarea[aria-invalid=true]{border-color:var(--erro)}
   /* ---------- abas e campos ---------- */
   function desenharAbas() {
     var box = $("abas"); box.textContent = "";
-    [1, 2, 3].forEach(function (n) {
+    [1, 2, 3, 4].forEach(function (n) {
       var b = document.createElement("button");
       b.type = "button"; b.className = "aba"; b.textContent = TAREFAS[n].aba + (enviadas[n] ? " ✓" : "");
       b.setAttribute("aria-pressed", n === atual ? "true" : "false");
@@ -260,6 +269,7 @@ textarea[aria-invalid=true]{border-color:var(--erro)}
     $("d1").textContent = t.d1 || ""; $("d1").style.display = t.d1 ? "block" : "none";
     $("resposta_1").placeholder = t.ph1;
     $("resposta_1").style.minHeight = atual === 1 ? "112px" : "84px";
+    $("resposta_2").style.minHeight = atual === 4 ? "150px" : "84px";
     $("bloco-r2").hidden = !t.r2;
     if (t.r2) { $("l2").textContent = t.l2; $("d2").textContent = t.d2 || ""; $("resposta_2").placeholder = t.ph2; }
     $("resposta_1").value = rasc[atual].r1;
@@ -324,6 +334,24 @@ textarea[aria-invalid=true]{border-color:var(--erro)}
     return itens;
   }
 
+  function retornoTarefa4(r1, r2) {
+    var itens = [];
+    function parte(rot) {
+      var m = new RegExp(rot + "\\s*:\\s*(.*)", "i").exec(norm(r2));
+      return m ? m[1].trim() : "";
+    }
+    itens.push({ ok: r1.trim().length >= 5, ok_t: "Você escreveu a objeção.", aj_t: "Escreva a objeção com as palavras do cliente." });
+    var semRotulo = !/empatia|argumento|evidencia/.test(norm(r2));
+    if (semRotulo) {
+      itens.push({ ok: r2.trim().length >= 40, ok_t: "Você preparou uma resposta. Confira se ela tem empatia, argumento lógico e evidência.", aj_t: "Monte a resposta em 3 partes: empatia, argumento lógico e evidência." });
+      return itens;
+    }
+    itens.push({ ok: parte("empatia").length >= 5, ok_t: "Tem empatia. Lembre: ela precisa ser verdadeira.", aj_t: "Faltou a empatia: mostre que você entende o que a pessoa sente." });
+    itens.push({ ok: parte("argumento logico").length >= 5, ok_t: "Tem argumento lógico.", aj_t: "Faltou o argumento lógico: a conta ou a razão que muda o jeito de olhar." });
+    itens.push({ ok: parte("evidencia").length >= 5, ok_t: "Tem evidência.", aj_t: "Faltou a evidência: um caso, um número ou algo que o cliente veja." });
+    return itens;
+  }
+
   function mostrarRetorno(itens) {
     var ul = $("retorno"); ul.textContent = "";
     var tudo = true;
@@ -356,7 +384,8 @@ textarea[aria-invalid=true]{border-color:var(--erro)}
     marca("nome", nome.length >= 2);
     marca("whatsapp", dig.length === 10 || dig.length === 11 || ((dig.length === 12 || dig.length === 13) && dig.indexOf("55") === 0));
     marca("resposta_1", r1.length >= 1);
-    if (t.r2) marca("resposta_2", r2.length >= 1); else erro("resposta_2", "");
+    var r2util = t.modelo2 ? norm(r2).replace(/empatia\s*:|argumento logico\s*:|evidencia\s*:/g, "").replace(/\s+/g, "") : r2;
+    if (t.r2) marca("resposta_2", r2util.length >= (t.modelo2 ? 10 : 1)); else erro("resposta_2", "");
     marca("autorizou", aut);
     $("aviso").textContent = ""; $("aviso").className = "";
     if (primeiro) { $(primeiro).focus(); return; }
@@ -370,10 +399,10 @@ textarea[aria-invalid=true]{border-color:var(--erro)}
       p_resposta_1: r1, p_resposta_2: t.r2 ? r2 : null, p_autorizou: aut, p_site: f.site.value
     }).then(function (r) {
       if (r && r.ok) {
-        mostrarRetorno(atual === 1 ? retornoTarefa1(r1) : atual === 2 ? retornoTarefa2(r1, r2) : retornoTarefa3(r1, r2));
+        mostrarRetorno(atual === 1 ? retornoTarefa1(r1) : atual === 2 ? retornoTarefa2(r1, r2) : atual === 3 ? retornoTarefa3(r1, r2) : retornoTarefa4(r1, r2));
         /* limpa só a tarefa enviada; as outras mantêm o rascunho */
         enviadas[atual] = true;
-        rasc[atual] = { r1: "", r2: "" };
+        rasc[atual] = { r1: "", r2: t.modelo2 || "" };
         $("resposta_1").value = ""; $("resposta_2").value = "";
         var prox = proxima();
         $("outra").textContent = enviadas[prox] ? "Voltar ao formulário" : "Fazer a Tarefa " + prox;
