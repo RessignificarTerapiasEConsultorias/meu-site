@@ -390,6 +390,8 @@
     document.getElementById("insights").innerHTML = L.map(function (x) { return '<li class="' + x[0] + '">' + esc(x[1]) + "</li>"; }).join("");
   }
 
+  /* cor do tema (Fase B): lê a variável da página; sem tema, fica a cor de sempre */
+  function corTema(v, padrao) { try { const x = getComputedStyle(document.documentElement).getPropertyValue(v).trim(); return x || padrao; } catch (e) { return padrao; } }
   const CORES = ["#0B1F3A", "#C9A24A", "#1FA855", "#C9742F", "#5B3E8F", "#0F8C86", "#B24C6A", "#455A8C", "#8A6A22", "#6B8E23"];
   function grafico(id, cfg) {
     if (graficos[id]) graficos[id].destroy();
@@ -405,23 +407,25 @@
       return;
     }
     Chart.defaults.font.family = "Figtree, system-ui, sans-serif";
-    Chart.defaults.color = "#4C5670";
+    Chart.defaults.color = corTema("--muted", "#4C5670");
+    Chart.defaults.borderColor = corTema("--d-grade", "rgba(0,0,0,0.1)");
+    const linha = corTema("--navy", "#0B1F3A"), ouroG = corTema("--gold", "#C9A24A"), fundoG = corTema("--paper", "#FFFFFF");
     const saidas = d.tot.cmv.map(function (v, i) { return v + d.tot.despesa[i]; });
     grafico("g1", { type: "bar", data: { labels: MESES, datasets: [
       { label: T.entradas, data: d.tot.receita, backgroundColor: "#1FA855", borderRadius: 4 },
       { label: T.saidas, data: saidas, backgroundColor: "#C9742F", borderRadius: 4 }] },
       options: { maintainAspectRatio: false, plugins: { tooltip: moedaTip }, scales: { y: { ticks: { callback: moedaTick } } } } });
-    grafico("g2", { type: "line", data: { labels: MESES, datasets: [{ label: T.resultado, data: d.resultado, borderColor: "#0B1F3A", backgroundColor: "rgba(201,162,74,.18)", fill: true, tension: .3,
-      pointBackgroundColor: d.resultado.map(function (v) { return v < 0 ? "#B3261E" : "#C9A24A"; }), pointRadius: 4 }] },
+    grafico("g2", { type: "line", data: { labels: MESES, datasets: [{ label: T.resultado, data: d.resultado, borderColor: linha, backgroundColor: "rgba(201,162,74,.18)", fill: true, tension: .3,
+      pointBackgroundColor: d.resultado.map(function (v) { return v < 0 ? corTema("--erro", "#B3261E") : ouroG; }), pointRadius: 4 }] },
       options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: moedaTip }, scales: { y: { ticks: { callback: moedaTick } } } } });
     const grupos = Object.keys(d.porGrupo).map(function (g) { return [g, soma(d.porGrupo[g])]; }).filter(function (x) { return x[1] > 0; })
       .sort(function (a, b) { return b[1] - a[1]; });
     if (!pessoal && soma(d.tot.cmv) > 0) grupos.unshift(["Custo das mercadorias", soma(d.tot.cmv)]);
-    grafico("g3", { type: "doughnut", data: { labels: grupos.map(function (x) { return x[0]; }), datasets: [{ data: grupos.map(function (x) { return x[1]; }), backgroundColor: CORES }] },
+    grafico("g3", { type: "doughnut", data: { labels: grupos.map(function (x) { return x[0]; }), datasets: [{ data: grupos.map(function (x) { return x[1]; }), backgroundColor: [linha].concat(CORES.slice(1)), borderColor: fundoG }] },
       options: { maintainAspectRatio: false, plugins: { legend: { position: "right" }, tooltip: { callbacks: { label: function (c) { return c.label + ": " + brl(c.parsed); } } } } } });
     if (!pessoal) {
       const canais = Object.keys(d.porCanal).map(function (k) { return [k, soma(d.porCanal[k])]; }).sort(function (a, b) { return b[1] - a[1]; });
-      grafico("g4", { type: "bar", data: { labels: canais.map(function (x) { return x[0]; }), datasets: [{ label: T.entradas, data: canais.map(function (x) { return x[1]; }), backgroundColor: "#C9A24A", borderRadius: 4 }] },
+      grafico("g4", { type: "bar", data: { labels: canais.map(function (x) { return x[0]; }), datasets: [{ label: T.entradas, data: canais.map(function (x) { return x[1]; }), backgroundColor: ouroG, borderRadius: 4 }] },
         options: { indexAxis: "y", maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: function (c) { return brl(c.parsed.x); } } } }, scales: { x: { ticks: { callback: moedaTick } } } } });
     }
   }
@@ -568,7 +572,7 @@
     }).join("") : '<tr><td colspan="13" class="vazio">Nenhuma live cadastrada.</td></tr>';
 
     document.getElementById("totaisLives").innerHTML = nLives ?
-      "<tr style='font-weight:700;background:#F4EFE5'>"+
+      "<tr style='font-weight:700;background:var(--sand)'>"+
       "<td colspan='2'>TOTAL ("+nLives+" lives)</td>"+
       "<td class='n'>"+brl(totalBruto)+"</td>"+
       "<td class='n'>"+brl(lives.reduce(function(s,l){return s+(+l.custo_trafego||0);},0))+"</td>"+

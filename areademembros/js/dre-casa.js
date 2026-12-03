@@ -448,6 +448,73 @@
   }
 
   /* ---------- começa quando o dre.js termina de carregar ---------- */
+  /* ---------- Fase B: tema Noite / Dia e as cores do dono da DRE ----------
+     Terapeuta com página do teste: as cores dela (igual à Minha Clínica). Sem paleta: azul-noite e dourado da Ressignificar.
+     Abre em Noite; o botão ☀ Dia / ☾ Noite fica guardado em cada aparelho (o mesmo da terapia). */
+  var TEMA_PARA_TODOS = false;   // prova visual: por enquanto só o master vê (e quem abrir com ?prova=1). Depois do ok, vira true.
+  var paletaDona = null, temaAtual = "noite";
+  function hx(h) { h = String(h || "").replace("#", ""); if (h.length === 3) h = h.replace(/./g, "$&$&"); var n = parseInt(h, 16); return isNaN(n) ? [0, 0, 0] : [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+  function mix(a, b, t) { var x = hx(a), y = hx(b); return "#" + x.map(function (v, i) { var c = Math.max(0, Math.min(255, Math.round(v + (y[i] - v) * t))); return (c < 16 ? "0" : "") + c.toString(16); }).join("").toUpperCase(); }
+  function rgba(h, a) { return "rgba(" + hx(h).join(",") + "," + a + ")"; }
+  function lum(h) { var k = [0.2126, 0.7152, 0.0722]; return hx(h).reduce(function (s, v, i) { v /= 255; return s + k[i] * (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); }, 0); }
+  function ctr(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); }
+  function garantir(cor, fundo, alvo) { var dest = lum(fundo) < 0.3 ? "#FFFFFF" : "#000000", c = cor; for (var i = 1; i <= 20 && ctr(c, fundo) < alvo; i++) c = mix(cor, dest, i * 0.05); return c; }
+  function sobre(f) { return ctr("#FFFFFF", f) >= ctr("#1A1405", f) ? "#FFFFFF" : "#1A1405"; }
+  function tokens(paleta, tema) {
+    var v = TeraCores.calcular(paleta, tema), noite = tema === "noite", ouroB = v.ouroBruto, t = {};
+    if (noite) {
+      t.fundo = v.fundo; t.card = mix(mix(v.fundo, v.medio, 0.45), "#FFFFFF", 0.04); t.card2 = mix(t.card, "#FFFFFF", 0.055);
+      t.borda = rgba(ouroB, 0.24); t.campo = mix(t.card, "#FFFFFF", 0.3); t.menu = mix(v.fundo, "#000000", 0.4); t.forte = ouroB;
+      t.texto = garantir(v.texto, t.card2, 7); t.titulo = t.texto;
+      t.ok = "#7BD9A2"; t["ok-bg"] = "rgba(98,204,142,.15)"; t["ok-borda"] = "rgba(123,217,162,.45)";
+      t.at = "#F4BE4F"; t["at-bg"] = "rgba(244,190,79,.15)";
+      t.erro = "#FF8A78"; t["erro-bg"] = "rgba(255,106,84,.16)"; t["erro-borda"] = "rgba(255,138,120,.5)";
+      t["neutro-bg"] = "rgba(255,255,255,.08)"; t.grade = "rgba(255,255,255,.10)"; t.trilho = "rgba(255,255,255,.12)";
+      t.sombra = "0 0 0 1px rgba(255,255,255,.02) inset,0 18px 40px -26px rgba(0,0,0,.9)";
+    } else {
+      t.fundo = v.fundo; t.card = v.fundo2; t.card2 = "#FFFFFF"; t.borda = v.borda; t.campo = v.campoBorda; t.menu = v.escuro; t.forte = v.titulo;
+      t.texto = v.texto; t.titulo = v.titulo;
+      t.ok = "#156B3A"; t["ok-bg"] = "#DDF2E3"; t["ok-borda"] = "#9FD3B2";
+      t.at = "#8A4B0B"; t["at-bg"] = "#FBEBCF";
+      t.erro = "#A3231C"; t["erro-bg"] = "#FBE4E0"; t["erro-borda"] = "#F0C2B9";
+      t["neutro-bg"] = mix(v.fundo, v.texto, 0.07); t.grade = "rgba(0,0,0,.08)"; t.trilho = mix(v.fundo, v.texto, 0.09);
+      t.sombra = "0 1px 0 rgba(6,20,42,.02)";
+    }
+    t.apoio = garantir(v.suave, t.card, 4.5); t.ouro = garantir(v.ouro, t.card, 4.5);
+    t["ouro-bruto"] = ouroB; t["ouro-borda"] = rgba(ouroB, 0.45); t["sobre-ouro"] = sobre(ouroB); t["sobre-forte"] = sobre(t.forte);
+    t["menu-txt"] = garantir("#FFFFFF", t.menu, 7); t["menu-apoio"] = rgba(t["menu-txt"], 0.74); t["menu2"] = mix(t.menu, "#FFFFFF", 0.07);
+    t["menu-ouro"] = garantir(mix(ouroB, "#FFFFFF", 0.25), t.menu, 4.5); t["menu-ativo"] = rgba(ouroB, 0.3);
+    /* botão principal: o dourado da paleta quando o texto dá leitura; senão, a cor de ação */
+    var b = ctr(sobre(ouroB), ouroB) >= 4.5 ? ouroB : v.acao;
+    t.btn = b; t["btn-claro"] = mix(b, "#FFFFFF", 0.42); t["btn-escuro"] = mix(b, "#000000", 0.3); t["btn-txt"] = sobre(b);
+    return t;
+  }
+  function pintar(tema) {
+    temaAtual = tema === "dia" ? "dia" : "noite";
+    var t = tokens(paletaDona, temaAtual), s = H.style;
+    Object.keys(t).forEach(function (k) { s.setProperty("--d-" + k, t[k]); });
+    H.classList.add("dre-tema"); H.classList.toggle("noite", temaAtual === "noite"); H.classList.toggle("dia", temaAtual === "dia");
+    document.querySelectorAll("#dreTemaBt [data-tema]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.tema === temaAtual ? "true" : "false"); });
+  }
+  function redesenhar() { if (D && D.irMes) D.irMes(D.ano, D.mes); }
+  async function prepararTema() {
+    if (!window.TeraCores || !(TEMA_PARA_TODOS || D.eu.papel === "master" || /[?&]prova=1\b/.test(location.search))) return;
+    pintar(TeraCores.temaSalvo("noite"));
+    var bt = document.createElement("div"); bt.id = "dreTemaBt"; bt.className = "dre-tema-bt"; bt.setAttribute("role", "group"); bt.setAttribute("aria-label", "Tema da tela");
+    bt.innerHTML = '<button type="button" data-tema="dia">☀ Dia</button><button type="button" data-tema="noite">☾ Noite</button>';
+    $("drePe").insertBefore(bt, $("drePe").firstChild);
+    bt.addEventListener("click", function (ev) {
+      var b = ev.target.closest("[data-tema]"); if (!b || b.dataset.tema === temaAtual) return;
+      TeraCores.salvarTema(b.dataset.tema); pintar(b.dataset.tema); redesenhar();
+    });
+    pintar(temaAtual);
+    try {
+      var r = await supa().rpc("dre_paleta", { p_empresa: D.eid });
+      if (r.data && typeof r.data === "object") { paletaDona = r.data; pintar(temaAtual); }
+    } catch (e) {}
+    redesenhar();
+  }
+
   async function iniciar() {
     if (D) return;
     D = window.DRE;
@@ -459,6 +526,7 @@
       calFluxo = $("calendarioFluxo") ? $("calendarioFluxo").closest(".cartao") : null;
       navFluxo = $("fluxoMesAnterior") ? $("fluxoMesAnterior").closest(".barra-periodo") : null;
       montar();
+      prepararTema();
       H.classList.add("dre-ok");
       /* links antigos (?aba=fluxo&sub=meta) viram o endereço da tela */
       var q = new URLSearchParams(location.search), aba = q.get("aba"), sub = q.get("sub");
