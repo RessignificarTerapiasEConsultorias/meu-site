@@ -36,16 +36,27 @@
       (feito ? "Feito em " + dataBR(x.feito_em) : "Comprado em " + dataBR(x.comprado_em)) + "</small></div><div>" + acao + "</div></div>";
   }).join("") : '<div class="t-vazio"><b>Nenhum teste por aqui ainda</b>Quando você fizer um teste com ' + esc(ter) + ", ele aparece aqui.</div>";
 
+  /* o processo: cada parte abre (vira link para a área do processo) quando a terapeuta libera aquela seção para o cliente */
   const MODULOS = [
-    ["📝", "Minha anamnese", "Conte a sua história com calma, no seu tempo, e a sua terapeuta acompanha cada resposta."],
-    ["✅", "Minhas ações", "As ações combinadas a cada encontro, com a caixa grande de “feito”."],
-    ["📅", "Sessões", "O resumo de cada encontro e a tarefa para a semana."],
-    ["📈", "Minha evolução", "A roda da vida e os gráficos de como você está mudando ao longo do processo."]
+    ["📝", "Minha anamnese", "Conte a sua história com calma, no seu tempo, e a sua terapeuta acompanha cada resposta.", "anamnese", "anamnese"],
+    ["✅", "Minhas ações", "As ações combinadas a cada encontro, com a caixa grande de “feito”.", "areas", "areas"],
+    ["📅", "Sessões", "O resumo de cada encontro e a tarefa para a semana.", "sessoes", "sessoes"],
+    ["📈", "Minha evolução", "A roda da vida e os gráficos de como você está mudando ao longo do processo.", "areas", "geral"]
   ];
+  const LIB = {};
+  try {
+    const ra = await supa().from("terapia_acessos").select("secao,ver,editar").eq("paciente_id", eu.id).eq("perfil_id", eu.id);
+    (ra.data || []).forEach(function (a) { if (a.ver || a.editar) LIB[a.secao] = true; });
+  } catch (e) {}
+  let nLib = 0;
   $("bloqueados").innerHTML = MODULOS.map(function (m) {
+    if (LIB[m[3]]) {
+      nLib++;
+      return '<a class="c-mod" href="terapia.html?aba=' + m[4] + '" style="text-decoration:none;color:inherit;display:block"><span class="ic" aria-hidden="true">' + m[0] + "</span><h3>" + m[1] + "</h3><p>" + m[2] + '</p><span class="estado t-selo ok">Abrir →</span></a>';
+    }
     return '<div class="c-mod bloq"><span class="ic" aria-hidden="true">🔒</span><h3>' + m[1] + "</h3><p>" + m[2] + '</p><span class="estado t-selo neutro">Abre quando ' + esc(ter) + " liberar</span></div>";
   }).join("");
-  $("seloProcesso").textContent = "0 de " + MODULOS.length + " liberados";
+  $("seloProcesso").textContent = nLib + " de " + MODULOS.length + (nLib === 1 ? " liberado" : " liberados");
 
   /* chamar a terapeuta ou o Mauricio (o cliente é da terapeuta; as duas portas ficam abertas) */
   const zap = function (num, msg) { const n = String(num || "").replace(/\D/g, ""); return n ? "https://wa.me/" + n + "?text=" + encodeURIComponent(msg) : ""; };
@@ -53,7 +64,7 @@
   const lm = zap(d.mauricio_whatsapp, "Oi, Mauricio! Sou " + prim + ", cliente de " + (t.nome || "uma terapeuta") + ". Vi o sistema de acompanhamento na minha área e quero entender como funciona.");
   $("ctaBotoes").innerHTML = (lt ? '<a class="t-btn" href="' + lt + '" target="_blank" rel="noopener">Falar com ' + esc(t.primeiro || "a minha terapeuta") + "</a>" : "") +
     (lm ? '<a class="t-btn sec" href="' + lm + '" target="_blank" rel="noopener">Falar com o Mauricio</a>' : "") || '<span class="t-selo neutro">Fale com a sua terapeuta para saber mais.</span>';
-  $("ctaTexto").textContent = "Aqui você vê o resultado dos seus testes. O acompanhamento completo, com anamnese, ações e sessões, a sua terapeuta libera quando começarem. Chame para entender como funciona.";
+  $("ctaTexto").textContent = nLib ? "O seu acompanhamento já começou: toque nas partes liberadas acima para ver as suas ações, sessões e a sua evolução." : "Aqui você vê o resultado dos seus testes. O acompanhamento completo, com anamnese, ações e sessões, a sua terapeuta libera quando começarem. Chame para entender como funciona.";
 
   $("area").hidden = false;
 

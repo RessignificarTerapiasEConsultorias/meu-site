@@ -1,6 +1,6 @@
 /* Processo terapêutico: visão geral, áreas da vida e ações, sessões, testes e anamnese. */
 (async function () {
-  const eu = await protegerPagina(["master", "cliente"]);
+  const eu = await protegerPagina(["master", "cliente", "paciente"]);
   if (!eu) return;
   document.getElementById("voltar").href = PAINEL_DO_PAPEL[eu.papel];
   const master = eu.papel === "master";
