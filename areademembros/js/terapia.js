@@ -6,15 +6,15 @@
   const master = eu.papel === "master";
   if (!master) document.querySelectorAll(".so-master").forEach(function (el) { el.remove(); });
 
-  /* visão do cliente: o visual da terapia (tema Noite/Dia e as cores da terapeuta) */
-  if (!master && window.TeraCores) {
+  /* o visual da terapia (tema Noite/Dia e as cores da terapeuta), para o master e para o cliente */
+  if (window.TeraCores) {
     let paleta = null;
     if (eu.papel === "paciente") { try { const rp0 = await supa().rpc("paciente_painel"); paleta = (rp0.data && rp0.data.terapeuta && rp0.data.terapeuta.paleta) || null; } catch (e) {} }
     document.documentElement.classList.add("velho");
     TeraCores.aplicar(paleta, TeraCores.temaSalvo("noite"));
   }
   const corVar = function (v, padrao) { return (getComputedStyle(document.documentElement).getPropertyValue(v) || "").trim() || padrao; };
-  const COR_FORTE = master ? "#0B1F3A" : corVar("--t-ouro", "#C9A24A");
+  const COR_FORTE = corVar("--t-ouro", "#C9A24A");
 
   function falha(msg) { document.getElementById("falhaMsg").textContent = msg; document.getElementById("falha").hidden = false; }
 
@@ -110,9 +110,9 @@
     if (el) graficos[id] = new Chart(el, cfg);
   }
   if (typeof Chart !== "undefined") {
-    Chart.defaults.font.family = master ? "Figtree, system-ui, sans-serif" : "Karla, system-ui, sans-serif";
-    Chart.defaults.color = master ? "#4C5670" : corVar("--t-suave", "#4C5670");
-    if (!master) {
+    Chart.defaults.font.family = "Karla, system-ui, sans-serif";
+    Chart.defaults.color = corVar("--t-suave", "#4C5670");
+    {
       Chart.defaults.borderColor = corVar("--t-borda", "rgba(255,255,255,.12)");
       try { Chart.defaults.scales.radialLinear.ticks.backdropColor = "transparent"; Chart.defaults.scales.radialLinear.grid.color = corVar("--t-borda", "rgba(255,255,255,.12)"); Chart.defaults.scales.radialLinear.angleLines.color = corVar("--t-borda", "rgba(255,255,255,.12)"); } catch (e) {}
     }
@@ -172,7 +172,7 @@
       if (graficos.gRoda) { graficos.gRoda.destroy(); delete graficos.gRoda; }
       const c = document.getElementById("gRoda");
       const ctx = c && c.getContext && c.getContext("2d");
-      if (ctx) { ctx.clearRect(0, 0, c.width, c.height); ctx.font = "15px Figtree, sans-serif"; ctx.fillStyle = "#4C5670"; ctx.fillText("Registre a nota de pelo menos 3 áreas para ver a roda.", 10, 30); }
+      if (ctx) { ctx.clearRect(0, 0, c.width, c.height); ctx.font = "15px Karla, sans-serif"; ctx.fillStyle = corVar("--t-suave", "#4C5670"); ctx.fillText("Registre a nota de pelo menos 3 áreas para ver a roda.", 10, 30); }
       return;
     }
     grafico("gRoda", { type: "radar", data: { labels: comNota.map(function (a) { return a.nome; }), datasets: [
