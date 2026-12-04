@@ -64,13 +64,25 @@ function pdfRegrasImpressao(){
   for(const ss of Array.from(document.styleSheets)){ try{ varre(ss.cssRules); }catch(e){} }
   return (pdfRegrasCache = out.join('\n'));
 }
+/* o html2canvas acha a linha de base do texto com uma imagem de 1 px ao lado de um texto; a regra "img{display:block}"
+   da página joga essa imagem para a linha de baixo e todo texto do PDF saía deslocado para baixo (títulos riscados,
+   etiquetas e cartões com o texto fora do lugar). Esta regra devolve a imagem de medida para a linha do texto. */
+const PDF_MEDIDA = 'body>div>img[src^="data:image/gif;base64,R0lGOD"]{display:inline!important;max-width:none!important;width:1px!important;height:1px!important;vertical-align:baseline}';
+/* o tema escuro da página (títulos creme, cartões escuros) é para a tela: o PDF é papel branco */
+const PDF_SEM_TEMA = c => String(c || '').replace(/\S+-imprimindo/g, '').split(/\s+/).filter(x => x && !/^(tp|tp-[\w-]+|p3d)$/.test(x)).join(' ');
 const PDF_CSS = `html,body{margin:0!important;padding:0!important;min-width:0!important;background:#fff!important;overflow:visible!important}
 *,*::before,*::after{animation:none!important;transition:none!important}
 #pdf-caixa{width:${PDF_A4.PX}px;box-sizing:border-box;padding:0 ${PDF_A4.MPX}px;background:#fff;color:#1D2433;text-align:left}
 #pdf-caixa .nao-imprimir{display:none!important}
 #pdf-caixa .rt-print .rt-mes + .rt-mes{break-before:page}
 #pdf-caixa .pl-rel-rodape{position:static!important;margin-top:14px}
-#pdf-caixa .dc-capa,#pdf-caixa .an-capa,#pdf-caixa .ma-capa-pdf,#pdf-caixa .mp-capa{min-height:${PDF_A4.PAG - 60}px!important;box-sizing:border-box}`;
+#pdf-caixa .dc-capa,#pdf-caixa .an-capa,#pdf-caixa .ma-capa-pdf,#pdf-caixa .mp-capa{min-height:${PDF_A4.PAG - 60}px!important;box-sizing:border-box}
+#pdf-caixa .ma-pag,#pdf-caixa .an-pag,#pdf-caixa .dc-pag,#pdf-caixa .mp-pag{break-after:auto!important;page-break-after:auto!important}
+#pdf-caixa .rt-print{break-before:page}
+#pdf-caixa .dv-roteiro .rt-print{break-before:auto}
+#pdf-caixa>div,#pdf-caixa .ma-rel,#pdf-caixa .an-rel,#pdf-caixa .dc-rel,#pdf-caixa .mp-rel,#pdf-caixa .ma-pag:not(.ma-capa-pdf),#pdf-caixa .an-pag:not(.an-capa),#pdf-caixa .dc-pag:not(.dc-capa),#pdf-caixa .mp-pag:not(.mp-capa){background:#fff!important}
+#pdf-caixa .ma-pag h2:not(:first-child),#pdf-caixa .an-pag h2:not(:first-child){margin-top:22px}
+${PDF_MEDIDA}`;
 
 /* o quadro invisível com o relatório, as folhas de estilo da página e as cores da terapeuta */
 async function pdfQuadro(o){
@@ -88,8 +100,8 @@ async function pdfQuadro(o){
   /* as cores e classes da página da terapeuta (ficam no <html> e no <body>) */
   const h = document.documentElement;
   if(h.getAttribute('style')) d.documentElement.setAttribute('style', h.getAttribute('style'));
-  d.documentElement.className = h.className.replace(/\S+-imprimindo/g, '');
-  d.body.className = document.body.className.replace(/\S+-imprimindo/g, '');
+  d.documentElement.className = PDF_SEM_TEMA(h.className);
+  d.body.className = PDF_SEM_TEMA(document.body.className);
   const caixa = d.getElementById('pdf-caixa'), miolo = d.createElement('div');
   miolo.id = o.id || 'pdf-miolo';
   if(o.no) miolo.appendChild(d.importNode(o.no, true)); else miolo.innerHTML = o.html || '';
@@ -101,7 +113,8 @@ async function pdfQuadro(o){
 }
 
 /* mede os blocos e escolhe as quebras de página: nunca dentro de um bloco; título sempre junto do que vem depois */
-function pdfPaginas(caixa, PH){
+function pdfPaginas(caixa, PH, inicio){
+  inicio = inicio || 0;
   const w = caixa.ownerDocument.defaultView, top0 = caixa.getBoundingClientRect().top;
   const total = Math.ceil(caixa.getBoundingClientRect().height);
   const blocos = [], forcas = [];
@@ -127,6 +140,7 @@ function pdfPaginas(caixa, PH){
       if(quebra(cs.breakAfter) || quebra(cs.pageBreakAfter)) forcas.push(b);
     }
   })(caixa);
+  for(let i = blocos.length - 1; i >= 0; i--) if(blocos[i].t < inicio - 1) blocos.splice(i, 1);   // a capa já saiu em página própria
   blocos.sort((x, y) => x.t - y.t || x.b - y.b);
   /* título + o bloco seguinte viram uma zona sem quebra (se couber numa página) */
   const zonas = blocos.slice();
@@ -134,7 +148,7 @@ function pdfPaginas(caixa, PH){
   const valido = y => !zonas.some(z => z.t < y - 1 && z.b > y + 1);
   const cands = Array.from(new Set(blocos.map(x => Math.round(x.t)).concat(blocos.map(x => Math.round(x.b))))).filter(y => y > 0 && y < total && valido(y)).sort((a, b) => a - b);
   const fs = Array.from(new Set(forcas.map(Math.round))).filter(y => y > 0 && y < total - 2).sort((a, b) => a - b);
-  const pags = []; let y = 0;
+  const pags = []; let y = inicio;
   while(y < total - 2){
     const lim = y + PH;
     const f = fs.find(v => v > y + 20);
@@ -149,12 +163,34 @@ function pdfPaginas(caixa, PH){
 }
 
 /* desenha as páginas em pedaços de até ~4 páginas (o iPhone limita o tamanho de cada imagem) e monta o A4 */
+/* a capa (quando é a primeira coisa do relatório) vira uma página A4 inteira, de ponta a ponta */
+function pdfCapa(caixa){
+  const el = caixa.querySelector('.ma-capa-pdf, .an-capa, .dc-capa, .mp-capa'); if(!el) return null;
+  const top0 = caixa.getBoundingClientRect().top;
+  if(el.getBoundingClientRect().top - top0 > 40) return null;
+  const A = Math.round(PDF_A4.PX * PDF_A4.A / PDF_A4.L);   // 1123 px: a proporção do A4
+  el.style.cssText += `;margin:0 -${PDF_A4.MPX}px!important;width:${PDF_A4.PX}px!important;max-width:none!important;height:${A}px!important;min-height:0!important;border:0!important;border-radius:0!important;box-sizing:border-box!important`;
+  let p = el.parentElement; while(p && p !== caixa){ p.style.marginTop = '0'; p.style.paddingTop = '0'; p = p.parentElement; }
+  const r = el.getBoundingClientRect();
+  return { t:Math.max(0, Math.round(r.top - top0)), b:Math.round(r.bottom - top0) };
+}
 async function pdfMontar(q){
   const { caixa } = q, PH = PDF_A4.PAG, L = PDF_A4.L, k0 = 2;
-  const pags = pdfPaginas(caixa, PH);
-  if(!pags.length) throw new Error('vazio');
+  const medida = document.createElement('style'); medida.textContent = PDF_MEDIDA; document.head.appendChild(medida);
+  try{ return await pdfMontarPaginas(q, caixa, PH, L, k0); } finally { medida.remove(); }
+}
+async function pdfMontarPaginas(q, caixa, PH, L, k0){
+  const capa = pdfCapa(caixa);
+  const pags = pdfPaginas(caixa, PH, capa ? capa.b : 0);
+  if(!pags.length && !capa) throw new Error('vazio');
   const pdf = new window.jspdf.jsPDF({ unit:'mm', format:'a4', orientation:'portrait' });
   let primeira = true, i = 0;
+  if(capa){
+    const cv = await pdfPrazo(window.html2canvas(caixa, { scale:k0, backgroundColor:'#ffffff', useCORS:true, logging:false,
+      x:0, y:capa.t, width:PDF_A4.PX, height:capa.b - capa.t, windowWidth:PDF_A4.PX, windowHeight:q.fr.clientHeight || 1123, scrollX:0, scrollY:0 }), 30000, 'html2canvas');
+    pdf.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, L, PDF_A4.A);
+    cv.width = cv.height = 0; primeira = false;
+  }
   while(i < pags.length){
     let j = i; while(j + 1 < pags.length && pags[j + 1][1] - pags[i][0] <= PH * 4) j++;
     const ini = pags[i][0], alt = Math.ceil(pags[j][1] - ini);

@@ -618,12 +618,23 @@ function dvBarra(terapeuta, genero){
 }
 /* PDF: modo "cliente" = a devolutiva sem o roteiro das sessões e sem os blocos só de quem atende (o aviso de cuidado fica);
    modo "terapeuta" = tudo, com a Jornada 12 Encontros aberta e a leitura para a terapeuta. O nome do arquivo é a análise + o cliente. */
+/* a teia só é desenhada quando aparece na tela; para o PDF ela é redesenhada fora da tela, num tamanho fixo,
+   e assim nunca sai em branco (aba fechada, celular girado etc.) */
+function dvTeiaPng(cv){
+  const t = typeof tc !== 'undefined' && tc.teia;
+  if(t && t.canvas === cv && t.series && typeof tcRadar === 'function'){
+    const caixa = document.createElement('div'), tmp = document.createElement('canvas');
+    caixa.style.cssText = 'position:fixed;left:-10000px;top:0;width:428px'; caixa.appendChild(tmp); document.body.appendChild(caixa);
+    try{ tcRadar(tmp, t.series); return tmp.toDataURL('image/png'); }catch(e){} finally{ caixa.remove(); }
+  }
+  return cv.toDataURL('image/png');
+}
 function dvImprimir(raiz, modo, botao){
   const dv = raiz.querySelector('[data-dv]'); if(!dv) return;
   const ter = modo === 'terapeuta', casal = !!dv.dataset.pdfCasal;
   const copia = dv.cloneNode(true);
   const orig = dv.querySelectorAll('canvas'), cop = copia.querySelectorAll('canvas');
-  cop.forEach((cv, i) => { try{ const img = new Image(); img.src = orig[i].toDataURL('image/png'); img.className = 'dv-teia-img'; cv.replaceWith(img); }catch(e){} });
+  cop.forEach((cv, i) => { try{ const img = new Image(); img.src = dvTeiaPng(orig[i]); img.className = 'dv-teia-img'; cv.replaceWith(img); }catch(e){} });
   copia.removeAttribute('contenteditable'); copia.classList.remove('dv-editando'); copia.querySelectorAll('[contenteditable]').forEach(x => x.removeAttribute('contenteditable'));
   if(ter){
     if(typeof rtParaImpressao === 'function') rtParaImpressao(copia);   // o roteiro das sessões vai todo aberto
