@@ -108,6 +108,14 @@ textarea[aria-invalid=true]{border-color:var(--erro)}
 .retorno li:first-child{border-top:0}
 .retorno .ic{flex:0 0 26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;color:#fff;background:var(--ok)}
 .retorno li.ajuste .ic{background:var(--gold);color:var(--deep)}
+.passo{margin-top:22px;border:1px solid var(--line);border-left:5px solid var(--gold);border-radius:14px;padding:4px 16px 16px;background:#fff}
+.passo > label{margin-top:12px}
+.passo .num-p{display:block;font:700 12.5px var(--sans);letter-spacing:1.5px;text-transform:uppercase;color:var(--goldtxt);margin-bottom:2px}
+.passo .par{display:block;font-weight:400;color:var(--muted);font-size:13.5px;margin-top:3px}
+.tipo{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.tipo label{display:flex;align-items:center;gap:8px;margin:0;font-weight:600;border:1.5px solid #CFC6B3;border-radius:12px;padding:10px 14px;min-height:48px;cursor:pointer;background:#fff}
+.tipo input{width:20px;height:20px;accent-color:var(--navy)}
+.tipo label:has(input:checked){border-color:var(--navy);background:#EEF2F8}
 .btn.sec{background:none;border:1.5px solid var(--navy);color:var(--navy);box-shadow:none}
 .btn.sec:hover{background:var(--navy);color:#fff}
 </style>
@@ -143,15 +151,7 @@ textarea[aria-invalid=true]{border-color:var(--erro)}
           <input type="tel" id="whatsapp" name="whatsapp" inputmode="tel" autocomplete="tel-national" placeholder="(81) 99999-9999" maxlength="19" required>
           <div class="campo-erro" id="e-whatsapp" aria-live="polite"></div>
 
-          <label for="resposta_1"><span id="l1"></span><span class="dica" id="d1"></span></label>
-          <textarea id="resposta_1" name="resposta_1" maxlength="1000" autocomplete="off" required></textarea>
-          <div class="campo-erro" id="e-resposta_1" aria-live="polite"></div>
-
-          <div id="bloco-r2">
-            <label for="resposta_2"><span id="l2"></span><span class="dica" id="d2"></span></label>
-            <textarea id="resposta_2" name="resposta_2" maxlength="1000" autocomplete="off" style="min-height:84px"></textarea>
-            <div class="campo-erro" id="e-resposta_2" aria-live="polite"></div>
-          </div>
+          <div id="campos"></div>
 
           <div class="armadilha" aria-hidden="true">
             <label for="site">Não preencha este campo</label>
@@ -191,7 +191,6 @@ textarea[aria-invalid=true]{border-color:var(--erro)}
   var $ = function (id) { return document.getElementById(id); };
   var BASE = (typeof SUPABASE_URL === "string") ? SUPABASE_URL : "";
   var KEY = (typeof SUPABASE_ANON_KEY === "string") ? SUPABASE_ANON_KEY : "";
-
   function rpc(nome, corpo) {
     return fetch(BASE + "/rest/v1/rpc/" + nome, {
       method: "POST",
@@ -203,36 +202,44 @@ textarea[aria-invalid=true]{border-color:var(--erro)}
     });
   }
 
+  /* Cada tarefa tem a sua lista de caixas. A 1ª caixa vai em resposta_1; as outras vão juntas em resposta_2, uma por linha, com o nome da caixa. */
   var TAREFAS = {
     1: { aba: "Tarefa 1", titulo: "Tarefa 1 · A primeira mensagem",
          enun: "Escreva a primeira mensagem que você mandaria a um possível cliente.",
          regras: ["No máximo 3 linhas.", "Termine com uma pergunta de duas opções. Exemplo: “Prefere terça ou quarta?”", "Não fale de preço."],
-         l1: "Sua mensagem", d1: "", ph1: "Oi, Ana! Vi que você anda sobrecarregada e queria te ouvir um pouco. Prefere conversar terça ou quarta?", r2: false },
+         campos: [{ l: "Sua mensagem", ph: "Oi, Ana! Vi que você anda sobrecarregada e queria te ouvir um pouco. Prefere conversar terça ou quarta?", alt: 112 }] },
     2: { aba: "Tarefa 2", titulo: "Tarefa 2 · A frase do seu público",
          enun: "Escreva a frase do seu público e escolha 1 canal para captar.",
          regras: ["Complete: “Eu ajudo [quem] a [conquistar o quê].”", "Escolha um canal que caiba na sua rotina desta semana."],
-         l1: "Sua frase do público", d1: "Eu ajudo [quem] a [conquistar o quê].", ph1: "Eu ajudo mulheres que se sentem sobrecarregadas a organizar a rotina e a emoção.",
-         r2: true, l2: "Um canal para captar nesta semana", d2: "", ph2: "Ex.: Instagram, indicação, parceria no bairro" },
+         campos: [{ l: "Sua frase do público", d: "Eu ajudo [quem] a [conquistar o quê].", ph: "Eu ajudo mulheres que se sentem sobrecarregadas a organizar a rotina e a emoção." },
+                  { l: "Um canal para captar nesta semana", rot: "Canal", ph: "Ex.: Instagram, indicação, parceria no bairro" }] },
     3: { aba: "Tarefa 3", titulo: "Tarefa 3 · Meta e primeiro passo",
          enun: "Defina a meta do mês e o primeiro passo da semana.",
          regras: ["A meta com número e prazo.", "Um primeiro passo que seja possível em 7 dias."],
-         l1: "Meta do mês (com número e prazo)", d1: "", ph1: "Ex.: Fechar 3 pacotes até 31/12",
-         r2: true, l2: "Primeiro passo possível em 7 dias", d2: "", ph2: "Ex.: Mandar a mensagem para 5 pessoas da minha lista" },
+         campos: [{ l: "Meta do mês (com número e prazo)", ph: "Ex.: Fechar 3 pacotes até 31/12" },
+                  { l: "Primeiro passo possível em 7 dias", rot: "Primeiro passo", ph: "Ex.: Mandar a mensagem para 5 pessoas da minha lista" }] },
     4: { aba: "Tarefa 4", titulo: "Tarefa 4 · A árvore de objeções",
-         enun: "Antes da próxima reunião de venda, desenhe a objeção que você mais teme ouvir e prepare a sua resposta.",
-         regras: ["Escreva a objeção com as palavras do cliente. Exemplo: “Está caro.”", "Responda em 3 partes: empatia (verdadeira), argumento lógico e evidência.", "A evidência é um fato: um caso, um número ou algo que o cliente vê."],
-         l1: "A objeção, com as palavras do cliente", d1: "", ph1: "Ex.: “Agora não tenho dinheiro.”",
-         r2: true, l2: "A sua resposta", d2: "Preencha as 3 linhas abaixo.",
-         ph2: "Empatia: Faz todo sentido pensar duas vezes…\nArgumento lógico: Quanto custa continuar como está?…\nEvidência: Uma cliente que estava assim…",
-         modelo2: "Empatia: \nArgumento lógico: \nEvidência: " },
+         enun: "Antes da próxima reunião de venda, desenhe a objeção que você mais teme ouvir e prepare a sua resposta, passo a passo.",
+         regras: ["Uma árvore para cada objeção. Fez uma? Envie e faça a próxima.", "Quando o cliente traz a objeção, primeiro concorde com ele para gerar empatia. Depois a lógica, depois a prova."],
+         tipo: true,
+         campos: [
+           { n: "Passo 1", l: "Definir a objeção", rot: "Objeção", par: "(com as palavras do cliente)", ph: "Ex.: “Eu não tenho dinheiro.”" },
+           { n: "Passo 2", l: "Gerar empatia", rot: "Empatia", par: "(concorde com a pessoa: “Eu te entendo. Quando eu estava no seu lugar, pensava do mesmo jeito.”)", ph: "Ex.: Eu te entendo, Ana. Quando a vida aperta, cada real pesa. Eu já estive no seu lugar." },
+           { n: "Passo 3", l: "Argumento lógico", rot: "Argumento lógico", par: "(a conta ou a razão que muda o jeito de olhar: quanto custa continuar como está?)", ph: "Ex.: Quanto custa continuar como está? São menos de R$ 5 por dia para mudar isso." },
+           { n: "Passo 4", l: "Evidências", rot: "Evidências", par: "(um fato que a pessoa vê: um caso, um número, o gráfico do mapa dela)", ph: "Ex.: Uma cliente estava igual a você. Em 2 meses, ela…" }
+         ] },
     5: { aba: "Tarefa 5", titulo: "Tarefa 5 · O ponto de conexão",
-         enun: "Todo cliente tem um ponto de conexão. Mostre como você vai achar, aprofundar e não cortar esse ponto na conversa.",
-         regras: ["Escreva o que o cliente disse, com as palavras dele: um filho, um sonho, um medo.", "Faça uma pergunta que aprofunde esse ponto. Nada de preço ou pacote aqui.", "Depois, diga como o valor do seu trabalho volta para esse mesmo ponto."],
-         l1: "O que o cliente disse (o ponto de conexão)", d1: "Pode ser um cliente real ou um exemplo.", ph1: "Ex.: “Eu não consigo mais brincar com a minha filha.”",
-         r2: true, l2: "Como você explana esse ponto", d2: "Preencha as 2 linhas abaixo.",
-         ph2: "Pergunta para aprofundar: Me conta da sua filha. Como seria para você voltar a brincar com ela?\nO valor volta para o ponto: Nas sessões, vamos trabalhar para você…",
-         modelo2: "Pergunta para aprofundar: \nO valor volta para o ponto: " }
+         enun: "Todo cliente tem um ponto de conexão: o que mais move essa pessoa. Mostre como você vai achar, aprofundar e não cortar esse ponto na conversa.",
+         regras: ["Pode ser um cliente real ou um exemplo.", "Escute mais do que fala. Quando o ponto aparecer, aprofunde.", "Preço só depois. Primeiro a conexão, depois o valor."],
+         campos: [
+           { n: "Passo 1", l: "O que o cliente disse", rot: "O que o cliente disse", par: "(com as palavras dele: um filho, um sonho, um medo)", ph: "Ex.: “Eu não consigo mais brincar com a minha filha.”" },
+           { n: "Passo 2", l: "A dor por trás", rot: "Dor", par: "(o que dói: emocional, no relacionamento ou no corpo)", ph: "Ex.: Culpa e cansaço. Sente que está perdendo a infância da filha." },
+           { n: "Passo 3", l: "O que ele quer viver", rot: "Aspiração", par: "(a aspiração: pessoal, profissional ou física)", ph: "Ex.: Ter energia e paciência para brincar com a filha no fim do dia." },
+           { n: "Passo 4", l: "Como você explana esse ponto", rot: "Pergunta para aprofundar", par: "(use a estratégia de conexão da Tarefa 1: frase curta, com o nome da pessoa, com energia e terminando com uma pergunta de duas opções)", ph: "Ex.: Ana, me conta da sua filha. O que vocês mais gostavam de fazer juntas: brincar em casa ou passear?" },
+           { n: "Passo 5", l: "O valor volta para o ponto", rot: "Valor", par: "(ligue o seu trabalho ao que ele quer viver, antes de falar de preço)", ph: "Ex.: Nas sessões, vamos cuidar desse cansaço para você voltar a brincar com ela." }
+         ] }
   };
+  var NUM = [1, 2, 3, 4, 5];
 
   function tarefaPadrao() {
     var q = /[?&]t=([12345])\b/.exec(location.search);
@@ -243,26 +250,64 @@ textarea[aria-invalid=true]{border-color:var(--erro)}
   }
   var atual = tarefaPadrao();
   /* Cada tarefa tem o seu rascunho: o que se digita numa não aparece na outra. */
-  var rasc = { 1: { r1: "", r2: "" }, 2: { r1: "", r2: "" }, 3: { r1: "", r2: "" }, 4: { r1: "", r2: TAREFAS[4].modelo2 }, 5: { r1: "", r2: TAREFAS[5].modelo2 } };
-  var enviadas = { 1: false, 2: false, 3: false, 4: false, 5: false };
-  function guardarRascunho() { rasc[atual] = { r1: $("resposta_1").value, r2: $("resposta_2").value }; }
+  var rasc = {}, enviadas = {};
+  NUM.forEach(function (n) { rasc[n] = { v: [], tipo: "" }; enviadas[n] = false; });
+  function guardarRascunho() {
+    var t = TAREFAS[atual], v = [];
+    t.campos.forEach(function (c, i) { var el = $("c" + i); v.push(el ? el.value : ""); });
+    var marcado = document.querySelector('input[name="tipo"]:checked');
+    rasc[atual] = { v: v, tipo: marcado ? marcado.value : "" };
+  }
   function proxima() {
-    var Q = 5;
+    var Q = NUM.length;
     for (var i = 1; i <= Q; i++) { var n = ((atual - 1 + i) % Q) + 1; if (!enviadas[n]) return n; }
     return (atual % Q) + 1;
   }
-
-  function norm(s) { return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+  function norm(s) { return String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase(); }
+  function mk(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; }
 
   /* ---------- abas e campos ---------- */
   function desenharAbas() {
     var box = $("abas"); box.textContent = "";
-    [1, 2, 3, 4, 5].forEach(function (n) {
-      var b = document.createElement("button");
-      b.type = "button"; b.className = "aba"; b.textContent = TAREFAS[n].aba + (enviadas[n] ? " ✓" : "");
+    NUM.forEach(function (n) {
+      var b = mk("button", "aba", TAREFAS[n].aba + (enviadas[n] ? " ✓" : ""));
+      b.type = "button";
       b.setAttribute("aria-pressed", n === atual ? "true" : "false");
       b.addEventListener("click", function () { if (n === atual) return; guardarRascunho(); atual = n; aplicar(); });
       box.appendChild(b);
+    });
+  }
+  function desenharCampos(t) {
+    var box = $("campos"); box.textContent = "";
+    var passos = !!t.campos[0].n;
+    if (t.tipo) {
+      var g = mk("div", "passo");
+      var lg = mk("label"); lg.appendChild(mk("span", "num-p", "Tipo de objeção"));
+      lg.appendChild(mk("span", "par", "(universal: quase todo cliente traz, como dinheiro ou tempo; específica: do seu serviço)"));
+      g.appendChild(lg);
+      var op = mk("div", "tipo"); op.setAttribute("role", "radiogroup");
+      ["Universal", "Específica"].forEach(function (v) {
+        var l = mk("label"); var i = mk("input"); i.type = "radio"; i.name = "tipo"; i.value = v;
+        if (rasc[atual].tipo === v) i.checked = true;
+        l.appendChild(i); l.appendChild(document.createTextNode(v)); op.appendChild(l);
+      });
+      g.appendChild(op);
+      var et = mk("div", "campo-erro"); et.id = "e-tipo"; et.setAttribute("aria-live", "polite"); g.appendChild(et);
+      box.appendChild(g);
+    }
+    t.campos.forEach(function (c, i) {
+      var wrap = passos ? mk("div", "passo") : document.createDocumentFragment();
+      var lb = mk("label"); lb.htmlFor = "c" + i;
+      if (c.n) lb.appendChild(mk("span", "num-p", c.n));
+      lb.appendChild(document.createTextNode(c.l + " "));
+      if (c.par) lb.appendChild(mk("span", "par", c.par));
+      if (c.d) lb.appendChild(mk("span", "dica", c.d));
+      var ta = mk("textarea"); ta.id = "c" + i; ta.name = "c" + i; ta.maxLength = passos ? 600 : 1000; ta.autocomplete = "off";
+      ta.placeholder = c.ph || ""; ta.style.minHeight = (c.alt || (passos ? 112 : (i === 0 && t.campos.length === 1 ? 112 : 84))) + "px";
+      ta.value = rasc[atual].v[i] || "";
+      var er = mk("div", "campo-erro"); er.id = "e-c" + i; er.setAttribute("aria-live", "polite");
+      wrap.appendChild(lb); wrap.appendChild(ta); wrap.appendChild(er);
+      box.appendChild(wrap);
     });
   }
   function aplicar() {
@@ -271,17 +316,9 @@ textarea[aria-invalid=true]{border-color:var(--erro)}
     $("t-form").textContent = t.titulo;
     $("enun").textContent = t.enun;
     var ul = $("regras"); ul.textContent = "";
-    t.regras.forEach(function (r) { var li = document.createElement("li"); li.textContent = r; ul.appendChild(li); });
-    $("l1").textContent = t.l1;
-    $("d1").textContent = t.d1 || ""; $("d1").style.display = t.d1 ? "block" : "none";
-    $("resposta_1").placeholder = t.ph1;
-    $("resposta_1").style.minHeight = atual === 1 ? "112px" : "84px";
-    $("resposta_2").style.minHeight = atual >= 4 ? "150px" : "84px";
-    $("bloco-r2").hidden = !t.r2;
-    if (t.r2) { $("l2").textContent = t.l2; $("d2").textContent = t.d2 || ""; $("resposta_2").placeholder = t.ph2; }
-    $("resposta_1").value = rasc[atual].r1;
-    $("resposta_2").value = t.r2 ? rasc[atual].r2 : "";
-    ["nome", "whatsapp", "resposta_1", "resposta_2", "autorizou"].forEach(function (c) { erro(c, ""); });
+    t.regras.forEach(function (r) { ul.appendChild(mk("li", "", r)); });
+    desenharCampos(t);
+    ["nome", "whatsapp", "autorizou"].forEach(function (c) { erro(c, ""); });
     $("aviso").textContent = ""; $("aviso").className = "";
   }
 
@@ -299,8 +336,8 @@ textarea[aria-invalid=true]{border-color:var(--erro)}
   var MSG = {
     nome: "Escreva o seu nome.",
     whatsapp: "Digite o WhatsApp com DDD, por exemplo (81) 99999-9999.",
-    resposta_1: "Escreva a sua resposta.",
-    resposta_2: "Preencha este campo.",
+    campo: "Preencha esta caixa.",
+    tipo: "Marque se a objeção é universal ou específica.",
     autorizou: "Marque a autorização para continuar."
   };
   function erro(campo, texto) {
@@ -311,81 +348,63 @@ textarea[aria-invalid=true]{border-color:var(--erro)}
   }
 
   /* ---------- retorno automático (regras simples, no navegador) ---------- */
-  function retornoTarefa1(txt) {
-    var itens = [];
+  var PRECO = /r\$|reais|preco|pacote|investimento|parcela|custa/;
+  function duasOpcoes(txt) {
+    var fim = String(txt).trim();
+    var ult = fim.replace(/\?+$/, "").split(/[.!?]/).pop() || fim;
+    return /\?$/.test(fim) && / ou /i.test(ult);
+  }
+  function retornoTarefa1(v) {
+    var txt = v[0], itens = [];
     var linhas = txt.split(/\r?\n/).map(function (l) { return l.trim(); }).filter(Boolean);
     itens.push({ ok: linhas.length <= 3, ok_t: "Tem até 3 linhas.", aj_t: "Tem " + linhas.length + " linhas. Tente deixar em até 3." });
-    var fim = txt.trim();
-    var termina = /\?$/.test(fim);
-    var ult = fim.replace(/\?+$/, "").split(/[.!?]/).pop() || fim;
-    var duas = / ou /i.test(ult);
-    itens.push({ ok: termina && duas, ok_t: "Termina com uma pergunta de duas opções.", aj_t: "Termine com uma pergunta de duas opções, como “Prefere terça ou quarta?”." });
+    itens.push({ ok: duasOpcoes(txt), ok_t: "Termina com uma pergunta de duas opções.", aj_t: "Termine com uma pergunta de duas opções, como “Prefere terça ou quarta?”." });
     var preco = /r\$|reais|valor|preco|pacote|investimento/.test(norm(txt));
     itens.push({ ok: !preco, ok_t: "Não fala de preço.", aj_t: "Parece falar de preço ou pacote. Na primeira mensagem, deixe isso para depois da conexão." });
     return itens;
   }
-  function retornoTarefa2(r1, r2) {
-    var n = norm(r1);
-    var itens = [];
+  function retornoTarefa2(v) {
+    var n = norm(v[0]), itens = [];
     itens.push({ ok: /eu ajudo .+ a .+/.test(n), ok_t: "A frase segue o modelo “Eu ajudo [quem] a [conquistar o quê]”.", aj_t: "Tente seguir o modelo: “Eu ajudo [quem] a [conquistar o quê]”." });
-    itens.push({ ok: r1.trim().length <= 160, ok_t: "A frase é curta o bastante para ser dita em voz alta.", aj_t: "A frase está longa. Uma versão mais curta é mais fácil de repetir." });
-    itens.push({ ok: r2.trim().length >= 3, ok_t: "Você escolheu um canal: " + r2.trim().slice(0, 60) + ".", aj_t: "Escolha um canal para esta semana." });
+    itens.push({ ok: v[0].trim().length <= 160, ok_t: "A frase é curta o bastante para ser dita em voz alta.", aj_t: "A frase está longa. Uma versão mais curta é mais fácil de repetir." });
+    itens.push({ ok: v[1].trim().length >= 3, ok_t: "Você escolheu um canal: " + v[1].trim().slice(0, 60) + ".", aj_t: "Escolha um canal para esta semana." });
     return itens;
   }
-  function retornoTarefa3(r1, r2) {
-    var n = norm(r1);
-    var itens = [];
-    itens.push({ ok: /\d/.test(r1), ok_t: "A meta tem um número.", aj_t: "Coloque um número na meta, por exemplo quantos atendimentos ou pacotes." });
+  function retornoTarefa3(v) {
+    var n = norm(v[0]), itens = [];
+    itens.push({ ok: /\d/.test(v[0]), ok_t: "A meta tem um número.", aj_t: "Coloque um número na meta, por exemplo quantos atendimentos ou pacotes." });
     itens.push({ ok: /(\bdia|semana|mes\b|meses|\d{1,2}\/\d{1,2}|ate |dezembro|janeiro|fevereiro)/.test(n), ok_t: "A meta tem um prazo.", aj_t: "Coloque um prazo na meta, como “até 31/12”." });
-    itens.push({ ok: r2.trim().length >= 5, ok_t: "Você definiu um primeiro passo. Confira se dá para fazer em 7 dias.", aj_t: "Escreva um primeiro passo que dê para fazer em 7 dias." });
+    itens.push({ ok: v[1].trim().length >= 5, ok_t: "Você definiu um primeiro passo. Confira se dá para fazer em 7 dias.", aj_t: "Escreva um primeiro passo que dê para fazer em 7 dias." });
     return itens;
   }
-
-  function retornoTarefa4(r1, r2) {
+  function retornoTarefa4(v) {
     var itens = [];
-    function parte(rot) {
-      var m = new RegExp(rot + "\\s*:\\s*(.*)", "i").exec(norm(r2));
-      return m ? m[1].trim() : "";
-    }
-    itens.push({ ok: r1.trim().length >= 5, ok_t: "Você escreveu a objeção.", aj_t: "Escreva a objeção com as palavras do cliente." });
-    var semRotulo = !/empatia|argumento|evidencia/.test(norm(r2));
-    if (semRotulo) {
-      itens.push({ ok: r2.trim().length >= 40, ok_t: "Você preparou uma resposta. Confira se ela tem empatia, argumento lógico e evidência.", aj_t: "Monte a resposta em 3 partes: empatia, argumento lógico e evidência." });
-      return itens;
-    }
-    itens.push({ ok: parte("empatia").length >= 5, ok_t: "Tem empatia. Lembre: ela precisa ser verdadeira.", aj_t: "Faltou a empatia: mostre que você entende o que a pessoa sente." });
-    itens.push({ ok: parte("argumento logico").length >= 5, ok_t: "Tem argumento lógico.", aj_t: "Faltou o argumento lógico: a conta ou a razão que muda o jeito de olhar." });
-    itens.push({ ok: parte("evidencia").length >= 5, ok_t: "Tem evidência.", aj_t: "Faltou a evidência: um caso, um número ou algo que o cliente veja." });
+    itens.push({ ok: true, ok_t: "Você escreveu a objeção com as palavras do cliente.", aj_t: "" });
+    var emp = norm(v[1]);
+    itens.push({ ok: /entend|compreend|faz sentido|imagin|no seu lugar|ja passei|ja estive|tambem/.test(emp), ok_t: "A empatia concorda com a pessoa. Lembre: ela precisa ser verdadeira.", aj_t: "Na empatia, concorde com a pessoa antes de argumentar. Ex.: “Eu te entendo. Quando eu estava no seu lugar, pensava do mesmo jeito.”" });
+    itens.push({ ok: v[2].trim().length >= 15, ok_t: "Tem argumento lógico.", aj_t: "Desenvolva o argumento lógico: a conta ou a razão que muda o jeito de olhar." });
+    itens.push({ ok: /\d|caso|client|mapa|grafic|result/.test(norm(v[3])), ok_t: "A evidência traz um fato que a pessoa pode ver.", aj_t: "Na evidência, traga um fato: um caso, um número ou o gráfico do mapa dela." });
     return itens;
   }
-
-  function retornoTarefa5(r1, r2) {
+  function retornoTarefa5(v) {
     var itens = [];
-    function parte(rot) {
-      var m = new RegExp(rot + "\\s*:\\s*(.*)", "i").exec(norm(r2));
-      return m ? m[1].trim() : "";
-    }
-    itens.push({ ok: r1.trim().length >= 5, ok_t: "Você trouxe o ponto de conexão com as palavras do cliente.", aj_t: "Escreva o que o cliente disse, com as palavras dele." });
-    var preco = /r\$|reais|valor do|preco|pacote|custa|investimento|parcela/;
-    var semRotulo = !/pergunta para aprofundar|o valor volta/.test(norm(r2));
-    var perg = semRotulo ? r2 : parte("pergunta para aprofundar");
-    var volta = semRotulo ? "" : parte("o valor volta para o ponto");
-    itens.push({ ok: perg.length >= 5 && /\?/.test(perg), ok_t: "Você fez uma pergunta para aprofundar o ponto.", aj_t: "Faça uma pergunta para a pessoa falar mais, como “Me conta da sua filha. Como seria voltar a brincar com ela?”." });
-    itens.push({ ok: !preco.test(norm(perg)), ok_t: "A pergunta não fala de preço. Primeiro a conexão.", aj_t: "A pergunta parece falar de preço ou pacote. Isso corta a conexão: deixe para depois do valor." });
-    if (!semRotulo) itens.push({ ok: volta.length >= 5, ok_t: "O valor do seu trabalho volta para o ponto de conexão.", aj_t: "Diga como o valor do seu trabalho volta para esse mesmo ponto." });
+    itens.push({ ok: true, ok_t: "Você trouxe o ponto de conexão com as palavras do cliente.", aj_t: "" });
+    itens.push({ ok: v[1].trim().length >= 5 && v[2].trim().length >= 5, ok_t: "Você separou a dor e o que a pessoa quer viver.", aj_t: "Escreva a dor e o que a pessoa quer viver." });
+    var perg = v[3];
+    itens.push({ ok: duasOpcoes(perg), ok_t: "A sua pergunta termina com duas opções, como na Tarefa 1.", aj_t: "Use a estratégia da Tarefa 1: termine a pergunta com duas opções, como “brincar em casa ou passear?”." });
+    itens.push({ ok: perg.split(/\r?\n/).filter(function (l) { return l.trim(); }).length <= 3, ok_t: "A pergunta é curta.", aj_t: "Deixe a pergunta curta: no máximo 3 linhas." });
+    itens.push({ ok: !PRECO.test(norm(perg)) && !PRECO.test(norm(v[4])), ok_t: "Nada de preço ainda. Primeiro a conexão, depois o valor.", aj_t: "Parece falar de preço ou pacote. Isso corta a conexão: deixe o preço para depois do valor." });
     return itens;
   }
+  var RETORNO = { 1: retornoTarefa1, 2: retornoTarefa2, 3: retornoTarefa3, 4: retornoTarefa4, 5: retornoTarefa5 };
   function mostrarRetorno(itens) {
     var ul = $("retorno"); ul.textContent = "";
     var tudo = true;
     itens.forEach(function (i) {
       if (!i.ok) tudo = false;
-      var li = document.createElement("li");
-      if (!i.ok) li.className = "ajuste";
-      var ic = document.createElement("span"); ic.className = "ic"; ic.textContent = i.ok ? "✓" : "!";
-      ic.setAttribute("aria-hidden", "true");
-      var tx = document.createElement("span"); tx.textContent = i.ok ? i.ok_t : i.aj_t;
-      li.appendChild(ic); li.appendChild(tx); ul.appendChild(li);
+      var li = mk("li", i.ok ? "" : "ajuste");
+      var ic = mk("span", "ic", i.ok ? "✓" : "!"); ic.setAttribute("aria-hidden", "true");
+      li.appendChild(ic); li.appendChild(mk("span", "", i.ok ? i.ok_t : i.aj_t)); ul.appendChild(li);
     });
     $("ok-msg").textContent = tudo
       ? "Que bom! Pelas regras simples, a sua tarefa está bem encaminhada. Veja o retorno automático:"
@@ -398,37 +417,44 @@ textarea[aria-invalid=true]{border-color:var(--erro)}
     var f = $("form"), t = TAREFAS[atual];
     var nome = f.nome.value.trim();
     var dig = f.whatsapp.value.replace(/\D/g, "");
-    var r1 = f.resposta_1.value.trim();
-    var r2 = f.resposta_2.value.trim();
     var aut = f.autorizou.checked;
-
+    var v = t.campos.map(function (c, i) { return $("c" + i).value.trim(); });
+    var marcado = document.querySelector('input[name="tipo"]:checked');
+    var tipo = marcado ? marcado.value : "";
     var primeiro = null;
-    function marca(c, ok) { erro(c, ok ? "" : MSG[c]); if (!ok && !primeiro) primeiro = c; }
+    function marca(c, ok, msg) { erro(c, ok ? "" : (msg || MSG[c])); if (!ok && !primeiro) primeiro = c; }
     marca("nome", nome.length >= 2);
     marca("whatsapp", dig.length === 10 || dig.length === 11 || ((dig.length === 12 || dig.length === 13) && dig.indexOf("55") === 0));
-    marca("resposta_1", r1.length >= 1);
-    var r2util = t.modelo2 ? norm(r2).replace(/empatia\s*:|argumento logico\s*:|evidencia\s*:|pergunta para aprofundar\s*:|o valor volta para o ponto\s*:/g, "").replace(/\s+/g, "") : r2;
-    if (t.r2) marca("resposta_2", r2util.length >= (t.modelo2 ? 10 : 1)); else erro("resposta_2", "");
+    if (t.tipo) { erro("tipo", tipo ? "" : MSG.tipo); if (!tipo && !primeiro) primeiro = "tipo"; }
+    v.forEach(function (x, i) { marca("c" + i, x.length >= 1, MSG.campo); });
     marca("autorizou", aut);
     $("aviso").textContent = ""; $("aviso").className = "";
-    if (primeiro) { $(primeiro).focus(); return; }
-
+    if (primeiro) {
+      var alvo = primeiro === "tipo" ? document.querySelector('input[name="tipo"]') : $(primeiro);
+      if (alvo) alvo.focus();
+      return;
+    }
+    var r1 = v[0], r2 = null;
+    if (t.campos.length > 1) {
+      var partes = [];
+      if (t.tipo) partes.push("Tipo de objeção: " + tipo);
+      t.campos.forEach(function (c, i) { if (i > 0) partes.push((t.campos.length > 2 ? c.rot + ": " : "") + v[i]); });
+      r2 = partes.join("\n");
+    }
     var btn = $("enviar");
     btn.disabled = true; btn.textContent = "Enviando…";
     function reabilitar() { btn.disabled = false; btn.textContent = "Enviar minha tarefa"; }
-
     rpc("registrar_tarefa", {
       p_tarefa: atual, p_nome: nome, p_whatsapp: f.whatsapp.value,
-      p_resposta_1: r1, p_resposta_2: t.r2 ? r2 : null, p_autorizou: aut, p_site: f.site.value
+      p_resposta_1: r1, p_resposta_2: r2, p_autorizou: aut, p_site: f.site.value
     }).then(function (r) {
       if (r && r.ok) {
-        mostrarRetorno(atual === 1 ? retornoTarefa1(r1) : atual === 2 ? retornoTarefa2(r1, r2) : atual === 3 ? retornoTarefa3(r1, r2) : atual === 4 ? retornoTarefa4(r1, r2) : retornoTarefa5(r1, r2));
-        /* limpa só a tarefa enviada; as outras mantêm o rascunho */
+        mostrarRetorno(RETORNO[atual](v));
         enviadas[atual] = true;
-        rasc[atual] = { r1: "", r2: t.modelo2 || "" };
-        $("resposta_1").value = ""; $("resposta_2").value = "";
-        var prox = proxima();
-        $("outra").textContent = enviadas[prox] ? "Voltar ao formulário" : "Fazer a Tarefa " + prox;
+        rasc[atual] = { v: [], tipo: "" };
+        var prox = atual === 4 ? 4 : proxima();
+        $("outra").textContent = atual === 4 ? "Fazer a árvore de outra objeção" : (enviadas[prox] ? "Voltar ao formulário" : "Fazer a Tarefa " + prox);
+        $("outra").dataset.prox = prox;
         $("bloco-form").hidden = true;
         $("bloco-ok").hidden = false;
         $("cartao-form").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -439,6 +465,8 @@ textarea[aria-invalid=true]{border-color:var(--erro)}
       var texto = "Não foi possível enviar agora. Tente de novo em instantes.";
       if (cod === "muitos_envios") texto = "Muitas pessoas estão enviando agora. Espere um minuto e tente de novo.";
       if (cod === "repetido") texto = "Você já enviou esta tarefa há instantes. Espere um minuto para enviar de novo.";
+      if (cod === "resposta_1") cod = "c0";
+      if (cod === "resposta_2") { cod = "c1"; texto = "Uma das caixas está grande demais. Encurte um pouco e envie de novo."; }
       if (MSG[cod]) { erro(cod, MSG[cod]); $(cod).focus(); texto = ""; }
       if (texto) { $("aviso").className = "aviso erro"; $("aviso").textContent = texto; }
       reabilitar();
@@ -448,14 +476,12 @@ textarea[aria-invalid=true]{border-color:var(--erro)}
       reabilitar();
     });
   });
-
   $("outra").addEventListener("click", function () {
-    atual = proxima();
+    atual = parseInt($("outra").dataset.prox, 10) || proxima();
     $("bloco-ok").hidden = true; $("bloco-form").hidden = false;
     aplicar();
     window.scrollTo({ top: 0, behavior: "smooth" });
   });
-
   aplicar();
 })();
 </script>
