@@ -20,9 +20,9 @@
   ];
   C.modelo = function () { const m = C.d.ajustes && C.d.ajustes.anamnese_modelo; return Array.isArray(m) && m.length ? m : C.MODELO_PADRAO; };
   C.testesAtivos = function () {
-    if (C.ehMaster) return ["travas", "tracos", "mpcc"];
-    const l = C.pagina && C.pagina.dados && C.pagina.dados.testes;
-    return Array.isArray(l) ? ["travas", "tracos", "mpcc"].filter(function (t) { return l.indexOf(t) > -1; }) : ["travas"];
+    if (C.ehMaster) return C.TESTES_ORDEM.slice();
+    const l = C.pagina && C.pagina.dados && C.pagina.dados.testes;   // os testes ativos na página da terapeuta
+    return Array.isArray(l) ? C.TESTES_ORDEM.filter(function (t) { return l.indexOf(t) > -1; }) : ["travas"];
   };
 
   /* chave liga/desliga dentro de formulários */

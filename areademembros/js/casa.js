@@ -25,7 +25,10 @@ window.Casa = (function () {
   C.foto = function (nome, url, cls) { return '<span class="t-foto' + (cls ? " " + cls : "") + '">' + (url ? '<img alt="" src="' + C.esc(url) + '">' : "<b>" + C.esc(C.iniciais(nome)) + "</b>") + "</span>"; };
   C.SITUACAO = { ativo: ["Ativo", "ok"], pausado: ["Pausado", "atencao"], encerrado: ["Encerrado", "neutro"] };
   C.SES = { agendada: ["Agendada", "ve"], realizada: ["Realizada", "ok"], faltou: ["Faltou", "erro"], cancelada: ["Cancelada", "neutro"] };
-  C.TESTE = { travas: ["🔑", "Teste de Travas Mentais"], tracos: ["🌿", "Teste de Traços de Caráter"], mpcc: ["🧭", "MPCC · Perfil Comportamental"] };
+  C.TESTE = { travas: ["🔑", "Teste de Travas Mentais"], tracos: ["🌿", "Teste de Traços de Caráter"], mpcc: ["🧭", "MPCC · Perfil Comportamental"],
+    disc: ["📊", "Análise Comportamental DISC"], ansiedade: ["🌊", "Teste de Ansiedade"], familia: ["🏡", "Raízes em Família"],
+    vida: ["🎡", "Mapa da Vida"], procrastinacao: ["⏳", "Mapa da Procrastinação"], profissional: ["💼", "Mapa Profissional"], autoestima: ["🌱", "Mapa da Autoestima"], dinheiro: ["💰", "Mapa do Dinheiro"] };
+  C.TESTES_ORDEM = ["travas", "tracos", "mpcc", "disc", "ansiedade", "familia", "vida", "procrastinacao", "profissional", "autoestima", "dinheiro"];
 
   /* ---------- aviso rápido ---------- */
   let tToast;
