@@ -880,9 +880,15 @@ function maSeletor(ativos){
   /* sem o Teste de Travas (e sem o módulo do MPCC para fazer isso): a área já abre no primeiro teste que ela tem */
   if(ativos.indexOf('travas') < 0 && typeof mpAjustarTestes !== 'function' && !maSeletor.ligado){
     maSeletor.ligado = true;
-    const abrir = () => { const b = alt.querySelector('[data-v=' + ativos[0] + ']'); if(b && !b.classList.contains('ativa')) b.click(); };
+    const abrir = () => {
+      const at = alt.querySelector('button.ativa'); if(at && at.style.display !== 'none' && at.dataset.v !== 'travas') return;   // nunca desfaz a escolha dela
+      const b = alt.querySelector('[data-v=' + ativos[0] + ']'); if(b && !b.classList.contains('ativa')) b.click();
+    };
     const adm = document.getElementById('painel-admin');
-    if(adm && 'MutationObserver' in window) new MutationObserver(() => { if(adm.classList.contains('ver')) abrir(); }).observe(adm, { attributes:true, attributeFilter:['class'] });
+    if(adm && 'MutationObserver' in window){   // só quando a área aparece (não a cada troca de teste)
+      let tinha = adm.classList.contains('ver');
+      new MutationObserver(() => { const tem = adm.classList.contains('ver'); if(tem && !tinha) abrir(); tinha = tem; }).observe(adm, { attributes:true, attributeFilter:['class'] });
+    }
   }
 }
 /* textos dos Mapas na capa de vendas (devolutiva-carater.js: dvCapaVendas lê window.CV_EXTRA) */
