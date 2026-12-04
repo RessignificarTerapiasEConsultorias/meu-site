@@ -101,7 +101,7 @@
   #dv-impressao .dv-2col,#dv-impressao .dv-plano{grid-template-columns:1fr 1fr}
   #dv-impressao .dv-dist{grid-template-columns:1fr}
   #dv-impressao .dv-tabela{overflow:visible}
-  #dv-impressao .dv-teia-img{max-width:270px}
+  #dv-impressao .dv-teia-img{max-width:380px;width:100%}
   #dv-impressao .dv-topo{grid-template-columns:1.1fr 1fr}
 }
 .rotulo-campo{display:block;font-weight:700;font-size:16px;margin-bottom:8px;color:var(--tinta)}
