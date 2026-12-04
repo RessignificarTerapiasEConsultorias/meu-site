@@ -460,6 +460,9 @@
     aviso(r.so_crm ? "Template apagado do CRM." : "Template apagado."); telaTemplates();
   }
   $("tpLista").addEventListener("click", acaoTpl); $("tpCartoes").addEventListener("click", acaoTpl);
+  /* atalhos da aba: a lista de templates cresce, então o formulário de criar fica a um toque */
+  $("tpIrCriar").addEventListener("click", function () { const c = $("tpCriarCartao"); c.scrollIntoView({ behavior: "smooth", block: "start" }); c.focus({ preventScroll: true }); });
+  $("tpIrLista").addEventListener("click", function () { $("tpIrCriar").closest(".cartao").scrollIntoView({ behavior: "smooth", block: "start" }); });
   $("tpSync").addEventListener("click", async function () {
     const b = this; b.disabled = true; b.textContent = "Sincronizando...";
     const r = await wa({ acao: "sincronizar_templates" });
