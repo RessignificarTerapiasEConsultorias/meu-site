@@ -3,6 +3,7 @@
 (async function () {
   const eu = await protegerPagina(["cliente", "master", "suporte"]);
   if (!eu) return;
+  if (window.AulasV2 && AulasV2.usar(eu)) { AulasV2.iniciar(eu); return; }   // versão nova (Plano B): por enquanto só o master
   const master = eu.papel === "master", equipe = eu.papel !== "cliente";
   if (!master) document.querySelectorAll(".so-master").forEach(function (el) { el.remove(); });
   document.getElementById("voltar").href = PAINEL_DO_PAPEL[eu.papel] || "index.html";
@@ -79,6 +80,7 @@
       nav.appendChild(bloco);
     });
     paraBuscarCapa.forEach(function (a) {
+      if (/^img\//.test(a.capa_caminho)) capaUrls[a.capa_caminho] = a.capa_caminho;   // capas prontas do site (img/aulas/)
       if (capaUrls[a.capa_caminho]) { const img = nav.querySelector('img[data-capa-de="' + a.id + '"]'); if (img) img.src = capaUrls[a.capa_caminho]; return; }
       supa().storage.from("aulas").createSignedUrl(a.capa_caminho, 3600).then(function (r) {
         if (r.data && r.data.signedUrl) { capaUrls[a.capa_caminho] = r.data.signedUrl; const img = nav.querySelector('img[data-capa-de="' + a.id + '"]'); if (img) img.src = r.data.signedUrl; }
