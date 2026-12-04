@@ -70,9 +70,12 @@ function pdfRegrasImpressao(){
 const PDF_MEDIDA = 'body>div>img[src^="data:image/gif;base64,R0lGOD"]{display:inline!important;max-width:none!important;width:1px!important;height:1px!important;vertical-align:baseline}';
 /* o tema escuro da página (títulos creme, cartões escuros) é para a tela: o PDF é papel branco */
 const PDF_SEM_TEMA = c => String(c || '').replace(/\S+-imprimindo/g, '').split(/\s+/).filter(x => x && !/^(tp|tp-[\w-]+|p3d)$/.test(x)).join(' ');
-const PDF_CSS = `html,body{margin:0!important;padding:0!important;min-width:0!important;background:#fff!important;overflow:visible!important}
+/* o fundo das páginas do PDF: o azul-noite do visual premium (o mesmo do Teste de Travas) */
+const PDF_FUNDO = '#0B1628', PDF_FUNDO_RGB = [11, 22, 40];
+const PDF_CAPAS = '.ma-capa-pdf, .an-capa, .dc-capa, .mp-capa';
+const PDF_CSS = `html,body{margin:0!important;padding:0!important;min-width:0!important;background:${PDF_FUNDO}!important;overflow:visible!important}
 *,*::before,*::after{animation:none!important;transition:none!important}
-#pdf-caixa{width:${PDF_A4.PX}px;box-sizing:border-box;padding:0 ${PDF_A4.MPX}px;background:#fff;color:#1D2433;text-align:left}
+#pdf-caixa{width:${PDF_A4.PX}px;box-sizing:border-box;padding:0 ${PDF_A4.MPX}px;background:transparent;color:#1D2433;text-align:left}
 #pdf-caixa .nao-imprimir{display:none!important}
 #pdf-caixa .rt-print .rt-mes + .rt-mes{break-before:page}
 #pdf-caixa .pl-rel-rodape{position:static!important;margin-top:14px}
@@ -80,9 +83,151 @@ const PDF_CSS = `html,body{margin:0!important;padding:0!important;min-width:0!im
 #pdf-caixa .ma-pag,#pdf-caixa .an-pag,#pdf-caixa .dc-pag,#pdf-caixa .mp-pag{break-after:auto!important;page-break-after:auto!important}
 #pdf-caixa .rt-print{break-before:page}
 #pdf-caixa .dv-roteiro .rt-print{break-before:auto}
-#pdf-caixa>div,#pdf-caixa .ma-rel,#pdf-caixa .an-rel,#pdf-caixa .dc-rel,#pdf-caixa .mp-rel,#pdf-caixa .ma-pag:not(.ma-capa-pdf),#pdf-caixa .an-pag:not(.an-capa),#pdf-caixa .dc-pag:not(.dc-capa),#pdf-caixa .mp-pag:not(.mp-capa){background:#fff!important}
+#pdf-caixa>div,#pdf-caixa .ma-rel,#pdf-caixa .an-rel,#pdf-caixa .dc-rel,#pdf-caixa .mp-rel,#pdf-caixa .ma-pag:not(.ma-capa-pdf),#pdf-caixa .an-pag:not(.an-capa),#pdf-caixa .dc-pag:not(.dc-capa),#pdf-caixa .mp-pag:not(.mp-capa){background:transparent!important}
 #pdf-caixa .ma-pag h2:not(:first-child),#pdf-caixa .an-pag h2:not(:first-child){margin-top:22px}
+/* capa premium: azul-noite com luz suave e o nome da análise em dourado */
+#pdf-caixa .ma-capa-pdf,#pdf-caixa .an-capa,#pdf-caixa .dc-capa,#pdf-caixa .mp-capa{background:radial-gradient(120% 70% at 85% -10%,#173262 0%,rgba(12,26,52,.6) 38%,rgba(5,11,23,0) 62%),radial-gradient(90% 55% at -10% 105%,rgba(201,162,74,.22) 0%,rgba(201,162,74,0) 55%),linear-gradient(180deg,#071226 0%,#050B17 55%,#04080F 100%)!important;color:#F4ECDD!important}
+#pdf-caixa .ma-capa-pdf *,#pdf-caixa .an-capa *,#pdf-caixa .dc-capa *,#pdf-caixa .mp-capa *{color:#E9E1D2!important;background-color:transparent!important;border-color:rgba(201,162,74,.6)!important}
+#pdf-caixa .ma-capa-pdf h1,#pdf-caixa .an-capa h1,#pdf-caixa .dc-capa h1,#pdf-caixa .mp-capa h1,#pdf-caixa .dc-capa-sigla,#pdf-caixa .mp-capa-sigla{color:#E8CB7E!important}
+#pdf-caixa .ma-capa-pdf p:first-child,#pdf-caixa .an-capa p:first-child{color:#C9A24A!important}
+#pdf-caixa .mp-capa-linha{background:#C9A24A!important}
 ${PDF_MEDIDA}`;
+
+/* ============================================================================
+   VISUAL PREMIUM do PDF (o mesmo padrão do Teste de Travas): fundo azul-noite, cartões escuros com borda dourada,
+   títulos creme, barras com brilho. Cada análise monta o relatório no desenho claro de sempre e aqui as cores são
+   traduzidas uma a uma: fundo claro vira cartão escuro, texto escuro vira creme, as cores das faixas (prioridade,
+   atenção, tranquilo) ficam. Assim as 10 análises (e as que vierem) saem no mesmo padrão, sem um CSS para cada uma.
+   ============================================================================ */
+const PDF_CREME = '#F1E9DA', PDF_SUAVE = '#AEB7C8', PDF_OURO = '#C9A24A';
+function pdfRgba(t){
+  const m = String(t || '').match(/rgba?\(([^)]*)\)/); if(!m) return null;
+  const p = m[1].split(/[\s,\/]+/).filter(Boolean).map(parseFloat);
+  return p.length < 3 ? null : [p[0], p[1], p[2], p.length > 3 ? p[3] : 1];
+}
+function pdfHsl(c){
+  const r = c[0] / 255, g = c[1] / 255, b = c[2] / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
+  let h = 0, s = 0;
+  if(mx !== mn){ const d = mx - mn; s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); h = (mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4) * 60; }
+  return [h, s, l, mx - mn];
+}
+function pdfDeHsl(h, s, l){
+  const a = s * Math.min(l, 1 - l), f = n => { const k = (n + h / 30) % 12; return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); };
+  return [f(0), f(8), f(4)].map(x => Math.round(x * 255));
+}
+const pdfCorCss = (rgb, a) => `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${a == null ? 1 : Math.round(a * 1000) / 1000})`;
+const pdfNeutra = (s, l, ch) => s < .16 || ch < .11 || l > .965;          // branco, creme, bege e cinza (pouca cor)
+/* fundo: branco e creme viram o cartão azul-noite; tons claros coloridos viram o mesmo tom, escuro; as cores fortes ficam */
+function pdfMapaFundo(c){
+  const [h, s, l, ch] = pdfHsl(c);
+  if(pdfNeutra(s, l, ch)) return l >= .55 ? pdfCorCss(pdfDeHsl(220, .36, .165 + (1 - l) * .6), c[3]) : pdfCorCss(pdfDeHsl(222, .45, Math.max(.07, l * .8)), c[3]);
+  if(l > .78) return pdfCorCss(pdfDeHsl(h, Math.min(.55, s), .15 + (1 - l) * .5), c[3]);
+  return null;
+}
+/* texto: escuro vira creme, cinza vira cinza-azulado claro, colorido escuro vira o mesmo tom, claro (só se o fundo ficou escuro) */
+function pdfMapaTexto(c, fundoL){
+  if(fundoL > .55) return null;
+  const [h, s, l, ch] = pdfHsl(c);
+  if(pdfNeutra(s, l, ch)) return l < .32 ? pdfCorCss(pdfRgba('rgb(241,233,218)'), c[3]) : l < .62 ? pdfCorCss(pdfRgba('rgb(174,183,200)'), c[3]) : null;
+  return l < .55 ? pdfCorCss(pdfDeHsl(h, Math.max(s, .5), Math.min(.8, Math.max(.66, 1 - l))), c[3]) : null;
+}
+/* bordas: as neutras viram um fio dourado; as coloridas escuras clareiam um pouco; título ganha a linha dourada */
+function pdfMapaBorda(c, titulo){
+  const [h, s, l, ch] = pdfHsl(c);
+  if(titulo) return pdfCorCss([201, 162, 74], c[3]);
+  if(pdfNeutra(s, l, ch)) return l > .5 ? pdfCorCss([201, 162, 74], .3 * c[3]) : pdfCorCss([255, 255, 255], .16 * c[3]);
+  if(l > .8) return pdfCorCss(pdfDeHsl(h, s * .7, .38), c[3]);
+  if(l < .3) return pdfCorCss(pdfDeHsl(h, Math.max(s, .4), .52), c[3]);
+  return null;
+}
+/* gráficos em SVG: papel branco some, linhas e textos escuros viram creme, as cores ficam */
+function pdfMapaSvg(c, prop, texto){
+  const [h, s, l, ch] = pdfHsl(c);
+  if(texto) return pdfMapaTexto(c, .1);
+  if(pdfNeutra(s, l, ch)){
+    if(l > .97) return prop === 'fill' ? 'rgba(0,0,0,0)' : pdfCorCss(pdfDeHsl(220, .36, .17), c[3]);
+    if(l > .6) return pdfCorCss([241, 233, 218], c[3] * Math.min(.5, (1 - l) * 1.6));
+    return pdfCorCss(l < .35 ? [241, 233, 218] : [174, 183, 200], c[3]);
+  }
+  if(l > .8) return pdfCorCss(pdfDeHsl(h, Math.min(.6, s), .2 + (1 - l) * .4), c[3]);
+  if(l < .3) return pdfCorCss(pdfDeHsl(h, Math.max(s, .4), .56), c[3]);
+  return null;
+}
+/* gráficos em imagem (teia, radar): o branco fica transparente, o preto vira creme, as cores ficam */
+async function pdfImgPremium(img){
+  const src = img.getAttribute('src') || ''; if(!/^data:image\/png/i.test(src)) return;
+  const im = new Image(); im.src = src;
+  try{ await pdfPrazo(im.decode(), 4000); }catch(e){ return; }
+  const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; if(!c.width || !c.height) return;
+  const g = c.getContext('2d'); g.drawImage(im, 0, 0);
+  let d; try{ d = g.getImageData(0, 0, c.width, c.height); }catch(e){ return; }
+  const p = d.data;
+  for(let i = 0; i < p.length; i += 4){
+    const a = p[i + 3]; if(!a) continue;
+    const [h, s, l, ch] = pdfHsl([p[i], p[i + 1], p[i + 2]]); let rgb, na = a;
+    if(s < .16 || ch < .11){ rgb = [241, 233, 218]; na = a * (1 - l); }
+    else if(l > .8){ rgb = pdfDeHsl(h, Math.min(.6, s), .5); na = a * Math.min(1, (1 - l) * 2.5); }
+    else if(l < .3){ rgb = pdfDeHsl(h, Math.max(s, .4), .58); }
+    else continue;
+    p[i] = rgb[0]; p[i + 1] = rgb[1]; p[i + 2] = rgb[2]; p[i + 3] = Math.round(na);
+  }
+  g.putImageData(d, 0, 0);
+  const novo = c.toDataURL('image/png'); c.width = c.height = 0;
+  await pdfPrazo(new Promise(ok => { img.onload = img.onerror = ok; img.src = novo; }), 4000).catch(() => {});
+}
+async function pdfPremium(caixa){
+  const w = caixa.ownerDocument.defaultView, luz = new Map();
+  const fundoDe = el => { for(let p = el; p && p !== caixa; p = p.parentElement) if(luz.has(p)) return luz.get(p); return .1; };
+  const capas = Array.from(caixa.querySelectorAll(PDF_CAPAS));
+  const naCapa = el => capas.some(c => c.contains(el));
+  for(const el of Array.from(caixa.querySelectorAll('*'))){
+    if(el.closest('svg')) continue;
+    if(naCapa(el)){ luz.set(el, .08); continue; }
+    const cs = w.getComputedStyle(el), st = el.style;
+    const lados = ['Top', 'Right', 'Bottom', 'Left'].filter(x => parseFloat(cs['border' + x + 'Width']) > 0 && cs['border' + x + 'Style'] !== 'none');
+    const raio = parseFloat(cs.borderTopLeftRadius) || 0, alto = el.offsetHeight;
+    /* fundo */
+    const bg = pdfRgba(cs.backgroundColor);
+    if(bg && bg[3] > 0){
+      const [, s0, l0, c0] = pdfHsl(bg);
+      if(bg[3] >= .99 && s0 < .16 && l0 > .985 && !lados.length && raio < 1) st.setProperty('background-color', 'transparent', 'important');
+      else {
+        const nv = pdfMapaFundo(bg), fim = pdfRgba(nv || cs.backgroundColor);
+        if(nv) st.setProperty('background-color', nv, 'important');
+        if(fim[3] >= .5) luz.set(el, pdfHsl(fim)[2]);
+        if(nv && pdfNeutra(s0, l0, c0) && l0 >= .55 && raio >= 6 && alto > 24) st.setProperty('box-shadow', '0 14px 30px -18px rgba(0,0,0,.95)', 'important');
+        if(!nv && !pdfNeutra(s0, l0, c0) && alto > 0 && alto <= 18 && el.offsetWidth > 24) st.setProperty('box-shadow', '0 0 9px ' + pdfCorCss(bg, .55), 'important');
+      }
+    }
+    if(/gradient/.test(cs.backgroundImage)) st.setProperty('background-image', cs.backgroundImage.replace(/rgba?\([^)]*\)/g, m => { const c = pdfRgba(m); return (c && pdfMapaFundo(c)) || m; }), 'important');
+    /* texto */
+    const tx = pdfRgba(cs.color);
+    if(tx){
+      const fl = luz.has(el) ? luz.get(el) : fundoDe(el.parentElement);
+      let nv = pdfMapaTexto(tx, fl);
+      if(nv && /^H[1-3]$/.test(el.tagName) && pdfHsl(tx)[2] < .45) nv = '#F4ECDD';
+      if(nv) st.setProperty('color', nv, 'important');
+    }
+    /* bordas */
+    for(const x of lados){
+      const b = pdfRgba(cs['border' + x + 'Color']); if(!b) continue;
+      const nv = pdfMapaBorda(b, /^H[1-4]$/.test(el.tagName));
+      if(nv) st.setProperty('border-' + x.toLowerCase() + '-color', nv, 'important');
+    }
+  }
+  /* gráficos em SVG: o html2canvas só leva o que está no próprio elemento, então a cor nova vai escrita nele */
+  for(const svg of Array.from(caixa.querySelectorAll('svg'))){
+    if(naCapa(svg)) continue;
+    for(const el of [svg].concat(Array.from(svg.querySelectorAll('*')))){
+      const cs = w.getComputedStyle(el), texto = /^(text|tspan|textPath)$/i.test(el.tagName);
+      for(const pr of ['fill', 'stroke'].concat(/^stop$/i.test(el.tagName) ? ['stop-color'] : [])){
+        const v = cs.getPropertyValue(pr), c = pdfRgba(v); if(!c || !c[3]) continue;
+        el.style.setProperty(pr, pdfMapaSvg(c, pr, texto) || v);
+      }
+    }
+  }
+  await Promise.all(Array.from(caixa.querySelectorAll('img')).filter(i => !naCapa(i)).map(i => pdfImgPremium(i).catch(() => {})));
+}
 
 /* o quadro invisível com o relatório, as folhas de estilo da página e as cores da terapeuta */
 async function pdfQuadro(o){
@@ -109,6 +254,7 @@ async function pdfQuadro(o){
   await pdfPrazo(Promise.all(Array.from(caixa.querySelectorAll('img')).map(i => i.complete ? 1 : new Promise(ok => { i.onload = i.onerror = ok; }))), 8000).catch(() => {});
   try{ if(d.fonts && d.fonts.ready) await pdfPrazo(d.fonts.ready, 4000); }catch(e){}
   await new Promise(ok => setTimeout(ok, 60));
+  await pdfPremium(caixa);                                       // o visual premium (o mesmo do Teste de Travas)
   return { fr, d, caixa };
 }
 
@@ -184,9 +330,10 @@ async function pdfMontarPaginas(q, caixa, PH, L, k0){
   const pags = pdfPaginas(caixa, PH, capa ? capa.b : 0);
   if(!pags.length && !capa) throw new Error('vazio');
   const pdf = new window.jspdf.jsPDF({ unit:'mm', format:'a4', orientation:'portrait' });
+  const pintar = () => { pdf.setFillColor(PDF_FUNDO_RGB[0], PDF_FUNDO_RGB[1], PDF_FUNDO_RGB[2]); pdf.rect(-1, -1, L + 2, PDF_A4.A + 2, 'F'); };
   let primeira = true, i = 0;
   if(capa){
-    const cv = await pdfPrazo(window.html2canvas(caixa, { scale:k0, backgroundColor:'#ffffff', useCORS:true, logging:false,
+    const cv = await pdfPrazo(window.html2canvas(caixa, { scale:k0, backgroundColor:PDF_FUNDO, useCORS:true, logging:false,
       x:0, y:capa.t, width:PDF_A4.PX, height:capa.b - capa.t, windowWidth:PDF_A4.PX, windowHeight:q.fr.clientHeight || 1123, scrollX:0, scrollY:0 }), 30000, 'html2canvas');
     pdf.addImage(cv.toDataURL('image/jpeg', 0.92), 'JPEG', 0, 0, L, PDF_A4.A);
     cv.width = cv.height = 0; primeira = false;
@@ -194,14 +341,14 @@ async function pdfMontarPaginas(q, caixa, PH, L, k0){
   while(i < pags.length){
     let j = i; while(j + 1 < pags.length && pags[j + 1][1] - pags[i][0] <= PH * 4) j++;
     const ini = pags[i][0], alt = Math.ceil(pags[j][1] - ini);
-    const cv = await pdfPrazo(window.html2canvas(caixa, { scale:k0, backgroundColor:'#ffffff', useCORS:true, logging:false,
+    const cv = await pdfPrazo(window.html2canvas(caixa, { scale:k0, backgroundColor:PDF_FUNDO, useCORS:true, logging:false,
       x:0, y:ini, width:PDF_A4.PX, height:alt, windowWidth:PDF_A4.PX, windowHeight:q.fr.clientHeight || 1123, scrollX:0, scrollY:0 }), 30000, 'html2canvas');
     const k = cv.width / PDF_A4.PX;
     for(let p = i; p <= j; p++){
       const sy = Math.round((pags[p][0] - ini) * k), sh = Math.max(1, Math.min(cv.height - sy, Math.round((pags[p][1] - pags[p][0]) * k)));
       const fatia = document.createElement('canvas'); fatia.width = cv.width; fatia.height = sh;
-      const g = fatia.getContext('2d'); g.fillStyle = '#ffffff'; g.fillRect(0, 0, fatia.width, sh); g.drawImage(cv, 0, sy, cv.width, sh, 0, 0, cv.width, sh);
-      if(!primeira) pdf.addPage(); primeira = false;
+      const g = fatia.getContext('2d'); g.fillStyle = PDF_FUNDO; g.fillRect(0, 0, fatia.width, sh); g.drawImage(cv, 0, sy, cv.width, sh, 0, 0, cv.width, sh);
+      if(!primeira) pdf.addPage(); primeira = false; pintar();
       pdf.addImage(fatia.toDataURL('image/jpeg', 0.92), 'JPEG', 0, PDF_A4.M, L, sh * L / cv.width);
       fatia.width = fatia.height = 0;
     }
