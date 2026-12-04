@@ -33,6 +33,14 @@
   var brl = function (v) { return "R$ " + Number(v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
   var num = function (v) { return Number(v || 0).toLocaleString("pt-BR"); };
 
+  /* rótulo do eixo: o dia do mês de cada barra (o período pode começar no dia 5, por exemplo) */
+  function rotulo(dias, i) {
+    var base = dias[0] && dias[0].dia; if (!base) return String(i + 1);
+    var d = new Date(String(base).slice(0, 10) + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + i);
+    var dd = String(d.getUTCDate()).padStart(2, "0"), mm = String(d.getUTCMonth() + 1).padStart(2, "0");
+    return i === 0 || d.getUTCDate() === 1 ? dd + "/" + mm : dd;
+  }
+  var ddmm = function (iso) { var p = String(iso || "").slice(0, 10).split("-"); return p.length === 3 ? p[2] + "/" + p[1] : ""; };
   /* cfg: el, titulo, rpc, ler(g) -> {total, orcamento, dias:[{dia, valor, n, extra}], linhas}, fmt, fmtOrc, fmtEixo, rodape (html), aposDesenhar */
   function montar(cfg) {
     var el = cfg.el;
@@ -55,8 +63,8 @@
       var barra = q("barra"); barra.setAttribute("aria-valuenow", String(Math.min(100, Math.round(pct))));
       barra.classList.toggle("alerta", pct >= 70 && pct < 90); barra.classList.toggle("critico", pct >= 90);
       barra.firstChild.style.width = Math.min(100, pct > 0 ? Math.max(pct, 0.6) : 0) + "%";
-      var dias = d.dias || [], nDias = Number(g.dias_no_mes || 30), proj = total / (dias.length || 1) * nDias;
-      var linhas = (total > 0 ? ["No ritmo atual, o mês fecha em cerca de " + fmt(proj) + " (" + Math.round(proj * 100 / (orc || 1)) + "% do orçamento)."] : ["Nenhum gasto neste mês ainda."]).concat(d.linhas || []);
+      var dias = d.dias || [], nDias = Math.max(Number(d.slots || dias.length || 1), dias.length, 7), proj = d.proj != null ? Number(d.proj) : total;
+      var linhas = (d.topo || []).concat(d.linhas || []);
       q("linhas").innerHTML = linhas.filter(Boolean).map(function (t) { return '<p class="g-txt">' + esc(t) + "</p>"; }).join("");
       var W = 640, H = 200, L = 44, R = 8, TOP = 12, B = 26, pw = W - L - R, ph = H - TOP - B, soma = 0;
       acum = dias.map(function (x) { soma += Number(x.valor || 0); return { dia: x.dia, valor: Number(x.valor || 0), n: x.n, extra: x.extra, acum: soma }; });
@@ -72,9 +80,10 @@
           h += '<rect class="alvo" data-i="' + i + '" x="' + (L + i * slot) + '" y="' + TOP + '" width="' + slot + '" height="' + ph + '" fill="transparent"></rect>';
           h += '<rect class="barra" x="' + x.toFixed(1) + '" y="' + (TOP + ph - alt).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + alt.toFixed(1) + '" rx="' + Math.min(4, bw / 2) + '"></rect>';
         } else h += '<rect class="barra futuro" x="' + x.toFixed(1) + '" y="' + (TOP + ph - 2) + '" width="' + bw.toFixed(1) + '" height="2" rx="1"></rect>';
-        if (i === 0 || (i + 1) % 5 === 0 || i === nDias - 1) h += '<text x="' + (L + i * slot + slot / 2) + '" y="' + (H - 8) + '" text-anchor="middle">' + (i + 1) + "</text>";
+        var passo = Math.max(1, Math.round(nDias / 6));
+        if (i === 0 || i % passo === 0 || i === nDias - 1) h += '<text x="' + (L + i * slot + slot / 2) + '" y="' + (H - 8) + '" text-anchor="middle">' + esc(rotulo(dias, i)) + "</text>";
       }
-      if (teto) h += '<line class="teto" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(orc) + '" y2="' + y(orc) + '"></line><text x="' + (W - R) + '" y="' + (y(orc) - 5) + '" text-anchor="end">orçamento ' + esc(cfg.fmtOrc(orc)) + "</text>";
+      if (teto) h += '<line class="teto" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(orc) + '" y2="' + y(orc) + '"></line><text x="' + (W - R) + '" y="' + (y(orc) - 5) + '" text-anchor="end">' + esc(cfg.nomeTeto || "orçamento") + " " + esc(cfg.fmtOrc(orc)) + "</text>";
       svg.innerHTML = h;
       if (cfg.aposDesenhar) cfg.aposDesenhar(g, q("extra"), carregar);
     }
@@ -99,52 +108,75 @@
   /* ---------- IA ---------- */
   var elIa = document.getElementById("iaGastoMaster");
   if (elIa) montar({
-    el: elIa, titulo: "Créditos da IA neste mês", rpc: "crm_admin_ia_gasto", fmt: usd,
+    el: elIa, titulo: "Créditos da IA neste ciclo", rpc: "crm_admin_ia_gasto", fmt: usd,
     fmtOrc: function (v) { return usd(v).replace(/,(\d{2})\d+$/, ",$1"); },
     fmtEixo: function (v) { return v === 0 ? "$0" : v >= 1 ? "$" + v.toFixed(0) : "$" + v.toFixed(v >= 0.1 ? 2 : 3); },
     ler: function (g) {
       var T = { classificar: "qualificação", auto: "resposta automática", sugestao: "sugestões", resumo: "resumos", proximo: "próximo passo" }, pt = g.por_tipo || {};
+      var total = Number(g.total || 0), orc = Number(g.orcamento || 120), passados = (g.dias || []).length || 1, nCiclo = Number(g.dias_no_mes || 30), proj = total / passados * nCiclo;
       return {
-        total: g.total, orcamento: g.orcamento || 120,
+        total: total, orcamento: orc, slots: nCiclo, proj: proj,
         dias: (g.dias || []).map(function (d) { return { dia: d.dia, valor: d.usd, n: d.n }; }),
+        topo: ["Ciclo de " + ddmm(g.inicio) + " a " + ddmm(g.fim) + " · renova em " + ddmm(g.renova_em) + " (dia " + (g.ciclo_dia || 5) + ", o dia do pagamento).",
+          total > 0 ? "No ritmo atual, o ciclo fecha em cerca de " + usd(proj) + " (" + Math.round(proj * 100 / orc) + "% do orçamento)." : "Nenhum uso da IA neste ciclo ainda."],
         linhas: [Number(g.total) > 0 ? "Em reais: cerca de R$ " + (Number(g.total) * 5.5).toFixed(2).replace(".", ",") + " até agora." : "",
           Object.keys(pt).length ? "Onde foi gasto: " + Object.keys(pt).sort(function (a, b) { return pt[b] - pt[a]; }).map(function (k) { return (T[k] || k) + " " + usd(pt[k]); }).join(" · ") + "." : ""]
       };
     },
-    rodape: '<span class="g-txt" style="margin:0">Estimativa do CRM (todas as contas). O valor oficial fica no Claude Console, em Gastos e uso.</span><a href="whatsapp.html?aba=ia">Abrir no CRM e mudar o orçamento →</a>'
-  });
-
-  /* ---------- SMS ---------- */
-  var elSms = document.getElementById("smsGastoMaster");
-  if (elSms) montar({
-    el: elSms, titulo: "Gasto com SMS neste mês", rpc: "crm_admin_sms_gasto", fmt: brl, fmtOrc: brl,
-    fmtEixo: function (v) { return v === 0 ? "R$0" : "R$" + (v >= 10 ? v.toFixed(0) : v.toFixed(v >= 1 ? 1 : 2)).replace(".", ","); },
-    ler: function (g) {
-      var preco = Number(g.preco || 0.065), O = { disparo: "disparos", automacao: "automações", cobranca: "cobranças", manual: "conversas", teste: "testes" }, po = g.por_origem || {};
-      var saldo = g.saldo == null ? "" : "Saldo na GTI: " + num(g.saldo) + " créditos (cerca de " + brl(g.saldo * preco) + ")" + (g.saldo_em ? ", conferido em " + new Date(g.saldo_em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : "") + ".";
-      return {
-        total: Number(g.creditos || 0) * preco, orcamento: g.orcamento || 65,
-        dias: (g.dias || []).map(function (d) { return { dia: d.dia, valor: Number(d.cred || 0) * preco, n: d.n, extra: num(d.n) + " SMS" }; }),
-        linhas: [num(g.enviados) + " SMS pela GTI este mês (" + num(g.creditos) + " créditos)" + (Number(g.falhas) ? ", dos quais " + num(g.falhas) + " falharam" : "") + "." + (Number(g.android) ? " Mais " + num(g.android) + " pelo seu chip (sem custo de crédito)." : ""),
-          saldo,
-          Object.keys(po).length ? "Onde foi gasto: " + Object.keys(po).sort(function (a, b) { return po[b] - po[a]; }).map(function (k) { return (O[k] || k) + " " + brl(po[k] * preco); }).join(" · ") + "." : ""]
-      };
-    },
     aposDesenhar: function (g, box, recarregar) {
       if (box.dataset.pronto) return; box.dataset.pronto = "1";
-      box.innerHTML = '<div class="g-cfg"><label>Orçamento do mês (R$)<input type="number" min="1" step="1" data-c="orc"></label>' +
-        '<label>Preço de cada SMS (R$)<input type="number" min="0.001" step="0.001" data-c="preco"></label>' +
-        '<button type="button" data-c="salvar">Salvar</button><span class="g-msg" data-c="msg"></span></div>';
+      box.innerHTML = '<div class="g-cfg"><label>Renova todo dia<input type="number" min="1" max="28" step="1" data-c="dia"></label>' +
+        '<button type="button" data-c="salvar">Salvar</button><span class="g-msg" data-c="msg">O dia em que a Anthropic cobra e os créditos renovam.</span></div>';
       var c = function (k) { return box.querySelector('[data-c="' + k + '"]'); };
-      c("orc").value = Number(g.orcamento || 65); c("preco").value = Number(g.preco || 0.065);
+      c("dia").value = Number(g.ciclo_dia || 5);
       c("salvar").addEventListener("click", async function () {
-        var o = Number(c("orc").value), p = Number(c("preco").value);
-        if (!(o >= 1) || !(p > 0)) { c("msg").textContent = "Preencha os dois valores."; return; }
-        var r = await supa().rpc("crm_admin_sms_custos", { p_orcamento: o, p_preco: p });
+        var v = Number(c("dia").value);
+        if (!(v >= 1 && v <= 28)) { c("msg").textContent = "Escolha um dia de 1 a 28."; return; }
+        var r = await supa().rpc("crm_admin_ia_ciclo_dia", { p_dia: v });
         if (r.error || (r.data && r.data.ok === false)) { c("msg").textContent = (r.data && r.data.erro) || "Não consegui salvar."; return; }
         c("msg").textContent = "Salvo."; recarregar();
       });
     },
-    rodape: '<span class="g-txt" style="margin:0">Valor calculado pelo CRM: créditos usados × preço de cada SMS. O pacote de R$ 65 com 1.000 créditos dá R$ 0,065 por SMS.</span><a href="whatsapp.html?aba=sms">Abrir o SMS no CRM →</a>'
+    rodape: '<span class="g-txt" style="margin:0">Estimativa do CRM (todas as contas). O valor oficial fica no Claude Console, em Gastos e uso.</span><a href="whatsapp.html?aba=ia">Abrir no CRM e mudar o orçamento →</a>'
+  });
+
+  /* ---------- SMS: pacote de créditos (não renova por mês) ---------- */
+  var elSms = document.getElementById("smsGastoMaster");
+  if (elSms) montar({
+    el: elSms, titulo: "Créditos de SMS", rpc: "crm_admin_sms_gasto", nomeTeto: "comprados",
+    fmt: function (v) { return num(Math.round(v)) + " créditos"; }, fmtOrc: function (v) { return num(v) + " créditos"; },
+    fmtEixo: function (v) { return num(Math.round(v)); },
+    ler: function (g) {
+      var preco = Number(g.preco || 0.065), usados = Number(g.usados || 0), comprados = Number(g.comprados || 0), dias = g.dias || [];
+      var O = { disparo: "disparos", automacao: "automações", cobranca: "cobranças", manual: "conversas", teste: "testes" }, po = g.por_origem || {};
+      var ritmo = usados / Math.max(1, dias.length), restam = Math.max(0, comprados - usados), fim = "";
+      if (ritmo > 0 && restam > 0) { var f = new Date(); f.setDate(f.getDate() + Math.ceil(restam / ritmo)); fim = f.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }); }
+      return {
+        total: usados, orcamento: comprados, slots: dias.length, proj: usados,
+        dias: dias.map(function (d) { return { dia: d.dia, valor: Number(d.cred || 0), n: d.n, extra: num(d.n) + " SMS" }; }),
+        topo: [comprados ? "Usados desde " + ddmm(g.desde) + ": " + num(usados) + " de " + num(comprados) + " créditos comprados. Faltam " + num(restam) + "." + (fim ? " No ritmo atual, acabam por volta de " + fim + "." : "") : "Informe abaixo quantos créditos você comprou."],
+        linhas: [
+          g.saldo == null ? "" : "Saldo informado pela GTI: " + num(g.saldo) + " créditos" + (g.saldo_em ? " (conferido em " + new Date(g.saldo_em).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) + ")" : "") + ". É o número oficial.",
+          "Gasto até agora: cerca de " + brl(usados * preco) + (Number(g.falhas) ? ". " + num(g.falhas) + " SMS falharam" : "") + "." + (Number(g.android) ? " Mais " + num(g.android) + " pelo seu chip (sem crédito)." : ""),
+          Object.keys(po).length ? "Onde foi usado: " + Object.keys(po).sort(function (a, b) { return po[b] - po[a]; }).map(function (k) { return (O[k] || k) + " " + num(po[k]); }).join(" · ") + "." : ""]
+      };
+    },
+    aposDesenhar: function (g, box, recarregar) {
+      if (box.dataset.pronto) return; box.dataset.pronto = "1";
+      box.innerHTML = '<div class="g-cfg"><label>Créditos comprados (total)<input type="number" min="1" step="1" data-c="cred"></label>' +
+        '<label>Data da compra<input type="date" data-c="desde"></label>' +
+        '<label>Preço de cada SMS (R$)<input type="number" min="0.001" step="0.001" data-c="preco"></label>' +
+        '<button type="button" data-c="salvar">Salvar</button><span class="g-msg" data-c="msg">Comprou mais? Some ao total (ex.: 1.000 + 1.000 = 2.000) e mantenha a data da primeira compra.</span></div>';
+      var c = function (k) { return box.querySelector('[data-c="' + k + '"]'); };
+      c("cred").value = Number(g.comprados || 1000); c("preco").value = Number(g.preco || 0.065); c("desde").value = String(g.desde || "").slice(0, 10);
+      c("salvar").addEventListener("click", async function () {
+        var n = Number(c("cred").value), p = Number(c("preco").value), dt = c("desde").value || null;
+        if (!(n >= 1) || !(p > 0)) { c("msg").textContent = "Preencha os créditos e o preço."; return; }
+        var r = await supa().rpc("crm_sms_pacote_salvar", { p_creditos: Math.round(n), p_preco: p, p_desde: dt });
+        if (r.error || (r.data && r.data.ok === false)) { c("msg").textContent = (r.data && r.data.erro) || "Não consegui salvar."; return; }
+        c("msg").textContent = "Salvo."; recarregar();
+      });
+    },
+    rodape: '<span class="g-txt" style="margin:0">O SMS é um pacote de créditos: não renova por mês. Cada SMS enviado pela GTI usa 1 crédito.</span><a href="whatsapp.html?aba=sms">Abrir o SMS no CRM →</a>'
   });
 })();

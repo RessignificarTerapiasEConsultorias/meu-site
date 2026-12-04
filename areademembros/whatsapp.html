@@ -15,9 +15,9 @@
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/estilo.css">
-<link rel="stylesheet" href="css/crm.css?v=20261204a">
-<link rel="stylesheet" href="css/crm-noite.css?v=20261204a">
-<link rel="stylesheet" href="css/crm-celular.css?v=20261204a">
+<link rel="stylesheet" href="css/crm.css?v=20261204b">
+<link rel="stylesheet" href="css/crm-noite.css?v=20261204b">
+<link rel="stylesheet" href="css/crm-celular.css?v=20261204b">
 <script>(function(){var t="dia";try{t=localStorage.getItem("crm_tema")||"dia"}catch(e){}document.documentElement.classList.add("crm",t==="noite"?"noite":"dia")})()</script>
 <style>
 .wa-conv{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;align-items:start}
@@ -894,6 +894,17 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
             <div class="grade g2"><div><label for="smsHi">Enviar a partir das (hora)</label><input id="smsHi" type="number" min="0" max="23"></div><div><label for="smsHf">Até as (hora)</label><input id="smsHf" type="number" min="1" max="24"></div></div>
           </div>
           <label class="wa-fn-chk" style="display:flex;gap:8px;align-items:center;min-height:44px;margin-top:8px"><input type="checkbox" id="smsAtivo"> <b>Ligar o SMS pela GTI</b></label>
+          <div class="sms-pacote" id="smsPacote" hidden>
+            <label>Créditos do pacote da GTI</label>
+            <div class="ia-cota"><div class="ia-cota-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Créditos de SMS usados" id="smsPacBarraBox"><i id="smsPacBarra"></i></div><b id="smsPacTxt">0 de 0</b></div>
+            <small id="smsPacInfo"></small>
+            <div class="grade g3 dono-only" id="smsPacEdit" style="margin-top:8px">
+              <div><label for="smsPacCred">Créditos comprados (total)</label><input id="smsPacCred" type="number" min="1" step="1"></div>
+              <div><label for="smsPacDesde">Data da primeira compra</label><input id="smsPacDesde" type="date"></div>
+              <div><label for="smsPacPreco">Preço de cada SMS (R$)</label><input id="smsPacPreco" type="number" min="0.001" step="0.001"></div>
+            </div>
+            <div class="acoes dono-only" style="margin-top:6px"><button class="btn peq contorno" type="button" id="smsPacSalvar">Salvar pacote</button><small>Comprou mais? Some ao total (ex.: 1.000 + 1.000 = 2.000) e mantenha a data da primeira compra.</small></div>
+          </div>
 
           <h3 class="sms-inst">2. Pelo seu chip (celular Android) <span class="selo" id="smsAndSitu">Desligado</span></h3>
           <p class="ajuda" style="margin-top:0">Sai do seu próprio número, pelo seu plano (sem custo por SMS), através de um celular Android com o app grátis <b>SMS Gateway for Android</b>. Quem responder aparece aqui no CRM. Cuidado: muito SMS igual pelo chip pode fazer a operadora bloquear a linha; prefira um chip só para isso e poucos por dia.</p>
@@ -1051,7 +1062,7 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
 
     <section data-painel="ia" hidden>
       <div class="cartao crm-so-principal" id="iaGastoCartao" hidden>
-        <h2>Créditos da IA neste mês</h2>
+        <h2>Créditos da IA neste ciclo</h2>
         <div class="ia-g-topo"><div><b class="ia-g-num" id="iaGNum">US$ 0,00</b><span class="vazio" id="iaGDe"> de US$ 120,00</span></div><b class="ia-g-pct" id="iaGPct">0%</b></div>
         <div class="ia-g-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="iaGBarra" aria-label="Créditos usados no mês"><i id="iaGBarraI"></i></div>
         <p class="ajuda" id="iaGProj" style="margin:6px 0 0"></p>
@@ -1067,7 +1078,7 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
           <label class="wa-fn-chk" style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="iaAtivo"> <b>Ligar o assistente de IA nesta conta</b></label>
           <div class="grade g2">
             <div><label for="iaNivel">Nível da IA</label><select id="iaNivel"><option value="basico">Básico (rápido)</option><option value="medio">Médio (mais cuidadoso)</option><option value="avancado">Avançado (o mais inteligente)</option></select><small id="iaNivelInfo"></small></div>
-            <div><label>Respostas de IA neste mês</label><div class="ia-cota"><div class="ia-cota-barra"><i id="iaCotaBarra"></i></div><b id="iaCotaTxt">0 de 0</b></div><small id="iaCusto"></small></div>
+            <div><label>Respostas de IA neste período</label><div class="ia-cota"><div class="ia-cota-barra"><i id="iaCotaBarra"></i></div><b id="iaCotaTxt">0 de 0</b></div><small id="iaCusto"></small></div>
           </div>
           <label class="wa-fn-chk" style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="iaQualif"> <span><b>Qualificar os leads sozinha</b> <small class="vazio" id="iaQualifInfo">(quente, morno ou frio, interesse e próximo passo; não gasta as respostas do mês)</small></span></label>
           <h3 class="sms-inst">Contexto da sua empresa</h3>
@@ -1701,26 +1712,26 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
 <script src="js/config.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/app.js"></script>
-<script src="js/whatsapp-casca.js?v=20261204a"></script>
-<script src="js/whatsapp-celular.js?v=20261204a"></script>
-<script src="js/whatsapp-tpl.js?v=20261204a"></script>
-<script src="js/whatsapp-lista.js?v=20261204a"></script>
-<script src="js/whatsapp-video.js?v=20261204a"></script>
-<script src="js/whatsapp-camp.js?v=20261204a"></script>
-<script src="js/whatsapp-funil.js?v=20261204a"></script>
-<script src="js/whatsapp-vendas.js?v=20261204a"></script>
-<script src="js/whatsapp-email.js?v=20261204a"></script>
-<script src="js/whatsapp-inscricao.js?v=20261204a"></script>
-<script src="js/whatsapp-visao.js?v=20261204a"></script>
-<script src="js/whatsapp-guia.js?v=20261204a"></script>
-<script src="js/whatsapp-auto.js?v=20261204a"></script>
-<script src="js/whatsapp.js?v=20261204a"></script>
-<script src="js/whatsapp-email-tela.js?v=20261204a"></script>
-<script src="js/whatsapp-inscricao-tela.js?v=20261204a"></script>
-<script src="js/whatsapp-visao-tela.js?v=20261204a"></script>
-<script src="js/whatsapp-guia-tela.js?v=20261204a"></script>
-<script src="js/whatsapp-avisos.js?v=20261204a"></script>
-<script src="js/whatsapp-sms.js?v=20261204a"></script>
-<script src="js/whatsapp-ia.js?v=20261204a"></script>
+<script src="js/whatsapp-casca.js?v=20261204b"></script>
+<script src="js/whatsapp-celular.js?v=20261204b"></script>
+<script src="js/whatsapp-tpl.js?v=20261204b"></script>
+<script src="js/whatsapp-lista.js?v=20261204b"></script>
+<script src="js/whatsapp-video.js?v=20261204b"></script>
+<script src="js/whatsapp-camp.js?v=20261204b"></script>
+<script src="js/whatsapp-funil.js?v=20261204b"></script>
+<script src="js/whatsapp-vendas.js?v=20261204b"></script>
+<script src="js/whatsapp-email.js?v=20261204b"></script>
+<script src="js/whatsapp-inscricao.js?v=20261204b"></script>
+<script src="js/whatsapp-visao.js?v=20261204b"></script>
+<script src="js/whatsapp-guia.js?v=20261204b"></script>
+<script src="js/whatsapp-auto.js?v=20261204b"></script>
+<script src="js/whatsapp.js?v=20261204b"></script>
+<script src="js/whatsapp-email-tela.js?v=20261204b"></script>
+<script src="js/whatsapp-inscricao-tela.js?v=20261204b"></script>
+<script src="js/whatsapp-visao-tela.js?v=20261204b"></script>
+<script src="js/whatsapp-guia-tela.js?v=20261204b"></script>
+<script src="js/whatsapp-avisos.js?v=20261204b"></script>
+<script src="js/whatsapp-sms.js?v=20261204b"></script>
+<script src="js/whatsapp-ia.js?v=20261204b"></script>
 </body>
 </html>

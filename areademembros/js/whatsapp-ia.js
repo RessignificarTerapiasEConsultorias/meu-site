@@ -23,9 +23,10 @@
       sel.disabled = !p.dono || max === 1 && !(window.CrmConta && window.CrmConta.master);
       $("iaNivelInfo").textContent = max < 3 ? "Seu plano inclui até o nível " + NOME[p.nivel_max || "basico"] + ". Para subir de nível, contrate um pacote adicional." : "";
       var usadas = Number(p.usadas_mes || 0), cota = Number(p.cota_mes || 0);
-      $("iaCotaTxt").textContent = usadas.toLocaleString("pt-BR") + " de " + cota.toLocaleString("pt-BR");
+      var rn = String(p.renova_em || "").slice(0, 10).split("-");
+      $("iaCotaTxt").textContent = usadas.toLocaleString("pt-BR") + " de " + cota.toLocaleString("pt-BR") + (rn.length === 3 ? " · renova em " + rn[2] + "/" + rn[1] : "");
       $("iaCotaBarra").style.width = (cota ? Math.min(100, Math.round(usadas * 100 / cota)) : 100) + "%";
-      $("iaCusto").textContent = p.custo_mes_usd != null ? "Custo da IA neste mês: US$ " + Number(p.custo_mes_usd).toFixed(2) + " (cerca de R$ " + (Number(p.custo_mes_usd) * 5.5).toFixed(2).replace(".", ",") + ")" : (usadas >= cota ? "Acabaram as respostas deste mês." : "");
+      $("iaCusto").textContent = p.custo_mes_usd != null ? "Custo da IA neste período: US$ " + Number(p.custo_mes_usd).toFixed(2) + " (cerca de R$ " + (Number(p.custo_mes_usd) * 5.5).toFixed(2).replace(".", ",") + ")" : (usadas >= cota ? "Acabaram as respostas deste mês." : "");
       var ctx = p.contexto || {};
       Object.keys(CAMPOS).forEach(function (k) { var el = $(CAMPOS[k]); if (el && document.activeElement !== el) el.value = ctx[k] || ""; el.readOnly = !p.dono; });
       $("iaAtivo").disabled = !p.dono; $("iaSalvar").hidden = !p.dono;
@@ -278,7 +279,7 @@
       $("iaGBarraI").style.width = Math.min(100, pct > 0 ? Math.max(pct, 0.6) : 0) + "%";
       var dias = g.dias || [], nDias = Number(g.dias_no_mes || 30), passados = dias.length || 1;
       var proj = total / passados * nDias;
-      $("iaGProj").textContent = total > 0 ? "No ritmo atual, o mês fecha em cerca de " + usd(proj) + " (" + Math.round(proj * 100 / orc) + "% do orçamento). Em reais: cerca de R$ " + (total * 5.5).toFixed(2).replace(".", ",") + " até agora." : "Nenhum uso da IA neste mês ainda.";
+      $("iaGProj").textContent = (g.inicio && g.fim ? "Ciclo de " + String(g.inicio).slice(8, 10) + "/" + String(g.inicio).slice(5, 7) + " a " + String(g.fim).slice(8, 10) + "/" + String(g.fim).slice(5, 7) + " (renova no dia " + (g.ciclo_dia || 5) + ", o dia do pagamento). " : "") + (total > 0 ? "No ritmo atual, o ciclo fecha em cerca de " + usd(proj) + " (" + Math.round(proj * 100 / orc) + "% do orçamento). Em reais: cerca de R$ " + (total * 5.5).toFixed(2).replace(".", ",") + " até agora." : "Nenhum uso da IA neste ciclo ainda.");
       if (!document.activeElement || document.activeElement.id !== "iaGOrc") $("iaGOrc").value = orc;
       var T = { classificar: "qualificação", auto: "resposta automática", sugestao: "sugestões", resumo: "resumos", proximo: "próximo passo" };
       var pt = g.por_tipo || {}; $("iaGTipos").textContent = Object.keys(pt).length ? "Onde foi gasto: " + Object.keys(pt).sort(function (a, b) { return pt[b] - pt[a]; }).map(function (k) { return (T[k] || k) + " " + usd(pt[k]); }).join(" · ") + "." : "";
@@ -297,7 +298,9 @@
           h += '<rect class="alvo" data-i="' + i + '" x="' + (L + i * slot) + '" y="' + TOP + '" width="' + slot + '" height="' + ph + '" fill="transparent"></rect>';
           h += '<rect class="barra" x="' + x.toFixed(1) + '" y="' + (TOP + ph - alt).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + alt.toFixed(1) + '" rx="' + Math.min(4, bw / 2) + '"></rect>';
         } else h += '<rect class="barra futuro" x="' + x.toFixed(1) + '" y="' + (TOP + ph - 2) + '" width="' + bw.toFixed(1) + '" height="2" rx="1"></rect>';
-        if (i === 0 || (i + 1) % 5 === 0 || i === nDias - 1) h += '<text x="' + (L + i * slot + slot / 2) + '" y="' + (H - 8) + '" text-anchor="middle">' + (i + 1) + "</text>";
+        var dt = new Date(String((dias[0] && dias[0].dia) || g.inicio || "2026-01-01").slice(0, 10) + "T12:00:00Z"); dt.setUTCDate(dt.getUTCDate() + i);
+        var dd = String(dt.getUTCDate()).padStart(2, "0"), passo = Math.max(1, Math.round(nDias / 6));
+        if (i === 0 || i % passo === 0 || i === nDias - 1) h += '<text x="' + (L + i * slot + slot / 2) + '" y="' + (H - 8) + '" text-anchor="middle">' + (i === 0 || dt.getUTCDate() === 1 ? dd + "/" + String(dt.getUTCMonth() + 1).padStart(2, "0") : dd) + "</text>";
       }
       if (tetoVisivel) h += '<line class="teto" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(orc) + '" y2="' + y(orc) + '"></line><text x="' + (W - R) + '" y="' + (y(orc) - 5) + '" text-anchor="end">orçamento ' + esc(usd(orc)) + "</text>";
       var svg = $("iaGGraf"); svg.innerHTML = h; svg._acum = acum;

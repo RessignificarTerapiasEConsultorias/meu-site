@@ -54,10 +54,33 @@
       $("smsAtivo").checked = !!c.ativo;
       if (c.ultimo_erro) $("smsRes").textContent = "Último aviso da GTI: " + c.ultimo_erro;
     }
+    /* pacote de créditos da GTI: o SMS não renova por mês, então a barra mostra quanto do pacote comprado já foi usado */
+    async function pacote() {
+      var r; try { r = await P.ler(supa().rpc("crm_sms_pacote")); } catch (e) { return; }
+      if (!r || (!r.comprados && !r.usados && r.saldo == null)) { $("smsPacote").hidden = !(r && r.dono); if (r && r.dono) { $("smsPacTxt").textContent = "Informe o pacote"; $("smsPacInfo").textContent = "Diga quantos créditos você comprou para acompanhar o uso."; } return; }
+      $("smsPacote").hidden = false;
+      var usados = Number(r.usados || 0), comp = Number(r.comprados || 0), pct = comp ? Math.min(100, usados * 100 / comp) : 0, n = function (v) { return Number(v || 0).toLocaleString("pt-BR"); };
+      var desde = String(r.desde || "").slice(0, 10).split("-");
+      $("smsPacTxt").textContent = comp ? n(usados) + " de " + n(comp) + " (" + Math.round(pct) + "%)" : n(usados) + " usados";
+      $("smsPacBarra").style.width = (comp ? Math.max(pct, usados ? 1 : 0) : 0) + "%";
+      $("smsPacBarraBox").setAttribute("aria-valuenow", String(Math.round(pct)));
+      $("smsPacBarra").style.background = pct >= 90 ? "var(--c-erro)" : pct >= 70 ? "#d97706" : "";
+      $("smsPacInfo").textContent = (desde.length === 3 ? "Desde " + desde[2] + "/" + desde[1] + ". " : "") + (comp ? "Faltam " + n(Math.max(0, comp - usados)) + " créditos. " : "")
+        + (r.saldo != null ? "Saldo informado pela GTI: " + n(r.saldo) + " (é o número oficial). " : "") + "Gasto: cerca de R$ " + (usados * Number(r.preco || 0.065)).toFixed(2).replace(".", ",") + ".";
+      $("smsPacEdit").hidden = !r.dono; $("smsPacSalvar").closest(".acoes").hidden = !r.dono;
+      if (document.activeElement !== $("smsPacCred")) $("smsPacCred").value = comp || "";
+      if (document.activeElement !== $("smsPacDesde")) $("smsPacDesde").value = String(r.desde || "").slice(0, 10);
+      if (document.activeElement !== $("smsPacPreco")) $("smsPacPreco").value = Number(r.preco || 0.065);
+    }
+    $("smsPacSalvar").addEventListener("click", async function () {
+      var c = Number($("smsPacCred").value), p = Number($("smsPacPreco").value);
+      if (!(c >= 1) || !(p > 0)) return aviso("Preencha os créditos comprados e o preço de cada SMS.", true);
+      try { var r = await P.ler(supa().rpc("crm_sms_pacote_salvar", { p_creditos: Math.round(c), p_preco: p, p_desde: $("smsPacDesde").value || null })); if (r && r.ok === false) return aviso(r.erro, true); aviso("Pacote salvo."); await pacote(); } catch (e) { P.falha(e); }
+    });
     async function carregar() {
       try { var r = await supa().from("crm_sms_config").select("*").limit(1).maybeSingle(); cfg = r.data || {}; }
       catch (e) { cfg = {}; }
-      pintar();
+      pintar(); pacote();
     }
     $("smsSalvar").addEventListener("click", async function () {
       var b = this; b.disabled = true; $("smsRes").textContent = "Salvando...";
