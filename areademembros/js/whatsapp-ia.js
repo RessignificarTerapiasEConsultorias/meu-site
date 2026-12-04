@@ -6,8 +6,8 @@
     var P = window.WaPainel; if (!P) return;
     var $ = P.$, esc = P.esc, supa = P.supa, aviso = P.aviso;
     var H = document.documentElement, painel = null, pendente = null;
-    var ORDEM = { basico: 1, medio: 2, avancado: 3 };
-    var NOME = { basico: "Básico", medio: "Médio", avancado: "Avançado" };
+    var ORDEM = { basico: 1, medio: 2, avancado: 3, alto_plus: 4, extra: 5, extra_plus: 6 };
+    var NOME = { basico: "Básico", medio: "Médio", avancado: "Alto", alto_plus: "Alto Plus", extra: "Extra", extra_plus: "Extra Plus" };
     var CAMPOS = { empresa: "iaEmpresa", produtos: "iaProdutos", precos: "iaPrecos", tom: "iaTom", perguntas: "iaPerguntas", nunca: "iaNunca", outros: "iaOutros" };
     async function fn(corpo) { return P.wa(corpo, "crm-ia"); }
 
@@ -21,7 +21,7 @@
       Array.prototype.forEach.call(sel.options, function (o) { o.disabled = (ORDEM[o.value] || 1) > max; });
       sel.value = p.nivel || "basico";
       sel.disabled = !p.dono || max === 1 && !(window.CrmConta && window.CrmConta.master);
-      $("iaNivelInfo").textContent = max < 3 ? "Seu plano inclui até o nível " + NOME[p.nivel_max || "basico"] + ". Para subir de nível, contrate um pacote adicional." : "";
+      $("iaNivelInfo").textContent = max < 6 ? "Seu plano inclui até o nível " + NOME[p.nivel_max || "basico"] + ". Para subir de nível, contrate um pacote adicional." : "";
       var usadas = Number(p.usadas_mes || 0), cota = Number(p.cota_mes || 0);
       var rn = String(p.renova_em || "").slice(0, 10).split("-");
       $("iaCotaTxt").textContent = usadas.toLocaleString("pt-BR") + " de " + cota.toLocaleString("pt-BR") + (rn.length === 3 ? " · renova em " + rn[2] + "/" + rn[1] : "");
@@ -281,7 +281,16 @@
       var proj = total / passados * nDias;
       $("iaGProj").textContent = (g.inicio && g.fim ? "Ciclo de " + String(g.inicio).slice(8, 10) + "/" + String(g.inicio).slice(5, 7) + " a " + String(g.fim).slice(8, 10) + "/" + String(g.fim).slice(5, 7) + " (renova no dia " + (g.ciclo_dia || 5) + ", o dia do pagamento). " : "") + (total > 0 ? "No ritmo atual, o ciclo fecha em cerca de " + usd(proj) + " (" + Math.round(proj * 100 / orc) + "% do orçamento). Em reais: cerca de R$ " + (total * 5.5).toFixed(2).replace(".", ",") + " até agora." : "Nenhum uso da IA neste ciclo ainda.");
       if (!document.activeElement || document.activeElement.id !== "iaGOrc") $("iaGOrc").value = orc;
-      var T = { classificar: "qualificação", auto: "resposta automática", sugestao: "sugestões", resumo: "resumos", proximo: "próximo passo" };
+      /* crédito real da API (o que aparece no Claude Console): quanto sobra e quando vence */
+      var cr = g.credito, pc = $("iaGCred");
+      if (cr && cr.definido) {
+        var ex = new Date(cr.expira), quando = ex.toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+        var pa = cr.por_agente || {};
+        pc.textContent = "Crédito da API neste período: sobram " + usd(cr.resto) + " de " + usd(cr.credito) + " (vence em " + quando + "). Lia " + usd(pa.lia) + " · Bob " + usd(pa.bob) + "."
+          + (cr.economia ? " Sobrou só a reserva: a IA está respondendo no nível Básico para não parar." : "");
+        pc.hidden = false;
+      } else pc.hidden = true;
+      var T = { classificar: "qualificação", auto: "resposta automática", sugestao: "sugestões", resumo: "resumos", proximo: "próximo passo", bob_estudo: "Bob · estudo", bob_ficha: "Bob · fichas dos leads", bob_revisao: "Bob · revisão da Lia", bob_rodada: "Bob · rodadas de estratégia", bob_conversa: "Bob · conversa com você" };
       var pt = g.por_tipo || {}; $("iaGTipos").textContent = Object.keys(pt).length ? "Onde foi gasto: " + Object.keys(pt).sort(function (a, b) { return pt[b] - pt[a]; }).map(function (k) { return (T[k] || k) + " " + usd(pt[k]); }).join(" · ") + "." : "";
       /* gráfico: gasto acumulado por dia do mês (as barras sobem); linha tracejada = orçamento, quando cabe na escala */
       var W = 640, H = 200, L = 44, R = 8, TOP = 12, B = 26, pw = W - L - R, ph = H - TOP - B;
