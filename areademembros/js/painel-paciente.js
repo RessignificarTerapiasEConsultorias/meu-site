@@ -6,10 +6,10 @@
   if (!eu) return;
   const $ = function (id) { return document.getElementById(id); };
   const esc = function (t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
-  const NOME = { travas: "Teste de Travas Mentais", tracos: "Teste de Traços de Caráter", mpcc: "MPCC · Perfil Comportamental", disc: "DISC · Análise Comportamental", ansiedade: "Teste de Ansiedade" };
-  const ICONE = { travas: "🔑", tracos: "🌿", mpcc: "🧭", disc: "📊", ansiedade: "🌊" };
+  const NOME = { travas: "Teste de Travas Mentais", tracos: "Teste de Traços de Caráter", mpcc: "MPCC · Perfil Comportamental", disc: "DISC · Análise Comportamental", ansiedade: "Teste de Ansiedade", familia: "Raízes em Família", vida: "Mapa da Vida", procrastinacao: "Mapa da Procrastinação", profissional: "Mapa Profissional", autoestima: "Mapa da Autoestima", dinheiro: "Mapa do Dinheiro" };
+  const ICONE = { travas: "🔑", tracos: "🌿", mpcc: "🧭", disc: "📊", ansiedade: "🌊", familia: "🏡", vida: "🎡", procrastinacao: "⏳", profissional: "💼", autoestima: "🌱", dinheiro: "💰" };
   const COM_RESULTADO = { travas: 1, tracos: 1 };   // os demais entram na Etapa 4
-  const PASTAS = { travas: "teste-de-travas", tracos: "tracos-de-carater", mpcc: "mpcc", disc: "disc", ansiedade: "teste-de-ansiedade" };
+  const PASTAS = { travas: "teste-de-travas", tracos: "tracos-de-carater", mpcc: "mpcc", disc: "disc", ansiedade: "teste-de-ansiedade", familia: "travas-em-familia", vida: "mapa-da-vida", procrastinacao: "mapa-da-procrastinacao", profissional: "mapa-profissional", autoestima: "mapa-da-autoestima", dinheiro: "mapa-do-dinheiro" };
   const dataBR = function (iso) { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("pt-BR"); };
 
   const r = await supa().rpc("paciente_painel");
