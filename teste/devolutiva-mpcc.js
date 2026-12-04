@@ -786,13 +786,20 @@ function mpSeletor(ativos){
   }
   ['travas', 'tracos', 'mpcc'].forEach(k => { const b = alt.querySelector('[data-v=' + k + ']'); if(b) b.style.display = ativos.indexOf(k) > -1 ? '' : 'none'; });
   if(campo) campo.style.display = ativos.length > 1 ? '' : 'none';
-  const primeiro = ativos[0], abrir = () => { const b = alt.querySelector('[data-v=' + primeiro + ']'); if(b && !b.classList.contains('ativa')) b.click(); };
+  /* abre no primeiro teste só quando nenhum teste dela está escolhido (ao entrar na área); nunca desfaz a escolha dela */
+  const primeiro = ativos[0], abrir = () => {
+    const at = alt.querySelector('button.ativa'); if(at && at.style.display !== 'none' && at.dataset.v !== 'travas') return;
+    const b = alt.querySelector('[data-v=' + primeiro + ']'); if(b && !b.classList.contains('ativa')) b.click();
+  };
   if(ativos.indexOf('travas') < 0){   // sem o Teste de Travas: a área já abre no primeiro teste que ela tem
     if(typeof window.entrarNoPainel === 'function' && !window.entrarNoPainel.__mp){
       const entrar = window.entrarNoPainel; window.entrarNoPainel = function(){ const r = entrar.apply(this, arguments); abrir(); return r; }; window.entrarNoPainel.__mp = true;
     }
     const adm = document.getElementById('painel-admin');
-    if(adm && 'MutationObserver' in window) new MutationObserver(() => { if(adm.classList.contains('ver')) abrir(); }).observe(adm, { attributes:true, attributeFilter:['class'] });
+    if(adm && 'MutationObserver' in window){   // só quando a área aparece (antes disparava a cada troca de teste e voltava para o primeiro)
+      let tinha = adm.classList.contains('ver');
+      new MutationObserver(() => { const tem = adm.classList.contains('ver'); if(tem && !tinha) abrir(); tinha = tem; }).observe(adm, { attributes:true, attributeFilter:['class'] });
+    }
   }
 }
 function mpInit(){

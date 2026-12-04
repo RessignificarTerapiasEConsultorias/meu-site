@@ -1363,7 +1363,10 @@ function dvSoTracos(){
     window.entrarNoPainel = function(){ const r = entrar.apply(this, arguments); abrirTracos(); return r; };
   }
   const adm = document.getElementById('painel-admin');
-  if(adm && 'MutationObserver' in window) new MutationObserver(() => { if(adm.classList.contains('ver')) abrirTracos(); }).observe(adm, { attributes:true, attributeFilter:['class'] });
+  if(adm && 'MutationObserver' in window){   // só quando a área aparece (não a cada troca de painel)
+    let tinha = adm.classList.contains('ver');
+    new MutationObserver(() => { const tem = adm.classList.contains('ver'); if(tem && !tinha) abrirTracos(); tinha = tem; }).observe(adm, { attributes:true, attributeFilter:['class'] });
+  }
 }
 /* nenhum teste ativo (ex.: assinatura suspensa por falta de pagamento) */
 function dvSemTeste(){
