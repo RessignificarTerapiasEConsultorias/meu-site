@@ -25,7 +25,7 @@ h1,h2{font-family:var(--serif);font-weight:600;line-height:1.15}
 main{max-width:980px;margin:0 auto;padding:26px 20px 70px}
 h1{font-size:clamp(28px,6vw,38px);margin-bottom:4px}
 .sub{color:var(--muted);margin-bottom:22px}
-.resumo{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.resumo{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:22px}
 .num{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .num b{display:block;font:600 32px/1 var(--serif);color:var(--navy)}
 .num span{font-size:13px;color:var(--muted)}
@@ -113,6 +113,7 @@ a.wa{color:var(--navy);font-weight:600}
       <div class="num"><b id="n2">0</b><span>Tarefa 2</span></div>
       <div class="num"><b id="n3">0</b><span>Tarefa 3</span></div>
       <div class="num"><b id="n4">0</b><span>Tarefa 4</span></div>
+      <div class="num"><b id="n5">0</b><span>Tarefa 5</span></div>
     </div>
 
     <section class="cartao" aria-labelledby="t-todas">
@@ -132,6 +133,7 @@ a.wa{color:var(--navy);font-weight:600}
           <option value="2">Tarefa 2</option>
           <option value="3">Tarefa 3</option>
           <option value="4">Tarefa 4</option>
+          <option value="5">Tarefa 5</option>
         </select>
       </div>
       <div class="grade" id="lista"></div>
@@ -146,7 +148,7 @@ a.wa{color:var(--navy);font-weight:600}
 (function () {
   "use strict";
   var $ = function (id) { return document.getElementById(id); };
-  var TITULOS = { 1: ["Mensagem", ""], 2: ["Frase do público", "Canal"], 3: ["Meta do mês", "Primeiro passo"], 4: ["Objeção", "Resposta (empatia, argumento lógico e evidência)"] };
+  var TITULOS = { 1: ["Mensagem", ""], 2: ["Frase do público", "Canal"], 3: ["Meta do mês", "Primeiro passo"], 4: ["Objeção", "Resposta (empatia, argumento lógico e evidência)"], 5: ["Ponto de conexão", "Pergunta para aprofundar e o valor voltando ao ponto"] };
   var linhas = [];
   var temporizador = null;
 
@@ -221,7 +223,7 @@ a.wa{color:var(--navy);font-weight:600}
   }
 
   function desenhar() {
-    [1, 2, 3, 4].forEach(function (n) {
+    [1, 2, 3, 4, 5].forEach(function (n) {
       $("n" + n).textContent = linhas.filter(function (l) { return l.tarefa === n; }).length;
     });
     desenharLista();
