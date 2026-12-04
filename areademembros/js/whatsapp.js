@@ -4361,7 +4361,7 @@
   /* ---------- abas e atualização automática ---------- */
   const abrirAba = ligarAbas($("abas"), function (nome) {
     abaAtual = nome;
-    const f = { visao: function () { return window.WaVisaoTela ? window.WaVisaoTela.abrir() : Promise.resolve(); }, conversas: telaConversas, funil: telaFunil, vendas: telaVendas, email: telaEmail, ia: function () { return window.WaIa ? window.WaIa.abrir() : Promise.resolve(); }, sms: function () { return window.WaSms ? window.WaSms.abrir() : Promise.resolve(); }, inscricoes: function () { return window.WaInscricaoTela ? window.WaInscricaoTela.abrir() : Promise.resolve(); }, contatos: telaContatos, disparos: telaDisparos, bloqueio: telaBloqueio, templates: telaTemplates, robo: telaRobo, automacoes: telaAutomacoes, fluxos: function () { auAtualizar().catch(function () {}); return telaFluxos(); }, config: telaConfig }[nome];
+    const f = { visao: function () { return window.WaVisaoTela ? window.WaVisaoTela.abrir() : Promise.resolve(); }, conversas: telaConversas, funil: telaFunil, vendas: telaVendas, email: telaEmail, ia: function () { return window.WaIa ? window.WaIa.abrir() : Promise.resolve(); }, bob: function () { return window.WaBob ? window.WaBob.abrir() : Promise.resolve(); }, sms: function () { return window.WaSms ? window.WaSms.abrir() : Promise.resolve(); }, inscricoes: function () { return window.WaInscricaoTela ? window.WaInscricaoTela.abrir() : Promise.resolve(); }, contatos: telaContatos, disparos: telaDisparos, bloqueio: telaBloqueio, templates: telaTemplates, robo: telaRobo, automacoes: telaAutomacoes, fluxos: function () { auAtualizar().catch(function () {}); return telaFluxos(); }, config: telaConfig }[nome];
     f().catch(function (e) { falha(e); });
   });
   setInterval(function () {
