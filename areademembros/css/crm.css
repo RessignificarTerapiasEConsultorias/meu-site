@@ -261,3 +261,27 @@ html.crm.noite .ia-temp.frio { background: #1e2a4a; color: #bfdbfe; }
 .ia-g-graf .barra:hover, .ia-g-graf .alvo:hover + .barra { opacity: .8; }
 .ia-g-graf .teto { stroke: var(--c-erro); stroke-width: 2; stroke-dasharray: 6 4; }
 .ia-g-dica { position: absolute; pointer-events: none; background: var(--c-card); border: 1px solid var(--c-borda); border-radius: 8px; padding: 6px 8px; font-size: 12.5px; box-shadow: 0 4px 14px rgba(0,0,0,.15); white-space: nowrap; transform: translate(-50%, -110%); }
+/* Bob, o estrategista */
+.bob-placar { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; margin-top: 10px; }
+.bob-num { border: 1px solid var(--c-borda); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+.bob-num b { display: block; font-size: 26px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.bob-num span { display: block; font-size: 13px; color: var(--c-apoio); margin-top: 2px; }
+html.crm label.bob-chave { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; padding: 6px 0; margin: 0; font-weight: 400; }
+html.crm label.bob-chave input { margin: 4px 0 0; flex: none; width: auto; }
+html.crm label.bob-chave small { display: block; font-weight: 400; margin-top: 2px; }
+.bob-vivo { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.bob-col { min-width: 0; }
+html.crm .bob-col h3 { margin: 0 0 6px; font: 700 17px/1.2 var(--sans); }
+.bob-col h3 small { font-weight: 400; font-size: 13px; color: var(--c-apoio); margin-left: 6px; }
+.bob-fio { height: 460px; overflow-y: auto; border: 1px solid var(--c-borda); border-radius: 12px; padding: 10px; background: var(--c-neutro-bg); display: flex; flex-direction: column; gap: 8px; overscroll-behavior: contain; }
+.bob-msg { background: var(--c-card); border: 1px solid var(--c-borda); border-radius: 12px 12px 12px 4px; padding: 8px 10px; max-width: 94%; align-self: flex-start; }
+.bob-msg small { display: block; font-size: 12px; color: var(--c-apoio); }
+.bob-msg p { margin: 3px 0 0; font-size: 14.5px; overflow-wrap: anywhere; }
+.bob-msg.eu { align-self: flex-end; border-radius: 12px 12px 4px 12px; background: var(--c-ok-bg); }
+.bob-msg.sis { align-self: center; background: none; border-style: dashed; }
+.bob-msg.erro { border-color: var(--c-erro); background: var(--c-erro-bg); }
+.bob-ficha { border-top: 1px solid var(--c-borda); padding: 6px 0; }
+.bob-ficha summary { cursor: pointer; min-height: 40px; display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.bob-ficha p { margin: 6px 0 0; font-size: 14.5px; overflow-wrap: anywhere; }
+.bob-manual { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 14.5px; border: 1px solid var(--c-borda); border-radius: 12px; padding: 12px; margin: 10px 0 0; max-height: 560px; overflow-y: auto; }
+@media (max-width: 860px) { .bob-vivo { grid-template-columns: 1fr; } .bob-fio { height: 340px; } }

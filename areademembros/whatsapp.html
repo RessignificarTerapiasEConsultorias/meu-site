@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/estilo.css">
-<link rel="stylesheet" href="css/crm.css?v=20261204b">
+<link rel="stylesheet" href="css/crm.css?v=20261204d">
 <link rel="stylesheet" href="css/crm-noite.css?v=20261204b">
 <link rel="stylesheet" href="css/crm-celular.css?v=20261204b">
 <script>(function(){var t="dia";try{t=localStorage.getItem("crm_tema")||"dia"}catch(e){}document.documentElement.classList.add("crm",t==="noite"?"noite":"dia")})()</script>
@@ -433,6 +433,7 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
       <button class="aba" type="button" data-aba="fluxos" aria-selected="false">Fluxos</button>
       <button class="aba" type="button" data-aba="automacoes" aria-selected="false">Automações</button>
       <button class="aba" type="button" data-aba="ia" aria-selected="false">Assistente IA</button>
+      <button class="aba crm-so-principal" type="button" data-aba="bob" aria-selected="false">Bob</button>
       <button class="aba" type="button" data-aba="inscricoes" aria-selected="false">Inscrições</button>
       <button class="aba" type="button" data-aba="email" aria-selected="false">E-mail</button>
       <button class="aba" type="button" data-aba="sms" aria-selected="false">SMS</button>
@@ -1057,6 +1058,54 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
             <p class="ajuda">Para ver quem clicou, ligue o rastreamento de cliques no painel do Resend (na página do domínio). O CRM mostra os cliques assim que os avisos chegarem. Abertura não é mostrada: Apple Mail e Gmail abrem os e-mails sozinhos, e o número engana. Se ligar o rastreamento, revise a Política de Privacidade para citar isso.</p>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- ===== BOB (o estrategista que acompanha a Lia) ===== -->
+    <section data-painel="bob" hidden>
+      <div class="cartao" id="bobCartao">
+        <h2>Bob, o estrategista <span class="selo" id="bobSitu">Conferindo...</span></h2>
+        <div id="bobCorpo" hidden>
+          <p class="ajuda" id="bobMissao" style="margin-top:0"></p>
+          <div class="bob-placar" id="bobPlacar"></div>
+          <p class="ajuda" id="bobCredito" style="margin:10px 0 0" hidden></p>
+          <p class="aviso" id="bobSemManual" style="margin:10px 0 0" hidden>O Bob ainda está estudando as 3 aulas. A revisão fica melhor depois que ele terminar o manual.</p>
+          <div class="f" style="margin-top:10px">
+            <label class="bob-chave"><input type="checkbox" id="bobRevisar"> <span><b>Revisar cada resposta da Lia antes de enviar</b> <small class="vazio">Se o Bob demorar mais de 2 minutos e meio, a resposta sai do jeito que a Lia escreveu.</small></span></label>
+            <label class="bob-chave"><input type="checkbox" id="bobRodadas"> <span><b>Fazer as rodadas de follow-up</b> <small class="vazio">Quem está com a conversa aberta recebe sem custo. O que tiver custo vira um pedido para você aprovar.</small></span></label>
+            <div class="acoes"><button class="btn peq contorno" type="button" id="bobPausar" hidden>Pausar o Bob</button></div>
+          </div>
+          <p class="ajuda" style="margin:8px 0 0">Para falar com o Bob, escreva no WhatsApp da Ressignificar: ele responde começando com "Bob:". Os avisos da Lia chegam começando com "Lia:".</p>
+        </div>
+      </div>
+      <div class="cartao" id="bobPedCartao" hidden>
+        <h2>Pedidos do Bob para você <span class="selo" id="bobPedSitu"></span></h2>
+        <p class="ajuda" style="margin-top:0">Tudo o que tem custo espera o seu sim. Os mesmos pedidos chegam no WhatsApp com botões.</p>
+        <div id="bobPedidos"></div>
+      </div>
+      <div class="cartao">
+        <h2>Ao vivo</h2>
+        <p class="ajuda" style="margin-top:0">De um lado, o que a Lia faz com os leads. Do outro, o que o Bob revisa, corrige e ensina. Atualiza sozinho.</p>
+        <div class="bob-vivo">
+          <div class="bob-col"><h3>Lia <small>o que ela fez</small></h3><div class="bob-fio" id="bobFioLia" tabindex="0" aria-label="O que a Lia fez" aria-live="polite"><p class="vazio">Nada por aqui ainda.</p></div></div>
+          <div class="bob-col"><h3>Bob <small>o que ele revisou, corrigiu e decidiu</small></h3><div class="bob-fio" id="bobFioBob" tabindex="0" aria-label="O que o Bob fez" aria-live="polite"><p class="vazio">Nada por aqui ainda.</p></div></div>
+        </div>
+      </div>
+      <div class="cartao">
+        <h2>Fila do Bob <span class="selo" id="bobFilaSitu">Vazia</span></h2>
+        <p class="ajuda" style="margin-top:0">A leitura do Bob sobre cada lead do lançamento e o próximo passo de cada pessoa. Toque no nome para abrir.</p>
+        <div id="bobFila"><p class="vazio">Carregando...</p></div>
+      </div>
+      <div class="cartao">
+        <h2>Lições que o Bob ensinou à Lia <span class="selo" id="bobLicSitu">0</span></h2>
+        <p class="ajuda" style="margin-top:0">Cada lição vira uma regra da Lia na hora. Se não concordar com alguma, é só tirar.</p>
+        <div id="bobLicoes"><p class="vazio">Carregando...</p></div>
+      </div>
+      <div class="cartao">
+        <h2>Manual do Bob</h2>
+        <p class="ajuda" style="margin-top:0">O que ele escreveu depois de estudar as 3 aulas: o seu jeito de falar, de criar conexão, de apresentar o mapa e de responder objeções. É o que ele consulta em cada revisão.</p>
+        <button class="btn peq contorno" type="button" id="bobManualVer" hidden>Ver o manual</button>
+        <pre class="bob-manual" id="bobManual" hidden></pre>
       </div>
     </section>
 
@@ -1713,7 +1762,7 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
 <script src="js/config.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/app.js"></script>
-<script src="js/whatsapp-casca.js?v=20261204b"></script>
+<script src="js/whatsapp-casca.js?v=20261204d"></script>
 <script src="js/whatsapp-celular.js?v=20261204b"></script>
 <script src="js/whatsapp-tpl.js?v=20261204b"></script>
 <script src="js/whatsapp-lista.js?v=20261204b"></script>
@@ -1726,7 +1775,7 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
 <script src="js/whatsapp-visao.js?v=20261204b"></script>
 <script src="js/whatsapp-guia.js?v=20261204b"></script>
 <script src="js/whatsapp-auto.js?v=20261204b"></script>
-<script src="js/whatsapp.js?v=20261204b"></script>
+<script src="js/whatsapp.js?v=20261204d"></script>
 <script src="js/whatsapp-email-tela.js?v=20261204b"></script>
 <script src="js/whatsapp-inscricao-tela.js?v=20261204b"></script>
 <script src="js/whatsapp-visao-tela.js?v=20261204b"></script>
@@ -1734,5 +1783,6 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
 <script src="js/whatsapp-avisos.js?v=20261204b"></script>
 <script src="js/whatsapp-sms.js?v=20261204b"></script>
 <script src="js/whatsapp-ia.js?v=20261204c"></script>
+<script src="js/whatsapp-bob.js?v=20261204d"></script>
 </body>
 </html>

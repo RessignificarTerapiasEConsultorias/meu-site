@@ -20,6 +20,7 @@
     robo: svg('<rect x="4" y="8" width="16" height="11" rx="2"/><path d="M12 8V4M9 13v2M15 13v2"/>'),
     automacoes: svg('<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'),
     ia: svg('<path d="M12 3l1.8 4.6L18 9.5l-4.2 1.9L12 16l-1.8-4.6L6 9.5l4.2-1.9z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>'),
+    bob: svg('<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7M9.5 8h.01M14.5 8h.01"/>'),
     fluxos: svg('<circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="12" r="2"/><path d="M6 7v10M6 12h10"/>'),
     bloqueio: svg('<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>'),
     config: svg('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'),
@@ -31,7 +32,7 @@
     ["Atender", ["visao", "conversas", "funil"]],
     ["Divulgar", ["disparos", "templates", "inscricoes", "email", "sms"]],
     ["Vender", ["vendas", "contatos"]],
-    ["Automatizar", ["robo", "automacoes", "ia", "fluxos"]],
+    ["Automatizar", ["robo", "automacoes", "ia", "bob", "fluxos"]],
     ["Ajustes", ["bloqueio", "config"]]
   ];
   var TELAS = {
@@ -48,6 +49,7 @@
     robo: ["Robô", "Respostas automáticas por palavra. Fica quieto quando você assume a conversa."],
     automacoes: ["Automações", "Sequências que rodam sozinhas: quando acontece X, faça Y."],
     ia: ["Assistente IA", "Sugestões de resposta, resumo e próximo passo, com o contexto da sua empresa."],
+    bob: ["Bob", "O estrategista que acompanha a Lia: revisa as respostas, ensina e cuida do follow-up."],
     fluxos: ["Fluxos antigos", "Os fluxos do começo do CRM e a segurança das automações."],
     bloqueio: ["Não enviar", "Quem nunca deve receber mensagem automática."],
     config: ["Configuração", "Conexão com a Meta, limites, horários e preços."]
