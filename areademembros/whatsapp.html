@@ -1066,6 +1066,7 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
         <div class="ia-g-topo"><div><b class="ia-g-num" id="iaGNum">US$ 0,00</b><span class="vazio" id="iaGDe"> de US$ 120,00</span></div><b class="ia-g-pct" id="iaGPct">0%</b></div>
         <div class="ia-g-barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="iaGBarra" aria-label="Créditos usados no mês"><i id="iaGBarraI"></i></div>
         <p class="ajuda" id="iaGProj" style="margin:6px 0 0"></p>
+        <p class="ajuda" id="iaGCred" style="margin:6px 0 0" hidden></p>
         <div class="ia-g-graf"><svg id="iaGGraf" viewBox="0 0 640 200" role="img" aria-label="Gasto acumulado da IA, dia a dia"></svg><div class="ia-g-dica" id="iaGDica" hidden></div></div>
         <p class="ajuda" id="iaGTipos" style="margin:4px 0 0"></p>
         <div class="cc-add" style="margin-top:10px"><label for="iaGOrc" style="margin:0">Orçamento do mês (US$)</label><input id="iaGOrc" type="number" min="1" step="1" style="max-width:140px"><button class="btn peq contorno" type="button" id="iaGSalvar">Salvar orçamento</button></div>
@@ -1077,7 +1078,7 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
         <div class="f">
           <label class="wa-fn-chk" style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="iaAtivo"> <b>Ligar o assistente de IA nesta conta</b></label>
           <div class="grade g2">
-            <div><label for="iaNivel">Nível da IA</label><select id="iaNivel"><option value="basico">Básico (rápido)</option><option value="medio">Médio (mais cuidadoso)</option><option value="avancado">Avançado (o mais inteligente)</option></select><small id="iaNivelInfo"></small></div>
+            <div><label for="iaNivel">Nível da IA</label><select id="iaNivel"><option value="basico">Básico (rápido)</option><option value="medio">Médio (mais cuidadoso)</option><option value="avancado">Alto (mais inteligente)</option><option value="alto_plus">Alto Plus (mais inteligente, pensa mais)</option><option value="extra">Extra (o mais inteligente)</option><option value="extra_plus">Extra Plus (o mais inteligente, pensa mais)</option></select><small id="iaNivelInfo"></small></div>
             <div><label>Respostas de IA neste período</label><div class="ia-cota"><div class="ia-cota-barra"><i id="iaCotaBarra"></i></div><b id="iaCotaTxt">0 de 0</b></div><small id="iaCusto"></small></div>
           </div>
           <label class="wa-fn-chk" style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="iaQualif"> <span><b>Qualificar os leads sozinha</b> <small class="vazio" id="iaQualifInfo">(quente, morno ou frio, interesse e próximo passo; não gasta as respostas do mês)</small></span></label>
@@ -1732,6 +1733,6 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
 <script src="js/whatsapp-guia-tela.js?v=20261204b"></script>
 <script src="js/whatsapp-avisos.js?v=20261204b"></script>
 <script src="js/whatsapp-sms.js?v=20261204b"></script>
-<script src="js/whatsapp-ia.js?v=20261204b"></script>
+<script src="js/whatsapp-ia.js?v=20261204c"></script>
 </body>
 </html>
