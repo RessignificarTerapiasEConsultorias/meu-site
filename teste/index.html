@@ -1218,7 +1218,7 @@ html.t-erro .t-girar{display:none}
     if (!mods.length) ligar();
     else {
       var faltam = mods.length, foi = false, fim = function () { if (!foi && --faltam <= 0) { foi = true; ligar(); } };
-      mods.forEach(function (src) { var s = document.createElement("script"); s.src = src + "?v=20261202a"; s.async = false; s.onload = fim; s.onerror = fim; document.head.appendChild(s); });
+      mods.forEach(function (src) { var s = document.createElement("script"); s.src = src + "?v=20261204a"; s.async = false; s.onload = fim; s.onerror = fim; document.head.appendChild(s); });
       setTimeout(function () { if (!foi) { foi = true; ligar(); } }, 20000);
     }
   }).catch(function () { falha("Não foi possível abrir o teste agora. Verifique a internet e tente de novo."); });

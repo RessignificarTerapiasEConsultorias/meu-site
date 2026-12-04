@@ -343,7 +343,7 @@ async function anClicarEntrar(){
   b.disabled = false; b.textContent = 'Começar';
   if(!r.ok){
     const st = await compRpc('ansiedade_status', { p_codigo:codigo }).catch(() => null);   // código encerrado
-    return avisar('#an-aviso-codigo', st && st.ok && st.encerrado ? 'Este acompanhamento foi encerrado. Fale com ' + anAp() + '.' : r.msg);
+    return avisar('#an-aviso-codigo', st && st.ok && st.encerrado ? (st.intervalo_dias === 0 ? 'Este teste já foi respondido. Fale com ' + anAp() + '.' : 'Este acompanhamento foi encerrado. Fale com ' + anAp() + '.') : r.msg);
   }
   if(r.teste === 'ansiedade') return anEntrar(codigo, r);
   if(typeof maEh === 'function' && maEh(r.teste)) return maEntrar(codigo, r);   // um dos Mapas (devolutiva-mapas.js)
@@ -358,6 +358,7 @@ async function anEntrar(codigo, r){
   anMostrar('<div class="carregando">Abrindo o seu acompanhamento...</div>');
   const st = await compRpc('ansiedade_status', { p_codigo:codigo }).catch(() => null);
   an.status = st && st.ok ? st : { aplicacoes:0, liberado:true, historico:[] };
+  if(an.status.encerrado && an.status.intervalo_dias === 0) return anMostrar(`<h1 class="tc-h1">Teste já respondido</h1>${anErro('Você já respondeu este teste. Se quiser responder de novo, fale com ' + anAp() + '.')}`);
   if(an.status.encerrado) return anMostrar(`<h1 class="tc-h1">Acompanhamento encerrado</h1>${anErro('Este acompanhamento foi encerrado. Fale com ' + anAp() + ' se quiser continuar.')}`);
   if(!an.status.liberado) return anTelaEspera();
   const prog = ler(anChave(codigo), null);
@@ -478,7 +479,7 @@ async function anFinalizar(){
     const msg = 'Olá, ' + (typeof T_PRIM !== 'undefined' ? T_PRIM : '') + '! Sou ' + an.cad.nome + ' e acabei de responder o Teste de Ansiedade (código ' + an.codigo + ', ' + r.aplicacao + 'ª aplicação). Fico no aguardo da nossa conversa.';
     anMostrar(`<span class="selo an-selo">Respostas enviadas</span><h1 class="tc-h1">Obrigado, ${escV(prim)}!</h1>
       <p>As suas respostas foram enviadas para ${escV(anAp())}, que vai analisar o seu momento e conversar com você.</p>
-      <div class="an-proxima">A sua próxima aplicação libera em ${anData(r.proxima_em)}, por este mesmo link.</div>
+      ${r.proxima_em ? `<div class="an-proxima">A sua próxima aplicação libera em ${anData(r.proxima_em)}, por este mesmo link.</div>` : ''}
       <a class="btn btn-zap an-zap" href="${anZapTer(msg)}" target="_blank" rel="noopener"><span class="duas">Falar agora no WhatsApp<small>abre a conversa com a mensagem pronta</small></span></a>`);
     return;
   }
@@ -498,11 +499,11 @@ function anResultadoPessoa(r){
     <div class="an-secao">${s.leitura}</div>
     <div class="an-secao"><h2>Próximo passo</h2><p>Na conversa, ${escV(anAp())} mostra o que está por trás da sua ansiedade e o caminho para ela perder força, uma área de cada vez.</p>
       <a class="btn btn-zap an-zap" href="${anZapTer(msg)}" target="_blank" rel="noopener"><span class="duas">Quero conversar sobre o meu resultado<small>conversa pelo WhatsApp com a mensagem pronta</small></span></a>
-      <div class="an-proxima" style="margin-top:12px">A sua próxima aplicação libera em <b>${anData(r.proxima)}</b>, por este mesmo link. É assim que você enxerga a sua evolução.</div></div>
+      ${r.proxima ? `<div class="an-proxima" style="margin-top:12px">A sua próxima aplicação libera em <b>${anData(r.proxima)}</b>, por este mesmo link. É assim que você enxerga a sua evolução.</div>` : ''}</div>
     <div class="an-secao"><h2>Guardar o seu resultado</h2><div class="an-acoes">
       <button type="button" class="btn btn-argila" data-an-pdf><span class="duas">Baixar relatório em PDF<small>nível, mapa, evolução e o que cada área mostra</small></span></button>
-      ${zapProprio ? `<a class="btn btn-contorno" href="https://wa.me/${zapProprio}?text=${encodeURIComponent(resumo + '\n\nPróxima aplicação: ' + anData(r.proxima) + '\n' + anLink(r.codigo))}" target="_blank" rel="noopener"><span class="duas">Enviar para o meu WhatsApp<small>o resumo e o link da próxima aplicação</small></span></a>` : ''}
-      ${anEmail(r.email) ? `<a class="btn btn-contorno" href="mailto:${escV(r.email)}?subject=${encodeURIComponent('Teste de Ansiedade · ' + r.nome)}&body=${encodeURIComponent(resumo + '\n\nPróxima aplicação: ' + anData(r.proxima) + '\n' + anLink(r.codigo))}"><span class="duas">Enviar para o meu e-mail<small>${escV(r.email)}</small></span></a>` : ''}
+      ${zapProprio ? `<a class="btn btn-contorno" href="https://wa.me/${zapProprio}?text=${encodeURIComponent(resumo + (r.proxima ? '\n\nPróxima aplicação: ' + anData(r.proxima) : '') + '\n' + anLink(r.codigo))}" target="_blank" rel="noopener"><span class="duas">Enviar para o meu WhatsApp<small>o resumo e o link da próxima aplicação</small></span></a>` : ''}
+      ${anEmail(r.email) ? `<a class="btn btn-contorno" href="mailto:${escV(r.email)}?subject=${encodeURIComponent('Teste de Ansiedade · ' + r.nome)}&body=${encodeURIComponent(resumo + (r.proxima ? '\n\nPróxima aplicação: ' + anData(r.proxima) : '') + '\n' + anLink(r.codigo))}"><span class="duas">Enviar para o meu e-mail<small>${escV(r.email)}</small></span></a>` : ''}
     </div></div>
     <p class="an-nota-peq">${escV(AN.AVISO)}</p></div>`;
   mostrarTela('#tela-an-resultado'); window.scrollTo({ top:0, behavior:'auto' });
@@ -527,7 +528,7 @@ function anAdminMontar(){
           <div class="campo"><label for="an-cod-nome">Nome da pessoa <span class="opc">(opcional)</span></label><input id="an-cod-nome" type="text" placeholder="Ex.: Maria Souza"></div>
           <div class="campo"><label for="an-cod-whats">WhatsApp de quem vai receber o link <span class="opc">(opcional)</span></label><input id="an-cod-whats" type="tel" inputmode="tel" placeholder="(00) 00000-0000"></div>
           <div class="campo"><label for="an-cod-int">De quanto em quanto tempo a pessoa refaz?</label>
-            <select id="an-cod-int"><option value="7">A cada 7 dias</option><option value="15" selected>A cada 15 dias (recomendado)</option><option value="30">A cada 30 dias</option></select></div>
+            <select id="an-cod-int"><option value="7">A cada 7 dias</option><option value="15" selected>A cada 15 dias (recomendado)</option><option value="30">A cada 30 dias</option><option value="0">Nenhum (faz uma vez só)</option></select></div>
           <div class="campo"><label id="rot-an-mostrar">A pessoa vê o resultado no final?</label>
             <div class="alternar" id="an-alt-mostrar" role="radiogroup" aria-labelledby="rot-an-mostrar">
               <button type="button" class="ativa" data-v="1" role="radio" aria-checked="true">Sim, vê<small>nível, mapa, evolução e PDF</small></button>
@@ -557,7 +558,7 @@ function anAdminMontar(){
   document.getElementById('an-voltar-lista').addEventListener('click', () => { const a = document.querySelector('#an-abas button.ativa'); anAdminAba(a ? a.dataset.anAba : 'respostas'); });
   document.getElementById('an-gerar').addEventListener('click', () => anGerar(mostrarSel));
   if(window.CO) CO.montar({ p:'an', btn:'an-gerar', caixa:'an-caixa-codigo', teste:() => 'ansiedade', nome:'an-cod-nome', zap:'an-cod-whats', esconderNoComp:['an-cod-int'],
-    dicaQtd:'Cada código é de uma pessoa: ela refaz pelo mesmo link, no intervalo escolhido.' });   // mesmas opções do teste principal (codigo-opcoes.js)
+    dicaQtd:'Cada código é de uma pessoa: ela refaz pelo mesmo link, no intervalo escolhido. Em “Nenhum”, ela responde uma vez só.' });   // mesmas opções do teste principal (codigo-opcoes.js)
 }
 function anAdminAba(q){
   document.querySelectorAll('#an-abas button').forEach(x => x.classList.toggle('ativa', x.dataset.anAba === q));
@@ -576,9 +577,9 @@ function anConvite(primeiro, codigo, mostrar, dias){
 }
 async function anGerar(mostrar){
   const b = document.getElementById('an-gerar'), nomeCli = document.getElementById('an-cod-nome').value.trim(), zapCli = document.getElementById('an-cod-whats').value.trim(), caixa = document.getElementById('an-caixa-codigo');
-  const dias = +document.getElementById('an-cod-int').value || 15;
+  const dias = anDiasSel(document.getElementById('an-cod-int').value);
   if(window.CO && CO.cfg.an) return CO.gerar({ p:'an', teste:'ansiedade', base:{ mostrar_resultado:mostrar, teste:'ansiedade', tipo:'individual', intervalo_dias:dias }, nome:nomeCli, zap:zapCli, mostrar,
-    resumo:CO.ler('an').comp ? 'Teste de Ansiedade' : 'Teste de Ansiedade · a cada ' + dias + ' dias', convite:(pr, cod, comp) => anConvite(pr, cod, mostrar, comp ? 0 : dias), link:anLink, depois:anCarregarCodigos,
+    resumo:CO.ler('an').comp ? 'Teste de Ansiedade' : 'Teste de Ansiedade · ' + anIntTxt(dias), convite:(pr, cod, comp) => anConvite(pr, cod, mostrar, comp ? 0 : dias), link:anLink, depois:anCarregarCodigos,
     avisoComp:'Coloque <b>este link</b> no seu anúncio, post, grupo ou página. Cada pessoa que entrar ocupa uma vaga numerada ({COD}-1, {COD}-2…) e tem 30 minutos para responder. No mesmo código, cada pessoa responde uma vez: o acompanhamento com reaplicação é do código individual.' });
   const c = clienteMembros(), { data:sess } = await c.auth.getSession();
   if(!sess || !sess.session){ caixa.innerHTML = anErro('A sua sessão expirou. Saia da área e entre de novo.'); return; }
@@ -593,7 +594,7 @@ async function anGerar(mostrar){
   if(erro){ caixa.innerHTML = anErro('Não consegui gerar o código agora. Saia da área, entre de novo e tente outra vez.'); return; }
   const primeiro = anPrim(nomeCli), destino = zapNumero(zapCli);
   caixa.innerHTML = `<div class="codigo-gerado"><div class="valor">${codigo}</div>
-      <div class="para">${nomeCli ? 'Para ' + escV(nomeCli) + ' · ' : ''}Teste de Ansiedade · a cada ${dias} dias · ${mostrar ? 'a pessoa vê o resultado' : 'só você vê o resultado'}</div></div>
+      <div class="para">${nomeCli ? 'Para ' + escV(nomeCli) + ' · ' : ''}Teste de Ansiedade · ${anIntTxt(dias)} · ${mostrar ? 'a pessoa vê o resultado' : 'só você vê o resultado'}</div></div>
     <a class="btn btn-zap" href="https://wa.me/${destino}?text=${encodeURIComponent(anConvite(primeiro, codigo, mostrar, dias))}" target="_blank" rel="noopener"><span class="duas">${primeiro ? 'Enviar o link para ' + escV(primeiro) : 'Enviar o link pelo WhatsApp'}<small>${destino ? 'abre a conversa com a mensagem pronta' : 'você escolhe o contato na hora'}</small></span></a>
     <button class="btn btn-contorno" id="an-copiar-link">Copiar o link com o código</button>`;
   document.getElementById('an-copiar-link').addEventListener('click', async e => { try{ await navigator.clipboard.writeText(anLink(codigo)); e.target.textContent = 'Link copiado!'; }catch(err){ e.target.textContent = 'Não consegui copiar'; } setTimeout(() => { e.target.textContent = 'Copiar o link com o código'; }, 2000); });
@@ -606,9 +607,9 @@ async function anCarregarCodigos(){
   if(error){ caixa.innerHTML = anErro('Não consegui carregar os códigos agora.'); return; }
   anCodigos = data || [];
   if(!anCodigos.length){ caixa.innerHTML = '<div class="vazio">Nenhum código ainda. Gere o primeiro acima.</div>'; return; }
-  caixa.innerHTML = anCodigos.map(x => x.compartilhado && window.CO ? CO.linhaComp(x, anLink(x.codigo), anQuando) : `<div class="linha-item" style="flex-wrap:wrap;cursor:default"><span class="esq"><span class="nome" style="white-space:normal">${x.codigo}${x.cliente || x.usado_por ? ' · ' + escV(x.usado_por || x.cliente) : ''}<span class="tag-vis">a cada ${x.intervalo_dias || 15} dias</span><span class="tag-vis">${x.mostrar_resultado === false ? 'só você vê' : 'pessoa vê'}</span></span>
-      <span class="sub">${x.usado ? 'acompanhamento encerrado' : x.usado_em ? 'última aplicação em ' + anQuando(x.usado_em) + ' · próxima em ' + anData(x.proxima_em) : 'criado em ' + anQuando(x.criado_em) + ' · ainda não respondeu'}</span></span>
-      <span class="etiqueta ${x.usado ? 'usado' : 'livre'}">${x.usado ? 'encerrado' : 'ativo'}</span>
+  caixa.innerHTML = anCodigos.map(x => x.compartilhado && window.CO ? CO.linhaComp(x, anLink(x.codigo), anQuando) : `<div class="linha-item" style="flex-wrap:wrap;cursor:default"><span class="esq"><span class="nome" style="white-space:normal">${x.codigo}${x.cliente || x.usado_por ? ' · ' + escV(x.usado_por || x.cliente) : ''}<span class="tag-vis">${anIntTxt(x.intervalo_dias)}</span><span class="tag-vis">${x.mostrar_resultado === false ? 'só você vê' : 'pessoa vê'}</span></span>
+      <span class="sub">${x.usado ? (x.intervalo_dias === 0 && x.usado_em ? 'respondido em ' + anQuando(x.usado_em) : 'acompanhamento encerrado') : x.usado_em ? 'última aplicação em ' + anQuando(x.usado_em) + ' · próxima em ' + anData(x.proxima_em) : 'criado em ' + anQuando(x.criado_em) + ' · ainda não respondeu'}</span></span>
+      <span class="etiqueta ${x.usado ? 'usado' : 'livre'}">${x.usado ? (x.intervalo_dias === 0 && x.usado_em ? 'respondido' : 'encerrado') : 'ativo'}</span>
       <span style="display:flex;gap:8px;width:100%;margin-top:8px">${x.usado ? '' : `<button type="button" class="mini-btn" data-an-link="${x.codigo}">Copiar link</button>`}</span></div>`).join('');
   caixa.querySelectorAll('[data-an-link]').forEach(b => b.addEventListener('click', async () => { try{ await navigator.clipboard.writeText(anLink(b.dataset.anLink)); b.textContent = 'Copiado!'; }catch(err){ b.textContent = 'Não consegui'; } setTimeout(() => { b.textContent = 'Copiar link'; }, 1800); }));
 }
@@ -639,7 +640,7 @@ function anDesenharLista(){
     const it = gp.ult.interesse || {}, dur = s => s == null ? '' : s < 60 ? Math.round(s) + ' s' : Math.floor(s / 60) + ' min';
     const tags = it.whatsapp ? '<span class="tag-int zap">WhatsApp · ' + dur(it.whatsapp.segundos) + '</span>' : it.notificacao ? '<span class="tag-int notif">Notificação · ' + dur(it.notificacao.adiou_segundos) + ' depois</span>' : gp.ult.urgencia === true ? '<span class="tag-int nada">Sem ação no fim</span>' : '';
     return `<button type="button" class="linha-item" data-an-cod="${escV(gp.codigo)}"><span class="esq"><span class="nome">${escV(gp.ult.nome)}</span>
-      <span class="sub">${n} ${n === 1 ? 'aplicação' : 'aplicações'} · última em ${anData(gp.ult.criado_em)} · GAD-7 ${c.gad_total}${dif != null ? ' (' + (dif > 0 ? '+' : '') + dif + ')' : ''} · índice ${c.geral}${gp.info.usado ? ' · encerrado' : prox ? (vencida ? ' · <b style="color:#B03A2E">nova aplicação liberada desde ' + anData(prox) + '</b>' : ' · próxima em ' + anData(prox)) : ''}</span>${tags ? '<span class="tags-int">' + tags + '</span>' : ''}</span>
+      <span class="sub">${n} ${n === 1 ? 'aplicação' : 'aplicações'} · última em ${anData(gp.ult.criado_em)} · GAD-7 ${c.gad_total}${dif != null ? ' (' + (dif > 0 ? '+' : '') + dif + ')' : ''} · índice ${c.geral}${gp.info.usado ? (gp.info.intervalo_dias === 0 ? ' · respondido (uma vez só)' : ' · encerrado') : prox ? (vencida ? ' · <b style="color:#B03A2E">nova aplicação liberada desde ' + anData(prox) + '</b>' : ' · próxima em ' + anData(prox)) : ''}</span>${tags ? '<span class="tags-int">' + tags + '</span>' : ''}</span>
       <span class="etiqueta livre" style="background:${cl.cor};color:#fff">${escV(cl.rot.replace('Ansiedade ', ''))}</span></button>`; }).join('');
   caixa.querySelectorAll('[data-an-cod]').forEach(b => b.addEventListener('click', () => anAbrirDetalhe(b.dataset.anCod)));
 }
@@ -700,8 +701,10 @@ async function anEnviarEmail(destino, assunto, corpo, codigo, b){
   b.innerHTML = rotulo;
   location.href = 'mailto:' + encodeURIComponent(destino) + '?subject=' + encodeURIComponent(assunto) + '&body=' + encodeURIComponent(corpo.slice(0, 1800));
 }
+function anIntTxt(d){ return d === 0 ? 'uma vez só' : 'a cada ' + (d == null ? 15 : d) + ' dias'; }   // 0 = Nenhum (não refaz)
+function anDiasSel(v){ return v === '' || v == null || isNaN(+v) ? 15 : +v; }
 async function anCiclo(codigo, acao, dias){
-  try{ const { data, error } = await clienteMembros().rpc('ansiedade_ciclo', { p_codigo:codigo, p_acao:acao, p_dias:dias || null }); if(error || !data || !data.ok) throw error || new Error('falhou'); return true; }
+  try{ const { data, error } = await clienteMembros().rpc('ansiedade_ciclo', { p_codigo:codigo, p_acao:acao, p_dias:dias == null ? null : dias }); if(error || !data || !data.ok) throw error || new Error('falhou'); return true; }
   catch(e){ alert('Não consegui fazer isso agora. Saia da área, entre de novo e tente outra vez.'); return false; }
 }
 function anAbrirDetalhe(codigo, idApl){
@@ -710,7 +713,7 @@ function anAbrirDetalhe(codigo, idApl){
   const d = x.dados || {}, calc = anDeRegistro(d), zap = zapNumero(d.whatsapp), prim = anPrim(x.nome), info = gp.info || {};
   const hist = gp.apls.slice(0, pos + 1).map(a => { const c = anDeRegistro(a.dados); return { aplicacao:a.aplicacao, em:a.criado_em, gad_total:c.gad_total, geral:c.geral, areas:c.areas }; });
   const r = { nome:x.nome, calc, hist, apl:x.aplicacao, dataTxt:anData(x.criado_em), codigo, dados:d, terapeuta:true }, resumo = anResumoTexto(x.nome, calc, hist, x.aplicacao), s = anSecoes(calc, hist);
-  const prox = info.proxima_em, liberada = prox && new Date(prox).getTime() <= Date.now();
+  const prox = info.proxima_em, liberada = prox && new Date(prox).getTime() <= Date.now(), umaVez = info.intervalo_dias === 0;
   document.getElementById('an-aba-codigos').style.display = 'none'; document.getElementById('an-aba-respostas').style.display = 'none';
   document.getElementById('an-detalhe').style.display = 'block';
   const msgZap = ['Olá, ' + prim + '! Aqui é ' + anAp() + '.', '', 'Vi o seu Teste de Ansiedade (' + x.aplicacao + 'ª aplicação): ' + (AN.CLASSE[calc.gad_classe] || {}).rot.toLowerCase() + '.', '', 'Vamos conversar sobre o seu resultado e o próximo passo?'].join('\n');
@@ -720,9 +723,9 @@ function anAbrirDetalhe(codigo, idApl){
     <p class="secao-sub">${escV(codigo)} · ${x.aplicacao}ª aplicação em ${anQuando(x.criado_em)}${d.duracaoMin != null ? ' · ' + d.duracaoMin + ' min' : ''}<br>${escV(d.email || '')}${d.whatsapp ? ' · ' + escV(d.whatsapp) : ''}${d.idade ? ' · ' + escV(d.idade) + ' anos' : ''}${d.consentimento_contato ? ' · autorizou o contato e o lembrete' : ''}</p>
     ${gp.apls.length > 1 ? `<div class="an-apls">${gp.apls.map(a => `<button type="button" class="${a.id === x.id ? 'ativa' : ''}" data-an-apl="${a.id}">${a.aplicacao}ª · ${anDataCurta(a.criado_em)}</button>`).join('')}</div>` : ''}
     <div class="an-secao"><h2>Acompanhamento</h2>
-      <p style="margin:0">${info.usado ? '<b>Encerrado.</b> A pessoa não consegue mais responder com este código.' : prox ? (liberada ? '<b>Nova aplicação liberada</b> desde ' + anData(prox) + '.' : 'Próxima aplicação em <b>' + anData(prox) + '</b>.') : 'Ainda sem data.'}</p>
-      <div class="an-intervalo"><label for="an-int-det">Intervalo:</label><select id="an-int-det">${[7, 15, 30].map(v => `<option value="${v}"${(info.intervalo_dias || 15) === v ? ' selected' : ''}>a cada ${v} dias</option>`).join('')}</select>
-        ${info.usado ? '<button type="button" class="mini-btn" data-an-ciclo="reabrir">Reabrir o acompanhamento</button>' : `${liberada ? '' : '<button type="button" class="mini-btn" data-an-ciclo="liberar">Liberar nova aplicação agora</button>'}<button type="button" class="mini-btn" data-an-ciclo="encerrar">Encerrar o acompanhamento</button>`}</div>
+      <p style="margin:0">${info.usado ? (umaVez ? '<b>Respondido.</b> Este código é de uma vez só: a pessoa não responde de novo, a não ser que você libere.' : '<b>Encerrado.</b> A pessoa não consegue mais responder com este código.') : prox ? (liberada ? '<b>Nova aplicação liberada</b> desde ' + anData(prox) + '.' : 'Próxima aplicação em <b>' + anData(prox) + '</b>.') : umaVez ? 'A pessoa responde uma vez só.' : 'Ainda sem data.'}</p>
+      <div class="an-intervalo"><label for="an-int-det">Intervalo:</label><select id="an-int-det">${[7, 15, 30, 0].map(v => `<option value="${v}"${(info.intervalo_dias == null ? 15 : info.intervalo_dias) === v ? ' selected' : ''}>${v ? 'a cada ' + v + ' dias' : 'nenhum (uma vez só)'}</option>`).join('')}</select>
+        ${info.usado ? (umaVez ? '<button type="button" class="mini-btn" data-an-ciclo="liberar">Liberar mais uma aplicação</button>' : '<button type="button" class="mini-btn" data-an-ciclo="reabrir">Reabrir o acompanhamento</button>') : `${liberada ? '' : '<button type="button" class="mini-btn" data-an-ciclo="liberar">Liberar nova aplicação agora</button>'}<button type="button" class="mini-btn" data-an-ciclo="encerrar">Encerrar o acompanhamento</button>`}</div>
       ${zap && !info.usado && liberada ? `<a class="btn btn-contorno" href="https://wa.me/${zap}?text=${encodeURIComponent(msgLembra)}" target="_blank" rel="noopener"><span class="duas">Lembrar ${escV(prim)} da nova aplicação<small>mensagem pronta com o link</small></span></a>` : ''}</div>
     <div class="an-acoes">
       ${zap ? `<a class="btn btn-zap" href="https://wa.me/${zap}?text=${encodeURIComponent(msgZap)}" target="_blank" rel="noopener"><span class="duas">Falar com ${escV(prim)} no WhatsApp<small>mensagem pronta para a conversa</small></span></a>` : ''}

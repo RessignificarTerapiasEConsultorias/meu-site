@@ -420,7 +420,7 @@ async function maClicarEntrar(){
   b.disabled = false; b.textContent = 'Começar';
   if(!r.ok){
     const st = await compRpc('mapa_status', { p_codigo:codigo, p_teste:ma.teste }).catch(() => null);   // código encerrado
-    return avisar('#ma-aviso-codigo', st && st.ok && st.encerrado ? 'Este acompanhamento foi encerrado. Fale com ' + maAp() + '.' : r.msg);
+    return avisar('#ma-aviso-codigo', st && st.ok && st.encerrado ? (st.intervalo_dias === 0 ? 'Este Mapa já foi respondido. Fale com ' + maAp() + '.' : 'Este acompanhamento foi encerrado. Fale com ' + maAp() + '.') : r.msg);
   }
   if(maEh(r.teste)) return maEntrar(codigo, r);
   if(r.teste === 'ansiedade' && typeof anEntrar === 'function') return anEntrar(codigo, r);
@@ -436,6 +436,7 @@ async function maEntrar(codigo, r){
   const st = await compRpc('mapa_status', { p_codigo:codigo, p_teste:ma.teste }).catch(() => null);
   ma.status = st && st.ok ? st : { aplicacoes:0, liberado:true, historico:[] };
   if(st && st.ok && st.mostrar_resultado === false) ma.mostrar = false;
+  if(ma.status.encerrado && ma.status.intervalo_dias === 0) return maMostrar(`<h1 class="tc-h1">Mapa já respondido</h1>${maErro('Você já respondeu este Mapa. Se quiser responder de novo, fale com ' + maAp() + '.')}`);
   if(ma.status.encerrado) return maMostrar(`<h1 class="tc-h1">Acompanhamento encerrado</h1>${maErro('Este acompanhamento foi encerrado. Fale com ' + maAp() + ' se quiser continuar.')}`);
   if(!ma.status.liberado) return maTelaEspera();
   const prog = ler(maChave(ma.teste, codigo), null);
@@ -642,7 +643,7 @@ function maAdminMontar(){
           <div class="campo"><label for="ma-cod-nome">Nome da pessoa <span class="opc">(opcional)</span></label><input id="ma-cod-nome" type="text" placeholder="Ex.: Maria Souza"></div>
           <div class="campo"><label for="ma-cod-whats">WhatsApp de quem vai receber o link <span class="opc">(opcional)</span></label><input id="ma-cod-whats" type="tel" inputmode="tel" placeholder="(00) 00000-0000"></div>
           <div class="campo"><label for="ma-cod-int">De quanto em quanto tempo a pessoa refaz?</label>
-            <select id="ma-cod-int"><option value="15">A cada 15 dias</option><option value="30" selected>A cada 30 dias (recomendado)</option><option value="60">A cada 60 dias</option><option value="90">A cada 90 dias</option></select></div>
+            <select id="ma-cod-int"><option value="15">A cada 15 dias</option><option value="30" selected>A cada 30 dias (recomendado)</option><option value="60">A cada 60 dias</option><option value="90">A cada 90 dias</option><option value="0">Nenhum (faz uma vez só)</option></select></div>
           <div class="campo"><label id="rot-ma-mostrar">A pessoa vê o resultado no final?</label>
             <div class="alternar" id="ma-alt-mostrar" role="radiogroup" aria-labelledby="rot-ma-mostrar">
               <button type="button" class="ativa" data-v="1" role="radio" aria-checked="true">Sim, vê<small>o mapa e o que mudou</small></button>
@@ -668,7 +669,7 @@ function maAdminMontar(){
   document.getElementById('ma-gerar').addEventListener('click', () => maGerar(mostrarSel));
   if(typeof plMontar === 'function') plMontar();   // aba Planos (devolutiva-plano.js)
   if(window.CO) CO.montar({ p:'ma', btn:'ma-gerar', caixa:'ma-caixa-codigo', teste:() => maAdm.teste, nome:'ma-cod-nome', zap:'ma-cod-whats', esconderNoComp:['ma-cod-int'],
-    dicaQtd:'Cada código é de uma pessoa: ela refaz pelo mesmo link, no intervalo escolhido.' });   // mesmas opções do teste principal (codigo-opcoes.js)
+    dicaQtd:'Cada código é de uma pessoa: ela refaz pelo mesmo link, no intervalo escolhido. Em “Nenhum”, ela responde uma vez só.' });   // mesmas opções do teste principal (codigo-opcoes.js)
 }
 function maAdminTeste(teste){
   maAdm.teste = MA_TESTES[teste] ? teste : 'vida'; maCache = []; maCodigos = [];
@@ -699,9 +700,9 @@ function maConvite(cfg, primeiro, codigo, mostrar, dias){
 }
 async function maGerar(mostrar){
   const cfg = maAdmCfg(), b = document.getElementById('ma-gerar'), nomeCli = document.getElementById('ma-cod-nome').value.trim(), zapCli = document.getElementById('ma-cod-whats').value.trim(), caixa = document.getElementById('ma-caixa-codigo');
-  const dias = +document.getElementById('ma-cod-int').value || 30;
+  const dias = maDiasSel(document.getElementById('ma-cod-int').value);
   if(window.CO && CO.cfg.ma) return CO.gerar({ p:'ma', teste:cfg.id, base:{ mostrar_resultado:mostrar, teste:cfg.id, tipo:'individual', intervalo_dias:dias }, nome:nomeCli, zap:zapCli, mostrar,
-    resumo:CO.ler('ma').comp ? cfg.NOME : cfg.NOME + ' · a cada ' + dias + ' dias', convite:(pr, cod, comp) => maConvite(cfg, pr, cod, mostrar, comp ? 0 : dias), link:cod => maLinkGuia(cfg.id, cod), depois:maCarregarCodigos,
+    resumo:CO.ler('ma').comp ? cfg.NOME : cfg.NOME + ' · ' + maIntTxt(dias), convite:(pr, cod, comp) => maConvite(cfg, pr, cod, mostrar, comp ? 0 : dias), link:cod => maLinkGuia(cfg.id, cod), depois:maCarregarCodigos,
     avisoComp:'Coloque <b>este link</b> no seu anúncio, post, grupo ou página. Cada pessoa que entrar ocupa uma vaga numerada ({COD}-1, {COD}-2…) e tem 30 minutos para responder. No mesmo código, cada pessoa responde uma vez: o acompanhamento com reaplicação é do código individual.' });
   const c = clienteMembros(), { data:sess } = await c.auth.getSession();
   if(!sess || !sess.session){ caixa.innerHTML = maErro('A sua sessão expirou. Saia da área e entre de novo.'); return; }
@@ -716,7 +717,7 @@ async function maGerar(mostrar){
   if(erro){ caixa.innerHTML = maErro('Não consegui gerar o código agora. Saia da área, entre de novo e tente outra vez.'); return; }
   const primeiro = maPrim(nomeCli), destino = zapNumero(zapCli);
   caixa.innerHTML = `<div class="codigo-gerado"><div class="valor">${codigo}</div>
-      <div class="para">${nomeCli ? 'Para ' + maEsc(nomeCli) + ' · ' : ''}${maEsc(cfg.NOME)} · a cada ${dias} dias · ${mostrar ? 'a pessoa vê o resultado' : 'só você vê o resultado'}</div></div>
+      <div class="para">${nomeCli ? 'Para ' + maEsc(nomeCli) + ' · ' : ''}${maEsc(cfg.NOME)} · ${maIntTxt(dias)} · ${mostrar ? 'a pessoa vê o resultado' : 'só você vê o resultado'}</div></div>
     <a class="btn btn-zap" href="https://wa.me/${destino}?text=${encodeURIComponent(maConvite(cfg, primeiro, codigo, mostrar, dias))}" target="_blank" rel="noopener"><span class="duas">${primeiro ? 'Enviar o link para ' + maEsc(primeiro) : 'Enviar o link pelo WhatsApp'}<small>${destino ? 'abre a conversa com a mensagem pronta' : 'você escolhe o contato na hora'}</small></span></a>
     <button class="btn btn-contorno" id="ma-copiar-link">Copiar o link com o código</button>`;
   document.getElementById('ma-copiar-link').addEventListener('click', async e => { try{ await navigator.clipboard.writeText(maLinkGuia(cfg.id, codigo)); e.target.textContent = 'Link copiado!'; }catch(err){ e.target.textContent = 'Não consegui copiar'; } setTimeout(() => { e.target.textContent = 'Copiar o link com o código'; }, 2000); });
@@ -730,9 +731,9 @@ async function maCarregarCodigos(){
   if(error){ caixa.innerHTML = maErro('Não consegui carregar os códigos agora.'); return; }
   maCodigos = data || [];
   if(!maCodigos.length){ caixa.innerHTML = '<div class="vazio">Nenhum código ainda. Gere o primeiro acima.</div>'; return; }
-  caixa.innerHTML = maCodigos.map(x => x.compartilhado && window.CO ? CO.linhaComp(x, maLinkGuia(cfg.id, x.codigo), maQuando) : `<div class="linha-item" style="flex-wrap:wrap;cursor:default"><span class="esq"><span class="nome" style="white-space:normal">${x.codigo}${x.cliente || x.usado_por ? ' · ' + maEsc(x.usado_por || x.cliente) : ''}<span class="tag-vis">a cada ${x.intervalo_dias || 30} dias</span><span class="tag-vis">${x.mostrar_resultado === false ? 'só você vê' : 'pessoa vê'}</span></span>
-      <span class="sub">${x.usado ? 'acompanhamento encerrado' : x.usado_em ? 'última aplicação em ' + maQuando(x.usado_em) + ' · próxima em ' + maData(x.proxima_em) : 'criado em ' + maQuando(x.criado_em) + ' · ainda não respondeu'}</span></span>
-      <span class="etiqueta ${x.usado ? 'usado' : 'livre'}">${x.usado ? 'encerrado' : 'ativo'}</span>
+  caixa.innerHTML = maCodigos.map(x => x.compartilhado && window.CO ? CO.linhaComp(x, maLinkGuia(cfg.id, x.codigo), maQuando) : `<div class="linha-item" style="flex-wrap:wrap;cursor:default"><span class="esq"><span class="nome" style="white-space:normal">${x.codigo}${x.cliente || x.usado_por ? ' · ' + maEsc(x.usado_por || x.cliente) : ''}<span class="tag-vis">${maIntTxt(x.intervalo_dias)}</span><span class="tag-vis">${x.mostrar_resultado === false ? 'só você vê' : 'pessoa vê'}</span></span>
+      <span class="sub">${x.usado ? (x.intervalo_dias === 0 && x.usado_em ? 'respondido em ' + maQuando(x.usado_em) : 'acompanhamento encerrado') : x.usado_em ? 'última aplicação em ' + maQuando(x.usado_em) + ' · próxima em ' + maData(x.proxima_em) : 'criado em ' + maQuando(x.criado_em) + ' · ainda não respondeu'}</span></span>
+      <span class="etiqueta ${x.usado ? 'usado' : 'livre'}">${x.usado ? (x.intervalo_dias === 0 && x.usado_em ? 'respondido' : 'encerrado') : 'ativo'}</span>
       <span style="display:flex;gap:8px;width:100%;margin-top:8px">${x.usado ? '' : `<button type="button" class="mini-btn" data-ma-link="${x.codigo}">Copiar link</button>`}</span></div>`).join('');
   caixa.querySelectorAll('[data-ma-link]').forEach(b => b.addEventListener('click', async () => { try{ await navigator.clipboard.writeText(maLinkGuia(cfg.id, b.dataset.maLink)); b.textContent = 'Copiado!'; }catch(err){ b.textContent = 'Não consegui'; } setTimeout(() => { b.textContent = 'Copiar link'; }, 1800); }));
 }
@@ -768,7 +769,7 @@ function maDesenharLista(){
     const extra = cfg.id === 'vida' ? (c.foco_nome ? ' · foco: ' + maEsc(c.foco_nome) : '') : cfg.id === 'procrastinacao' ? (c.perfis && c.perfis[0] ? ' · perfil: ' + maEsc(c.perfis[0].nome) : '')
       : cfg.id === 'profissional' ? (c.top3 && c.top3.length ? ' · ' + c.top3.map(a => maEsc(a.nome)).join(' · ') : '') : (c.top2 && c.top2[0] ? ' · mais alta: ' + maEsc(c.top2[0].nome) : '');
     return `<button type="button" class="linha-item" data-ma-cod="${maEsc(gp.codigo)}"><span class="esq"><span class="nome">${maEsc(gp.ult.nome)}</span>
-      <span class="sub">${n} ${n === 1 ? 'aplicação' : 'aplicações'} · última em ${maData(gp.ult.criado_em)} · ${cfg.id === 'profissional' ? 'energia ' + maNum(c.geral) : 'impacto ' + maNum(c.impacto)}${dif != null ? ' (' + (dif > 0 ? '+' : '') + maNum(dif) + ')' : ''}${extra}${gp.info.usado ? ' · encerrado' : prox ? (vencida ? ' · <b style="color:#B03A2E">nova aplicação liberada desde ' + maData(prox) + '</b>' : ' · próxima em ' + maData(prox)) : ''}</span>${alerta}</span>
+      <span class="sub">${n} ${n === 1 ? 'aplicação' : 'aplicações'} · última em ${maData(gp.ult.criado_em)} · ${cfg.id === 'profissional' ? 'energia ' + maNum(c.geral) : 'impacto ' + maNum(c.impacto)}${dif != null ? ' (' + (dif > 0 ? '+' : '') + maNum(dif) + ')' : ''}${extra}${gp.info.usado ? (gp.info.intervalo_dias === 0 ? ' · respondido (uma vez só)' : ' · encerrado') : prox ? (vencida ? ' · <b style="color:#B03A2E">nova aplicação liberada desde ' + maData(prox) + '</b>' : ' · próxima em ' + maData(prox)) : ''}</span>${alerta}</span>
       <span class="etiqueta livre" style="background:${maFx(cfg, fx).cor};color:#fff">${maNum(c.geral)}</span></button>`; }).join('');
   caixa.querySelectorAll('[data-ma-cod]').forEach(b => b.addEventListener('click', () => maAbrirDetalhe(b.dataset.maCod)));
 }
@@ -784,8 +785,10 @@ function maExportar(){
   const url = URL.createObjectURL(new Blob(['﻿' + csv], { type:'text/csv;charset=utf-8' }));
   const a = document.createElement('a'); a.href = url; a.download = cfg.id + '-resultados-' + (window.T_SLUG || 'pagina') + '.csv'; a.click(); URL.revokeObjectURL(url);
 }
+function maIntTxt(d){ return d === 0 ? 'uma vez só' : 'a cada ' + (d == null ? 30 : d) + ' dias'; }   // 0 = Nenhum (não refaz)
+function maDiasSel(v){ return v === '' || v == null || isNaN(+v) ? 30 : +v; }
 async function maCiclo(codigo, acao, dias){
-  try{ const { data, error } = await clienteMembros().rpc('mapa_ciclo', { p_codigo:codigo, p_teste:maAdm.teste, p_acao:acao, p_dias:dias || null }); if(error || !data || !data.ok) throw error || new Error('falhou'); return true; }
+  try{ const { data, error } = await clienteMembros().rpc('mapa_ciclo', { p_codigo:codigo, p_teste:maAdm.teste, p_acao:acao, p_dias:dias == null ? null : dias }); if(error || !data || !data.ok) throw error || new Error('falhou'); return true; }
   catch(e){ alert('Não consegui fazer isso agora. Saia da área, entre de novo e tente outra vez.'); return false; }
 }
 function maAbrirDetalhe(codigo, idApl){
@@ -794,14 +797,14 @@ function maAbrirDetalhe(codigo, idApl){
   const d = x.dados || {}, calc = maCalcDe(cfg, d), zap = zapNumero(d.whatsapp), prim = maPrim(x.nome), info = gp.info || {};
   const hist = gp.apls.slice(0, pos + 1).map(a => { const c = maCalcDe(cfg, a.dados); return { aplicacao:a.aplicacao, em:a.criado_em, geral:c.geral, impacto:c.impacto, areas:c.areas }; });
   const r = { nome:x.nome, calc, hist, apl:x.aplicacao, dataTxt:maData(x.criado_em), codigo, terapeuta:true }, resumo = maResumoTexto(cfg, x.nome, calc, hist, x.aplicacao, true), s = maSecoes(cfg, calc, hist, true);
-  const prox = info.proxima_em, liberada = prox && new Date(prox).getTime() <= Date.now();
+  const prox = info.proxima_em, liberada = prox && new Date(prox).getTime() <= Date.now(), umaVez = info.intervalo_dias === 0;
   document.getElementById('ma-aba-codigos').style.display = 'none'; document.getElementById('ma-aba-respostas').style.display = 'none';
   document.getElementById('ma-detalhe').style.display = 'block';
   const msgZap = ['Olá, ' + prim + '! Aqui é ' + maAp() + '.', '', 'Vi o seu ' + cfg.NOME + ' (' + x.aplicacao + 'ª aplicação).', '', 'Vamos conversar sobre o seu resultado e o próximo passo?'].join('\n');
   const msgLembra = ['Olá, ' + prim + '! Aqui é ' + maAp() + '.', '', 'Chegou a hora da sua nova aplicação do ' + cfg.NOME + '. Leva cerca de ' + cfg.minutos + ' minutos e mostra o que mudou:', maLink(cfg.id, codigo)].join('\n');
   const cu = calc.cuidado || {};
   const prioridade = cfg.id === 'vida' && cu.pensamentos ? '<div class="ma-prioridade" role="alert">PRIORIDADE: respondeu SIM para pensamentos de não querer mais viver ou de se machucar. Entre em contato hoje.</div>' : '';
-  const ints = [15, 30, 60, 90]; if(info.intervalo_dias && ints.indexOf(info.intervalo_dias) < 0) ints.push(info.intervalo_dias);
+  const ints = [15, 30, 60, 90]; if(info.intervalo_dias && ints.indexOf(info.intervalo_dias) < 0) ints.push(info.intervalo_dias); ints.push(0);
   const lst = { itens:d.itens, interesses:d.respostas_interesses, energia:d.respostas_energia };
   const linhaR = (rot, q, v) => `<tr><td><small>${maEsc(rot)}</small> ${maEsc(q)}</td><td>${v == null ? '' : maEsc(v)}</td></tr>`;
   const respostas = maPassos(cfg).map(p => {
@@ -815,9 +818,9 @@ function maAbrirDetalhe(codigo, idApl){
     <p class="secao-sub">${maEsc(cfg.NOME)} · ${maEsc(codigo)} · ${x.aplicacao}ª aplicação em ${maQuando(x.criado_em)}${d.duracaoMin != null ? ' · ' + d.duracaoMin + ' min' : ''}<br>${maEsc(d.email || '')}${d.whatsapp ? ' · ' + maEsc(d.whatsapp) : ''}${d.idade ? ' · ' + maEsc(d.idade) + ' anos' : ''}${d.consentimento_contato ? ' · autorizou o contato e o lembrete' : ''}</p>
     ${gp.apls.length > 1 ? `<div class="ma-apls">${gp.apls.map(a => `<button type="button" class="${a.id === x.id ? 'ativa' : ''}" data-ma-apl="${a.id}">${a.aplicacao}ª · ${maDataCurta(a.criado_em)}</button>`).join('')}</div>` : ''}
     <div class="ma-secao"><h2>Acompanhamento</h2>
-      <p style="margin:0">${info.usado ? '<b>Encerrado.</b> A pessoa não consegue mais responder com este código.' : prox ? (liberada ? '<b>Nova aplicação liberada</b> desde ' + maData(prox) + '.' : 'Próxima aplicação em <b>' + maData(prox) + '</b>.') : 'Ainda sem data.'}</p>
-      <div class="ma-intervalo"><label for="ma-int-det">Intervalo:</label><select id="ma-int-det">${ints.map(v => `<option value="${v}"${(info.intervalo_dias || 30) === v ? ' selected' : ''}>a cada ${v} dias</option>`).join('')}</select>
-        ${info.usado ? '<button type="button" class="mini-btn" data-ma-ciclo="reabrir">Reabrir o acompanhamento</button>' : `${liberada ? '' : '<button type="button" class="mini-btn" data-ma-ciclo="liberar">Liberar nova aplicação agora</button>'}<button type="button" class="mini-btn" data-ma-ciclo="encerrar">Encerrar o acompanhamento</button>`}</div>
+      <p style="margin:0">${info.usado ? (umaVez ? '<b>Respondido.</b> Este código é de uma vez só: a pessoa não responde de novo, a não ser que você libere.' : '<b>Encerrado.</b> A pessoa não consegue mais responder com este código.') : prox ? (liberada ? '<b>Nova aplicação liberada</b> desde ' + maData(prox) + '.' : 'Próxima aplicação em <b>' + maData(prox) + '</b>.') : umaVez ? 'A pessoa responde uma vez só.' : 'Ainda sem data.'}</p>
+      <div class="ma-intervalo"><label for="ma-int-det">Intervalo:</label><select id="ma-int-det">${ints.map(v => `<option value="${v}"${(info.intervalo_dias == null ? 30 : info.intervalo_dias) === v ? ' selected' : ''}>${v ? 'a cada ' + v + ' dias' : 'nenhum (uma vez só)'}</option>`).join('')}</select>
+        ${info.usado ? (umaVez ? '<button type="button" class="mini-btn" data-ma-ciclo="liberar">Liberar mais uma aplicação</button>' : '<button type="button" class="mini-btn" data-ma-ciclo="reabrir">Reabrir o acompanhamento</button>') : `${liberada ? '' : '<button type="button" class="mini-btn" data-ma-ciclo="liberar">Liberar nova aplicação agora</button>'}<button type="button" class="mini-btn" data-ma-ciclo="encerrar">Encerrar o acompanhamento</button>`}</div>
       ${zap && !info.usado && liberada ? `<a class="btn btn-contorno" href="https://wa.me/${zap}?text=${encodeURIComponent(msgLembra)}" target="_blank" rel="noopener"><span class="duas">Lembrar ${maEsc(prim)} da nova aplicação<small>mensagem pronta com o link</small></span></a>` : ''}</div>
     <div class="ma-acoes">
       ${zap ? `<a class="btn btn-zap" href="https://wa.me/${zap}?text=${encodeURIComponent(msgZap)}" target="_blank" rel="noopener"><span class="duas">Falar com ${maEsc(prim)} no WhatsApp<small>mensagem pronta para a conversa</small></span></a>` : ''}
