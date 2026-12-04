@@ -1,10 +1,10 @@
 /* Aulas da mentoria · versão nova (Plano B do mapa-aulas.html), no visual Noite da Ressignificar.
    Mesmo endereço (aulas.html) e o mesmo jeito de pôr vídeo (Drive, YouTube ou Vimeo, sem mostrar o link) e capa vertical.
-   Por enquanto só o master vê esta versão; a turma continua na tela de antes até o "pode liberar" (PARA_TODOS = true).
+   Liberada para toda a turma em 04/12/2026 (PARA_TODOS = true). Aula sem vídeo aparece como "em breve".
    ?v1=1 abre a tela de antes. */
 (function () {
   "use strict";
-  var PARA_TODOS = false;
+  var PARA_TODOS = true;
 
   var IC = {
     inicio: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
@@ -82,7 +82,7 @@
   }
   /* a próxima aula: a última que a pessoa abriu, se não terminou; senão, a seguinte não concluída */
   function proxima() {
-    var l = cursoAulas(), ult = null;
+    var l = cursoAulas().filter(temVideo), ult = null;
     l.forEach(function (a) { var p = prog[a.id]; if (p && p.ultima_vez && (!ult || p.ultima_vez > prog[ult.id].ultima_vez)) ult = a; });
     if (ult && !feita(ult)) return ult;
     if (ult) { var d = l.slice(l.indexOf(ult) + 1).find(function (a) { return !feita(a); }); if (d) return d; }
@@ -142,7 +142,7 @@
     var f = feita(a), fr = frac(a), num = m.tipo === "gravacoes" ? "Gravação" : "Aula " + (i + 1);
     var meta = a.duracao_min ? Math.round(a.duracao_min) + " min" : (!temVideo(a) && equipe ? "sem vídeo ainda" : "");
     return '<a class="av-poster' + (f ? " feita" : "") + (extra || "") + '" href="#a=' + a.id + '">' + capaImg(a.capa_caminho || m.capa_caminho) +
-      '<span class="av-topo"><span class="av-pill ouro">' + num + "</span>" + (!a.ativo ? '<span class="av-pill ras">rascunho</span>' : "") + "</span>" +
+      '<span class="av-topo"><span class="av-pill ouro">' + num + "</span>" + (!a.ativo ? '<span class="av-pill ras">rascunho</span>' : "") + (a.ativo && !temVideo(a) ? '<span class="av-pill">em breve</span>' : "") + "</span>" +
       (f ? '<span class="av-feita" title="Concluída">' + ic("check") + "</span>" : "") +
       '<span class="av-txt"><b class="av-t">' + esc(a.titulo) + "</b>" + (a.gancho ? '<span class="av-g">' + esc(a.gancho) + "</span>" : "") + (meta ? '<span class="av-meta">' + meta + "</span>" : "") + "</span>" +
       (fr > 0 && !f ? '<span class="av-barra"><i style="width:' + Math.round(fr * 100) + '%"></i></span>' : "") + "</a>";
@@ -267,7 +267,8 @@
       (c.total ? "Você concluiu <b>" + c.feitas + " de " + c.total + "</b> aulas. " + frase(c.p) : "As aulas aparecem aqui assim que forem publicadas.") + "</p></div>" +
       '<div class="av-anel-g">' + anel(c.p, 118, 11, "var(--t-linha)") + "<div><b>" + Math.round(c.p * 100) + "%</b><small>do curso</small></div></div></header>";
     if (prox) h += continuarHtml(prox);
-    else if (c.total) h += '<section class="av-cont"><span class="av-mini"><span class="av-sem">' + ic("check") + '</span></span><div><span class="k-sobre">Tudo concluído</span><h2>Você assistiu a todas as aulas abertas.</h2><p class="av-apoio">Quando um módulo novo abrir, ele aparece aqui.</p></div></section>';
+    else if (c.total && c.feitas >= c.total) h += '<section class="av-cont"><span class="av-mini"><span class="av-sem">' + ic("check") + '</span></span><div><span class="k-sobre">Tudo concluído</span><h2>Você assistiu a todas as aulas abertas.</h2><p class="av-apoio">Quando um módulo novo abrir, ele aparece aqui.</p></div></section>';
+    else if (c.total) h += '<section class="av-cont"><span class="av-mini"><span class="av-sem">' + ic("plantao") + '</span></span><div><span class="k-sobre">Em breve</span><h2>Você está em dia com as aulas que já estão no ar.</h2><p class="av-apoio">As próximas aparecem aqui assim que o vídeo entrar. Enquanto isso, faça a tarefa do módulo.</p></div></section>';
     h += '<div class="t-kpis"><div class="t-kpi"><small>Aulas concluídas</small><b>' + c.feitas + "</b><span class=\"av-apoio\">de " + c.total + "</span></div>" +
       '<div class="t-kpi"><small>Minutos assistidos</small><b>' + Math.round(c.min) + '</b><span class="av-apoio">pelo tempo de cada vídeo</span></div>' +
       '<div class="t-kpi"><small>Módulos concluídos</small><b>' + modsFeitos + '</b><span class="av-apoio">de ' + ns.length + "</span></div>" +
@@ -358,8 +359,9 @@
   }
   function desenharAcoes(a) {
     var prox = seguinte(a), f = feita(a);
+    var podeConcluir = equipe || temVideo(a);
     $("avAcoes").innerHTML = (f ? '<span class="t-selo ok">' + ic("check") + ' Aula concluída</span><button class="av-desfazer" type="button" data-desconcluir="' + a.id + '">desmarcar</button>'
-      : '<button class="t-btn" type="button" data-concluir="' + a.id + '">' + ic("check") + " Concluí esta aula</button>") +
+      : podeConcluir ? '<button class="t-btn" type="button" data-concluir="' + a.id + '">' + ic("check") + " Concluí esta aula</button>" : "") +
       (prox ? '<a class="t-btn sec" href="#a=' + prox.id + '">Próxima aula →</a>' : "") +
       (master ? '<button class="t-btn sec mini" type="button" data-editar-aula="' + a.id + '">Editar aula</button>' : "");
   }
@@ -404,7 +406,7 @@
     if (!temVideo(a)) {
       var c = a.capa_caminho || m.capa_caminho;
       box.innerHTML = '<div class="av-sem-video" data-capa-bg="' + esc(c || "") + '">' + ic("plantao") + "<b>" + (equipe ? "Esta aula ainda não tem vídeo" : "O vídeo desta aula chega em breve") + "</b><small>" +
-        (master ? "Coloque o link do Drive, do YouTube ou do Vimeo em “Editar aula”. A capa e o gancho já aparecem para a turma quando você publicar." : "Você recebe o aviso quando ele estiver no ar.") + "</small>" +
+        (master ? "Coloque o link do Drive, do YouTube ou do Vimeo em “Editar aula”. A capa e o gancho já aparecem para a turma quando você publicar." : "Ele aparece aqui assim que entrar no ar. Enquanto isso, leia o resumo e veja a tarefa do módulo.") + "</small>" +
         (master ? '<button class="t-btn mini" type="button" data-editar-aula="' + a.id + '">Colocar o vídeo</button>' : "") + "</div>";
       preencherCapas(box); return;
     }
