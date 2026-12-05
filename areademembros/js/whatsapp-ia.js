@@ -24,7 +24,7 @@
       $("iaNivelInfo").textContent = max < 6 ? "Seu plano inclui até o nível " + NOME[p.nivel_max || "basico"] + ". Para subir de nível, contrate um pacote adicional." : "";
       var usadas = Number(p.usadas_mes || 0), cota = Number(p.cota_mes || 0);
       var rn = String(p.renova_em || "").slice(0, 10).split("-");
-      $("iaCotaTxt").textContent = usadas.toLocaleString("pt-BR") + " de " + cota.toLocaleString("pt-BR") + (rn.length === 3 ? " · renova em " + rn[2] + "/" + rn[1] : "");
+      $("iaCotaTxt").textContent = usadas.toLocaleString("pt-BR") + " de " + cota.toLocaleString("pt-BR") + (rn.length === 3 ? " · renova em " + rn[2] + "/" + rn[1] + (p.renova_hora ? " às " + p.renova_hora : "") : "");
       $("iaCotaBarra").style.width = (cota ? Math.min(100, Math.round(usadas * 100 / cota)) : 100) + "%";
       $("iaCusto").textContent = p.custo_mes_usd != null ? "Custo da IA neste período: US$ " + Number(p.custo_mes_usd).toFixed(2) + " (cerca de R$ " + (Number(p.custo_mes_usd) * 5.5).toFixed(2).replace(".", ",") + ")" : (usadas >= cota ? "Acabaram as respostas deste mês." : "");
       var ctx = p.contexto || {};
@@ -279,7 +279,7 @@
       $("iaGBarraI").style.width = Math.min(100, pct > 0 ? Math.max(pct, 0.6) : 0) + "%";
       var dias = g.dias || [], nDias = Number(g.dias_no_mes || 30), passados = dias.length || 1;
       var proj = total / passados * nDias;
-      $("iaGProj").textContent = (g.inicio && g.fim ? "Ciclo de " + String(g.inicio).slice(8, 10) + "/" + String(g.inicio).slice(5, 7) + " a " + String(g.fim).slice(8, 10) + "/" + String(g.fim).slice(5, 7) + " (renova no dia " + (g.ciclo_dia || 5) + ", o dia do pagamento). " : "") + (total > 0 ? "No ritmo atual, o ciclo fecha em cerca de " + usd(proj) + " (" + Math.round(proj * 100 / orc) + "% do orçamento). Em reais: cerca de R$ " + (total * 5.5).toFixed(2).replace(".", ",") + " até agora." : "Nenhum uso da IA neste ciclo ainda.");
+      $("iaGProj").textContent = (g.inicio && g.fim ? "Ciclo de " + String(g.inicio).slice(8, 10) + "/" + String(g.inicio).slice(5, 7) + " a " + String(g.fim).slice(8, 10) + "/" + String(g.fim).slice(5, 7) + (g.renova_hora ? " (renova em " + String(g.renova_em).slice(8, 10) + "/" + String(g.renova_em).slice(5, 7) + " às " + g.renova_hora + ", junto com o crédito da API). " : " (renova no dia " + (g.ciclo_dia || 5) + ", o dia do pagamento). ") : "") + (total > 0 ? "No ritmo atual, o ciclo fecha em cerca de " + usd(proj) + " (" + Math.round(proj * 100 / orc) + "% do orçamento). Em reais: cerca de R$ " + (total * 5.5).toFixed(2).replace(".", ",") + " até agora." : "Nenhum uso da IA neste ciclo ainda.");
       if (!document.activeElement || document.activeElement.id !== "iaGOrc") $("iaGOrc").value = orc;
       /* crédito real da API (o que aparece no Claude Console): quanto sobra e quando vence */
       var cr = g.credito, pc = $("iaGCred");

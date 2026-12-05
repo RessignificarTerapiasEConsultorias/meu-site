@@ -117,7 +117,7 @@
       return {
         total: total, orcamento: orc, slots: nCiclo, proj: proj,
         dias: (g.dias || []).map(function (d) { return { dia: d.dia, valor: d.usd, n: d.n }; }),
-        topo: ["Ciclo de " + ddmm(g.inicio) + " a " + ddmm(g.fim) + " · renova em " + ddmm(g.renova_em) + " (dia " + (g.ciclo_dia || 5) + ", o dia do pagamento).",
+        topo: ["Ciclo de " + ddmm(g.inicio) + " a " + ddmm(g.fim) + " · renova em " + ddmm(g.renova_em) + (g.renova_hora ? " às " + g.renova_hora + " (junto com o crédito da API, como no Claude Console)." : " (dia " + (g.ciclo_dia || 5) + ", o dia do pagamento)."),
           total > 0 ? "No ritmo atual, o ciclo fecha em cerca de " + usd(proj) + " (" + Math.round(proj * 100 / orc) + "% do orçamento)." : "Nenhum uso da IA neste ciclo ainda."],
         linhas: [Number(g.total) > 0 ? "Em reais: cerca de R$ " + (Number(g.total) * 5.5).toFixed(2).replace(".", ",") + " até agora." : "",
           Object.keys(pt).length ? "Onde foi gasto: " + Object.keys(pt).sort(function (a, b) { return pt[b] - pt[a]; }).map(function (k) { return (T[k] || k) + " " + usd(pt[k]); }).join(" · ") + "." : ""]
@@ -129,6 +129,7 @@
         '<button type="button" data-c="salvar">Salvar</button><span class="g-msg" data-c="msg">O dia em que a Anthropic cobra e os créditos renovam.</span></div>';
       var c = function (k) { return box.querySelector('[data-c="' + k + '"]'); };
       c("dia").value = Number(g.ciclo_dia || 5);
+      if (g.pelo_credito) c("msg").textContent = "Enquanto houver crédito da API cadastrado, o ciclo segue a data e a hora do crédito (renova em " + ddmm(g.renova_em) + " às " + g.renova_hora + ").";
       c("salvar").addEventListener("click", async function () {
         var v = Number(c("dia").value);
         if (!(v >= 1 && v <= 28)) { c("msg").textContent = "Escolha um dia de 1 a 28."; return; }
