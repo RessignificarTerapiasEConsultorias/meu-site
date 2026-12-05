@@ -348,9 +348,11 @@ function miMontarTelas(){
 }
 function miTituloPagina(){ return 'Testes de autoconhecimento' + (window.T_NOME ? ' · ' + T_NOME : ''); }
 
-function iniciarTeste(codigo, chave, cliente){
+function iniciarTeste(codigo, chave, cliente, acesso){
   const salvo = guardar.get(chaveRascunho(codigo));
-  estado = (salvo && salvo.teste===chave) ? salvo : { codigo, teste:chave, passo:0, r:{} };
+  const mesmaVaga = !acesso || (salvo && salvo.acesso && salvo.acesso.token === acesso.token);
+  estado = (salvo && salvo.teste===chave && mesmaVaga) ? salvo : { codigo, teste:chave, passo:0, r:{} };
+  if(acesso){ estado.acesso = acesso; salvarRascunho(); }   // a vaga fica guardada no aparelho já na entrada: dá para fechar e continuar depois
   if(!salvo && cliente){
     if(ehNovo(chave)) estado.r.nome = cliente; else estado.r.chamada = cliente.split(' ')[0];
   }
@@ -366,17 +368,33 @@ function iniciarTeste(codigo, chave, cliente){
 /* chamado pela capa quando o código é de um destes testes */
 async function miEntrar(codigo, r){
   miMontarTelas();
-  try{ if(ehNovo(r.teste)) await prepararTesteNovo(codigo, r.teste); }
-  catch(err){ try{ avisar('#aviso-codigo', err.message); }catch(e){} return; }
-  iniciarTeste(codigo, r.teste, r.cliente);
+  const aviso = m => { try{ avisar('#aviso-codigo', m); }catch(e){} };
+  let acesso = null;
+  if(r.miComp){   // mesmo código para várias pessoas: cada pessoa ganha a sua vaga numerada (ou retoma a que já é dela)
+    const salvo = guardar.get(chaveRascunho(codigo));
+    if(r.miRetomar && salvo && salvo.acesso) acesso = salvo.acesso;
+    else {
+      if(salvo) guardar.del(chaveRascunho(codigo));
+      let j; try{ j = await rpc('testes_iniciar_acesso', { p_codigo:codigo }); }catch(err){ return aviso(err.message); }
+      if(!j || !j.ok) return aviso((j && j.msg) || 'Não consegui abrir agora. Confira a sua internet e tente de novo.');
+      acesso = { token:j.token, num:j.num };
+    }
+  }
+  try{ if(ehNovo(r.teste)) await prepararTesteNovo(codigo, r.teste, acesso); }
+  catch(err){ return aviso(err.message); }
+  iniciarTeste(codigo, r.teste, r.cliente, acesso);
 }
 /* o código digitado na capa não é do Teste de Travas: confere se é de um dos testes desta terapeuta (testes_codigos) */
 async function miValidar(codigo){
   const lista = miLista(); if(!lista.length) return null;
   if(!/^[A-Z0-9]{2}-[A-Z0-9]{4}$/.test(codigo)) return null;
-  let r; try{ r = await clienteMembros().rpc('testes_validar_codigo', { p_codigo:codigo }); }catch(e){ return null; }
-  const d = r && r.data; if(!d || d.ok !== true || lista.indexOf(d.teste) < 0) return null;
-  return { ok:true, teste:d.teste, tipo:'individual', mostrar:true, urgencia:false, cliente:d.cliente || '', compartilhado:false, duracao:30 };
+  const salvo = guardar.get(chaveRascunho(codigo)), token = salvo && salvo.acesso && salvo.acesso.token;
+  let r; try{ r = await clienteMembros().rpc('testes_validar_codigo', token ? { p_codigo:codigo, p_token:token } : { p_codigo:codigo }); }catch(e){ return null; }
+  const d = r && r.data;
+  if(d && d.esgotado && lista.indexOf(d.teste) > -1) return { ok:false, msg:d.erro };   // link compartilhado que já encheu ou foi encerrado
+  if(!d || d.ok !== true || lista.indexOf(d.teste) < 0) return null;
+  /* compartilhado fica false para o modelo (não é a vaga de 30 minutos do Teste de Travas): a vaga destes testes é tratada em miEntrar */
+  return { ok:true, teste:d.teste, tipo:'individual', mostrar:true, urgencia:false, cliente:d.cliente || '', compartilhado:false, duracao:30, miComp:d.compartilhado === true, miRetomar:d.retomar === true };
 }
 
 /* ---------- motor das etapas (campos, validação, envio) (copiado do site antigo) ---------- */
@@ -658,7 +676,7 @@ async function avancar(){
   carregando(btn,true,'Enviando');
   msg('#msg-passo','');
   try{
-    await api('enviarResposta',{ codigo:estado.codigo, teste:estado.teste, respostas:prepararEnvio(T, estado.r) });
+    await api('enviarResposta',{ codigo:estado.codigo, teste:estado.teste, respostas:prepararEnvio(T, estado.r), acessoToken:estado.acesso && estado.acesso.token });
     guardar.del(chaveRascunho(estado.codigo));
     telaFim();
   }catch(err){
@@ -818,19 +836,21 @@ async function apiSupabase(acao, d){
     return { ok:true, codigo:j.codigo, teste:j.teste, cliente:j.cliente };
   }
   if(acao==='enviarResposta'){
-    const j = await rpc('testes_salvar_resposta', { p_dados:{ codigo:d.codigo, teste:d.teste, respostas:d.respostas } });
+    const j = await rpc('testes_salvar_resposta', { p_dados:Object.assign({ codigo:d.codigo, teste:d.teste, respostas:d.respostas }, d.acessoToken ? { acesso_token:d.acessoToken } : {}) });
     if(!j || !j.ok) throw new Error((j && (j.msg || j.erro)) || 'Não foi possível enviar agora.');
     return { ok:true };
   }
   const uid = await idTerapeuta();
   if(acao==='gerarCodigos'){
-    const n = Math.max(1, Math.min(20, parseInt(d.quantidade,10) || 1)), saida = [];
+    const n = d.compartilhado ? 1 : Math.max(1, Math.min(20, parseInt(d.quantidade,10) || 1)), saida = [];
     for(let i=0;i<n;i++){
       let feito = false;
       for(let t=0; t<8 && !feito; t++){
         const cod = PREFIXO_NOVO[d.teste] + '-' + sorteio4();
-        const { error } = await c.from('testes_codigos').insert({ terapeuta_id:uid, teste:d.teste, codigo:cod, cliente:d.cliente||null });
-        if(!error){ saida.push({ codigo:cod, teste:d.teste, cliente:d.cliente||'' }); feito = true; }
+        const linha = { terapeuta_id:uid, teste:d.teste, codigo:cod, cliente:d.cliente||null };
+        if(d.compartilhado){ linha.compartilhado = true; linha.usos_max = d.usosMax || null; }
+        const { error } = await c.from('testes_codigos').insert(linha);
+        if(!error){ saida.push({ codigo:cod, teste:d.teste, cliente:d.cliente||'', compartilhado:!!d.compartilhado, usosMax:d.usosMax || null, usos:0 }); feito = true; }
         else if(error.code !== '23505') throw new Error('Não consegui gerar o código agora. Saia da área, entre de novo e tente outra vez.');
       }
       if(!feito) throw new Error('Não consegui gerar o código agora. Tente de novo.');
@@ -838,14 +858,20 @@ async function apiSupabase(acao, d){
     return { ok:true, codigos:saida };
   }
   if(acao==='listarCodigos'){
-    const { data, error } = await c.from('testes_codigos').select('codigo,teste,cliente,criado_em,usado,usado_em').eq('terapeuta_id', uid).order('criado_em',{ascending:false}).limit(300);
+    const { data, error } = await c.from('testes_codigos').select('codigo,teste,cliente,criado_em,usado,usado_em,compartilhado,usos,usos_max').eq('terapeuta_id', uid).order('criado_em',{ascending:false}).limit(300);
     if(error) throw new Error('Não consegui carregar os códigos dos testes novos.');
-    return { ok:true, codigos:(data||[]).map(x=>({ codigo:x.codigo, teste:x.teste, cliente:x.cliente||'', criadoEm:x.criado_em, situacao:x.usado?'Usado':'Disponível', usadoEm:x.usado_em||'' })) };
+    return { ok:true, codigos:(data||[]).map(x=>({ codigo:x.codigo, teste:x.teste, cliente:x.cliente||'', criadoEm:x.criado_em, situacao:x.usado?'Usado':'Disponível', usadoEm:x.usado_em||'',
+      compartilhado:x.compartilhado === true, usos:x.usos || 0, usosMax:x.usos_max || null })) };
   }
   if(acao==='listarRespostas'){
     const { data, error } = await c.from('testes_respostas').select('id,teste,codigo,nome,dados,criado_em').eq('terapeuta_id', uid).order('criado_em',{ascending:false}).limit(300);
     if(error) throw new Error('Não consegui carregar as respostas dos testes novos.');
     return { ok:true, respostas:(data||[]).map(x=>({ id:'s-'+x.id, idBanco:x.id, teste:x.teste, codigo:x.codigo, nome:x.nome, data:x.criado_em, respostas:(x.dados&&x.dados.respostas)||{}, whatsapp:(x.dados&&x.dados.respostas&&x.dados.respostas.whatsapp)||'' })) };
+  }
+  if(acao==='encerrarCodigo'){
+    const j = await rpc('testes_encerrar_codigo', { p_codigo:d.codigo });
+    if(!j || !j.ok) throw new Error('Não consegui encerrar o link.');
+    return { ok:true };
   }
   if(acao==='cancelarCodigo'){
     const { error } = await c.from('testes_codigos').delete().eq('codigo', d.codigo).eq('terapeuta_id', uid);
@@ -865,8 +891,8 @@ async function carregarDefinicaoTerapeuta(chave){
   if(!j || !j.ok) throw new Error((j && j.erro) || 'Não consegui carregar o teste.');
   return (DEFS[chave] = j.definicao);
 }
-async function prepararTesteNovo(codigo, chave){
-  const j = await rpc('testes_itens', { p_codigo:codigo });
+async function prepararTesteNovo(codigo, chave, acesso){
+  const j = await rpc('testes_itens', acesso ? { p_codigo:codigo, p_token:acesso.token } : { p_codigo:codigo });
   if(!j || !j.ok) throw new Error((j && j.erro) || 'Não consegui abrir o teste agora. Tente de novo.');
   TESTES[chave] = chave==='esquemas' ? construirEsquemas(j.definicao) : construirTdah(j.definicao);
 }
@@ -1091,6 +1117,11 @@ function mensagemCodigo(c){
     nome: primeiro, link: linkCliente(c.codigo, c.teste), codigo: c.codigo
   });
 }
+/* mesmo código: a mensagem vai para um grupo ou para várias pessoas (sem nome e sem "o código é pessoal") */
+function mensagemGrupo(c){
+  return mensagemCodigo({ codigo:c.codigo, teste:c.teste, cliente:'' })
+    .replace(/ ?O código é pessoal e vale para um único envio\./, ' Cada pessoa abre o link no próprio celular e responde só por ela.');
+}
 function linkZap(c, numero){
   let n = String(numero||'').replace(/\D/g,'');
   if(String(numero||'').trim().charAt(0) !== '+' && n && !n.startsWith('55')) n = '55' + n;
@@ -1200,7 +1231,20 @@ function miMontarPainel(){
           <div class="campo"><label for="mi-cod-nome">Nome da cliente <span class="opc">(opcional)</span></label><input id="mi-cod-nome" type="text" placeholder="Ex.: Ana Paula"></div>
           <div class="campo"><label for="mi-cod-whats">WhatsApp da cliente <span class="opc">(opcional)</span></label><input id="mi-cod-whats" type="tel" inputmode="tel" placeholder="(00) 00000-0000">
             <div class="dica">Com o telefone, o botão já abre a conversa com o link e a mensagem prontos.</div></div>
-          <div class="campo"><label for="mi-cod-qtd">Quantidade de códigos</label><input id="mi-cod-qtd" type="number" min="1" max="20" value="1" inputmode="numeric">
+          <div class="campo"><label id="rot-mi-modo">Como será o código?</label>
+            <div class="alternar" id="mi-alt-modo" role="radiogroup" aria-labelledby="rot-mi-modo">
+              <button type="button" class="ativa" data-v="uni" role="radio" aria-checked="true">Individual<small>um código por pessoa</small></button>
+              <button type="button" data-v="comp" role="radio" aria-checked="false">Mesmo código<small>um link para várias pessoas (grupo ou campanha)</small></button>
+            </div></div>
+          <div id="mi-bloco-comp" style="display:none">
+            <div class="campo"><label for="mi-comp-qtd">Quantas pessoas podem usar o link?</label>
+              <select id="mi-comp-qtd"><option value="0" selected>Sem limite</option>${[1, 3, 5, 10, 20, 30, 50, 100, 200, 500].map(n => '<option>' + n + '</option>').join('')}<option value="x">Outro número…</option></select>
+              <input id="mi-comp-qtd-outro" type="number" min="1" max="1000" placeholder="De 1 a 1000" style="display:none;margin-top:8px;max-width:180px">
+              <div class="dica">Cada pessoa que abrir o link e começar ocupa uma vaga. Ela pode parar e continuar depois, no mesmo aparelho. Quando as vagas acabam, o link para de aceitar novas pessoas.</div></div>
+            <div class="campo"><label for="mi-comp-nome">Nome do grupo ou da campanha <span class="opc">(opcional)</span></label><input id="mi-comp-nome" type="text" placeholder="Ex.: Grupo de mulheres de dezembro">
+              <div class="dica">Só você vê. Ajuda a lembrar de onde vieram as pessoas. Cada resposta aparece numerada (ex.: SE-34DT-1, SE-34DT-2), com o nome que a pessoa informar no teste.</div></div>
+          </div>
+          <div class="campo" id="mi-campo-qtd"><label for="mi-cod-qtd">Quantidade de códigos</label><input id="mi-cod-qtd" type="number" min="1" max="20" value="1" inputmode="numeric">
             <div class="dica">De 1 a 20. Cada código vale para uma pessoa, uma vez só.</div></div>
           <button class="btn btn-argila" id="mi-gerar">Gerar código</button>
         </div>
@@ -1217,6 +1261,22 @@ function miMontarPainel(){
   document.getElementById('mi-busca').addEventListener('input', miDesenharRespostas);
   document.getElementById('mi-filtro-sit').addEventListener('change', miDesenharCodigos);
   document.getElementById('mi-gerar').addEventListener('click', miGerar);
+  document.querySelectorAll('#mi-alt-modo button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('#mi-alt-modo button').forEach(x => { const on = x === b; x.classList.toggle('ativa', on); x.setAttribute('aria-checked', on ? 'true' : 'false'); });
+    miModo();
+  }));
+  document.getElementById('mi-comp-qtd').addEventListener('change', e => { document.getElementById('mi-comp-qtd-outro').style.display = e.target.value === 'x' ? '' : 'none'; });
+}
+const miComp = () => { const b = document.querySelector('#mi-alt-modo button.ativa'); return !!(b && b.dataset.v === 'comp'); };
+const MI_ROT_GERAR = () => miComp() ? 'Gerar link para várias pessoas' : 'Gerar código';
+/* Individual x Mesmo código: mostra só os campos daquele jeito */
+function miModo(){
+  const comp = miComp();
+  document.getElementById('mi-bloco-comp').style.display = comp ? '' : 'none';
+  ['mi-cod-nome', 'mi-cod-whats'].forEach(id => { const c = document.getElementById(id).closest('.campo'); if(c) c.style.display = comp ? 'none' : ''; });
+  document.getElementById('mi-campo-qtd').style.display = comp ? 'none' : '';
+  const b = document.getElementById('mi-gerar'); if(!b.disabled) b.textContent = MI_ROT_GERAR();
+  document.getElementById('mi-caixa-codigo').innerHTML = '';
 }
 function miAba(q){
   document.querySelectorAll('#mi-abas button').forEach(x => x.classList.toggle('ativa', x.dataset.miAba === q));
@@ -1283,14 +1343,15 @@ function miImprimir(){
 /* ----- Códigos ----- */
 const miCopiar = async (texto, b, rot) => { try{ await navigator.clipboard.writeText(texto); b.textContent = 'Copiado!'; }catch(e){ b.textContent = 'Não consegui copiar'; } setTimeout(() => { b.textContent = rot; }, 1800); };
 async function miGerar(){
+  if(miComp()) return miGerarComp();
   const b = document.getElementById('mi-gerar'), caixa = document.getElementById('mi-caixa-codigo');
   const nome = document.getElementById('mi-cod-nome').value.trim(), zap = document.getElementById('mi-cod-whats').value.trim();
   const qtd = Math.max(1, Math.min(20, parseInt(document.getElementById('mi-cod-qtd').value, 10) || 1));
   b.disabled = true; b.textContent = 'Gerando...'; caixa.innerHTML = '';
   let j;
   try{ j = await api('gerarCodigos', { teste:mi.teste, cliente:nome, quantidade:qtd }); }
-  catch(err){ b.disabled = false; b.textContent = 'Gerar código'; caixa.innerHTML = miErro(miMsgErro(err)); return; }
-  b.disabled = false; b.textContent = 'Gerar código';
+  catch(err){ b.disabled = false; b.textContent = MI_ROT_GERAR(); caixa.innerHTML = miErro(miMsgErro(err)); return; }
+  b.disabled = false; b.textContent = MI_ROT_GERAR();
   caixa.innerHTML = j.codigos.map((c, i) => `
     <div class="codigo-gerado"><div class="valor">${esc(c.codigo)}</div>
       <div class="para">${nome ? 'Para ' + esc(nome) + ' · ' : ''}${esc(MI_ROT[c.teste] || c.teste)}</div></div>
@@ -1304,11 +1365,46 @@ async function miGerar(){
   document.getElementById('mi-cod-nome').value = ''; document.getElementById('mi-cod-whats').value = ''; document.getElementById('mi-cod-qtd').value = 1;
   miCarregar();
 }
+/* mesmo código: um link só, para o grupo, post ou anúncio */
+const miZapGrupo = c => 'https://wa.me/?text=' + encodeURIComponent(mensagemGrupo(c));
+const miVagas = c => c.usosMax ? c.usos + ' de ' + c.usosMax + ' vagas usadas' : (c.usos === 1 ? '1 pessoa entrou' : c.usos + ' pessoas entraram') + ' · sem limite';
+async function miGerarComp(){
+  const b = document.getElementById('mi-gerar'), caixa = document.getElementById('mi-caixa-codigo');
+  const sq = document.getElementById('mi-comp-qtd'), nome = document.getElementById('mi-comp-nome').value.trim();
+  const usosMax = sq.value === 'x' ? Math.floor(+document.getElementById('mi-comp-qtd-outro').value) : +sq.value;
+  if(sq.value === 'x' && !(usosMax >= 1 && usosMax <= 1000)){ caixa.innerHTML = miErro('Escolha de 1 a 1000 pessoas.'); return; }
+  b.disabled = true; b.textContent = 'Gerando...'; caixa.innerHTML = '';
+  let j;
+  try{ j = await api('gerarCodigos', { teste:mi.teste, cliente:nome, compartilhado:true, usosMax:usosMax || null }); }
+  catch(err){ b.disabled = false; b.textContent = MI_ROT_GERAR(); caixa.innerHTML = miErro(miMsgErro(err)); return; }
+  b.disabled = false; b.textContent = MI_ROT_GERAR();
+  const c = j.codigos[0], link = linkCliente(c.codigo, c.teste), vagas = usosMax ? 'vale para ' + usosMax + ' ' + (usosMax === 1 ? 'pessoa' : 'pessoas') : 'sem limite de pessoas';
+  caixa.innerHTML = `
+    <div class="codigo-gerado"><div class="valor">${esc(c.codigo)}</div><div class="para">${nome ? esc(nome) + ' · ' : ''}${vagas} · ${esc(MI_ROT[c.teste] || c.teste)}</div></div>
+    <div class="aviso ver" style="margin-top:12px">Coloque <b>este link</b> no grupo, post ou anúncio. Cada pessoa que entrar ganha um número (${esc(c.codigo)}-1, ${esc(c.codigo)}-2…) e a resposta aparece em <b>Respostas</b> com o nome que ela informar no teste.</div>
+    <div class="linha-item" style="margin-top:10px;cursor:default"><span class="esq"><span class="sub" style="white-space:normal;word-break:break-all">${esc(link)}</span></span></div>
+    <a class="btn btn-zap" href="${miZapGrupo(c)}" target="_blank" rel="noopener"><span class="duas">Enviar o link pelo WhatsApp<small>você escolhe o contato ou o grupo na hora</small></span></a>
+    <button type="button" class="btn btn-argila" data-mi-c="lnk">Copiar o link</button>
+    <button type="button" class="btn btn-contorno" data-mi-c="msg">Copiar a mensagem</button>
+    <button type="button" class="btn btn-contorno" data-mi-c="cod">Copiar só o código</button>`;
+  caixa.querySelector('[data-mi-c="lnk"]').addEventListener('click', e => miCopiar(link, e.currentTarget, 'Copiar o link'));
+  caixa.querySelector('[data-mi-c="msg"]').addEventListener('click', e => miCopiar(mensagemGrupo(c), e.currentTarget, 'Copiar a mensagem'));
+  caixa.querySelector('[data-mi-c="cod"]').addEventListener('click', e => miCopiar(c.codigo, e.currentTarget, 'Copiar só o código'));
+  document.getElementById('mi-comp-nome').value = '';
+  miCarregar();
+}
+function miLinhaComp(c){
+  const ativo = c.situacao === 'Disponível', resp = mi.respostas.filter(r => String(r.codigo).indexOf(c.codigo + '-') === 0).length;
+  return `<div class="linha-item" style="flex-wrap:wrap;cursor:default"><span class="esq"><span class="nome" style="white-space:normal">${esc(c.codigo)}${c.cliente ? ' · ' + esc(c.cliente) : ''}<span class="tag-vis">mesmo código</span></span>
+      <span class="sub" style="white-space:normal">${miVagas(c)} · ${resp === 1 ? '1 resposta' : resp + ' respostas'} · criado em ${miQuando(c.criadoEm)}</span></span>
+      <span class="etiqueta ${ativo ? 'livre' : 'usado'}">${ativo ? 'ativo' : 'encerrado'}</span>
+      <span class="mi-acoes-cod"><a class="mini-btn" href="${miZapGrupo(c)}" target="_blank" rel="noopener">WhatsApp</a><button type="button" class="mini-btn" data-mi-gm="${esc(c.codigo)}">Copiar mensagem</button><button type="button" class="mini-btn" data-mi-l="${esc(c.codigo)}">Copiar link</button>${!ativo ? '' : c.usos ? `<button type="button" class="mini-btn" data-mi-fim="${esc(c.codigo)}">Encerrar link</button>` : `<button type="button" class="mini-btn" data-mi-x="${esc(c.codigo)}">Cancelar</button>`}</span></div>`;
+}
 function miDesenharCodigos(){
   const caixa = document.getElementById('mi-lista-codigos'), fs = document.getElementById('mi-filtro-sit').value;
   const lista = mi.codigos.filter(c => !fs || c.situacao === fs);
   if(!lista.length){ caixa.innerHTML = '<div class="vazio">' + (fs ? 'Nenhum código nesta situação.' : 'Nenhum código ainda. Gere o primeiro acima.') + '</div>'; return; }
-  caixa.innerHTML = lista.map(c => { const livre = c.situacao === 'Disponível'; return `
+  caixa.innerHTML = lista.map(c => { if(c.compartilhado) return miLinhaComp(c); const livre = c.situacao === 'Disponível'; return `
     <div class="linha-item" style="flex-wrap:wrap;cursor:default"><span class="esq"><span class="nome" style="white-space:normal">${esc(c.codigo)}${c.cliente ? ' · ' + esc(c.cliente) : ''}</span>
       <span class="sub">${livre ? 'criado em ' + miQuando(c.criadoEm) : 'respondido em ' + miQuando(c.usadoEm || c.criadoEm)}</span></span>
       <span class="etiqueta ${livre ? 'livre' : 'usado'}">${livre ? 'disponível' : 'usado'}</span>
@@ -1316,6 +1412,13 @@ function miDesenharCodigos(){
   const achar = cod => mi.codigos.find(c => c.codigo === cod);
   caixa.querySelectorAll('[data-mi-m]').forEach(x => x.addEventListener('click', () => miCopiar(mensagemCodigo(achar(x.dataset.miM)), x, 'Copiar mensagem')));
   caixa.querySelectorAll('[data-mi-l]').forEach(x => x.addEventListener('click', () => miCopiar(linkCliente(x.dataset.miL), x, 'Copiar link')));
+  caixa.querySelectorAll('[data-mi-gm]').forEach(x => x.addEventListener('click', () => miCopiar(mensagemGrupo(achar(x.dataset.miGm)), x, 'Copiar mensagem')));
+  caixa.querySelectorAll('[data-mi-fim]').forEach(x => x.addEventListener('click', async () => {
+    if(!confirm('Encerrar o link ' + x.dataset.miFim + '? Ninguém novo poderá entrar. Quem já começou ainda pode terminar.')) return;
+    x.disabled = true;
+    try{ await api('encerrarCodigo', { codigo:x.dataset.miFim }); miCarregar(); }
+    catch(err){ alert(miMsgErro(err)); x.disabled = false; }
+  }));
   caixa.querySelectorAll('[data-mi-x]').forEach(x => x.addEventListener('click', async () => {
     if(!confirm('Cancelar o código ' + x.dataset.miX + '? Ele não poderá mais ser usado.')) return;
     x.disabled = true;

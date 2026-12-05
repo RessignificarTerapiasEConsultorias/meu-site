@@ -228,6 +228,7 @@ html.tp #tela-admin .barras{background:none;border:0;padding:0;box-shadow:none}
 html.tp #tela-admin .barra-item .trilho i::after{display:none}
 html.tp #tela-admin .barra-item .topo{color:var(--L-tinta)}
 html.tp #tela-admin .nota{background:var(--L-papel);color:var(--L-tinta)}
+html.tp:not(.p3d) #tela-admin .aviso{background:var(--L-argila-clara);border-color:var(--L-borda);color:var(--L-tinta)}   /* aviso da área clara (ex.: o link para várias pessoas): letra escura */
 
 /* "Quem sou" e detalhes dos testes na capa */
 html.tp .cv-sobre{color:var(--tinta-suave)}
