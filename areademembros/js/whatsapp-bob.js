@@ -44,6 +44,10 @@
           + "). No período: Lia " + usd((c.por_agente || {}).lia) + " · Bob " + usd((c.por_agente || {}).bob) + ". Hoje: Lia " + usd(g.lia) + " · Bob " + usd(g.bob) + "."
           + (c.economia ? " A Lia está no modo econômico (nível Básico) para não parar." : "");
       } else cr.hidden = true;
+      var nv = $("bobNivel");
+      if (document.activeElement !== nv) nv.value = p.nivel || "extra_plus";
+      nv.disabled = !p.dono || !p.ativo;
+      nivelInfo();
       var rv = $("bobRevisar"), rd = $("bobRodadas");
       if (document.activeElement !== rv) rv.checked = !!p.revisar;
       if (document.activeElement !== rd) rd.checked = !!p.rodadas;
@@ -64,6 +68,32 @@
       } catch (e) { P.falha(e, "Não consegui mudar o Bob."); }
       await carregar();
     }
+    /* ---------- nível do Bob: o preço por token de cada nível (saída, US$ por milhão), o mesmo da função crm-bob ---------- */
+    var PRECO = { basico: 0.5, medio: 10, avancado: 20, alto_plus: 20, extra: 40, extra_plus: 40 };
+    var ROT_NIVEL = {};
+    Array.prototype.forEach.call($("bobNivel").options, function (o) { ROT_NIVEL[o.value] = o.textContent; });
+    function nivelInfo() {
+      var p = painel || {}, medias = p.revisao_media_usd && typeof p.revisao_media_usd === "object" ? p.revisao_media_usd : {};
+      /* referência: a média real do nível atual; se ainda não tem, a de qualquer nível que já rodou */
+      var ref = medias[p.nivel] ? p.nivel : Object.keys(medias).filter(function (k) { return PRECO[k] && Number(medias[k]); })[0], m = ref ? Number(medias[ref]) : 0;
+      Array.prototype.forEach.call($("bobNivel").options, function (o) {
+        var est = m && PRECO[o.value] ? m * PRECO[o.value] / PRECO[ref] : 0;
+        o.textContent = ROT_NIVEL[o.value] + (est ? " · " + (est < 0.01 ? "menos de US$ 0,01" : "~" + usd(est)) + " por revisão" : "");
+      });
+      var t = !p.dono ? "Só o dono da conta muda o nível."
+        : m ? (ref === p.nivel ? "Hoje cada revisão do Bob custa em média " + usd(m) + " (últimos 7 dias). " : "") + "Os valores da lista são estimativas por revisão; o estudo das aulas e as fichas dos leads custam mais."
+        : "Quanto mais alto o nível, melhor a estratégia do Bob e maior o custo de cada revisão.";
+      $("bobNivelInfo").textContent = t + " A mudança vale a partir da próxima revisão.";
+    }
+    $("bobNivel").addEventListener("change", async function () {
+      var sel = this, novo = sel.value;
+      sel.disabled = true;
+      try {
+        var r = await P.ler(supa().rpc("crm_bob_nivel", { p_nivel: novo }));
+        if (r && r.ok === false) aviso(r.erro, true); else aviso("Pronto: o Bob agora está no nível " + (NIVEL[novo] || novo) + ".");
+      } catch (e) { P.falha(e, "Não consegui mudar o nível do Bob."); }
+      sel.blur(); await carregar();
+    });
     $("bobRevisar").addEventListener("change", function () { ligar(this.checked, null); });
     $("bobRodadas").addEventListener("change", function () { ligar(null, this.checked); });
     $("bobPausar").addEventListener("click", function () { ligar(false, false); });

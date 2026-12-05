@@ -1071,6 +1071,11 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
           <p class="ajuda" id="bobCredito" style="margin:10px 0 0" hidden></p>
           <p class="aviso" id="bobSemManual" style="margin:10px 0 0" hidden>O Bob ainda está estudando as 3 aulas. A revisão fica melhor depois que ele terminar o manual.</p>
           <div class="f" style="margin-top:10px">
+            <div class="bob-nivel">
+              <label for="bobNivel">Nível do Bob</label>
+              <select id="bobNivel"><option value="basico">Básico (o mais barato)</option><option value="medio">Médio (bom e econômico)</option><option value="avancado">Alto (mais inteligente)</option><option value="alto_plus">Alto Plus (mais inteligente, pensa mais)</option><option value="extra">Extra (o mais inteligente)</option><option value="extra_plus">Extra Plus (o mais inteligente, pensa mais)</option></select>
+              <small id="bobNivelInfo"></small>
+            </div>
             <label class="bob-chave"><input type="checkbox" id="bobRevisar"> <span><b>Revisar cada resposta da Lia antes de enviar</b> <small class="vazio">Se o Bob demorar mais de 2 minutos e meio, a resposta sai do jeito que a Lia escreveu.</small></span></label>
             <label class="bob-chave"><input type="checkbox" id="bobRodadas"> <span><b>Fazer as rodadas de follow-up</b> <small class="vazio">Quem está com a conversa aberta recebe sem custo. O que tiver custo vira um pedido para você aprovar.</small></span></label>
             <div class="acoes"><button class="btn peq contorno" type="button" id="bobPausar" hidden>Pausar o Bob</button></div>
@@ -1783,6 +1788,6 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
 <script src="js/whatsapp-avisos.js?v=20261204b"></script>
 <script src="js/whatsapp-sms.js?v=20261204b"></script>
 <script src="js/whatsapp-ia.js?v=20261204c"></script>
-<script src="js/whatsapp-bob.js?v=20261204d"></script>
+<script src="js/whatsapp-bob.js?v=20261205a"></script>
 </body>
 </html>
