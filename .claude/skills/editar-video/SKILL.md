@@ -27,6 +27,11 @@ O Mauricio grava; este agente edita, legenda, escreve a copy e entrega no Canva.
      --cta "Comenta GESTÃO que a Lia te explica" \
      --remover "frase que saiu errada" --remover "outra frase"
    ```
+   Recursos aprovados no vídeo da Lia (use sempre que couber):
+   - `--velocidade 1.1` ou `1.2` (ele pediu 1.2x no vídeo da Lia).
+   - `--cartao "frase falada|TEXTO/2ª linha|escuro|2.5"`: tela cheia no momento em que a frase é dita, com whoosh. `escuro` = fundo marinho e letra branca; `claro` = fundo branco e letra azul (o "Não é mágica. / É processo.").
+   - Sons: a caixa registradora entra sozinha em "dinheiro", "sobrou" e "lucrar", e a notificação em "WhatsApp" (desliga com `--sem-sons-automaticos`). Para pôr um som manualmente: `--som "frase|caixa|notificacao|whoosh|pop|impacto"`.
+   - `--musica TRILHA.mp3 --volume-musica 0.18`: a música abaixa sozinha quando ele fala. Use uma trilha com direito de uso (da biblioteca do Instagram/Canva ou enviada por ele).
    Opções: `--formato 9:16|4:5|1:1|16:9` · `--pausa 0.45` (menor = mais dinâmico) · `--sem-cortes` · `--sem-legenda` · `--modelo medium` (transcrição mais precisa, mais lenta).
    O script faz: transcrição em português palavra por palavra → corta silêncios e "éé/ãh/hum" → enquadra 1080x1920 (vídeo deitado ganha fundo desfocado) → limpa ruído e nivela a −14 LUFS → legenda animada (palavra falada em dourado #C9A24A) → gancho em faixa dourada → cartão final azul-marinho #0B1F3A com logo e CTA.
    Gera também `.srt` (legenda para subir no Instagram/YouTube), `.txt` (transcrição) e `.cortes.json` (o que saiu).

@@ -11,7 +11,7 @@ Pega a gravação crua do Mauricio e devolve um vídeo pronto para Reels/Stories
   6. gancho escrito nos 3 primeiros segundos
   7. cartão final com logo + chamada (CTA)
 
-Uso:
+Uso (veja também SKILL.md e roteiros.md):
   python3 editar.py ENTRADA.mp4 --saida FINAL.mp4 \
       --gancho "Você atende o dia todo e o WhatsApp não para?" \
       --cta "Comenta GESTÃO que a Lia te explica" \
@@ -156,7 +156,7 @@ def esc(s):
     return s.replace("\\", "").replace("{", "(").replace("}", ")")
 
 
-def gerar_ass(palavras, W, H, gancho, dur, caminho, legenda=True):
+def gerar_ass(palavras, W, H, gancho, dur, caminho, legenda=True, cartoes=()):
     fs = int(W * 0.075)
     y_leg = int(H * 0.70)
     linhas = [
@@ -164,12 +164,20 @@ def gerar_ass(palavras, W, H, gancho, dur, caminho, legenda=True):
         "[V4+ Styles]",
         "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
         f"Style: Leg,Inter Black,{fs},&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,1,0,0,0,100,100,0,0,1,{max(4, fs // 11)},2,5,60,60,0,1",
-        f"Style: Gancho,Inter Black,{int(W * 0.062)},&H00{NAVY[4:]}{NAVY[2:4]}{NAVY[:2]},&H00FFFFFF,&H00{GOLD[4:]}{GOLD[2:4]}{GOLD[:2]},&H00{GOLD[4:]}{GOLD[2:4]}{GOLD[:2]},1,0,0,0,100,100,0,0,3,22,0,8,80,80,{int(H * 0.11)},1",
+        f"Style: Gancho,Inter Black,{int(W * 0.068)},&H00{NAVY[4:]}{NAVY[2:4]}{NAVY[:2]},&H00FFFFFF,&H00{GOLD[4:]}{GOLD[2:4]}{GOLD[:2]},&H00{GOLD[4:]}{GOLD[2:4]}{GOLD[:2]},1,0,0,0,100,100,0,0,3,22,0,8,80,80,{int(H * 0.11)},1",
         "", "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
     ]
     ouro = f"&H00{GOLD[4:]}{GOLD[2:4]}{GOLD[:2]}&"
     if gancho:
         linhas.append(f"Dialogue: 2,{ts_ass(0)},{ts_ass(min(3.2, dur))},Gancho,,0,0,0,,{{\\fad(150,250)}}{esc(gancho)}")
+    for c in cartoes:  # tela cheia: escuro (fundo marinho, letra branca/dourada) ou claro (fundo branco, letra azul)
+        claro = c.get("estilo") == "claro"
+        fundo = "&H00F8FDFF&" if claro else f"&H00{NAVY[4:]}{NAVY[2:4]}{NAVY[:2]}&"
+        letra = f"&H00{NAVY[4:]}{NAVY[2:4]}{NAVY[:2]}&" if claro else "&H00FFFFFF&"
+        a0, b0 = c["a"], c["a"] + c.get("dur", 2.5)
+        linhas.append(f"Dialogue: 3,{ts_ass(a0)},{ts_ass(b0)},Leg,,0,0,0,,{{\\an7\\pos(0,0)\\bord0\\shad0\\1c{fundo}\\fad(120,180)\\p1}}m 0 0 l {W} 0 {W} {H} 0 {H}{{\\p0}}")
+        txt = esc(c["texto"]).replace("/", "\\N")
+        linhas.append(f"Dialogue: 4,{ts_ass(a0)},{ts_ass(b0)},Leg,,0,0,0,,{{\\an5\\pos({W // 2},{H // 2})\\bord0\\shad0\\fs{int(W * 0.095)}\\1c{letra}\\fad(120,180)\\fscx90\\fscy90\\t(0,220,\\fscx100\\fscy100)}}{txt.upper()}")
     if legenda:
         for bl in blocos(palavras):
             fim_bloco = bl[-1]["b"] + 0.05
@@ -194,18 +202,94 @@ def gerar_srt(palavras, caminho):
     open(caminho, "w", encoding="utf-8").write("\n".join(out))
 
 
+
+# ---------------------------------------------------------------- cartões e sons
+def achar_frase(palavras, frase):
+    """Tempo (início, fim) da primeira vez que a frase é falada no vídeo já cortado."""
+    alvo = norm(frase).split()
+    toks = [norm(p["w"]) for p in palavras]
+    for i in range(len(toks) - len(alvo) + 1):
+        if toks[i:i + len(alvo)] == alvo:
+            return palavras[i]["a"], palavras[i + len(alvo) - 1]["b"]
+    return None
+
+
+def gerar_sons(tmp, sr=48000):
+    """Efeitos sintetizados (sem direitos autorais): whoosh, caixa registradora, notificação, pop, impacto."""
+    import numpy as np, wave
+    rng = np.random.default_rng(7)
+    def env(n, a, r):
+        e = np.ones(n); ka, kr = int(a * sr), int(r * sr)
+        e[:ka] = np.linspace(0, 1, ka); e[-kr:] *= np.linspace(1, 0, kr); return e
+    def tom(f, d, dec=6.0):
+        t = np.arange(int(d * sr)) / sr; return np.sin(2 * np.pi * f * t) * np.exp(-dec * t)
+    sons = {}
+    n = int(0.45 * sr); t = np.arange(n) / sr; ruido = rng.standard_normal(n)
+    k = np.exp(-((t - 0.22) / 0.11) ** 2)                       # whoosh: ruído filtrado que sobe e desce
+    sons["whoosh"] = np.convolve(ruido, np.ones(18) / 18, "same") * k * 0.7
+    caixa = np.zeros(int(0.9 * sr))                             # caixa registradora: gaveta + sino duplo
+    g = rng.standard_normal(int(0.12 * sr)) * np.exp(-np.arange(int(0.12 * sr)) / sr * 30) * 0.5
+    caixa[:len(g)] += g
+    for f, off in ((2637, 0.10), (3520, 0.10), (2637, 0.28), (3951, 0.28)):
+        x = tom(f, 0.6, 5) * 0.35; i = int(off * sr); caixa[i:i + len(x)] += x[:len(caixa) - i]
+    sons["caixa"] = caixa
+    notif = np.zeros(int(0.5 * sr))                             # notificação: dois tons
+    for f, off in ((880, 0.0), (1318, 0.12)):
+        x = tom(f, 0.35, 9) * 0.5; i = int(off * sr); notif[i:i + len(x)] += x[:len(notif) - i]
+    sons["notificacao"] = notif
+    sons["pop"] = tom(660, 0.12, 30) * 0.6
+    tt = np.arange(int(0.8 * sr)) / sr
+    sons["impacto"] = (np.sin(2 * np.pi * (60 - 25 * tt) * tt) * np.exp(-5 * tt) + rng.standard_normal(len(tt)) * np.exp(-25 * tt) * 0.3) * 0.9
+    out = {}
+    for nome, x in sons.items():
+        x = np.clip(x / max(1e-6, np.abs(x).max()) * 0.8, -1, 1)
+        cam = os.path.join(tmp, f"sfx-{nome}.wav")
+        with wave.open(cam, "wb") as w:
+            w.setnchannels(1); w.setsampwidth(2); w.setframerate(sr); w.writeframes((x * 32767).astype("<i2").tobytes())
+        out[nome] = cam
+    return out
+
+
+SONS_AUTOMATICOS = {"dinheiro": "caixa", "sobrou": "caixa", "lucro": "caixa", "lucrar": "caixa", "caixa": "caixa",
+                    "whatsapp": "notificacao", "mensagem": "notificacao"}
+
+
+def mixar(video, eventos, musica, vol_musica, saida, tmp, dur):
+    """Junta voz + efeitos + música de fundo (a música abaixa sozinha quando há voz)."""
+    sons = gerar_sons(tmp) if eventos else {}
+    ins = ["-i", video]; fc = []; mix = ["[voz]"]
+    fc.append("[0:a]asplit=2[voz][sc]")
+    for k, (t, nome) in enumerate(eventos):
+        ins += ["-i", sons[nome]]
+        fc.append(f"[{k + 1}:a]adelay={int(max(0, t) * 1000)}:all=1,volume=0.55,aresample=48000,aformat=channel_layouts=stereo[s{k}]")
+        mix.append(f"[s{k}]")
+    if musica:
+        m = len(eventos) + 1
+        ins += ["-stream_loop", "-1", "-i", musica]
+        fc.append(f"[{m}:a]atrim=0:{dur:.2f},afade=t=in:d=1.5,afade=t=out:st={max(0, dur - 2.5):.2f}:d=2.5,volume={vol_musica},"
+                  f"aresample=48000,aformat=channel_layouts=stereo[mu0];"
+                  f"[mu0][sc]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400[mu]")
+        mix.append("[mu]")
+    else:
+        fc.append("[sc]anullsink")
+    fc.append(f"{''.join(mix)}amix=inputs={len(mix)}:duration=first:normalize=0,alimiter=limit=0.95[a]")
+    script = os.path.join(tmp, "mix.txt"); open(script, "w").write(";\n".join(fc))
+    sh(["ffmpeg", "-y", *ins, "-filter_complex_script", script, "-map", "0:v", "-map", "[a]",
+        "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", saida])
+
 # ---------------------------------------------------------------- render
 def dims(formato):
     return {"9:16": (1080, 1920), "1:1": (1080, 1080), "16:9": (1920, 1080), "4:5": (1080, 1350)}[formato]
 
 
-def cortar_e_enquadrar(entrada, trechos, W, H, w0, h0, saida, tmp):
+def cortar_e_enquadrar(entrada, trechos, W, H, w0, h0, saida, tmp, vel=1.0):
     # 1) corta e junta (trim + concat é preciso no quadro e no áudio)
     partes, fc = [], []
     for i, (a, b) in enumerate(trechos):
         fc.append(f"[0:v]trim={a:.3f}:{b:.3f},setpts=PTS-STARTPTS[v{i}];[0:a]atrim={a:.3f}:{b:.3f},asetpts=PTS-STARTPTS[a{i}]")
         partes.append(f"[v{i}][a{i}]")
-    fc.append(f"{''.join(partes)}concat=n={len(trechos)}:v=1:a=1[vc][ac]")
+    fc.append(f"{''.join(partes)}concat=n={len(trechos)}:v=1:a=1[vc0][ac0]")
+    fc.append(f"[vc0]setpts=PTS/{vel}[vc];[ac0]atempo={vel}[ac]")
     # 2) enquadra
     alvo = W / H
     origem = w0 / h0
@@ -260,6 +344,13 @@ def main():
     ap.add_argument("--sem-legenda", action="store_true")
     ap.add_argument("--modelo", default="small", help="tiny|base|small|medium (mais preciso = mais lento)")
     ap.add_argument("--so-transcrever", action="store_true")
+    ap.add_argument("--velocidade", type=float, default=1.0, help="ex.: 1.1 ou 1.2")
+    ap.add_argument("--cartao", action="append", default=[],
+                    help='tela cheia quando a frase for falada: "frase falada|TEXTO/2ª linha|escuro|2.5" (estilo escuro ou claro)')
+    ap.add_argument("--som", action="append", default=[], help='"frase falada|caixa" (caixa, notificacao, whoosh, pop, impacto)')
+    ap.add_argument("--sem-sons-automaticos", action="store_true", help="não pôr caixa em 'dinheiro'/notificação em 'WhatsApp'")
+    ap.add_argument("--musica", help="trilha de fundo (mp3/wav com direito de uso)")
+    ap.add_argument("--volume-musica", type=float, default=0.18)
     a = ap.parse_args()
 
     saida = a.saida or os.path.splitext(a.entrada)[0] + "-editado.mp4"
@@ -283,25 +374,50 @@ def main():
                "trechos_mantidos": [[round(x, 2), round(y, 2)] for x, y in trechos],
                "palavras_removidas": [p["w"] + f" @{p['a']:.1f}s" for p in palavras if p.get("sai")]},
               open(raiz + ".cortes.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    if a.velocidade != 1.0:
+        novas = [{"w": p["w"], "a": p["a"] / a.velocidade, "b": p["b"] / a.velocidade} for p in novas]
+        nova_dur /= a.velocidade
     print(f"• {len(trechos)} trechos mantidos · {dur:.1f}s → {nova_dur:.1f}s")
+    cartoes, eventos = [], []
+    for c in a.cartao:
+        f = (c.split("|") + ["", "", "escuro", "2.5"])[:4]
+        t = achar_frase(novas, f[0])
+        if not t:
+            print(f"  ! cartão: não achei a frase \"{f[0]}\" na fala"); continue
+        cartoes.append({"a": t[1] + 0.05, "texto": f[1] or f[0], "estilo": f[2] or "escuro", "dur": float(f[3] or 2.5)})
+        eventos.append((t[1] - 0.15, "whoosh"))
+    for c in a.som:
+        f, nome = c.split("|")
+        t = achar_frase(novas, f)
+        if t: eventos.append((t[0], nome.strip()))
+        else: print(f"  ! som: não achei a frase \"{f}\"")
+    if not a.sem_sons_automaticos:
+        usados = set()
+        for p in novas:
+            k = norm(p["w"])
+            if k in SONS_AUTOMATICOS and k not in usados:
+                usados.add(k); eventos.append((p["a"], SONS_AUTOMATICOS[k]))
 
     with tempfile.TemporaryDirectory() as tmp:
         base = os.path.join(tmp, "base.mp4")
         print("• cortando, enquadrando e tratando o áudio…")
-        cortar_e_enquadrar(a.entrada, trechos, W, H, w0, h0, base, tmp)
+        cortar_e_enquadrar(a.entrada, trechos, W, H, w0, h0, base, tmp, a.velocidade)
         ass = os.path.join(tmp, "leg.ass")
-        gerar_ass(novas, W, H, a.gancho, nova_dur, ass, legenda=not a.sem_legenda)
+        gerar_ass(novas, W, H, a.gancho, nova_dur, ass, legenda=not a.sem_legenda, cartoes=cartoes)
         gerar_srt(novas, raiz + ".srt")
         corpo = os.path.join(tmp, "corpo.mp4")
         print("• legenda e gancho…")
         sh(["ffmpeg", "-y", "-i", base, "-vf", f"subtitles={ass}", "-c:v", "libx264", "-preset", "medium", "-crf", "19",
             "-pix_fmt", "yuv420p", "-c:a", "copy", corpo])
+        if eventos or a.musica:
+            print(f"• {len(eventos)} efeitos sonoros" + (" + música de fundo" if a.musica else "") + "…")
+            mixado = os.path.join(tmp, "mix.mp4")
+            mixar(corpo, sorted(eventos), a.musica, a.volume_musica, mixado, tmp, nova_dur)
+            corpo = mixado
         if a.cta:
             print("• cartão final…")
             fim = os.path.join(tmp, "fim.mp4")
             cartao_final(W, H, a.cta, fim, tmp)
-            lista = os.path.join(tmp, "lista.txt")
-            open(lista, "w").write(f"file '{corpo}'\nfile '{fim}'\n")
             sh(["ffmpeg", "-y", "-i", corpo, "-i", fim, "-filter_complex",
                 "[0:v][0:a][1:v][1:a]concat=n=2:v=1:a=1[v][a]", "-map", "[v]", "-map", "[a]",
                 "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
