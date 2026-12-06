@@ -503,12 +503,13 @@ a.cli:hover img{transform:translateY(-2px)}
 .ter-depos{margin-top:48px}
 .ter-depos h3{font:600 24px/1.2 var(--serif);color:#fff;text-align:center;margin-bottom:18px}
 .ter-depos-grade{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:20px}
+@media(min-width:961px){.ter-depos-grade{flex-wrap:nowrap;align-items:center}.vcard.ter-depo.deitado{flex:1 1 0;max-width:none}.vcard.ter-depo.vertical{flex:0 0 300px}}
 .vcard.ter-depo{border:1px solid rgba(227,196,119,.35);box-shadow:0 24px 50px rgba(0,0,0,.4)}
 .vcard.ter-depo.vertical{width:100%;max-width:340px}
 .vcard.ter-depo.vertical .vbox{aspect-ratio:9/16}
 .vcard.ter-depo.vertical .vbox video{object-fit:contain}
 .vcard.ter-depo.deitado{width:100%;max-width:640px}
-.vcard.ter-depo.deitado .vbox{aspect-ratio:16/9}
+.vcard.ter-depo.deitado .vbox{aspect-ratio:1280/664}
 .vcard.ter-depo.deitado .vbox video{object-fit:contain}
 @media(min-width:641px){.ter-cta .btn{width:auto}}
 @media(min-width:961px){.ter-grid{grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}.teles{gap:20px}.ter-depos{margin-top:64px}}
@@ -965,6 +966,13 @@ footer a.membros-rodape svg{width:18px;height:18px}
   <div class="w ter-depos">
     <h3>Quem já usa conta</h3>
     <div class="ter-depos-grade">
+      <figure class="vcard ter-depo deitado" data-nome="mary-jane">
+        <div class="vbox">
+          <video playsinline muted preload="none" poster="midia/depoimento-mary-jane.jpg" data-src="midia/depoimento-mary-jane.mp4"></video>
+          <button class="som" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Assistir com som</span></button>
+        </div>
+        <figcaption class="cap"><b>Mary Jane, psicóloga</b><span>Conta na aula do Método como fechou um pacote de R$ 3.000 com uma pessoa na Suécia, com a Lia fazendo o follow-up e agendando</span></figcaption>
+      </figure>
       <figure class="vcard ter-depo vertical" data-nome="barbara">
         <div class="vbox">
           <video playsinline muted preload="none" poster="midia/depoimento-barbara.jpg" data-src="midia/depoimento-barbara.mp4"></video>
