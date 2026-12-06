@@ -469,7 +469,7 @@
       document.getElementById("crmInfo").textContent = MSG[c.motivo] || MSG.sem_plano;
       const btn = document.querySelector("#cartaoCrm .acoes a");
       if (c.motivo === "atraso") { btn.textContent = "Ver pagamentos"; btn.href = "#cartaoPag"; }
-      else { btn.textContent = "Falar com a Ressignificar"; btn.href = "https://wa.me/5581992531561?text=" + encodeURIComponent("Olá! Quero continuar usando o Ressignificar CRM."); btn.target = "_blank"; btn.rel = "noopener"; }
+      else { btn.textContent = "Falar com a Ressignificar"; btn.href = "https://wa.me/558192864351?text=" + encodeURIComponent("Olá! Quero continuar usando o Ressignificar CRM."); btn.target = "_blank"; btn.rel = "noopener"; }
       return;
     }
     if (c.papel === "dono" && !c.tem_numero) document.getElementById("crmInfo").textContent = "Sua conta do CRM está pronta. Entre para ligar o WhatsApp oficial da sua empresa: o passo a passo mostra tudo.";
