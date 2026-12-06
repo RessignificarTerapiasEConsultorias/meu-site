@@ -324,11 +324,6 @@ a.cli:hover img{transform:translateY(-2px)}
 .vcard.larga .vbox{aspect-ratio:16/9}
 .vcard.alta .vbox{aspect-ratio:4/5}
 .vcard.chamada .vbox{aspect-ratio:600/340}
-.vcard.retrato{max-width:360px;margin:14px auto 0}
-.vcard.retrato .vbox{aspect-ratio:9/16}
-.vcard.retrato .vbox video{object-fit:contain}
-.vcard.depo-meire{max-width:760px;margin:14px auto 0}
-.vcard.depo-meire .vbox video{object-fit:contain}
 .vcard.com-som .vbox{cursor:default}
 .som{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:9px;padding:12px 18px 12px 14px;border-radius:999px;border:0;background:rgba(6,20,42,.85);color:#fff;font:700 15px/1 var(--sans);cursor:pointer;white-space:nowrap;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 0 0 1.5px rgba(227,196,119,.65),0 8px 22px rgba(0,0,0,.4)}
 .som svg{width:20px;height:20px;fill:var(--gold2)}
@@ -345,7 +340,7 @@ a.cli:hover img{transform:translateY(-2px)}
 .audio div b{display:block;font-size:16.5px;color:#123222}
 .audio div span{font-size:14.5px;color:#2F5A40}
 .audio audio{width:100%;min-width:0}
-.g-topo{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px;margin-bottom:22px}
+.g-topo{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px;margin:36px 0 22px}
 .g-nota{display:flex;align-items:center;gap:14px}
 .g-nota b{font:600 50px/1 var(--serif);color:var(--navy)}
 .g-nota span{font-size:15px;color:var(--muted)}
@@ -502,8 +497,9 @@ a.cli:hover img{transform:translateY(-2px)}
 .prova-ter figcaption b{color:var(--gold2)}
 .ter-depos{margin-top:48px}
 .ter-depos h3{font:600 24px/1.2 var(--serif);color:#fff;text-align:center;margin-bottom:18px}
-.ter-depos-grade{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:20px}
-@media(min-width:961px){.ter-depos-grade{flex-wrap:nowrap;align-items:center}.vcard.ter-depo.deitado{flex:1 1 0;max-width:none}.vcard.ter-depo.vertical{flex:0 0 300px}}
+.ter-depos-grade{display:grid;gap:22px}
+.ter-depos-linha{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:22px}
+@media(min-width:961px){.ter-depos-linha{flex-wrap:nowrap;align-items:center}.vcard.ter-depo.deitado{flex:1 1 0;max-width:none}.vcard.ter-depo.vertical{flex:0 0 300px}}
 .vcard.ter-depo{border:1px solid rgba(227,196,119,.35);box-shadow:0 24px 50px rgba(0,0,0,.4)}
 .vcard.ter-depo.vertical{width:100%;max-width:340px}
 .vcard.ter-depo.vertical .vbox{aspect-ratio:9/16}
@@ -511,6 +507,7 @@ a.cli:hover img{transform:translateY(-2px)}
 .vcard.ter-depo.deitado{width:100%;max-width:640px}
 .vcard.ter-depo.deitado .vbox{aspect-ratio:1280/664}
 .vcard.ter-depo.deitado .vbox video{object-fit:contain}
+.vcard.ter-depo.deitado.d169 .vbox{aspect-ratio:16/9}
 @media(min-width:641px){.ter-cta .btn{width:auto}}
 @media(min-width:961px){.ter-grid{grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}.teles{gap:20px}.ter-depos{margin-top:64px}}
 
@@ -966,20 +963,38 @@ footer a.membros-rodape svg{width:18px;height:18px}
   <div class="w ter-depos">
     <h3>Quem já usa conta</h3>
     <div class="ter-depos-grade">
-      <figure class="vcard ter-depo deitado" data-nome="mary-jane">
-        <div class="vbox">
-          <video playsinline muted preload="none" poster="midia/depoimento-mary-jane.jpg" data-src="midia/depoimento-mary-jane.mp4"></video>
-          <button class="som" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Assistir com som</span></button>
-        </div>
-        <figcaption class="cap"><b>Mary Jane, psicóloga</b><span>Conta na aula do Método como fechou um pacote de R$ 3.000 com uma pessoa na Suécia, com a Lia fazendo o follow-up e agendando</span></figcaption>
-      </figure>
-      <figure class="vcard ter-depo vertical" data-nome="barbara">
-        <div class="vbox">
-          <video playsinline muted preload="none" poster="midia/depoimento-barbara.jpg" data-src="midia/depoimento-barbara.mp4"></video>
-          <button class="som" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Assistir com som</span></button>
-        </div>
-        <figcaption class="cap"><b>Bárbara Vieira, terapeuta</b><span>Superou a dificuldade com planilha e automação e passou a fechar contratos maiores com os Mapas da Ressignificar</span></figcaption>
-      </figure>
+      <div class="ter-depos-linha">
+        <figure class="vcard ter-depo deitado" data-nome="mary-jane">
+          <div class="vbox">
+            <video playsinline muted preload="none" poster="midia/depoimento-mary-jane.jpg" data-src="midia/depoimento-mary-jane.mp4"></video>
+            <button class="som" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Assistir com som</span></button>
+          </div>
+          <figcaption class="cap"><b>Mary Jane, psicóloga</b><span>Conta na aula do Método como fechou um pacote de R$ 3.000 com uma pessoa na Suécia, com a Lia fazendo o follow-up e agendando</span></figcaption>
+        </figure>
+        <figure class="vcard ter-depo vertical" data-nome="barbara">
+          <div class="vbox">
+            <video playsinline muted preload="none" poster="midia/depoimento-barbara.jpg" data-src="midia/depoimento-barbara.mp4"></video>
+            <button class="som" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Assistir com som</span></button>
+          </div>
+          <figcaption class="cap"><b>Bárbara Vieira, terapeuta</b><span>Superou a dificuldade com planilha e automação e passou a fechar contratos maiores com os Mapas da Ressignificar</span></figcaption>
+        </figure>
+      </div>
+      <div class="ter-depos-linha">
+        <figure class="vcard ter-depo vertical" data-nome="tatiana">
+          <div class="vbox">
+            <video playsinline muted preload="none" poster="midia/depoimento-tatiana-legenda.jpg" data-src="midia/depoimento-tatiana-legenda.mp4"></video>
+            <button class="som" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Assistir com som</span></button>
+          </div>
+          <figcaption class="cap"><b>Tatiana Barbosa, terapeuta</b><span>Atende há mais de 2 anos em São Paulo e usa os Mapas da Ressignificar nos atendimentos</span></figcaption>
+        </figure>
+        <figure class="vcard ter-depo deitado d169" data-nome="meire">
+          <div class="vbox">
+            <video playsinline muted preload="none" poster="midia/depoimento-meire.jpg" data-src="midia/depoimento-meire.mp4"></video>
+            <button class="som" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Assistir com som</span></button>
+          </div>
+          <figcaption class="cap"><b>Meire Almeida, terapeuta</b><span>Conta como os Mapas da Ressignificar ajudaram a fechar mais pacotes terapêuticos</span></figcaption>
+        </figure>
+      </div>
     </div>
   </div>
 </section>
@@ -1035,22 +1050,6 @@ footer a.membros-rodape svg{width:18px;height:18px}
         <button class="som" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Assistir com som</span></button>
       </div>
       <figcaption class="cap"><b>Suzeli Leite</b><span>Depoimento gravado em chamada de vídeo com o Mauricio</span></figcaption>
-    </figure>
-
-    <figure class="vcard retrato" data-nome="tatiana">
-      <div class="vbox">
-        <video playsinline muted preload="none" poster="midia/depoimento-tatiana-legenda.jpg" data-src="midia/depoimento-tatiana-legenda.mp4"></video>
-        <button class="som" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Assistir com som</span></button>
-      </div>
-      <figcaption class="cap"><b>Tatiana Barbosa, terapeuta</b><span>Atende há mais de 2 anos em São Paulo e usa os Mapas da Ressignificar nos atendimentos</span></figcaption>
-    </figure>
-
-    <figure class="vcard larga depo-meire" data-nome="meire">
-      <div class="vbox">
-        <video playsinline muted preload="none" poster="midia/depoimento-meire.jpg" data-src="midia/depoimento-meire.mp4"></video>
-        <button class="som" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Assistir com som</span></button>
-      </div>
-      <figcaption class="cap"><b>Meire Almeida, terapeuta</b><span>Conta como os Mapas da Ressignificar ajudaram a fechar mais pacotes terapêuticos</span></figcaption>
     </figure>
 
     <div class="g-topo">
