@@ -500,8 +500,18 @@ a.cli:hover img{transform:translateY(-2px)}
 .video-vaga small{font-size:13px;color:var(--gold2)}
 .prova-ter figcaption{font-size:15.5px;color:#DCE3F1}
 .prova-ter figcaption b{color:var(--gold2)}
+.ter-depos{margin-top:48px}
+.ter-depos h3{font:600 24px/1.2 var(--serif);color:#fff;text-align:center;margin-bottom:18px}
+.ter-depos-grade{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:20px}
+.vcard.ter-depo{border:1px solid rgba(227,196,119,.35);box-shadow:0 24px 50px rgba(0,0,0,.4)}
+.vcard.ter-depo.vertical{width:100%;max-width:340px}
+.vcard.ter-depo.vertical .vbox{aspect-ratio:9/16}
+.vcard.ter-depo.vertical .vbox video{object-fit:contain}
+.vcard.ter-depo.deitado{width:100%;max-width:640px}
+.vcard.ter-depo.deitado .vbox{aspect-ratio:16/9}
+.vcard.ter-depo.deitado .vbox video{object-fit:contain}
 @media(min-width:641px){.ter-cta .btn{width:auto}}
-@media(min-width:961px){.ter-grid{grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}.teles{gap:20px}}
+@media(min-width:961px){.ter-grid{grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}.teles{gap:20px}.ter-depos{margin-top:64px}}
 
 /* ================= RODAPÉ + BOTÕES FIXOS ================= */
 footer{background:var(--deep);color:#AEB8CC;padding:44px 0 calc(100px + env(safe-area-inset-bottom,0px));font-size:14.5px;border-top:1px solid rgba(255,255,255,.08)}
@@ -674,7 +684,7 @@ footer a.membros-rodape svg{width:18px;height:18px}
         <small>Mente de quem decide</small>
         <h3>Clareza para decidir sem se esgotar</h3>
         <p>O cansaço e as crenças de quem lidera aparecem no caixa. Eu trabalho a causa, não só o sintoma.</p>
-        <ul><li>Fadiga de decisão, ansiedade e procrastinação</li><li>Crenças sobre dinheiro, valor e cobrança</li><li>Neuropsicanálise, PNL e hipnoterapia</li><li>Mapas e testes para conhecer você e a equipe</li></ul>
+        <ul><li>Fadiga de decisão, ansiedade e procrastinação</li><li>Crenças sobre dinheiro, valor e cobrança</li><li>Neuropsicanálise, PNL e hipnoterapia</li><li>Mapas para conhecer você e a equipe</li></ul>
       </article>
       <article class="frente nova">
         <div class="fr-topo"><span class="fr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9.5 15.5h5M2.5 12v3M21.5 12v3"/></svg></span><span class="fr-n" aria-hidden="true">03</span></div>
@@ -932,7 +942,7 @@ footer a.membros-rodape svg{width:18px;height:18px}
       <p class="lead">No Método Gestão Ressignificar Terapeuta 10x você recebe o sistema que roda no meu próprio consultório: captar, atender, encantar e enxergar o lucro.</p>
       <ol class="pecas">
         <li><b>CRM com WhatsApp oficial + Lia</b><span>A assistente com IA responde, faz o follow-up e agenda. Você entra para fechar.</span></li>
-        <li><b>10 Mapas Ressignificar</b><span>Testes com o seu nome que mostram ao cliente o próximo passo.</span></li>
+        <li><b>10 Mapas Ressignificar</b><span>Com o seu nome, cada mapa mostra ao cliente o próximo passo.</span></li>
         <li><b>Consultório</b><span>Clientes, sessões, pagamentos e anotações num lugar só.</span></li>
         <li><b>DRE Financeira</b><span>Entrada, saída e lucro do mês, com a meta.</span></li>
         <li><b>Mentoria 4ª Onda</b><span>Aulas gravadas, encontros ao vivo e suporte pelo WhatsApp.</span></li>
@@ -949,6 +959,18 @@ footer a.membros-rodape svg{width:18px;height:18px}
       </div>
       <figure class="prova-ter">
         <figcaption><b>Prova real:</b> a Mary Jane fechou um pacote de R$ 3.000 com uma pessoa na Suécia. A Lia fez o follow-up e agendou.</figcaption>
+      </figure>
+    </div>
+  </div>
+  <div class="w ter-depos">
+    <h3>Quem já usa conta</h3>
+    <div class="ter-depos-grade">
+      <figure class="vcard ter-depo vertical" data-nome="barbara">
+        <div class="vbox">
+          <video playsinline muted preload="none" poster="midia/depoimento-barbara.jpg" data-src="midia/depoimento-barbara.mp4"></video>
+          <button class="som" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Assistir com som</span></button>
+        </div>
+        <figcaption class="cap"><b>Bárbara Vieira, terapeuta</b><span>Superou a dificuldade com planilha e automação e passou a fechar contratos maiores com os Mapas da Ressignificar</span></figcaption>
       </figure>
     </div>
   </div>
@@ -1012,7 +1034,7 @@ footer a.membros-rodape svg{width:18px;height:18px}
         <video playsinline muted preload="none" poster="midia/depoimento-tatiana-legenda.jpg" data-src="midia/depoimento-tatiana-legenda.mp4"></video>
         <button class="som" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Assistir com som</span></button>
       </div>
-      <figcaption class="cap"><b>Tatiana Barbosa, terapeuta</b><span>Atende há mais de 2 anos em São Paulo e usa os testes da Ressignificar nos atendimentos</span></figcaption>
+      <figcaption class="cap"><b>Tatiana Barbosa, terapeuta</b><span>Atende há mais de 2 anos em São Paulo e usa os Mapas da Ressignificar nos atendimentos</span></figcaption>
     </figure>
 
     <figure class="vcard larga depo-meire" data-nome="meire">
@@ -1020,7 +1042,7 @@ footer a.membros-rodape svg{width:18px;height:18px}
         <video playsinline muted preload="none" poster="midia/depoimento-meire.jpg" data-src="midia/depoimento-meire.mp4"></video>
         <button class="som" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Assistir com som</span></button>
       </div>
-      <figcaption class="cap"><b>Meire Almeida, terapeuta</b><span>Conta como os testes da Ressignificar ajudaram a fechar mais pacotes terapêuticos</span></figcaption>
+      <figcaption class="cap"><b>Meire Almeida, terapeuta</b><span>Conta como os Mapas da Ressignificar ajudaram a fechar mais pacotes terapêuticos</span></figcaption>
     </figure>
 
     <div class="g-topo">
