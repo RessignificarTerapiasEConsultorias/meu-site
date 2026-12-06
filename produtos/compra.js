@@ -4,7 +4,7 @@
    - "Sou nova": cria o acesso; se os dados já forem de uma cliente, avisa "você já é cliente". */
 (function () {
   var FUNCAO = SUPABASE_URL + "/functions/v1/loja";
-  var ZAP = "5581992531561";
+  var ZAP = "558192864351";
   var caixa = document.getElementById("comprar");
   var PRODUTO = caixa.getAttribute("data-produto"), NOME = caixa.getAttribute("data-nome"), PRECO = caixa.getAttribute("data-preco");
   var SO_CLIENTE = caixa.getAttribute("data-so-cliente") === "1";   /* produto só para quem já tem conta */

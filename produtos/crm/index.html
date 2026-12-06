@@ -243,7 +243,7 @@
 <script>
 /* Por enquanto a compra é pelo WhatsApp: a ativação é acompanhada. Quando o CRM tiver conta por cliente, este botão passa a abrir o pagamento. */
 (function () {
-  var ZAP = "5581992531561";
+  var ZAP = "558192864351";
   var PLANOS = { anual: { resumo: "R$ 3.497/ano", msg: "Olá, Mauricio! Quero o Ressignificar CRM no plano anual (R$ 3.497 por ano)." },
                  mensal: { resumo: "R$ 347/mês", msg: "Olá, Mauricio! Quero o Ressignificar CRM no plano mensal (R$ 347 por mês, no cartão)." } };
   function abrir(msg) { window.open("https://wa.me/" + ZAP + "?text=" + encodeURIComponent(msg), "_blank", "noopener"); }
