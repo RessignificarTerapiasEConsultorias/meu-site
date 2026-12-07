@@ -113,15 +113,48 @@ def trechos_mantidos(palavras, dur, pausa, folga=0.12):
     return out
 
 
+def silencios(path, minimo, limiar=-35):
+    """Silêncios reais do áudio (início, fim), medidos pela energia, não pela transcrição."""
+    r = subprocess.run(["ffmpeg", "-i", path, "-vn", "-af", f"silencedetect=n={limiar}dB:d={minimo}", "-f", "null", "-"],
+                       stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True).stderr
+    ini = [float(x) for x in re.findall(r"silence_start: ([0-9.]+)", r)]
+    fim = [float(x) for x in re.findall(r"silence_end: ([0-9.]+)", r)]
+    return list(zip(ini, fim))
+
+
+def tirar_silencios(trechos, sil, folga=0.12):
+    """Remove dos trechos os silêncios longos, deixando uma folga natural de cada lado."""
+    for s0, s1 in sil:
+        a0, b0 = s0 + folga, s1 - folga
+        if b0 - a0 < 0.2:
+            continue
+        novo = []
+        for a, b in trechos:
+            if b0 <= a or a0 >= b:
+                novo.append((a, b)); continue
+            if a0 - a > 0.15: novo.append((a, a0))
+            if b - b0 > 0.15: novo.append((b0, b))
+        trechos = novo
+    return trechos
+
+
 def remapear(palavras, trechos):
     """Leva o tempo de cada palavra mantida para a linha do tempo já cortada."""
-    novo, base = [], 0.0
+    bases, acc = [], 0.0
     for a, b in trechos:
-        for p in palavras:
-            if not p.get("sai") and p["a"] >= a - 1e-3 and p["b"] <= b + 1e-3:
-                novo.append({"w": p["w"], "a": base + p["a"] - a, "b": base + p["b"] - a})
-        base += b - a
-    return novo, base
+        bases.append(acc); acc += b - a
+    def mapa(t):
+        for (a, b), base in zip(trechos, bases):
+            if t < a: return base
+            if t <= b: return base + t - a
+        return acc
+    novo = []
+    for p in palavras:
+        if p.get("sai"): continue
+        na, nb = mapa(p["a"]), mapa(p["b"])
+        if nb - na < 0.08: nb = na + 0.12  # palavra curtinha ou presa num silêncio cortado: mantém na legenda
+        novo.append({"w": p["w"], "a": na, "b": nb})
+    return novo, acc
 
 
 # ---------------------------------------------------------------- legenda
@@ -283,13 +316,10 @@ def dims(formato):
 
 
 def cortar_e_enquadrar(entrada, trechos, W, H, w0, h0, saida, tmp, vel=1.0):
-    # 1) corta e junta (trim + concat é preciso no quadro e no áudio)
-    partes, fc = [], []
-    for i, (a, b) in enumerate(trechos):
-        fc.append(f"[0:v]trim={a:.3f}:{b:.3f},setpts=PTS-STARTPTS[v{i}];[0:a]atrim={a:.3f}:{b:.3f},asetpts=PTS-STARTPTS[a{i}]")
-        partes.append(f"[v{i}][a{i}]")
-    fc.append(f"{''.join(partes)}concat=n={len(trechos)}:v=1:a=1[vc0][ac0]")
-    fc.append(f"[vc0]setpts=PTS/{vel}[vc];[ac0]atempo={vel}[ac]")
+    # 1) corta e junta numa passada só (select/aselect usa pouca memória, mesmo com muitos trechos)
+    expr = "+".join(f"between(t,{a:.3f},{b:.3f})" for a, b in trechos)
+    fc = [f"[0:v]fps=30,select='{expr}',setpts=N/FRAME_RATE/TB[vc1];[0:a]aselect='{expr}',asetpts=N/SR/TB[ac1]",
+          f"[vc1]setpts=PTS/{vel}[vc];[ac1]atempo={vel}[ac]"]
     # 2) enquadra
     alvo = W / H
     origem = w0 / h0
@@ -351,6 +381,10 @@ def main():
     ap.add_argument("--sem-sons-automaticos", action="store_true", help="não pôr caixa em 'dinheiro'/notificação em 'WhatsApp'")
     ap.add_argument("--musica", help="trilha de fundo (mp3/wav com direito de uso)")
     ap.add_argument("--volume-musica", type=float, default=0.18)
+    ap.add_argument("--cortar", action="append", default=[], help="trecho do original a tirar, em segundos: 0-17.0")
+    ap.add_argument("--corrigir", action="append", default=[], help='corrige a legenda: "me inscrever=>me escreve"')
+    ap.add_argument("--palavras", help="usa este .palavras.json (já revisado) em vez de transcrever de novo")
+    ap.add_argument("--max-mb", type=float, default=0, help="reduz a qualidade só o necessário para caber (WhatsApp: 15)")
     a = ap.parse_args()
 
     saida = a.saida or os.path.splitext(a.entrada)[0] + "-editado.mp4"
@@ -359,8 +393,26 @@ def main():
     W, H = dims(a.formato)
     print(f"• entrada {w0}x{h0}, {dur:.1f}s → {W}x{H}")
 
-    print("• transcrevendo…")
-    palavras = transcrever(a.entrada, a.modelo)
+    if a.palavras:
+        palavras = json.load(open(a.palavras, encoding="utf-8"))
+    else:
+        print("• transcrevendo…")
+        palavras = transcrever(a.entrada, a.modelo)
+        json.dump(palavras, open(raiz + ".palavras.json", "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    for c in a.corrigir:  # troca na legenda, mantendo o tempo das palavras
+        de, para = [x.split() for x in c.split("=>")]
+        toks = [norm(p["w"]) for p in palavras]
+        alvo = [norm(x) for x in de]
+        for i in range(len(toks) - len(alvo) + 1):
+            if toks[i:i + len(alvo)] == alvo:
+                grupo = palavras[i:i + len(alvo)]
+                pont = re.search(r"[.,!?…]+$", grupo[-1]["w"])
+                a0, b0 = grupo[0]["a"], grupo[-1]["b"]
+                passo = (b0 - a0) / len(para)
+                novas_p = [{"w": w, "a": round(a0 + k * passo, 3), "b": round(a0 + (k + 1) * passo, 3)} for k, w in enumerate(para)]
+                if pont and not re.search(r"[.,!?…]$", novas_p[-1]["w"]): novas_p[-1]["w"] += pont.group()
+                palavras[i:i + len(alvo)] = novas_p
+                toks = [norm(p["w"]) for p in palavras]
     open(raiz + ".txt", "w", encoding="utf-8").write(" ".join(p["w"] for p in palavras) + "\n")
     if a.so_transcrever:
         gerar_srt(palavras, raiz + ".srt")
@@ -368,7 +420,14 @@ def main():
         return
 
     marcar_remocoes(palavras, a.remover)
+    for c in a.cortar:
+        x, y = [float(v) for v in c.split("-")]
+        for p in palavras:
+            if p["a"] >= x - 0.05 and p["b"] <= y + 0.05:
+                p["sai"] = True
     trechos = [(0.0, dur)] if a.sem_cortes else trechos_mantidos(palavras, dur, a.pausa)
+    if not a.sem_cortes:
+        trechos = tirar_silencios(trechos, silencios(a.entrada, a.pausa + 0.25))
     novas, nova_dur = remapear(palavras, trechos) if not a.sem_cortes else ([p for p in palavras if not p.get("sai")], dur)
     json.dump({"duracao_original": round(dur, 2), "duracao_editada": round(nova_dur, 2),
                "trechos_mantidos": [[round(x, 2), round(y, 2)] for x, y in trechos],
@@ -424,7 +483,15 @@ def main():
                 "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", saida])
         else:
             sh(["ffmpeg", "-y", "-i", corpo, "-c", "copy", "-movflags", "+faststart", saida])
-    print(f"✓ pronto: {saida}\n  legenda: {raiz}.srt · transcrição: {raiz}.txt · cortes: {raiz}.cortes.json")
+    if a.max_mb and os.path.getsize(saida) > a.max_mb * 1e6:
+        d = float(json.loads(sh(["ffprobe", "-v", "error", "-print_format", "json", "-show_format", saida]))["format"]["duration"])
+        kbps = int(a.max_mb * 8e3 * 0.93 / d - 128)
+        print(f"• reduzindo para caber em {a.max_mb:.0f} MB ({kbps} kbps)…")
+        tmpf = saida + ".tmp.mp4"
+        sh(["ffmpeg", "-y", "-i", saida, "-c:v", "libx264", "-preset", "slow", "-b:v", f"{kbps}k", "-maxrate", f"{int(kbps * 1.3)}k",
+            "-bufsize", f"{kbps * 2}k", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", tmpf])
+        os.replace(tmpf, saida)
+    print(f"✓ pronto: {saida} ({os.path.getsize(saida) / 1e6:.1f} MB)\n  legenda: {raiz}.srt · transcrição: {raiz}.txt · cortes: {raiz}.cortes.json")
 
 
 if __name__ == "__main__":

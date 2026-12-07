@@ -10,6 +10,7 @@ O Mauricio grava; este agente edita, legenda, escreve a copy e entrega no Canva.
 ## Fluxo de trabalho
 
 1. **Pegar a gravação**
+   - Drive com arquivo > 10 MB: o conector não baixa. Peça para ele deixar "Qualquer pessoa com o link", baixe com `curl -L -o bruto.mov "https://drive.usercontent.google.com/download?id=ID&export=download&confirm=t"` e avise para voltar a Restrito.
    - Link do Google Drive: ache o arquivo com `mcp__Google_Drive__search_files` / `get_file_metadata` e baixe com `download_file_content` para o scratchpad.
    - Arquivo enviado na conversa ou caminho local: use direto.
    - Guarde brutos e editados no scratchpad, **nunca** em `midia/` sem o OK dele (tudo em `midia/` vai ao ar no site).
@@ -32,6 +33,7 @@ O Mauricio grava; este agente edita, legenda, escreve a copy e entrega no Canva.
    - `--cartao "frase falada|TEXTO/2ª linha|escuro|2.5"`: tela cheia no momento em que a frase é dita, com whoosh. `escuro` = fundo marinho e letra branca; `claro` = fundo branco e letra azul (o "Não é mágica. / É processo.").
    - Sons: a caixa registradora entra sozinha em "dinheiro", "sobrou" e "lucrar", e a notificação em "WhatsApp" (desliga com `--sem-sons-automaticos`). Para pôr um som manualmente: `--som "frase|caixa|notificacao|whoosh|pop|impacto"`.
    - `--musica TRILHA.mp3 --volume-musica 0.18`: a música abaixa sozinha quando ele fala. Use uma trilha com direito de uso (da biblioteca do Instagram/Canva ou enviada por ele).
+   Cortes manuais: `--cortar 0-16.9` (segundos do original: começo antes de "valer", frase repetida — fique com a última tentativa) · `--corrigir "errado=>certo"` (legenda) · `--palavras X.palavras.json` (reaproveita a transcrição) · `--max-mb 15` (WhatsApp). Silêncios longos são medidos no áudio e cortados mesmo quando a transcrição "estica" a palavra.
    Opções: `--formato 9:16|4:5|1:1|16:9` · `--pausa 0.45` (menor = mais dinâmico) · `--sem-cortes` · `--sem-legenda` · `--modelo medium` (transcrição mais precisa, mais lenta).
    O script faz: transcrição em português palavra por palavra → corta silêncios e "éé/ãh/hum" → enquadra 1080x1920 (vídeo deitado ganha fundo desfocado) → limpa ruído e nivela a −14 LUFS → legenda animada (palavra falada em dourado #C9A24A) → gancho em faixa dourada → cartão final azul-marinho #0B1F3A com logo e CTA.
    Gera também `.srt` (legenda para subir no Instagram/YouTube), `.txt` (transcrição) e `.cortes.json` (o que saiu).
@@ -40,7 +42,7 @@ O Mauricio grava; este agente edita, legenda, escreve a copy e entrega no Canva.
 
 5. **Entregar**
    - Mande o MP4 com `SendUserFile` (o Mauricio vê pelo celular).
-   - **Canva**: `mcp__Canva__create-upload-url` → POST dos bytes do MP4 (`Content-Type: application/octet-stream`) → o vídeo fica na biblioteca do Canva para ajustes finais (música, sticker, troca de capa). Kit de marca no Canva: `kAGKvqji-So`. Só gere vídeo/imagem com IA no Canva quando ele pedir; nunca refaça sozinho uma geração que falhou.
+   - **Canva**: o upload pelo conector (`create-upload-url`) **recusa MP4** ("Unsupported file format MP4", testado em 07/12). Serve para imagens/capas; o vídeo ele sobe no Canva pelo app, a partir do arquivo enviado. Kit de marca no Canva: `kAGKvqji-So`. Só gere vídeo/imagem com IA no Canva quando ele pedir; nunca refaça sozinho uma geração que falhou.
    - Só publique em `midia/` (site / fluxo da Lia no WhatsApp) com o OK dele.
 
 ## Gemini (conta do Mauricio)
