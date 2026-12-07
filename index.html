@@ -471,11 +471,11 @@ a.cli:hover img{transform:translateY(-2px)}
 @media(min-width:961px){.frente-grid{grid-template-columns:repeat(3,1fr);gap:20px}}
 /* ---------- Três frentes em órbita 3D (só com JS; sem JS ficam os 3 cartões) ---------- */
 .fr3d{display:none}
-.frentes.js-3d .fr-palco{display:grid;gap:18px;margin-top:6px}
-.frentes.js-3d .fr3d{display:block;min-width:0}
-.frentes.js-3d .frente-grid{grid-template-columns:1fr;gap:0}
-.frentes.js-3d .frente-grid>.frente{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(16px) scale(.97);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1),visibility 0s .45s}
-.frentes.js-3d .frente-grid>.frente.ativa{opacity:1;visibility:visible;transform:none;transition:opacity .45s .12s,transform .55s .12s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.orb-sec.js-3d .fr-palco{display:grid;gap:18px;margin-top:6px}
+.orb-sec.js-3d .fr3d{display:block;min-width:0}
+.orb-sec.js-3d .orb-painel{grid-template-columns:1fr;gap:0}
+.orb-sec.js-3d .orb-painel>*{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(16px) scale(.97);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1),visibility 0s .45s}
+.orb-sec.js-3d .orb-painel>.ativa{opacity:1;visibility:visible;transform:none;transition:opacity .45s .12s,transform .55s .12s cubic-bezier(.2,.8,.2,1),visibility 0s}
 .orbita{--satw:150px;--nuc:108px;--cy:40%;position:relative;height:320px;perspective:1100px;outline:none;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
 .orbita.arrastando{cursor:grabbing}
 .orbita:focus-visible{box-shadow:0 0 0 2px rgba(227,196,119,.6);border-radius:22px}
@@ -514,10 +514,17 @@ a.cli:hover img{transform:translateY(-2px)}
 .orb-dots button[aria-current="true"]{color:var(--deep);background:var(--gold2);border-color:var(--gold2)}
 .orb-dica{margin:10px 0 0;text-align:center;font-size:13px;color:rgba(199,208,226,.75)}
 .orb-dica .so-toque{display:none}
+.orbita.quatro{--satw:148px;--nuc:100px;height:370px;--cy:46%}
+.orb-esfera b.menor{font-size:16px}
+.orbita.quatro .sat{padding:11px 11px 12px}.orbita.quatro .sat b{font-size:14px;overflow-wrap:anywhere}
+@media(max-width:420px){.orb-ctrl.muitos .orb-seta{display:none}}
+@media(min-width:761px){.orbita.quatro{--satw:178px;--nuc:132px;height:430px;--cy:47%}.orbita.quatro .sat{padding:14px 15px 15px}.orbita.quatro .sat b{font-size:18px}.orb-esfera b.menor{font-size:19px}}
+@media(min-width:961px){.orbita.quatro{--satw:186px;--nuc:144px;height:500px;--cy:47%}.orb-esfera b.menor{font-size:21px}}
+.pilares.js-3d .pilar{min-height:0}
 @media(hover:none){.orb-dica .so-mouse{display:none}.orb-dica .so-toque{display:inline}}
 @media(max-width:380px){.orb-dots button{padding:0 9px;font-size:12px}}
 @media(min-width:761px){.orbita{--satw:178px;--nuc:132px;--cy:44%;height:400px}.orb-esfera b{font-size:22px}.sat{padding:14px 15px 15px}.sat b{font-size:18px}}
-@media(min-width:961px){.frentes.js-3d .fr-palco{grid-template-columns:1.08fr .92fr;gap:34px;align-items:center}.orbita{--satw:186px;--nuc:144px;height:470px}.orb-esfera b{font-size:24px}}
+@media(min-width:961px){.orb-sec.js-3d .fr-palco{grid-template-columns:1.08fr .92fr;gap:34px;align-items:center}.orb-sec.js-3d .fr-palco.inverso{grid-template-columns:.92fr 1.08fr}.orb-sec.js-3d .fr-palco.inverso .fr3d{order:2}.orbita{--satw:186px;--nuc:144px;height:470px}.orb-esfera b{font-size:24px}}
 
 .terapeutas{position:relative;background:radial-gradient(900px 520px at 10% 110%,rgba(201,162,74,.14),transparent 60%),linear-gradient(180deg,var(--navy),var(--deep));color:#fff;overflow:hidden}
 .terapeutas .kicker{color:var(--gold2)}
@@ -713,7 +720,7 @@ footer a.membros-rodape svg{width:18px;height:18px}
 
 <!-- 3. DOR E CAUSA -->
 <!-- 2c. O QUE EU FAÇO: AS TRÊS FRENTES -->
-<section class="frentes" id="frentes">
+<section class="frentes orb-sec" id="frentes">
   <div class="w">
     <span class="kicker">O que eu faço</span>
     <h2>Três frentes, um só acompanhamento</h2>
@@ -738,7 +745,7 @@ footer a.membros-rodape svg{width:18px;height:18px}
         </div>
         <p class="orb-dica"><span class="so-mouse">Passe o mouse para girar, ou arraste</span><span class="so-toque">Deslize para girar</span></p>
       </div>
-    <div class="frente-grid">
+    <div class="frente-grid orb-painel">
       <article class="frente">
         <div class="fr-topo"><span class="fr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21V3M3 21h18"/><path d="M7 15l4-4 3 3 6-6"/><path d="M20 8V4h-4"/></svg></span><span class="fr-n" aria-hidden="true">01</span></div>
         <small>Gestão</small>
@@ -901,11 +908,32 @@ footer a.membros-rodape svg{width:18px;height:18px}
 </section>
 
 <!-- 6. NA EMPRESA: OS 4 PILARES -->
-<section class="pilares" id="gestao">
+<section class="pilares orb-sec" id="gestao">
   <div class="w">
     <h2>Na empresa: como eu tiro o negócio das suas costas</h2>
     <p class="lead">Na maioria dos negócios que acompanho, o dono gera boa parte do faturamento, muitas vezes perto de 70%. Funciona enquanto ele aguenta. Basta uma doença, um problema na família ou um período de cansaço para o caixa cair junto. A estruturação existe para a empresa continuar de pé mesmo quando você precisa se afastar.</p>
-    <div class="pilar-grid">
+    <div class="fr-palco inverso">
+      <div class="fr3d">
+        <div class="orbita quatro" tabindex="0" role="group" aria-roledescription="carrossel" aria-label="Os quatro pilares girando em volta da empresa. Use as setas para girar.">
+          <div class="orb-cena">
+            <span class="orb-anel orb-tras" aria-hidden="true"></span>
+            <span class="orb-anel orb-diante" aria-hidden="true"></span>
+            <span class="orb-pts" aria-hidden="true"><i class="orb-pt"></i><i class="orb-pt"></i><i class="orb-pt"></i><i class="orb-pt"></i><i class="orb-pt"></i><i class="orb-pt"></i><i class="orb-pt"></i><i class="orb-pt"></i><i class="orb-pt"></i><i class="orb-pt"></i><i class="orb-pt"></i><i class="orb-pt"></i></span>
+            <div class="orb-nucleo" aria-hidden="true"><span class="orb-aro a1"></span><span class="orb-aro a2"></span><span class="orb-esfera"><small>o objetivo</small><b class="menor">Empresa<br>de pé<br>sem você</b></span></div>
+          <button class="sat" type="button" data-i="0" aria-label="Ver o pilar 1: Profissionalização da gestão"><span class="s-topo"><span class="fr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span class="s-n" aria-hidden="true">01</span></span><small>Pilar 01</small><b>Profissionalização da gestão</b></button>
+          <button class="sat" type="button" data-i="1" aria-label="Ver o pilar 2: Desvinculação financeira"><span class="s-topo"><span class="fr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M12 6v12M7 10h1M16 14h1"/></svg></span><span class="s-n" aria-hidden="true">02</span></span><small>Pilar 02</small><b>Desvinculação financeira</b></button>
+          <button class="sat" type="button" data-i="2" aria-label="Ver o pilar 3: Desenvolvimento da equipe"><span class="s-topo"><span class="fr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 1.8 6 5.5"/></svg></span><span class="s-n" aria-hidden="true">03</span></span><small>Pilar 03</small><b>Desenvolvimento da equipe</b></button>
+          <button class="sat" type="button" data-i="3" aria-label="Ver o pilar 4: Redução da dependência operacional"><span class="s-topo"><span class="fr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6V3Z"/><path d="M14 3v5h5M9 12h7M9 16h5"/></svg></span><span class="s-n" aria-hidden="true">04</span></span><small>Pilar 04</small><b>Redução da dependência operacional</b></button>
+          </div>
+        </div>
+        <div class="orb-ctrl muitos">
+          <button class="orb-seta" type="button" data-passo="-1" aria-label="Pilar anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <div class="orb-dots"><button type="button" data-i="0" aria-label="Pilar 1: Profissionalização da gestão">Gestão</button><button type="button" data-i="1" aria-label="Pilar 2: Desvinculação financeira">Finanças</button><button type="button" data-i="2" aria-label="Pilar 3: Desenvolvimento da equipe">Equipe</button><button type="button" data-i="3" aria-label="Pilar 4: Redução da dependência operacional">Processos</button></div>
+          <button class="orb-seta" type="button" data-passo="1" aria-label="Próximo pilar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+        <p class="orb-dica"><span class="so-mouse">Passe o mouse para girar, ou arraste</span><span class="so-toque">Deslize para girar</span></p>
+      </div>
+    <div class="pilar-grid orb-painel">
       <article class="pilar">
         <span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
         <h3>Profissionalização da gestão</h3>
@@ -930,6 +958,7 @@ footer a.membros-rodape svg{width:18px;height:18px}
         <p>Eu desenho os processos da empresa: cada tarefa escrita passo a passo, com quem faz e como conferir. Assim o trabalho sai igual mesmo quando você não está.</p>
         <span class="ferr">Com POP (Procedimento Operacional Padrão)</span>
       </article>
+    </div>
     </div>
     <div class="pop">
       <h3>O que é um POP, na prática?</h3>
@@ -1755,15 +1784,16 @@ var d = {"form-name":"sessao-estrategica", nome:r.nome||"", cidade:r.cidade||"",
 })();
 </script>
 <script>
-/* Três frentes girando em volta da sua empresa: passa o mouse e gira (360°), arrasta, clica ou usa as setas */
+/* Órbitas 3D (três frentes e quatro pilares): passa o mouse e gira (360°), arrasta, clica ou usa as setas */
 (function(){
-  var sec = document.getElementById("frentes");
-  if (!sec || !window.requestAnimationFrame) return;
+  if (!window.requestAnimationFrame) return;
+  [].forEach.call(document.querySelectorAll(".orb-sec"), montar);
+  function montar(sec){
   var orb = sec.querySelector(".orbita"), cena = sec.querySelector(".orb-cena");
   if (!orb || !cena) return;
   var sats = [].slice.call(sec.querySelectorAll(".sat"));
   var pts = [].slice.call(sec.querySelectorAll(".orb-pts i"));
-  var arts = [].slice.call(sec.querySelectorAll(".frente-grid > .frente"));
+  var arts = [].slice.call(sec.querySelectorAll(".orb-painel > *"));
   var dots = [].slice.call(sec.querySelectorAll(".orb-dots button"));
   var N = sats.length, PASSO = 360 / N;
   sec.classList.add("js-3d");
@@ -1775,7 +1805,7 @@ var d = {"form-name":"sessao-estrategica", nome:r.nome||"", cidade:r.cidade||"",
   function medir(){
     var w = orb.clientWidth, h = orb.clientHeight;
     var sw = sats[0] ? sats[0].offsetWidth : 160;
-    Rx = Math.max(90, Math.min(w / 2 - sw * 0.32, 250));
+    Rx = Math.max(90, Math.min(w / 2 - sw * 0.42, 250));
     Ry = Math.max(58, Math.min(h * 0.3, 118));
     orb.style.setProperty("--rx", Rx + "px");
     orb.style.setProperty("--ry", Ry + "px");
@@ -1809,7 +1839,7 @@ var d = {"form-name":"sessao-estrategica", nome:r.nome||"", cidade:r.cidade||"",
       var x = Math.sin(th) * Rx, y = d * Ry + Math.sin(t * 1.6 + i * 2.1) * 4;
       var f = (d + 1) / 2, sc = 0.6 + 0.4 * f;
       s.style.transform = "translate(-50%,-50%) translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0) scale(" + sc.toFixed(3) + ")";
-      s.style.zIndex = d > 0 ? 30 + Math.round(d * 10) : 10 + Math.round((d + 1) * 4);
+      s.style.zIndex = d > -0.35 ? 30 + Math.round(d * 10) : 10 + Math.round((d + 1) * 4);
       s.style.opacity = (0.42 + 0.58 * f).toFixed(3);
       s.style.filter = d < 0.2 ? "blur(" + ((0.2 - d) * 1.6).toFixed(2) + "px)" : "none";
     });
@@ -1834,7 +1864,7 @@ var d = {"form-name":"sessao-estrategica", nome:r.nome||"", cidade:r.cidade||"",
     }, primeiro);
   }
   function pararAuto(){ if (auto){ clearTimeout(auto); auto = null; } }
-  function registrar(){ if (!interagiu){ interagiu = true; if (window.dataLayer) window.dataLayer.push({event: "frentes_3d_interacao"}); } }
+  function registrar(){ if (!interagiu){ interagiu = true; if (window.dataLayer) window.dataLayer.push({event: "orbita_3d_interacao", secao: sec.id}); } }
 
   if (temHover){
     orb.addEventListener("mouseenter", function(){ registrar(); iniciarAuto(2400, 500); });
@@ -1904,6 +1934,7 @@ var d = {"form-name":"sessao-estrategica", nome:r.nome||"", cidade:r.cidade||"",
       });
     }, {threshold: 0.45}).observe(orb);
   } else acordar();
+  }
 })();
 </script>
 </body>
