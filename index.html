@@ -469,6 +469,55 @@ a.cli:hover img{transform:translateY(-2px)}
 .frente-fecho .btn{width:100%}
 @media(min-width:761px){.frente{padding:30px 28px}.frente-fecho{grid-template-columns:1fr auto;align-items:center;padding:24px 30px}.frente-fecho .btn{width:auto}}
 @media(min-width:961px){.frente-grid{grid-template-columns:repeat(3,1fr);gap:20px}}
+/* ---------- Três frentes em órbita 3D (só com JS; sem JS ficam os 3 cartões) ---------- */
+.fr3d{display:none}
+.frentes.js-3d .fr-palco{display:grid;gap:18px;margin-top:6px}
+.frentes.js-3d .fr3d{display:block;min-width:0}
+.frentes.js-3d .frente-grid{grid-template-columns:1fr;gap:0}
+.frentes.js-3d .frente-grid>.frente{grid-area:1/1;opacity:0;visibility:hidden;transform:translateY(16px) scale(.97);transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1),visibility 0s .45s}
+.frentes.js-3d .frente-grid>.frente.ativa{opacity:1;visibility:visible;transform:none;transition:opacity .45s .12s,transform .55s .12s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.orbita{--satw:150px;--nuc:108px;--cy:40%;position:relative;height:320px;perspective:1100px;outline:none;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:grab}
+.orbita.arrastando{cursor:grabbing}
+.orbita:focus-visible{box-shadow:0 0 0 2px rgba(227,196,119,.6);border-radius:22px}
+.orb-cena{position:absolute;inset:0;will-change:transform}
+.orb-cena::before{content:"";position:absolute;left:50%;top:var(--cy);width:86%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(227,196,119,.2),rgba(227,196,119,.06) 55%,transparent);pointer-events:none}
+.orb-anel{position:absolute;left:50%;top:var(--cy);width:calc(var(--rx)*2);height:calc(var(--ry)*2);transform:translate(-50%,-50%);border-radius:50%;border:1.5px solid rgba(227,196,119,.42);box-shadow:0 0 22px rgba(227,196,119,.18),inset 0 0 22px rgba(227,196,119,.12);pointer-events:none}
+.orb-anel.orb-tras{z-index:5;clip-path:inset(0 0 50% 0)}
+.orb-anel.orb-diante{z-index:25;clip-path:inset(50% 0 0 0)}
+.orb-pts i{position:absolute;left:50%;top:var(--cy);width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--gold2);box-shadow:0 0 10px 2px rgba(227,196,119,.7);will-change:transform,opacity}
+.orb-nucleo{position:absolute;left:50%;top:var(--cy);width:var(--nuc);height:var(--nuc);transform:translate(-50%,-50%);z-index:20;pointer-events:none}
+.orb-esfera{position:absolute;inset:0;display:grid;place-content:center;text-align:center;border-radius:50%;background:radial-gradient(circle at 34% 28%,#3B5F98 0,#16305A 38%,#0A1A35 72%,#050F22 100%);border:1.5px solid rgba(227,196,119,.75);box-shadow:0 0 0 6px rgba(227,196,119,.08),0 0 50px rgba(227,196,119,.45),0 0 120px rgba(227,196,119,.2),inset -10px -14px 30px rgba(0,0,0,.55),inset 8px 10px 24px rgba(255,255,255,.08);animation:nucPulsa 4.2s ease-in-out infinite}
+.orb-esfera small{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(227,196,119,.8)}
+.orb-esfera b{font:600 19px/1.08 var(--serif);color:#fff}
+.orb-aro{position:absolute;inset:-16px;border-radius:50%;border:1.5px solid rgba(227,196,119,.55);border-left-color:transparent;border-right-color:transparent}
+.orb-aro.a1{animation:aroA 7s linear infinite}
+.orb-aro.a2{inset:-26px;border-color:rgba(227,196,119,.3);border-top-color:transparent;border-bottom-color:transparent;animation:aroB 11s linear infinite}
+@keyframes aroA{from{transform:rotate(-18deg) scaleY(.36) rotate(0)}to{transform:rotate(-18deg) scaleY(.36) rotate(360deg)}}
+@keyframes aroB{from{transform:rotate(28deg) scaleY(.3) rotate(360deg)}to{transform:rotate(28deg) scaleY(.3) rotate(0)}}
+@keyframes nucPulsa{0%,100%{box-shadow:0 0 0 6px rgba(227,196,119,.08),0 0 50px rgba(227,196,119,.45),0 0 120px rgba(227,196,119,.2),inset -10px -14px 30px rgba(0,0,0,.55),inset 8px 10px 24px rgba(255,255,255,.08)}50%{box-shadow:0 0 0 10px rgba(227,196,119,.05),0 0 70px rgba(227,196,119,.6),0 0 160px rgba(227,196,119,.26),inset -10px -14px 30px rgba(0,0,0,.55),inset 8px 10px 24px rgba(255,255,255,.08)}}
+.sat{position:absolute;left:50%;top:var(--cy);width:var(--satw);display:grid;gap:3px;padding:12px 13px 13px;border-radius:16px;border:1px solid rgba(227,196,119,.3);background:linear-gradient(160deg,rgba(38,64,108,.96),rgba(10,28,54,.97));color:#fff;text-align:left;font:inherit;cursor:pointer;box-shadow:0 18px 40px rgba(0,0,0,.5);will-change:transform,opacity,filter;transform:translate(-50%,-50%)}
+.sat .s-topo{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.sat .fr-ic{width:34px;height:34px;border-radius:10px}
+.sat .fr-ic svg{width:19px;height:19px}
+.sat .s-n{font:600 24px/1 var(--serif);color:rgba(227,196,119,.4)}
+.sat small{font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--gold2)}
+.sat b{font:600 16px/1.15 var(--serif)}
+.sat.nova::after{content:"Novo";position:absolute;top:-9px;right:12px;font-size:10.5px;font-weight:700;color:var(--deep);background:var(--gold2);padding:2px 8px;border-radius:999px}
+.sat.on{border-color:var(--gold2);background:linear-gradient(160deg,rgba(70,92,128,.97),rgba(16,38,72,.98));box-shadow:0 0 0 1px rgba(227,196,119,.45),0 22px 50px rgba(0,0,0,.55),0 0 46px rgba(227,196,119,.32)}
+.sat.on .s-n{color:var(--gold2)}
+.orb-ctrl{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:4px}
+.orb-seta{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid rgba(227,196,119,.45);background:rgba(255,255,255,.04);cursor:pointer}
+.orb-seta svg{width:18px;height:18px;fill:none;stroke:var(--gold2);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.orb-seta:hover{background:rgba(227,196,119,.14)}
+.orb-dots{display:flex;gap:6px}
+.orb-dots button{position:relative;height:32px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:transparent;color:#C7D0E2;font:600 13px/1 var(--sans);cursor:pointer;overflow:hidden}
+.orb-dots button[aria-current="true"]{color:var(--deep);background:var(--gold2);border-color:var(--gold2)}
+.orb-dica{margin:10px 0 0;text-align:center;font-size:13px;color:rgba(199,208,226,.75)}
+.orb-dica .so-toque{display:none}
+@media(hover:none){.orb-dica .so-mouse{display:none}.orb-dica .so-toque{display:inline}}
+@media(max-width:380px){.orb-dots button{padding:0 9px;font-size:12px}}
+@media(min-width:761px){.orbita{--satw:178px;--nuc:132px;--cy:44%;height:400px}.orb-esfera b{font-size:22px}.sat{padding:14px 15px 15px}.sat b{font-size:18px}}
+@media(min-width:961px){.frentes.js-3d .fr-palco{grid-template-columns:1.08fr .92fr;gap:34px;align-items:center}.orbita{--satw:186px;--nuc:144px;height:470px}.orb-esfera b{font-size:24px}}
 
 .terapeutas{position:relative;background:radial-gradient(900px 520px at 10% 110%,rgba(201,162,74,.14),transparent 60%),linear-gradient(180deg,var(--navy),var(--deep));color:#fff;overflow:hidden}
 .terapeutas .kicker{color:var(--gold2)}
@@ -669,13 +718,33 @@ footer a.membros-rodape svg{width:18px;height:18px}
     <span class="kicker">O que eu faço</span>
     <h2>Três frentes, um só acompanhamento</h2>
     <p class="lead">A maioria das consultorias olha só os números. A maioria das terapias olha só a pessoa. E quase ninguém coloca a tecnologia para trabalhar. Eu junto os três, porque um sem o outro não se sustenta.</p>
+    <div class="fr-palco">
+      <div class="fr3d">
+        <div class="orbita" tabindex="0" role="group" aria-roledescription="carrossel" aria-label="As três frentes girando em volta da sua empresa. Use as setas para girar.">
+          <div class="orb-cena">
+            <span class="orb-anel orb-tras" aria-hidden="true"></span>
+            <span class="orb-anel orb-diante" aria-hidden="true"></span>
+            <span class="orb-pts" aria-hidden="true"><i class="orb-pt"></i><i class="orb-pt"></i><i class="orb-pt"></i><i class="orb-pt"></i><i class="orb-pt"></i><i class="orb-pt"></i><i class="orb-pt"></i><i class="orb-pt"></i><i class="orb-pt"></i><i class="orb-pt"></i></span>
+            <div class="orb-nucleo" aria-hidden="true"><span class="orb-aro a1"></span><span class="orb-aro a2"></span><span class="orb-esfera"><small>no centro</small><b>A sua<br>empresa</b></span></div>
+          <button class="sat" type="button" data-i="0" aria-label="Ver a frente 1: Gestão"><span class="s-topo"><span class="fr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21V3M3 21h18"/><path d="M7 15l4-4 3 3 6-6"/><path d="M20 8V4h-4"/></svg></span><span class="s-n" aria-hidden="true">01</span></span><small>Frente 01</small><b>Gestão</b></button>
+          <button class="sat" type="button" data-i="1" aria-label="Ver a frente 2: Mente de quem decide"><span class="s-topo"><span class="fr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6c0 2 1 3.4 2 4.4V17h8v-3.6c1-1 2-2.4 2-4.4a6 6 0 0 0-6-6Z"/><path d="M9.5 21h5M10 17v-3M14 17v-3"/></svg></span><span class="s-n" aria-hidden="true">02</span></span><small>Frente 02</small><b>Mente de quem decide</b></button>
+          <button class="sat nova" type="button" data-i="2" aria-label="Ver a frente 3: Tecnologia e IA"><span class="s-topo"><span class="fr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="7" width="14" height="12" rx="3"/><path d="M12 3v4M9 12h.01M15 12h.01M9.5 15.5h5M2.5 12v3M21.5 12v3"/></svg></span><span class="s-n" aria-hidden="true">03</span></span><small>Frente 03</small><b>Tecnologia e IA</b></button>
+          </div>
+        </div>
+        <div class="orb-ctrl">
+          <button class="orb-seta" type="button" data-passo="-1" aria-label="Frente anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <div class="orb-dots"><button type="button" data-i="0" aria-label="Frente 1: Gestão">Gestão</button><button type="button" data-i="1" aria-label="Frente 2: Mente de quem decide">Mente</button><button type="button" data-i="2" aria-label="Frente 3: Tecnologia e IA">Tecnologia</button></div>
+          <button class="orb-seta" type="button" data-passo="1" aria-label="Próxima frente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+        <p class="orb-dica"><span class="so-mouse">Passe o mouse para girar, ou arraste</span><span class="so-toque">Deslize para girar</span></p>
+      </div>
     <div class="frente-grid">
       <article class="frente">
         <div class="fr-topo"><span class="fr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21V3M3 21h18"/><path d="M7 15l4-4 3 3 6-6"/><path d="M20 8V4h-4"/></svg></span><span class="fr-n" aria-hidden="true">01</span></div>
         <small>Gestão</small>
         <h3>Os números da empresa na mão</h3>
         <p>Você passa a saber quanto a empresa lucra de verdade e para onde vai o dinheiro.</p>
-        <ul><li>DRE e fluxo de caixa, com o dinheiro pessoal separado do da empresa</li><li>Processos escritos passo a passo (POP)</li><li>Metas, indicadores e reunião semanal</li><li>Equipe e líderes treinados</li></ul>
+        <ul><li>DRE e fluxo de caixa, com o dinheiro pessoal separado do da empresa</li><li>Desenvolvimento do plano de ação</li><li>Processos escritos passo a passo (POP)</li><li>Metas, indicadores e reunião semanal</li><li>Equipe e líderes treinados</li></ul>
       </article>
       <article class="frente">
         <div class="fr-topo"><span class="fr-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-6 6c0 2 1 3.4 2 4.4V17h8v-3.6c1-1 2-2.4 2-4.4a6 6 0 0 0-6-6Z"/><path d="M9.5 21h5M10 17v-3M14 17v-3"/></svg></span><span class="fr-n" aria-hidden="true">02</span></div>
@@ -689,8 +758,9 @@ footer a.membros-rodape svg{width:18px;height:18px}
         <small>Tecnologia e IA</small>
         <h3>O operacional sai das suas costas</h3>
         <p>Ferramentas que eu uso no meu próprio negócio antes de levar para o seu.</p>
-        <ul><li>WhatsApp oficial organizado, com funil e follow-up</li><li>Assistente com IA que responde e agenda</li><li>DRE online que se monta com os lançamentos</li><li>Supervisão da agência e do tráfego pago</li></ul>
+        <ul><li>WhatsApp oficial organizado, com funil e follow-up</li><li>Lia, assistente com IA que responde e agenda</li><li>Bob, gerente de estratégia sênior em IA: revisa cada resposta da Lia, corrige e acompanha o trabalho dela</li><li>DRE online que se monta com os lançamentos</li><li>Supervisão da agência e do tráfego pago</li></ul>
       </article>
+    </div>
     </div>
     <div class="frente-fecho">
       <p><b>Para qualquer ramo:</b> comércio, serviços, clínica, restaurante ou indústria. O primeiro passo é uma sessão estratégica gratuita para ver por onde começar.</p>
@@ -1682,6 +1752,158 @@ var d = {"form-name":"sessao-estrategica", nome:r.nome||"", cidade:r.cidade||"",
     if ("ResizeObserver" in window) new ResizeObserver(redesenhar).observe(fio);
     foto.addEventListener("load", desenhar);
   }
+})();
+</script>
+<script>
+/* Três frentes girando em volta da sua empresa: passa o mouse e gira (360°), arrasta, clica ou usa as setas */
+(function(){
+  var sec = document.getElementById("frentes");
+  if (!sec || !window.requestAnimationFrame) return;
+  var orb = sec.querySelector(".orbita"), cena = sec.querySelector(".orb-cena");
+  if (!orb || !cena) return;
+  var sats = [].slice.call(sec.querySelectorAll(".sat"));
+  var pts = [].slice.call(sec.querySelectorAll(".orb-pts i"));
+  var arts = [].slice.call(sec.querySelectorAll(".frente-grid > .frente"));
+  var dots = [].slice.call(sec.querySelectorAll(".orb-dots button"));
+  var N = sats.length, PASSO = 360 / N;
+  sec.classList.add("js-3d");
+  var temHover = window.matchMedia("(hover:hover) and (pointer:fine)").matches;
+  var rot = 0, alvo = 0, ativo = -1, Rx = 200, Ry = 90, tilt = {x:0, y:0}, tiltAlvo = {x:0, y:0};
+  var visivel = true, rodando = false, ultimo = 0, t0 = performance.now();
+  var arrasto = null, auto = null, autoPara = 0, interagiu = false;
+
+  function medir(){
+    var w = orb.clientWidth, h = orb.clientHeight;
+    var sw = sats[0] ? sats[0].offsetWidth : 160;
+    Rx = Math.max(90, Math.min(w / 2 - sw * 0.32, 250));
+    Ry = Math.max(58, Math.min(h * 0.3, 118));
+    orb.style.setProperty("--rx", Rx + "px");
+    orb.style.setProperty("--ry", Ry + "px");
+  }
+  function idx(a){ return ((Math.round(a / PASSO) % N) + N) % N; }
+  function marcar(i){
+    if (i === ativo) return;
+    ativo = i;
+    sats.forEach(function(s, k){ s.classList.toggle("on", k === i); s.setAttribute("aria-pressed", k === i ? "true" : "false"); });
+    arts.forEach(function(a, k){ a.classList.toggle("ativa", k === i); a.setAttribute("aria-hidden", k === i ? "false" : "true"); });
+    dots.forEach(function(d, k){ if (k === i) d.setAttribute("aria-current", "true"); else d.removeAttribute("aria-current"); });
+  }
+  function irPara(i, sempreFrente){
+    var atual = ((alvo % 360) + 360) % 360, destino = i * PASSO;
+    var d = ((destino - atual) % 360 + 360) % 360;
+    if (!sempreFrente && d > 180) d -= 360;
+    alvo += d; marcar(idx(alvo)); acordar();
+  }
+  function passo(n){ alvo = Math.round(alvo / PASSO) * PASSO + n * PASSO; marcar(idx(alvo)); acordar(); }
+
+  function quadro(agora){
+    rodando = false;
+    var dt = Math.min(64, agora - (ultimo || agora)); ultimo = agora;
+    var k = 1 - Math.pow(0.86, dt / 16.7);
+    if (!arrasto) rot += (alvo - rot) * k;
+    tilt.x += (tiltAlvo.x - tilt.x) * k; tilt.y += (tiltAlvo.y - tilt.y) * k;
+    var t = (agora - t0) / 1000;
+    cena.style.transform = "rotateX(" + tilt.x.toFixed(2) + "deg) rotateY(" + tilt.y.toFixed(2) + "deg)";
+    sats.forEach(function(s, i){
+      var th = (i * PASSO - rot) * Math.PI / 180, d = Math.cos(th);
+      var x = Math.sin(th) * Rx, y = d * Ry + Math.sin(t * 1.6 + i * 2.1) * 4;
+      var f = (d + 1) / 2, sc = 0.6 + 0.4 * f;
+      s.style.transform = "translate(-50%,-50%) translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0) scale(" + sc.toFixed(3) + ")";
+      s.style.zIndex = d > 0 ? 30 + Math.round(d * 10) : 10 + Math.round((d + 1) * 4);
+      s.style.opacity = (0.42 + 0.58 * f).toFixed(3);
+      s.style.filter = d < 0.2 ? "blur(" + ((0.2 - d) * 1.6).toFixed(2) + "px)" : "none";
+    });
+    pts.forEach(function(p, i){
+      var th = (t * 14 + i * (360 / pts.length)) * Math.PI / 180, d = Math.cos(th);
+      p.style.transform = "translate3d(" + (Math.sin(th) * Rx).toFixed(1) + "px," + (d * Ry).toFixed(1) + "px,0) scale(" + (0.5 + 0.5 * (d + 1) / 2).toFixed(2) + ")";
+      p.style.opacity = (0.25 + 0.75 * (d + 1) / 2).toFixed(2);
+      p.style.zIndex = d > 0 ? 26 : 6;
+    });
+    if (visivel) acordar();
+  }
+  function acordar(){ if (!rodando){ rodando = true; requestAnimationFrame(quadro); } }
+
+  /* giro automático: no computador enquanto o mouse está em cima; no celular, uma volta completa ao aparecer */
+  function iniciarAuto(intervalo, primeiro, voltas){
+    pararAuto();
+    var dados = 0;
+    auto = setTimeout(function rodar(){
+      passo(1); dados++;
+      if (voltas && dados >= voltas) { auto = null; return; }
+      auto = setTimeout(rodar, intervalo);
+    }, primeiro);
+  }
+  function pararAuto(){ if (auto){ clearTimeout(auto); auto = null; } }
+  function registrar(){ if (!interagiu){ interagiu = true; if (window.dataLayer) window.dataLayer.push({event: "frentes_3d_interacao"}); } }
+
+  if (temHover){
+    orb.addEventListener("mouseenter", function(){ registrar(); iniciarAuto(2400, 500); });
+    orb.addEventListener("mouseleave", function(){ pararAuto(); tiltAlvo.x = 0; tiltAlvo.y = 0; acordar(); });
+    orb.addEventListener("mousemove", function(e){
+      var r = orb.getBoundingClientRect();
+      tiltAlvo.y = ((e.clientX - r.left) / r.width - 0.5) * 12;
+      tiltAlvo.x = -((e.clientY - r.top) / r.height - 0.5) * 9;
+      acordar();
+    });
+  }
+
+  /* arrastar / deslizar */
+  orb.addEventListener("pointerdown", function(e){
+    if (e.button !== undefined && e.button !== 0) return;
+    arrasto = {x: e.clientX, y: e.clientY, rot: rot, moveu: false, id: e.pointerId};
+  });
+  orb.addEventListener("pointermove", function(e){
+    if (!arrasto || e.pointerId !== arrasto.id) return;
+    var dx = e.clientX - arrasto.x;
+    if (!arrasto.moveu){
+      if (Math.abs(dx) < 8) return;
+      if (Math.abs(e.clientY - arrasto.y) > Math.abs(dx)) { arrasto = null; return; }
+      arrasto.moveu = true; orb.classList.add("arrastando"); pararAuto(); registrar();
+      try { orb.setPointerCapture(e.pointerId); } catch(_){}
+    }
+    rot = arrasto.rot - dx * (360 / Math.max(orb.clientWidth * 1.6, 420));
+    alvo = rot; marcar(idx(rot)); acordar();
+  });
+  function soltar(e){
+    if (!arrasto) return;
+    var moveu = arrasto.moveu; arrasto = null; orb.classList.remove("arrastando");
+    if (moveu){ alvo = Math.round(rot / PASSO) * PASSO; marcar(idx(alvo)); acordar(); if (e) e.preventDefault(); orb._semClique = Date.now(); }
+  }
+  orb.addEventListener("pointerup", soltar);
+  orb.addEventListener("pointercancel", soltar);
+  orb.addEventListener("lostpointercapture", function(){ soltar(); });
+
+  sats.forEach(function(s, i){
+    s.addEventListener("click", function(){
+      if (orb._semClique && Date.now() - orb._semClique < 300) return;
+      pararAuto(); registrar(); irPara(i, false);
+    });
+  });
+  dots.forEach(function(d, i){ d.addEventListener("click", function(){ pararAuto(); registrar(); irPara(i, false); }); });
+  [].forEach.call(sec.querySelectorAll(".orb-seta"), function(b){
+    b.addEventListener("click", function(){ pararAuto(); registrar(); passo(+b.dataset.passo); });
+  });
+  orb.addEventListener("keydown", function(e){
+    if (e.key === "ArrowRight"){ e.preventDefault(); pararAuto(); passo(1); }
+    else if (e.key === "ArrowLeft"){ e.preventDefault(); pararAuto(); passo(-1); }
+  });
+
+  medir(); marcar(0);
+  window.addEventListener("resize", function(){ medir(); acordar(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function(){ medir(); acordar(); });
+
+  if ("IntersectionObserver" in window){
+    var deuVolta = false;
+    new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        visivel = e.isIntersecting;
+        if (visivel){
+          acordar();
+          if (!temHover && !deuVolta && !interagiu){ deuVolta = true; iniciarAuto(2600, 1200, N); }
+        } else pararAuto();
+      });
+    }, {threshold: 0.45}).observe(orb);
+  } else acordar();
 })();
 </script>
 </body>
