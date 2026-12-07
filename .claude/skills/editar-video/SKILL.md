@@ -43,6 +43,14 @@ O Mauricio grava; este agente edita, legenda, escreve a copy e entrega no Canva.
    - **Canva**: `mcp__Canva__create-upload-url` → POST dos bytes do MP4 (`Content-Type: application/octet-stream`) → o vídeo fica na biblioteca do Canva para ajustes finais (música, sticker, troca de capa). Kit de marca no Canva: `kAGKvqji-So`. Só gere vídeo/imagem com IA no Canva quando ele pedir; nunca refaça sozinho uma geração que falhou.
    - Só publique em `midia/` (site / fluxo da Lia no WhatsApp) com o OK dele.
 
+## Gemini (conta do Mauricio)
+A chave da API do Gemini está salva como segredo de rede do ambiente (host `generativelanguage.googleapis.com`, cabeçalho `x-goog-api-key`). Chame a API com `curl -H "x-goog-api-key: placeholder" ...`: o proxy troca pelo valor real. Nunca leia nem mostre a chave.
+- Texto/análise: `gemini-flash-latest` / `gemini-pro-latest` (ex.: revisar transcrição, sugerir ganchos).
+- Música de fundo: modelos `lyria-3-*` (gerar trilha original para `--musica`).
+- Voz: modelos `*-tts`.
+- Veo (vídeo) não aparece na lista de modelos da conta (07/12): provavelmente precisa de faturamento ativo no Google AI Studio.
+- Tudo que gera custo (música, voz, vídeo) só com o OK dele.
+
 ## Identidade visual
 - Azul-marinho `#0B1F3A`, profundo `#06142A`, dourado `#C9A24A` / `#E3C477`, papel `#FFFDF8`.
 - Fonte das legendas: Inter Black, caixa alta, 2–3 palavras por vez, no terço inferior (70% da altura), fora da área dos botões do Reels.
