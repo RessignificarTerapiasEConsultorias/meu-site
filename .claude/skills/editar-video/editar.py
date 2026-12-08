@@ -416,6 +416,7 @@ def main():
     ap.add_argument("--corrigir", action="append", default=[], help='corrige a legenda: "me inscrever=>me escreve"')
     ap.add_argument("--palavras", help="usa este .palavras.json (já revisado) em vez de transcrever de novo")
     ap.add_argument("--retoque", action="store_true", help="IA: parede limpa, fios soltos do cabelo e camisa branca alisada (retoque.py)")
+    ap.add_argument("--voz", action="store_true", help="aprimorar voz: IA tira eco/ruído (voz.py) + equalização de estúdio")
     ap.add_argument("--max-mb", type=float, default=0, help="reduz a qualidade só o necessário para caber (WhatsApp: 15)")
     a = ap.parse_args()
 
@@ -514,6 +515,25 @@ def main():
                 base = ret
             import shutil
             shutil.copy(base, cache); open(cache_k, "w").write(chave)
+        if a.voz:
+            limpa = raiz + ".voz.wav"
+            if not os.path.exists(limpa):
+                print("• aprimorando a voz com IA (eco e ruído)…")
+                subprocess.run([sys.executable, os.path.join(AQUI, "voz.py"), a.entrada, limpa], check=True)
+            expr = "+".join(f"between(t,{x:.3f},{y:.3f})" for x, y in trechos)
+            eq = ("highpass=f=75,"
+                  "equalizer=f=140:t=q:w=1:g=2.5,"      # corpo/calor
+                  "equalizer=f=380:t=q:w=1.2:g=-2.5,"   # tira o "embolado" da sala
+                  "equalizer=f=3200:t=q:w=1:g=3,"       # presença/clareza
+                  "highshelf=f=9000:g=2,"               # brilho
+                  "deesser=i=0.35,"                     # suaviza o "s"
+                  "acompressor=threshold=-22dB:ratio=3.5:attack=4:release=90:makeup=2,"
+                  "loudnorm=I=-14:TP=-1.5:LRA=7")
+            com_voz = os.path.join(tmp, "base-voz.mp4")
+            sh(["ffmpeg", "-y", "-i", base, "-i", limpa, "-filter_complex",
+                f"[1:a]aselect='{expr}',asetpts=N/SR/TB,atempo={a.velocidade},{eq},aresample=48000,aformat=channel_layouts=stereo[a]",
+                "-map", "0:v", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", com_voz])
+            base = com_voz
         ass = os.path.join(tmp, "leg.ass")
         gerar_ass(novas, W, H, a.gancho, nova_dur, ass, legenda=not a.sem_legenda, cartoes=cartoes)
         gerar_srt(novas, raiz + ".srt")
