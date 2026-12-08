@@ -32,8 +32,18 @@
       if(!window._fbq) window._fbq = f; f.push = f; f.loaded = true; f.version = '2.0'; f.queue = [];
       const s = document.createElement('script'); s.async = true; s.src = 'https://connect.facebook.net/en_US/fbevents.js'; document.head.appendChild(s);
     }
-    window.fbq('init', id); window.fbq('track', 'PageView');
+    window.fbq('init', id); window.fbq('trackSingle', id, 'PageView');   // só no pixel dela (o da Ressignificar já contou a visita pelo px.js)
     PIX.pronto = true; PIX.fila.splice(0).forEach(a => window.fbq(a[0], a[1], a[2] || {}));
+    /* clique no WhatsApp DA TERAPEUTA (fora da área dela) → Contact no pixel dela, em qualquer teste da página.
+       No link de campanha o próprio funil já registra (evento 'whatsapp'). "Enviar para o meu WhatsApp", do cliente, não conta. */
+    const dono = String((T.dados || {}).whatsapp || '').replace(/\D/g, '').slice(-8);
+    document.addEventListener('click', ev => {
+      const a = ev.target && ev.target.closest && ev.target.closest('a[href*="wa.me/"], a[href*="api.whatsapp.com/"]');
+      if(!a || CAMP.ativo || a.closest('#tela-admin, #tela-form, #tela-deck')) return;
+      const n = ((String(a.getAttribute('href') || '').match(/(?:wa\.me\/|phone=)(\d+)/) || [])[1] || '').slice(-8);
+      if(dono ? n !== dono : !n) return;
+      try{ if(window.fbq) window.fbq('trackSingle', id, 'Contact'); }catch(e){}
+    }, true);
   })(0);
   const PIX_MAPA = { chegou:['track', 'ViewContent', { content_name:'Teste de Travas Mentais (campanha)' }], comecar:['trackCustom', 'ComecouTeste'],
     contato:['track', 'Lead', { content_name:'Teste de Travas Mentais' }], concluiu:['track', 'CompleteRegistration', { content_name:'Teste de Travas Mentais' }], whatsapp:['track', 'Contact'] };
