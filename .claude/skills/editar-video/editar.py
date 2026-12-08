@@ -416,6 +416,7 @@ def main():
     ap.add_argument("--corrigir", action="append", default=[], help='corrige a legenda: "me inscrever=>me escreve"')
     ap.add_argument("--palavras", help="usa este .palavras.json (já revisado) em vez de transcrever de novo")
     ap.add_argument("--retoque", action="store_true", help="IA: parede limpa, fios soltos do cabelo e camisa branca alisada (retoque.py)")
+    ap.add_argument("--fundo", help="com --retoque: imagem de fundo (ex.: escritório) no lugar da parede")
     ap.add_argument("--voz", action="store_true", help="aprimorar voz: IA tira eco/ruído (voz.py) + equalização de estúdio")
     ap.add_argument("--max-mb", type=float, default=0, help="reduz a qualidade só o necessário para caber (WhatsApp: 15)")
     a = ap.parse_args()
@@ -501,7 +502,7 @@ def main():
         base = os.path.join(tmp, "base.mp4")
         print("• cortando, enquadrando e tratando o áudio…")
         chave = json.dumps({"e": os.path.abspath(a.entrada), "t": [[round(x, 3), round(y, 3)] for x, y in trechos],
-                            "v": a.velocidade, "f": a.formato, "r": a.retoque})
+                            "v": a.velocidade, "f": a.formato, "r": a.retoque, "fundo": a.fundo})
         cache, cache_k = raiz + ".base.mp4", raiz + ".base.json"
         if os.path.exists(cache) and os.path.exists(cache_k) and open(cache_k).read() == chave:
             print("• reaproveitando corte/retoque já feito (mesmos trechos)")
@@ -511,7 +512,7 @@ def main():
             if a.retoque:
                 print("• retoque com IA (parede, cabelo, camisa)… leva uns 15 min por minuto de vídeo")
                 ret = os.path.join(tmp, "retocado.mp4")
-                subprocess.run([sys.executable, os.path.join(AQUI, "retoque.py"), base, ret], check=True)
+                subprocess.run([sys.executable, os.path.join(AQUI, "retoque.py"), base, ret] + (["--fundo", a.fundo] if a.fundo else []), check=True)
                 base = ret
             import shutil
             shutil.copy(base, cache); open(cache_k, "w").write(chave)

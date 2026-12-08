@@ -78,6 +78,8 @@ def main():
     ap.add_argument("--modelo", default=MODELO_PADRAO)
     ap.add_argument("--sem-camisa", action="store_true")
     ap.add_argument("--fios", type=int, default=9, help="tamanho (px) dos fios soltos a apagar no contorno")
+    ap.add_argument("--fundo", help="imagem para pôr atrás da pessoa (ex.: escritório) em vez da parede limpa")
+    ap.add_argument("--desfoque-fundo", type=float, default=4.0, help="desfoque da imagem de fundo (profundidade de campo)")
     ap.add_argument("--quadro-parede", type=float, default=0.0, help="segundo usado para montar a parede limpa")
     a = ap.parse_args()
 
@@ -112,6 +114,15 @@ def main():
             limpa = cv2.morphologyEx(alpha, cv2.MORPH_OPEN, kern)
             limpa = cv2.GaussianBlur(limpa, (0, 0), 1.6)
             limpa = np.clip((limpa - 0.08) / 0.84, 0, 1)
+            if plate is None and a.fundo:
+                im = cv2.cvtColor(cv2.imread(a.fundo), cv2.COLOR_BGR2RGB)
+                ih, iw = im.shape[:2]; esc_ = max(W / iw, H / ih)
+                im = cv2.resize(im, (int(iw * esc_ + 0.5), int(ih * esc_ + 0.5)), interpolation=cv2.INTER_LANCZOS4)
+                y0, x0 = (im.shape[0] - H) // 2, (im.shape[1] - W) // 2
+                im = im[y0:y0 + H, x0:x0 + W]
+                if a.desfoque_fundo > 0:
+                    im = cv2.GaussianBlur(im, (0, 0), a.desfoque_fundo)
+                plate = im.astype(np.float32)
             if plate is None and n >= int(a.quadro_parede * fps):
                 plate = parede_limpa(frame, alpha)
             img = frame.astype(np.float32)
