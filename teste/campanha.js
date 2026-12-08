@@ -1,6 +1,8 @@
 /* ============================================================================
-   MODO CAMPANHA (link de anúncio) · Teste de Travas Mentais
+   MODO CAMPANHA (link de anúncio / link da estratégia) · Teste de Travas Mentais e Teste de Ansiedade
    Liga sozinho quando o link traz um código marcado como campanha (travas_codigos.campanha).
+   No Teste de Ansiedade (link .../teste-de-ansiedade/?c=CÓDIGO, que chega aqui como ?an=CÓDIGO) o caminho é o mesmo:
+   página de chegada curta → nome e WhatsApp → perguntas → idade e e-mail junto das perguntas abertas → resultado (montarAn, mais abaixo).
    - página de chegada curta, que repete a promessa do anúncio, com um único botão
    - nome e sobrenome + WhatsApp logo no começo (quem parar no meio vira contato)
    - instruções em poucas linhas; cronômetro de 30 min e de 60 s continuam
@@ -13,7 +15,7 @@
   const URL_BD = 'https://gobjhepmnijoceirwgow.supabase.co';
   const CHAVE_BD = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdvYmpoZXBtbmlqb2NlaXJ3Z293Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIyODgyMDQsImV4cCI6MjEwNzg2NDIwNH0.XPGLdSyG9rwg4VD0hlVAFFWdNeiJom86CSsqnMtMgx4';
   const q = new URLSearchParams(location.search);
-  const COD = (q.get('c') || q.get('codigo') || q.get('code') || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 9);
+  const COD = (q.get('c') || q.get('codigo') || q.get('code') || q.get('an') || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 9);
   const H = document.documentElement;
   const CAMP = window.CAMP = { codigo:COD, ativo:false, info:null, sessao:null, maior:0, perfilFeito:false, comecou:false, concluiu:false };
   /* Pixel do Meta da terapeuta (travas_paginas.dados.pixel_meta; hoje só a Mônica).
@@ -21,7 +23,10 @@
      chegou → ViewContent · Começar → ComecouTeste · nome e WhatsApp → Lead · terminou → CompleteRegistration · WhatsApp no fim → Contact.
      Nenhum dado pessoal (nome, WhatsApp, respostas) vai para o Meta. */
   const PIX = window.PIX = { fila:[], pronto:false, desligado:false };
-  PIX.track = (tipo, nome, extra) => { if(PIX.desligado) return; if(PIX.pronto && window.fbq) window.fbq(tipo, nome, extra || {}); else PIX.fila.push([tipo, nome, extra]); };
+  /* os passos vão só para o pixel dela (trackSingle): o pixel da Ressignificar (px.js) não recebe os leads das campanhas das terapeutas */
+  const SINGLE = { track:'trackSingle', trackCustom:'trackSingleCustom' };
+  const pixEnviar = a => { if(SINGLE[a[0]] && PIX.id) window.fbq(SINGLE[a[0]], PIX.id, a[1], a[2] || {}); else window.fbq(a[0], a[1], a[2] || {}); };
+  PIX.track = (tipo, nome, extra) => { if(PIX.desligado) return; if(PIX.pronto && window.fbq) pixEnviar([tipo, nome, extra]); else PIX.fila.push([tipo, nome, extra]); };
   (function esperarPagina(n){
     const T = window.__T;
     if(!T){ if(n < 160) setTimeout(() => esperarPagina(n + 1), 125); else { PIX.desligado = true; PIX.fila = []; } return; }
@@ -33,7 +38,7 @@
       const s = document.createElement('script'); s.async = true; s.src = 'https://connect.facebook.net/en_US/fbevents.js'; document.head.appendChild(s);
     }
     window.fbq('init', id); window.fbq('trackSingle', id, 'PageView');   // só no pixel dela (o da Ressignificar já contou a visita pelo px.js)
-    PIX.pronto = true; PIX.fila.splice(0).forEach(a => window.fbq(a[0], a[1], a[2] || {}));
+    PIX.id = id; PIX.pronto = true; PIX.fila.splice(0).forEach(pixEnviar);
     /* clique no WhatsApp DA TERAPEUTA (fora da área dela) → Contact no pixel dela, em qualquer teste da página.
        No link de campanha o próprio funil já registra (evento 'whatsapp'). "Enviar para o meu WhatsApp", do cliente, não conta. */
     const dono = String((T.dados || {}).whatsapp || '').replace(/\D/g, '').slice(-8);
@@ -45,8 +50,9 @@
       try{ if(window.fbq) window.fbq('trackSingle', id, 'Contact'); }catch(e){}
     }, true);
   })(0);
-  const PIX_MAPA = { chegou:['track', 'ViewContent', { content_name:'Teste de Travas Mentais (campanha)' }], comecar:['trackCustom', 'ComecouTeste'],
-    contato:['track', 'Lead', { content_name:'Teste de Travas Mentais' }], concluiu:['track', 'CompleteRegistration', { content_name:'Teste de Travas Mentais' }], whatsapp:['track', 'Contact'] };
+  const NOME_TESTE = { travas:'Teste de Travas Mentais', ansiedade:'Teste de Ansiedade' };
+  const PIX_MAPA = { chegou:['track', 'ViewContent', ' (campanha)'], comecar:['trackCustom', 'ComecouTeste'],
+    contato:['track', 'Lead', ''], concluiu:['track', 'CompleteRegistration', ''], whatsapp:['track', 'Contact'] };
 
   if(!COD) return;
   H.classList.add('camp-espera');
@@ -61,7 +67,7 @@
   function evento(e, p, dados){
     if(!CAMP.ativo) return;
     try{ rpc('campanha_evento', { p_codigo:COD, p_sessao:CAMP.sessao, p_evento:e, p_pergunta:p || null, p_dados:dados || {} }, true).catch(() => {}); }catch(err){}
-    try{ const m = PIX_MAPA[e]; if(m) PIX.track(m[0], m[1], m[2]); }catch(err){}
+    try{ const m = PIX_MAPA[e]; if(m) PIX.track(m[0], m[1], m[2] == null ? undefined : { content_name:(NOME_TESTE[CAMP.teste] || NOME_TESTE.travas) + m[2] }); }catch(err){}
   }
   CAMP.evento = evento;
   function origem(){
@@ -75,11 +81,13 @@
   /* 1) o código é de campanha? */
   rpc('travas_validar_codigo', { p_codigo:COD }).then(r => r.json()).then(r => {
     if(r && r.teste === 'familia' && (r.ok === true || r.valido === true)){ window.FM_LINK_VALIDO = r; return; }   // Raízes em Família: o módulo dele assume (e solta a tela)
-    if(!r || !r.campanha || !(r.ok === true || r.valido === true)){ clearTimeout(seguranca); soltar(); return; }
+    const teste = (r && r.teste) || 'travas';
+    if(!r || !r.campanha || !(r.ok === true || r.valido === true) || !NOME_TESTE[teste]){ clearTimeout(seguranca); soltar(); return; }
+    CAMP.teste = teste;
     CAMP.info = { mostrar:r.mostrar_resultado !== false, urgencia:r.urgencia !== false, duracao:r.duracao_min || 30, compartilhado:r.compartilhado === true };
     CAMP.ativo = true; H.classList.add('modo-campanha');
     evento('chegou', null, { origem:origem(), referencia:(document.referrer || '').slice(0, 200), aparelho:matchMedia('(max-width: 820px)').matches ? 'celular' : 'computador' });
-    esperarApp(montar);
+    if(teste === 'ansiedade') esperarAn(montarAn); else esperarApp(montar);
   }).catch(() => { clearTimeout(seguranca); soltar(); });
 
   function esperarApp(fn){
@@ -224,6 +232,149 @@
     CAMP.perfilFeito = true;
     window.finalizar();
   }
+  /* ==========================================================================
+     5) TESTE DE ANSIEDADE no modo campanha (link da estratégia)
+     Usa as telas e o motor do devolutiva-ansiedade.js (an, anComecar, anDesenhar, anFinalizar).
+     ========================================================================== */
+  function esperarAn(fn){
+    let n = 0; const t = setInterval(() => {
+      n++;
+      const pronto = typeof an !== 'undefined' && typeof anComecar === 'function' && typeof anFinalizar === 'function' && typeof anDesenhar === 'function'
+        && typeof anInit === 'function' && anInit.feito && typeof compIniciar === 'function' && typeof mostrarTela === 'function' && document.getElementById('tela-an-capa');
+      if(pronto){ clearInterval(t); try{ fn(); }catch(e){ console.log('campanha', e); H.classList.remove('modo-campanha'); CAMP.ativo = false; soltar(); } }
+      else if(n > 160){ clearInterval(t); H.classList.remove('modo-campanha'); CAMP.ativo = false; soltar(); }
+    }, 100);
+  }
+  function montarAn(){
+    const P = dadosPagina(), I = CAMP.info, A = P.a, Amai = A.charAt(0).toUpperCase() + A.slice(1);
+    const fotoTag = P.foto ? `<img class="camp-foto" src="${esc(P.foto)}" alt="${esc(P.nome)}">` : '';
+    document.getElementById('tela-an-capa').insertAdjacentHTML('beforebegin', `
+<section class="tela" id="tela-camp"><div class="camp-lp">
+  ${fotoTag}
+  <span class="camp-selo">Teste gratuito · Ansiedade</span>
+  <h1>Não é só nervosismo. <em>É a sua ansiedade pedindo atenção.</em></h1>
+  <p class="camp-sub">Aperto no peito, pensamento acelerado, sono que não descansa? Descubra como a ansiedade está aparecendo em você hoje, em <b>6 áreas</b>: intensidade, corpo, mente, sono, rotina e recursos emocionais.</p>
+  <ul class="camp-chips"><li>100% gratuito</li><li>No celular, cerca de 7 minutos</li><li>Só ${esc(P.prim)} vê as suas respostas</li>${I.mostrar ? '<li>Você vê o seu resultado na hora</li>' : ''}</ul>
+  <button type="button" class="btn btn-primario camp-btn" id="camp-comecar">Começar meu teste gratuito</button>
+  <p class="camp-quem">${esc(Amai)} analisa o seu resultado pessoalmente e te mostra por onde começar.</p>
+  <div class="camp-prova"><p>✔ Perguntas rápidas, uma por vez: é só tocar na resposta.</p><p>✔ Não existe resposta certa ou errada.</p><p>✔ Usa uma escala reconhecida (GAD-7). Não é diagnóstico.</p><p>✔ Pode fazer agora, no seu tempo, de onde estiver.</p></div>
+</div></section>
+<section class="tela" id="tela-camp-dados"><div class="camp-form">
+  <button class="voltar" id="camp-voltar1" type="button">← Voltar</button>
+  <h1>Antes de começar</h1>
+  <p class="camp-sub">Para ${esc(A)} saber de quem é o resultado e conversar com você.</p>
+  <div class="cartao">
+    <div class="campo"><label for="camp-nome">Nome e sobrenome</label><input id="camp-nome" type="text" autocomplete="name" placeholder="Ex.: Ana Souza"></div>
+    <div class="campo"><label for="camp-zap">WhatsApp com DDD</label><input id="camp-zap" type="tel" inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000"></div>
+    <div class="camp-como"><b>Como responder</b><ul>
+      <li>Primeiro, 7 perguntas sobre as <b>últimas 2 semanas</b>. Depois, notas de <b>1</b> (o lado tranquilo) a <b>10</b> (o lado de mais peso).</li>
+      <li>Pense em como você está <b>hoje</b> e vá no primeiro impulso.</li>
+      <li>Você tem ${I.duracao} minutos, mas a maioria termina em cerca de 7.</li></ul></div>
+    <p class="camp-erro" id="camp-erro" role="alert"></p>
+    <button class="btn btn-primario camp-btn" id="camp-ir" type="button">Começar as perguntas</button>
+    <p class="camp-quem" style="text-align:center">Ao tocar em “Começar as perguntas”, você concorda com os <a href="/politica-de-privacidade.html" target="_blank" rel="noopener">termos de privacidade</a> e que as suas respostas sejam enviadas para ${esc(A)}, que vai mantê-las em sigilo.</p>
+  </div>
+</div></section>`);
+    const bt = document.getElementById('bt-aviso'); if(bt) bt.textContent = 'Sem pressa: a maioria termina em cerca de 7 minutos.';
+    if(typeof mascaraTelefone === 'function') mascaraTelefone(document.getElementById('camp-zap'));
+    document.getElementById('camp-comecar').addEventListener('click', () => { evento('comecar'); mostrarTela('#tela-camp-dados'); setTimeout(() => document.getElementById('camp-nome').focus(), 150); });
+    document.getElementById('camp-voltar1').addEventListener('click', () => mostrarTela('#tela-camp'));
+    document.getElementById('camp-ir').addEventListener('click', entrarAn);
+    embrulharAn();
+    clearTimeout(seguranca);
+    mostrarTela('#tela-camp');
+    H.classList.remove('camp-espera');
+  }
+  /* nome + WhatsApp → abre a vaga do link (30 min) → perguntas. Se a pessoa já tinha começado neste aparelho, continua de onde parou. */
+  async function entrarAn(){
+    const b = document.getElementById('camp-ir'), erro = document.getElementById('camp-erro');
+    const nome = document.getElementById('camp-nome').value.trim().replace(/\s+/g, ' '), zap = document.getElementById('camp-zap').value.trim();
+    erro.textContent = '';
+    if(nome.split(' ').length < 2 || nome.length < 5){ erro.textContent = 'Escreva o seu nome e sobrenome.'; return; }
+    if(zap.replace(/\D/g, '').length < 10){ erro.textContent = 'Escreva o seu WhatsApp com DDD.'; return; }
+    evento('contato', null, { nome, whatsapp:zap });
+    b.disabled = true; b.textContent = 'Abrindo o teste...';
+    try{ if(window.CO) CO.testeAtual = 'ansiedade'; }catch(e){}
+    let ac = CAMP.info.compartilhado ? await compIniciar(COD) : { ok:true };
+    if(!ac.ok && /tempo/i.test(ac.msg || '')){   // voltou depois de o tempo acabar: abre uma vaga nova
+      try{ localStorage.removeItem((typeof CHAVE_ACESSO !== 'undefined' ? CHAVE_ACESSO : '') + COD); }catch(e){}
+      ac = await compIniciar(COD);
+    }
+    b.disabled = false; b.textContent = 'Começar as perguntas';
+    if(!ac.ok){ erro.textContent = ac.msg || 'Não consegui abrir agora. Confira a internet e tente de novo.'; evento('erro', null, {}); return; }
+    an.codigo = COD; an.mostrar = CAMP.info.mostrar; an.status = { aplicacoes:0, liberado:true, historico:[] };
+    let prog = null; try{ prog = ler(anChave(COD), null); }catch(e){}
+    if(!(prog && prog.cad && Array.isArray(prog.itens))) prog = null;
+    an.cad = Object.assign({ email:'', idade:'', contato:false }, prog ? prog.cad : {}, { nome, whatsapp:zap });
+    CAMP.comecou = true; CAMP.maior = 0; CAMP.fimAvisado = false;
+    evento('perguntas');
+    anComecar(prog);
+  }
+  function embrulharAn(){
+    const A = dadosPagina().a;
+    /* avanço nas perguntas e, na última tela (perguntas abertas), idade e e-mail */
+    const desenhar0 = window.anDesenhar;
+    window.anDesenhar = function(){
+      const r = desenhar0.apply(this, arguments);
+      if(!CAMP.ativo) return r;
+      const i = an.indice;
+      if(i > CAMP.maior && i <= AN.TOTAL){ CAMP.maior = i; if(i < AN.TOTAL) evento('pergunta', i); }
+      if(i >= AN.TOTAL){
+        if(!CAMP.fimAvisado){ CAMP.fimAvisado = true; evento('fim_perguntas', AN.TOTAL); }
+        const box = document.getElementById('an-pergunta-box');
+        const h = box.querySelector('.an-pergunta'), en = box.querySelector('.an-enunciado');
+        if(h) h.textContent = 'Pronto! Só mais um passo';
+        if(en) en.textContent = 'Para ' + A + ' preparar a sua análise com mais cuidado. As três últimas perguntas são opcionais, mas ajudam muito.';
+        (en || h).insertAdjacentHTML('afterend', `<div class="campo"><label for="camp-an-idade">Sua idade</label><input id="camp-an-idade" type="number" inputmode="numeric" min="10" max="110" placeholder="Ex.: 34" value="${esc(an.cad && an.cad.idade || '')}"></div>
+          <div class="campo"><label for="camp-an-email">E-mail <span class="opc">(opcional)</span></label><input id="camp-an-email" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com" value="${esc(an.cad && an.cad.email || '')}"></div>
+          <p class="camp-erro" id="camp-an-erro" role="alert"></p>`);
+        const guardarCad = () => { an.cad.idade = document.getElementById('camp-an-idade').value.trim(); an.cad.email = document.getElementById('camp-an-email').value.trim(); anGuardar(); };
+        document.getElementById('camp-an-idade').addEventListener('input', guardarCad);
+        document.getElementById('camp-an-email').addEventListener('input', guardarCad);
+        const prox = document.getElementById('an-prox'); if(prox && !an.mostrar) prox.textContent = 'Enviar para ' + A;
+      }
+      return r;
+    };
+    /* antes de enviar: confere a idade; depois de enviar: registra que terminou */
+    const fin0 = window.anFinalizar;
+    window.anFinalizar = async function(){
+      if(!CAMP.ativo) return fin0.apply(this, arguments);
+      const ci = document.getElementById('camp-an-idade');
+      if(ci){
+        const idade = ci.value.trim(), em = document.getElementById('camp-an-email').value.trim(), erro = document.getElementById('camp-an-erro');
+        if(erro) erro.textContent = '';
+        if(!(+idade >= 10 && +idade <= 110)){ if(erro) erro.textContent = 'Escreva a sua idade.'; ci.focus(); return; }
+        if(em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ if(erro) erro.textContent = 'Confira o seu e-mail (ou deixe em branco).'; return; }
+        an.cad.idade = idade; an.cad.email = em; anGuardar();
+      } else if(!(an.cad && +an.cad.idade >= 10)){ an.indice = AN.TOTAL; mostrarTela('#tela-an-teste'); window.anDesenhar(); return; }
+      const exib = (typeof estado !== 'undefined' && estado.acesso) ? estado.acesso.exibicao : COD;
+      CAMP.salvo = null;
+      const r = await fin0.apply(this, arguments);
+      if(CAMP.salvo && !CAMP.concluiu){ CAMP.concluiu = true; evento('concluiu', AN.TOTAL, { exibicao:exib }); }
+      return r;
+    };
+    const rpc0 = window.compRpc;
+    if(typeof rpc0 === 'function'){
+      const g = async function(nome, args){
+        const r = await rpc0.apply(this, arguments);
+        try{ if(nome === 'ansiedade_salvar_resposta' && r && r.ok === true) CAMP.salvo = r; }catch(e){}
+        return r;
+      };
+      Object.keys(rpc0).forEach(k => { g[k] = rpc0[k]; }); window.compRpc = g;
+    }
+    if(typeof window.compExpirou === 'function'){ const exp0 = window.compExpirou; window.compExpirou = function(){ evento('expirou', CAMP.maior); return exp0.apply(this, arguments); }; Object.keys(exp0).forEach(k => { window.compExpirou[k] = exp0[k]; }); }
+    /* clique no WhatsApp da terapeuta (resultado, agradecimento ou tempo esgotado) → Contact. "Enviar para o meu WhatsApp" não conta. */
+    const dono = String((typeof CONFIG !== 'undefined' && CONFIG.whatsappNumero) || ((window.__T && __T.dados) || {}).whatsapp || '').replace(/\D/g, '').slice(-8);
+    document.addEventListener('click', ev => {
+      const a = ev.target.closest && ev.target.closest('a[href*="wa.me/"], a[href*="api.whatsapp.com/"]'); if(!a || !CAMP.ativo || a.closest('#tela-admin')) return;
+      const n = ((String(a.getAttribute('href') || '').match(/(?:wa\.me\/|phone=)(\d+)/) || [])[1] || '').slice(-8);
+      if(dono ? n === dono : !!n) evento('whatsapp', CAMP.maior);
+    }, true);
+    let fora = false;
+    const sair = () => { if(fora || !CAMP.ativo || CAMP.concluiu) return; fora = true; evento('saiu', CAMP.maior); };
+    document.addEventListener('visibilitychange', () => { if(document.hidden) sair(); else if(fora){ fora = false; if(!CAMP.concluiu) evento('voltou', CAMP.maior); } });
+    window.addEventListener('pagehide', sair);
+  }
 })();
 
 /* ============================================================================
@@ -264,9 +415,13 @@
   }
   const testeDe = cod => ((codigos.find(x => x.codigo === cod) || {}).teste) || 'travas';
   const ehFam = cod => testeDe(cod) === 'familia';
+  /* total de perguntas, marcos do funil e nome de cada teste com link de campanha */
+  const INFO = { travas:{ total:50, marcos:[10, 25, 40], min:7, nome:'o Teste de Travas Mentais' }, familia:{ total:0, marcos:[10, 20, 30], min:8, nome:'' }, ansiedade:{ total:37, marcos:[10, 20, 30], min:7, nome:'o Teste de Ansiedade' } };
+  const infoDe = cod => INFO[testeDe(cod)] || INFO.travas;
+  const nomeDe = cod => ehFam(cod) ? 'o ' + ((window.__T && __T.dados && __T.dados.familia && __T.dados.familia.nome) || 'Raízes em Família') : infoDe(cod).nome;
   function status(s){
     if(s.concluiu_em) return ['Terminou o teste', 'ok'];
-    if(s.maior_pergunta > 0) return ['Parou depois de ' + s.maior_pergunta + (ehFam(s.codigo) ? ' perguntas' : ' de 50 perguntas'), 'meio'];
+    if(s.maior_pergunta > 0) return ['Parou depois de ' + s.maior_pergunta + (infoDe(s.codigo).total ? ' de ' + infoDe(s.codigo).total + ' perguntas' : ' perguntas'), 'meio'];
     if(s.perguntas_em) return ['Abriu as perguntas e não respondeu', 'meio'];
     if(s.contato_em) return ['Deixou contato e não começou', 'meio'];
     if(s.comecou_em) return ['Tocou em começar e saiu', 'fora'];
@@ -275,9 +430,10 @@
   function desenhar(){
     const el = document.getElementById('camp-hist-in'), L = filtrados(), n = L.length || 1;
     const cnt = f => L.filter(f).length;
-    const fam = codSel ? ehFam(codSel) : (codigos.length > 0 && codigos.every(x => x.teste === 'familia'));
+    const umTeste = codSel ? testeDe(codSel) : (codigos.length > 0 && codigos.every(x => (x.teste || 'travas') === (codigos[0].teste || 'travas')) ? (codigos[0].teste || 'travas') : 'travas');
+    const mc = (INFO[umTeste] || INFO.travas).marcos;
     const etapas = [['Chegaram pelo link', L.length], ['Tocaram em “Começar”', cnt(s => s.comecou_em)], ['Deixaram nome e WhatsApp', cnt(s => s.contato_em)],
-      ['Responderam 10 ou mais', cnt(s => s.maior_pergunta >= 10)], ['Responderam ' + (fam ? 20 : 25) + ' ou mais', cnt(s => s.maior_pergunta >= (fam ? 20 : 25))], ['Responderam ' + (fam ? 30 : 40) + ' ou mais', cnt(s => s.maior_pergunta >= (fam ? 30 : 40))],
+      ...mc.map(m => ['Responderam ' + m + ' ou mais', cnt(s => s.maior_pergunta >= m)]),
       ['Terminaram o teste', cnt(s => s.concluiu_em)], ['Clicaram no WhatsApp no final', cnt(s => s.whatsapp_em)]];
     const link = cod => linkTeste(testeDe(cod), cod);
     const prim = typeof PRIM_TER !== 'undefined' ? PRIM_TER : '';
@@ -291,7 +447,7 @@
         const resumo = []; let ultimaP = 0;
         ev.forEach(x => { if(x.e === 'pergunta'){ ultimaP = x.p; return; } if(ultimaP){ resumo.push({ e:'pergunta', p:ultimaP, em:x.em }); ultimaP = 0; } resumo.push(x); });
         if(ultimaP) resumo.push({ e:'pergunta', p:ultimaP });
-        const msg = 'Oi, ' + String(s.nome || '').split(' ')[0] + '! Aqui é ' + (prim ? 'a ' + prim : '') + '. Vi que você começou ' + (ehFam(s.codigo) ? 'o ' + ((window.__T && __T.dados && __T.dados.familia && __T.dados.familia.nome) || 'Raízes em Família') : 'o Teste de Travas Mentais') + ' e não chegou a terminar. Quer terminar agora? Leva cerca de ' + (ehFam(s.codigo) ? '8' : '7') + ' minutos e eu analiso o seu resultado pessoalmente: ' + link(s.codigo);
+        const msg = 'Oi, ' + String(s.nome || '').split(' ')[0] + '! Aqui é ' + (prim ? 'a ' + prim : '') + '. Vi que você começou ' + nomeDe(s.codigo) + ' e não chegou a terminar. Quer terminar agora? Leva cerca de ' + infoDe(s.codigo).min + ' minutos e eu analiso o seu resultado pessoalmente: ' + link(s.codigo);
         const zapN = window.ddiDigitos ? window.ddiDigitos(s.whatsapp) : (function(){ const z = String(s.whatsapp || '').replace(/\D/g, ''); return z.length === 10 || z.length === 11 ? '55' + z : z; })();
         return `<div class="camp-p"><div class="top"><span class="nm">${s.nome ? esc(s.nome) : 'Visitante sem contato'}</span><span class="st ${st[1]}">${esc(st[0])}</span></div>
           <div class="sub">${hora(s.chegou_em)} · ${esc(s.origem || 'origem desconhecida')}${s.aparelho ? ' · ' + esc(s.aparelho) : ''}${s.whatsapp ? ' · ' + esc(s.whatsapp) : ''}${s.exibicao ? ' · ' + esc(s.exibicao) : ''}</div>
