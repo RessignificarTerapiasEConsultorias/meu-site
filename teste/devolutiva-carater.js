@@ -1158,10 +1158,15 @@ function dvCapaVendas(modo){
       const faqDe = k => k === 'tracos' ? [pq('Os nomes dos traços são diagnósticos?', 'Não. Os nomes vêm da psicanálise e descrevem estilos de funcionamento. Nenhum deles é doença, e cada um traz talentos próprios.')]
         : k === 'mpcc' ? [pq('O MPCC é um teste psicológico?', 'Não. É uma ferramenta de autoconhecimento e desenvolvimento pessoal, que mostra tendências de comportamento neste momento. Não é diagnóstico.')]
         : (EX[k] && typeof EX[k].faq === 'function') ? [pq.apply(null, EX[k].faq(escV(comQuem)))] : [];
+      /* com a venda ligada, o botão de cada teste já mostra o preço (o mesmo que a página de pagamento cobra) */
+      const emTesteV = !!VD && String(VD.modo || 'teste') === 'teste';
+      const precoV = !VD ? 0 : emTesteV ? (+VD.preco_teste || 100) : (+VD.preco || 2900), precoCasalV = !VD ? 0 : emTesteV ? (+VD.preco_teste || 100) : (+VD.preco_casal || 4700);
+      const rsV = c => 'R$ ' + (c % 100 ? (c / 100).toFixed(2).replace('.', ',') : String(c / 100));
+      const comPreco = (h, txt, c) => interno(h) && c > 0 ? rsV(c) + ' · ' + txt : txt;
       const casalSf = `<div class="cv-det-bloco cv-sf-casal"><h3>Também em casal</h3>
         <p>Quando as duas pessoas respondem, dá para cruzar os resultados e descobrir como cada um funciona, onde os traços de vocês se encontram e onde entram em atrito, por que certas discussões se repetem e como apoiar um ao outro no estresse.</p>
         <p>Cada um responde no próprio celular, com o mesmo código. Cada um recebe a sua devolutiva individual, e vocês recebem a do casal.</p>
-        <div class="cv-sf-casal-bt">${bt('btn-contorno', Z.casal, 'Quero fazer em casal', interno(Z.casal) ? 'pague uma vez; os dois usam o mesmo código' : 'fale com ' + escV(comQuem) + ' pelo WhatsApp', true)}</div></div>`;
+        <div class="cv-sf-casal-bt">${bt('btn-contorno', Z.casal, 'Quero fazer em casal', interno(Z.casal) ? comPreco(Z.casal, 'pague uma vez; os dois usam o mesmo código', precoCasalV) : 'fale com ' + escV(comQuem) + ' pelo WhatsApp', true)}</div></div>`;
       const painel = (k, i) => { const e = DET[k], fq = faqDe(k);
         return `<div class="cv-sf-i" data-k="${k}">
         <button type="button" class="cv-menu-i cv-sf-bt" id="cv-sf-b-${k}" aria-expanded="false" aria-controls="cv-t-${k}" data-cv-abre="${k}"><span class="cv-det-n">${i + 1}</span><span class="cv-menu-tx"><b>${escV(CV_NOME_CURTO(k))}</b><small>${escV(CV_PERGUNTA(k))}</small></span><span class="cv-sf-mais" aria-hidden="true"></span></button>
@@ -1176,7 +1181,7 @@ function dvCapaVendas(modo){
           ${e.itens && e.itens.length ? `<h3 class="cv-det-mapa">${escV(e.mapaTitulo || 'O que o teste mapeia')}</h3>
           <div class="cv-itens">${e.itens.map((t, j) => `<div class="cv-item"><span class="cv-item-n">${j + 1}</span><b>${escV(t.nome)}</b>${t.desc ? '<small>' + escV(t.desc) + '</small>' : ''}</div>`).join('')}</div>` : ''}
           ${fq.length ? '<div class="cv-faq cv-sf-faq"><h3>Dúvidas sobre este teste</h3>' + fq.join('') + '</div>' : ''}
-          <div class="cv-det-cta">${bt('btn-primario', Z[k], 'Quero fazer este teste', sub(Z[k], 'fale com ' + escV(comQuem) + ' e receba o seu código'), true)}</div>
+          <div class="cv-det-cta">${bt('btn-primario', Z[k], 'Quero fazer este teste', comPreco(Z[k], sub(Z[k], 'fale com ' + escV(comQuem) + ' e receba o seu código'), precoV), true)}</div>
           <button type="button" class="cv-sf-fechar" data-cv-abre="${k}">Fechar os detalhes ↑</button>
         </div></div>`; };
       const alvoSf = lt.querySelector('.cv-chips') || lt.querySelector('.cv-lead') || h1;
