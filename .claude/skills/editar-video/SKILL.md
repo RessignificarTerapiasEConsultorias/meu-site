@@ -76,3 +76,8 @@ Os roteiros prontos para gravar ficam em `.claude/skills/editar-video/roteiros.m
 ### Tela final de decisão (só música)
 `--final-extra 5` acrescenta, depois do cartão final, uma tela azul-marinho com "Responda agora:", a palavra **QUERO** piscando em dourado e uma seta descendo e subindo (aponta para o campo de resposta do WhatsApp). Troque com `--final-palavra` e `--final-chamada`.
 `--musica-final-ganho 1.8 --musica-final-seg 7` sobe a música nos últimos 7 s. A trilha precisa durar mais que o vídeo: gere com `trilha.py --duracao <duração do vídeo + 1>`.
+
+### Palavra cortada que a transcrição não pegou
+Interjeições regionais ("visse", "oxe", "massa") às vezes não aparecem na transcrição e o corte automático come a palavra.
+Para achar onde está, mande o áudio ao Gemini (gemini-3.5-flash-lite aceita áudio) pedindo o tempo da palavra. Depois confira a energia do áudio e use `--manter INÍCIO-FIM` (tempos do original) para devolver o trecho.
+Exemplo: `--manter 60.3-60.95` devolveu o "competência, visse?".

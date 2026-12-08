@@ -452,6 +452,8 @@ def main():
     ap.add_argument("--sem-sons-automaticos", action="store_true", help="não pôr caixa em 'dinheiro'/notificação em 'WhatsApp'")
     ap.add_argument("--musica", help="trilha de fundo (mp3/wav com direito de uso)")
     ap.add_argument("--volume-musica", type=float, default=0.18)
+    ap.add_argument("--manter", action="append", default=[],
+                    help="trecho do original que NÃO pode ser cortado (palavra que a transcrição não pegou, ex.: 'visse'): 60.3-60.95")
     ap.add_argument("--cortar", action="append", default=[], help="trecho do original a tirar, em segundos: 0-17.0")
     ap.add_argument("--corrigir", action="append", default=[], help='corrige a legenda: "me inscrever=>me escreve"')
     ap.add_argument("--palavras", help="usa este .palavras.json (já revisado) em vez de transcrever de novo")
@@ -502,6 +504,15 @@ def main():
     trechos = [(0.0, dur)] if a.sem_cortes else trechos_mantidos(palavras, dur, a.pausa)
     if not a.sem_cortes:
         trechos = tirar_silencios(trechos, silencios(a.entrada, a.pausa + 0.25))
+        if a.manter:  # devolve trechos que o corte automático comeu e junta com os vizinhos
+            juntos = sorted(list(trechos) + [tuple(float(v) for v in m.split("-")) for m in a.manter])
+            trechos = [list(juntos[0])]
+            for x, y in juntos[1:]:
+                if x <= trechos[-1][1] + 0.08:
+                    trechos[-1][1] = max(trechos[-1][1], y)
+                else:
+                    trechos.append([x, y])
+            trechos = [tuple(t) for t in trechos]
         for c in a.cortar:  # o corte manual vale para imagem e som, mesmo no meio de uma palavra "esticada"
             x, y = [float(v) for v in c.split("-")]
             trechos = tirar_silencios(trechos, [(x, y)], folga=0)
