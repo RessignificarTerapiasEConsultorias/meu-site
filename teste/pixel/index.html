@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<script src="../../px.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pixel do Meta · Ressignificar</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0B1F3A">
+<link rel="icon" href="../../img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../teste-de-travas/loja.css">
+<style>
+  .campo select{width:100%;min-height:52px;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;font:400 17px var(--sans);color:var(--ink);background:#fff}
+  .salvo{background:#E7F4EC;border:1.5px solid #1D5B37;color:#1D5B37;border-radius:12px;padding:12px 14px;margin-top:14px;font-weight:600;line-height:1.5}
+  .salvo a{color:#1D5B37}
+  .salvo{overflow-wrap:anywhere}
+  .estado{display:flex;align-items:center;gap:10px;border-radius:12px;padding:12px 14px;margin:0 0 18px;font-weight:600;font-size:15.5px}
+  .estado.on{background:#E7F4EC;color:#1D5B37;border:1.5px solid #B9DCC6}
+  .estado.off{background:#F4EFE5;color:#5C4A2A;border:1.5px solid #E3D6BC}
+  .estado i{width:10px;height:10px;border-radius:50%;flex-shrink:0;background:currentColor}
+  .achado{font-size:14.5px;margin-top:6px;color:#1D5B37;font-weight:600;min-height:20px}
+  .achado.ruim{color:#7A2219}
+  details.onde{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 18px;background:#fff}
+  details.onde summary{cursor:pointer;font-weight:700;color:var(--navy)}
+  details.onde ol{margin:10px 0 0;padding-left:20px;line-height:1.55}
+  details.onde li{margin:4px 0}
+  .eventos{border:1px solid var(--line);border-radius:14px;background:#fff;padding:14px 16px;margin:0 0 18px}
+  .eventos h3{font:700 16px var(--sans);color:var(--navy);margin:0 0 4px}
+  .eventos .sub{font-size:14px;color:var(--muted);margin:0 0 8px}
+  .eventos table{width:100%;border-collapse:collapse;font-size:15px}
+  .eventos td{padding:7px 0;border-top:1px solid #EFE8DA;vertical-align:top}
+  .eventos tr:not(.grupo) td:last-child{text-align:right;font-weight:700;color:var(--navy);padding-left:10px;font-size:13.5px;white-space:nowrap}
+  .eventos .grupo td{border-top:0;padding-top:12px;font-weight:700;color:var(--muted);font-size:13px;letter-spacing:.04em;text-transform:uppercase;text-align:left}
+  @media(max-width:480px){.eventos tr:not(.grupo) td{display:block;border-top:0;padding:0}.eventos tr:not(.grupo){display:block;border-top:1px solid #EFE8DA;padding:8px 0}.eventos tr:not(.grupo) td:last-child{text-align:left;padding:2px 0 0;font-size:13px;color:#8A6A2E}}
+  .eventos .nota{font-size:14px;color:var(--muted);margin:10px 0 0}
+  .remover{background:none;border:0;color:#7A2219;font:600 15px var(--sans);text-decoration:underline;cursor:pointer;padding:0}
+  .acoes-fim{margin-top:16px;text-align:center}
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="w">
+    <a class="marca" href="../../" aria-label="Ressignificar, ir para o site">
+      <img src="../../img/logo.png" alt="" width="36" height="36">
+      <span><b>Ressignificar</b><small>Pixel do Meta</small></span>
+    </a>
+  </div>
+</header>
+<main>
+<section>
+  <div class="w">
+    <div class="caixa">
+
+      <div id="eCarregando" class="passo-estado" role="status"><div class="girar" aria-hidden="true"></div><p>Carregando…</p></div>
+
+      <form id="eLogin" hidden novalidate>
+        <h2>Pixel do Meta</h2>
+        <p class="lead" style="margin-bottom:20px">Entre com o mesmo e-mail e senha da sua Área do teste.</p>
+        <div class="campo"><label for="lEmail">E-mail</label><input type="email" id="lEmail" autocomplete="email" required></div>
+        <div class="campo"><label for="lSenha">Senha</label><input type="password" id="lSenha" autocomplete="current-password" required></div>
+        <div class="aviso" id="avisoLogin" role="alert"></div>
+        <button class="btn" type="submit" id="btnEntrar" style="width:100%">Entrar</button>
+        <p class="dica" style="margin-top:14px;text-align:center"><a href="/areademembros/nova-senha.html?v=%2Fteste%2Fpixel%2F" id="linkEsqueci" style="font-weight:700">Esqueci minha senha</a></p>
+      </form>
+
+      <form id="eForm" hidden novalidate>
+        <h2>Pixel do Meta</h2>
+        <p class="lead" style="margin-bottom:18px">Ligue o pixel dos seus anúncios (Facebook e Instagram) à sua página de testes. O Meta passa a saber quem visitou, quem começou e quem terminou o teste, e os seus anúncios aprendem a encontrar mais pessoas assim.</p>
+
+        <div class="campo" id="campoPagina" hidden>
+          <label for="fPagina">Página <span class="opc">(você é da Ressignificar: escolha a terapeuta)</span></label>
+          <select id="fPagina"></select>
+        </div>
+
+        <div class="estado off" id="estado"><i aria-hidden="true"></i><span id="estadoTxt">Nenhum pixel ligado ainda.</span></div>
+
+        <div class="campo">
+          <label for="fPixel">ID do pixel</label>
+          <input type="text" id="fPixel" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Ex.: 1234567890123456">
+          <div class="achado" id="achado" aria-live="polite"></div>
+          <div class="dica">É o número de 15 ou 16 dígitos do seu pixel. Se preferir, cole aqui o código inteiro que o Meta te deu: a gente encontra o número sozinho.</div>
+        </div>
+
+        <details class="onde">
+          <summary>Onde encontro o ID do pixel?</summary>
+          <ol>
+            <li>Entre no <a href="https://business.facebook.com/events_manager2" target="_blank" rel="noopener">Gerenciador de Eventos do Meta</a>, com a conta dos seus anúncios.</li>
+            <li>Em <b>Fontes de dados</b>, toque no seu pixel (o Meta também chama de “conjunto de dados”).</li>
+            <li>O ID é o número que aparece logo abaixo do nome. Copie e cole aqui.</li>
+            <li>Ainda não tem pixel? No mesmo lugar, toque em <b>Conectar dados</b> → <b>Web</b>, dê um nome e copie o ID que aparece.</li>
+          </ol>
+        </details>
+
+        <div class="eventos">
+          <h3>O que vai para o seu pixel, sozinho</h3>
+          <p class="sub">Você não precisa instalar nada na página. Depois de salvar, já funciona.</p>
+          <table>
+            <tr class="grupo"><td colspan="2">Em toda a sua página de testes</td></tr>
+            <tr><td>Alguém visita a página</td><td>PageView</td></tr>
+            <tr><td>Clica no seu WhatsApp</td><td>Contact</td></tr>
+            <tr class="grupo"><td colspan="2">No link da estratégia (mesmo código para várias pessoas)</td></tr>
+            <tr><td>Chega pelo link</td><td>ViewContent</td></tr>
+            <tr><td>Toca em “Começar”</td><td>ComecouTeste</td></tr>
+            <tr><td>Deixa nome e WhatsApp</td><td>Lead</td></tr>
+            <tr><td>Termina o teste</td><td>CompleteRegistration</td></tr>
+            <tr><td>Clica no seu WhatsApp no final</td><td>Contact</td></tr>
+          </table>
+          <p class="nota">Nome, WhatsApp e respostas não vão para o Meta: vai só o passo que a pessoa deu. Cada passo também aparece para você em “Histórico de campanha”, na sua Área do teste.</p>
+        </div>
+
+        <div class="aviso" id="aviso" role="alert"></div>
+        <button class="btn" type="submit" id="btnSalvar" style="width:100%">Salvar o pixel</button>
+        <div class="salvo" id="salvo" hidden></div>
+        <p class="acoes-fim" id="linhaRemover" hidden><button type="button" class="remover" id="btnRemover">Desligar o pixel desta página</button></p>
+        <p class="acoes-fim"><a href="#" id="linkPagina" target="_blank" rel="noopener">Ver a minha página</a> · <a href="/teste/" id="linkArea">Voltar para a Área do teste</a> · <a href="#" id="btnSair">Sair</a></p>
+      </form>
+
+    </div>
+  </div>
+</section>
+</main>
+<footer style="padding-bottom:30px"><div class="w"><p><b>Ressignificar Terapias &amp; Consultorias</b> · <a href="../../politica-de-privacidade.html">Política de Privacidade</a></p></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+(function () {
+  var SB = "https://gobjhepmnijoceirwgow.supabase.co";
+  var ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdvYmpoZXBtbmlqb2NlaXJ3Z293Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIyODgyMDQsImV4cCI6MjEwNzg2NDIwNH0.XPGLdSyG9rwg4VD0hlVAFFWdNeiJom86CSsqnMtMgx4";
+  var SITE = "https://ressignificarterapiaseconsultorias.com";
+  var cli = window.supabase.createClient(SB, ANON, { auth: { persistSession: true, autoRefreshToken: true, storage: window.sessionStorage } });
+  var $ = function (s) { return document.querySelector(s); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var pagina = null, master = false;
+  function mostrar(id) { ["eCarregando", "eLogin", "eForm"].forEach(function (x) { $("#" + x).hidden = x !== id; }); }
+  function aviso(msg, el) { el = el || $("#aviso"); el.textContent = msg; el.classList.add("on"); }
+  /* aceita o número sozinho ou o código inteiro do pixel (fbq('init', '...') ou o <noscript> com ?id=...) */
+  function extrair(v) {
+    v = String(v || "").trim(); if (!v) return "";
+    var m = v.match(/fbq\(\s*['"]init['"]\s*,\s*['"]?(\d{10,20})/) || v.match(/[?&](?:amp;)?id=(\d{10,20})/) || v.replace(/[\s.\-]/g, "").match(/^(\d{10,20})$/);
+    return m ? m[1] : null;
+  }
+  function verAchado() {
+    var v = $("#fPixel").value, id = extrair(v), el = $("#achado");
+    el.classList.remove("ruim");
+    if (!v.trim()) { el.textContent = ""; return; }
+    if (id && id !== v.trim()) { el.textContent = "✓ Pixel encontrado no código: " + id; return; }
+    if (id) { el.textContent = ""; return; }
+    el.classList.add("ruim"); el.textContent = "Não encontrei o número do pixel nesse texto. Ele tem 15 ou 16 dígitos.";
+  }
+  $("#fPixel").addEventListener("input", function () { verAchado(); $("#aviso").classList.remove("on"); $("#salvo").hidden = true; });
+  function linkPagina(slug) { return SITE + "/" + encodeURIComponent(slug) + "/"; }
+  function desenhar() {
+    var px = pagina ? pagina.pixel : "";
+    $("#estado").className = "estado " + (px ? "on" : "off");
+    $("#estadoTxt").textContent = px ? "Pixel ligado na página: " + px : "Nenhum pixel ligado ainda.";
+    $("#fPixel").value = px; verAchado();
+    $("#linhaRemover").hidden = !px;
+    $("#linkPagina").href = pagina ? linkPagina(pagina.slug) : SITE;
+    $("#linkArea").href = pagina ? "/teste/?t=" + encodeURIComponent(pagina.slug) + "#admin" : "/teste/";
+  }
+  async function carregar(slug) {
+    mostrar("eCarregando");
+    var s = (await cli.auth.getSession()).data.session;
+    if (!s) { mostrar("eLogin"); return; }
+    var r = await cli.rpc("pixel_meta_ler", slug ? { p_slug: slug } : {});
+    var j = r.data;
+    if (r.error || !j || !j.ok) { mostrar("eLogin"); aviso("Não foi possível abrir agora. Entre de novo.", $("#avisoLogin")); return; }
+    master = !!j.master; pagina = j.pagina;
+    if (master && j.paginas) {
+      if (!pagina && j.paginas.length) pagina = j.paginas[0];
+      $("#fPagina").innerHTML = j.paginas.map(function (p) { return '<option value="' + esc(p.slug) + '"' + (pagina && p.slug === pagina.slug ? " selected" : "") + ">" + esc(p.nome) + (p.pixel ? " · pixel ligado" : "") + "</option>"; }).join("");
+      $("#campoPagina").hidden = false;
+    }
+    if (!pagina) { mostrar("eLogin"); aviso("Não encontrei uma página de testes neste acesso. Fale com a Ressignificar.", $("#avisoLogin")); return; }
+    desenhar(); mostrar("eForm");
+  }
+  $("#fPagina").addEventListener("change", function () { $("#salvo").hidden = true; $("#aviso").classList.remove("on"); carregar(this.value); });
+  async function salvar(valor) {
+    $("#aviso").classList.remove("on"); $("#salvo").hidden = true;
+    var b = $("#btnSalvar"); b.disabled = true; b.textContent = "Salvando…";
+    var r = await cli.rpc("pixel_meta_salvar", { p_pixel: valor, p_slug: master && pagina ? pagina.slug : null });
+    b.disabled = false; b.textContent = "Salvar o pixel";
+    var j = r.data;
+    if (r.error || !j || !j.ok) return aviso((j && j.msg) || "Não foi possível salvar agora. Tente de novo.");
+    pagina.pixel = j.pixel; desenhar();
+    $("#salvo").innerHTML = j.pixel
+      ? '✓ Pixel salvo e já ligado na sua página.<br><span style="font-weight:500">Para conferir: no Gerenciador de Eventos, abra “Testar eventos”, coloque o endereço <a href="' + esc(linkPagina(j.slug)) + '" target="_blank" rel="noopener">' + esc(linkPagina(j.slug).replace("https://", "")) + "</a> e abra a página: a visita (PageView) aparece em poucos segundos.</span>"
+      : "✓ Pixel desligado. A sua página não envia mais nada para o Meta.";
+    $("#salvo").hidden = false;
+  }
+  $("#eForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var id = extrair($("#fPixel").value);
+    if (id === "") return aviso("Cole o ID do pixel (ou o código inteiro) antes de salvar.");
+    if (!id) return aviso("Não encontrei o número do pixel nesse texto. Ele tem 15 ou 16 dígitos.");
+    salvar(id);
+  });
+  $("#btnRemover").addEventListener("click", function () {
+    if (!confirm("Desligar o pixel desta página? O Meta deixa de receber as visitas e os passos do teste.")) return;
+    salvar("");
+  });
+  $("#eLogin").addEventListener("submit", async function (e) {
+    e.preventDefault(); $("#avisoLogin").classList.remove("on");
+    var b = $("#btnEntrar"); b.disabled = true; b.textContent = "Entrando…";
+    var r = await cli.auth.signInWithPassword({ email: $("#lEmail").value.trim().toLowerCase(), password: $("#lSenha").value });
+    b.disabled = false; b.textContent = "Entrar";
+    if (r.error) { aviso(/Invalid login/i.test(r.error.message) ? "E-mail ou senha incorretos." : "Não foi possível entrar agora. Tente de novo.", $("#avisoLogin")); return; }
+    carregar();
+  });
+  $("#linkEsqueci").addEventListener("click", function () { var em = $("#lEmail").value.trim(); if (em) this.href = "/areademembros/nova-senha.html?v=%2Fteste%2Fpixel%2F&email=" + encodeURIComponent(em); });
+  $("#btnSair").addEventListener("click", async function (e) { e.preventDefault(); await cli.auth.signOut(); location.reload(); });
+  carregar();
+})();
+</script>
+<script src="/senha-olho.js" defer></script>
+</body>
+</html>
