@@ -332,7 +332,7 @@ def mixar(video, eventos, musica, vol_musica, saida, tmp, dur):
         ins += ["-stream_loop", "-1", "-i", musica]
         fc.append(f"[{m}:a]atrim=0:{dur:.2f},afade=t=in:d=1.5,afade=t=out:st={max(0, dur - 2.5):.2f}:d=2.5,volume={vol_musica},"
                   f"aresample=48000,aformat=channel_layouts=stereo[mu0];"
-                  f"[mu0][sc]sidechaincompress=threshold=0.03:ratio=8:attack=20:release=400[mu]")
+                  f"[mu0][sc]sidechaincompress=threshold=0.05:ratio=4:attack=20:release=350[mu]")
         mix.append("[mu]")
     else:
         fc.append("[sc]anullsink")
