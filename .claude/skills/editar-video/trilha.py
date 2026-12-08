@@ -91,10 +91,10 @@ def bateria_energica(N, bpm, inicio_cheio, rng):
         t0 = k * bt; i = int(t0 * SR)
         cheio = t0 >= inicio_cheio
         if cheio or k % 2 == 0:
-            seg = kick[: N - i]; out[i:i + len(seg)] += seg * 0.9
+            seg = kick[: max(0, N - i)]; out[i:i + len(seg)] += seg * 0.9
             d = min(int(0.22 * SR), N - i); duck[i:i + d] = np.minimum(duck[i:i + d], 0.35 + 0.65 * np.linspace(0, 1, d))
         if cheio and k % 2 == 1:
-            seg = clap[: N - i]; out[i:i + len(seg)] += seg
+            seg = clap[: max(0, N - i)]; out[i:i + len(seg)] += seg
         for sub in range(4 if cheio else 2):
             j = int((t0 + sub * bt / (4 if cheio else 2)) * SR)
             if j < N:
@@ -120,12 +120,12 @@ def energica(a):
         # baixo pulsante em colcheias
         for k in range(8):
             x = saw(freq(base - 12), bt / 2 * 0.9, 0.30 if cheio else 0.12, 0.25)
-            i = int((t + k * bt / 2) * SR); x = x[: N - i]
+            i = int((t + k * bt / 2) * SR); x = x[: max(0, N - i)]
             musical[i:i + len(x), 0] += x; musical[i:i + len(x), 1] += x
         # acorde (pad) segurando o compasso
         for iv in tri:
             p = pad(freq(base + 12 + iv), comp + 0.3, 0.12 if cheio else 0.16)
-            i = int(t * SR); p = p[: N - i]
+            i = int(t * SR); p = p[: max(0, N - i)]
             musical[i:i + len(p), 0] += p; musical[i:i + len(p), 1] += p * 0.9
         # pluck em semicolcheias (motivacional)
         padrao = [0, 2, 1, 2, 0, 2, 1, 3, 0, 2, 1, 2, 0, 3, 2, 1]
@@ -134,7 +134,7 @@ def energica(a):
             if not cheio and k % 2:
                 continue
             x = saw(freq(notas[q]), bt / 4 * 1.4, 0.10 + (0.03 if k % 4 == 0 else 0), 0.45)
-            i = int((t + k * bt / 4) * SR); x = x[: N - i]
+            i = int((t + k * bt / 4) * SR); x = x[: max(0, N - i)]
             pan = 0.5 + 0.3 * np.sin(k * 1.7)
             musical[i:i + len(x), 0] += x * (1.1 - pan); musical[i:i + len(x), 1] += x * (0.1 + pan)
         t += comp; c += 1
@@ -174,11 +174,11 @@ def main():
         # pad (cordas) segura o acorde 2 compassos
         for iv in tri:
             p = pad(freq(base + 12 + iv), 2 * comp + 0.6, 0.10 + 0.10 * fase)
-            i = int(t * SR); p = p[: N - i]
+            i = int(t * SR); p = p[: max(0, N - i)]
             L[i:i + len(p)] += p * 0.9; R[i:i + len(p)] += p
         # baixo
         b = piano(freq(base - 12), 2 * comp, 0.32)
-        i = int(t * SR); b = b[: N - i]; L[i:i + len(b)] += b; R[i:i + len(b)] += b
+        i = int(t * SR); b = b[: max(0, N - i)]; L[i:i + len(b)] += b; R[i:i + len(b)] += b
         # piano em arpejo de colcheias, mais notas conforme cresce
         notas = [base + 12 + tri[0], base + 12 + tri[1], base + 12 + tri[2], base + 24 + tri[0],
                  base + 12 + tri[2], base + 12 + tri[1], base + 24 + tri[1], base + 12 + tri[2]]
@@ -188,7 +188,7 @@ def main():
             nt = notas[k % 8] + (12 if fase > 0.7 and k % 8 == 3 else 0)
             v = 0.16 + 0.05 * rng.random() + 0.06 * fase
             x = piano(freq(nt), bt * 1.6, v)
-            i = int((t + k * bt / 2 + rng.normal(0, 0.006)) * SR); i = max(0, i); x = x[: N - i]
+            i = int((t + k * bt / 2 + rng.normal(0, 0.006)) * SR); i = max(0, i); x = x[: max(0, N - i)]
             pan = 0.5 + 0.35 * np.sin(k)
             L[i:i + len(x)] += x * (1.1 - pan); R[i:i + len(x)] += x * (0.1 + pan)
         t += 2 * comp; c += 1

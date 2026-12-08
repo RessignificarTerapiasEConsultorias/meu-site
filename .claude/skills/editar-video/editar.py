@@ -318,7 +318,7 @@ SONS_AUTOMATICOS = {"dinheiro": "caixa", "sobrou": "caixa", "lucro": "caixa", "l
                     "whatsapp": "notificacao", "mensagem": "notificacao"}
 
 
-def mixar(video, eventos, musica, vol_musica, saida, tmp, dur):
+def mixar(video, eventos, musica, vol_musica, saida, tmp, dur, ganho_final=1.0, seg_final=0.0):
     """Junta voz + efeitos + música de fundo (a música abaixa sozinha quando há voz)."""
     sons = gerar_sons(tmp) if eventos else {}
     ins = ["-i", video]; fc = []; mix = ["[voz]"]
@@ -330,7 +330,11 @@ def mixar(video, eventos, musica, vol_musica, saida, tmp, dur):
     if musica:
         m = len(eventos) + 1
         ins += ["-stream_loop", "-1", "-i", musica]
-        fc.append(f"[{m}:a]atrim=0:{dur:.2f},afade=t=in:d=1.5,afade=t=out:st={max(0, dur - 2.5):.2f}:d=2.5,volume={vol_musica},"
+        sobe = ""
+        if ganho_final != 1.0 and seg_final > 0:  # música mais alta no final (sobe em 1 s)
+            t0 = max(0, dur - seg_final)
+            sobe = f"volume='1+{ganho_final - 1:.3f}*clip(t-{t0:.2f},0,1)':eval=frame,"
+        fc.append(f"[{m}:a]atrim=0:{dur:.2f},afade=t=in:d=1.5,{sobe}afade=t=out:st={max(0, dur - 2.0):.2f}:d=2.0,volume={vol_musica},"
                   f"aresample=48000,aformat=channel_layouts=stereo[mu0];"
                   f"[mu0][sc]sidechaincompress=threshold=0.05:ratio=4:attack=20:release=350[mu]")
         mix.append("[mu]")
@@ -392,12 +396,48 @@ def cartao_final(W, H, cta, saida, tmp, dur=3.0):
         "-c:a", "aac", "-b:a", "192k", saida])
 
 
+def cartao_decisao(W, H, palavra, chamada, saida, tmp, dur=5.0):
+    """Tela final só com música: chamada, PALAVRA piscando e seta subindo e descendo (aponta para a resposta)."""
+    ass = os.path.join(tmp, "decisao.ass")
+    fs = int(W * 0.17)
+    ouro = f"&H00{GOLD[4:]}{GOLD[2:4]}{GOLD[:2]}&"
+    ev = [f"Dialogue: 0,0:00:00.00,{ts_ass(dur)},T,,0,0,0,,{{\\pos({W // 2},{int(H * 0.30)})\\fad(200,0)}}{esc(chamada)}"]
+    t, liga = 0.0, True
+    while t < dur:  # pisca: aceso 0,45 s, apagado 0,2 s
+        d = 0.45 if liga else 0.2
+        if liga:
+            ev.append(f"Dialogue: 1,{ts_ass(t)},{ts_ass(min(dur, t + d))},P,,0,0,0,,{{\\pos({W // 2},{int(H * 0.45)})\\1c{ouro}}}{esc(palavra)}")
+        t += d; liga = not liga
+    seta = "m -38 -150 l 38 -150 l 38 0 l 105 0 l 0 120 l -105 0 l -38 0"
+    y1, y2, t, meio = int(H * 0.66), int(H * 0.73), 0.0, 0.35
+    while t < dur:  # seta: desce e sobe sem parar
+        a0, b0 = (y1, y2) if int(round(t / meio)) % 2 == 0 else (y2, y1)
+        ev.append(f"Dialogue: 2,{ts_ass(t)},{ts_ass(min(dur, t + meio))},S,,0,0,0,,"
+                  f"{{\\an5\\move({W // 2},{a0},{W // 2},{b0})\\1c&H00FFFDFF&\\bord0\\shad0\\p1}}{seta}{{\\p0}}")
+        t += meio
+    open(ass, "w", encoding="utf-8").write("\n".join([
+        "[Script Info]", "ScriptType: v4.00+", f"PlayResX: {W}", f"PlayResY: {H}", "WrapStyle: 0", "", "[V4+ Styles]",
+        "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
+        f"Style: T,Inter Black,{int(W * 0.07)},&H00FFFDFF,&H00FFFFFF,&H00000000,&H00000000,1,0,0,0,100,100,0,0,1,0,0,5,80,80,0,1",
+        f"Style: P,Inter Black,{fs},&H00FFFDFF,&H00FFFFFF,&H00000000,&H00000000,1,0,0,0,100,100,4,0,1,0,0,5,40,40,0,1",
+        "Style: S,Inter,20,&H00FFFDFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,7,0,0,0,1",
+        "", "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text", *ev]) + "\n")
+    sh(["ffmpeg", "-y", "-f", "lavfi", "-i", f"color=c=0x{NAVY}:s={W}x{H}:r=30:d={dur}",
+        "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-vf", f"subtitles={ass}", "-t", f"{dur}",
+        "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", saida])
+
+
 def main():
     ap = argparse.ArgumentParser(description="Agente de edição de vídeos · Ressignificar")
     ap.add_argument("entrada")
     ap.add_argument("--saida")
     ap.add_argument("--gancho", default="")
     ap.add_argument("--cta", default="")
+    ap.add_argument("--final-extra", type=float, default=0, help="segundos extras no fim, só com música: palavra piscando + seta")
+    ap.add_argument("--final-palavra", default="QUERO", help="palavra que pisca na tela extra")
+    ap.add_argument("--final-chamada", default="Responda agora:", help="frase acima da palavra na tela extra")
+    ap.add_argument("--musica-final-ganho", type=float, default=1.0, help="multiplica o volume da música no final (ex.: 1.8)")
+    ap.add_argument("--musica-final-seg", type=float, default=7.0, help="quantos segundos finais recebem esse ganho")
     ap.add_argument("--remover", action="append", default=[], help="frase falada que deve sair (pode repetir)")
     ap.add_argument("--formato", default="9:16", choices=["9:16", "1:1", "16:9", "4:5"])
     ap.add_argument("--pausa", type=float, default=0.45, help="pausas maiores que isto (s) são cortadas")
@@ -546,9 +586,15 @@ def main():
             print("• cartão final…")
             fim = os.path.join(tmp, "fim.mp4")
             cartao_final(W, H, a.cta, fim, tmp)
+            partes = [corpo, fim]
+            if a.final_extra > 0:
+                extra = os.path.join(tmp, "decisao.mp4")
+                cartao_decisao(W, H, a.final_palavra, a.final_chamada, extra, tmp, a.final_extra)
+                partes.append(extra)
             junto = os.path.join(tmp, "junto.mp4")
-            sh(["ffmpeg", "-y", "-i", corpo, "-i", fim, "-filter_complex",
-                "[0:v][0:a][1:v][1:a]concat=n=2:v=1:a=1[v][a]", "-map", "[v]", "-map", "[a]",
+            ent = [x for p in partes for x in ("-i", p)]
+            sh(["ffmpeg", "-y", *ent, "-filter_complex",
+                "".join(f"[{k}:v][{k}:a]" for k in range(len(partes))) + f"concat=n={len(partes)}:v=1:a=1[v][a]", "-map", "[v]", "-map", "[a]",
                 "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
                 "-c:a", "aac", "-b:a", "192k", junto])
             corpo = junto
@@ -556,7 +602,7 @@ def main():
             print(f"• {len(eventos)} efeitos sonoros" + (" + música de fundo" if a.musica else "") + "…")
             total = float(json.loads(sh(["ffprobe", "-v", "error", "-print_format", "json", "-show_format", corpo]))["format"]["duration"])
             mixado = os.path.join(tmp, "mix.mp4")
-            mixar(corpo, sorted(eventos), a.musica, a.volume_musica, mixado, tmp, total)
+            mixar(corpo, sorted(eventos), a.musica, a.volume_musica, mixado, tmp, total, a.musica_final_ganho, a.musica_final_seg)
             corpo = mixado
         sh(["ffmpeg", "-y", "-i", corpo, "-c", "copy", "-movflags", "+faststart", saida])
     if a.max_mb and os.path.getsize(saida) > a.max_mb * 1e6:

@@ -72,3 +72,7 @@ A chave da API do Gemini está salva como segredo de rede do ambiente (host `gen
 
 ## Copy e roteiros
 Os roteiros prontos para gravar ficam em `.claude/skills/editar-video/roteiros.md`. Ao entregar um vídeo, mande junto: legenda do post, 3 opções de gancho e a mensagem de WhatsApp para enviar o vídeo.
+
+### Tela final de decisão (só música)
+`--final-extra 5` acrescenta, depois do cartão final, uma tela azul-marinho com "Responda agora:", a palavra **QUERO** piscando em dourado e uma seta descendo e subindo (aponta para o campo de resposta do WhatsApp). Troque com `--final-palavra` e `--final-chamada`.
+`--musica-final-ganho 1.8 --musica-final-seg 7` sobe a música nos últimos 7 s. A trilha precisa durar mais que o vídeo: gere com `trilha.py --duracao <duração do vídeo + 1>`.
