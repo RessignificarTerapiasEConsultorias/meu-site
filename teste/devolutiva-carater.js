@@ -850,7 +850,8 @@ const CV_CADEADO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none
 function dvBotaoEditar(){
   if(!dvCad() || document.getElementById('dv-editar')) return;
   const cab = document.querySelector('#painel-admin .cabecalho-admin'); if(!cab) return;
-  cab.insertAdjacentHTML('afterend', '<div class="dv-editar-linha nao-imprimir"><a class="dv-editar" id="dv-editar" href="/teste/editar/">✎ Editar minha página <small>texto, foto e cores</small></a></div>');
+  cab.insertAdjacentHTML('afterend', '<div class="dv-editar-linha nao-imprimir"><a class="dv-editar" id="dv-editar" href="/teste/editar/">✎ Editar minha página <small>texto, foto e cores</small></a>'
+    + '<a class="dv-editar" id="dv-pixel" href="/teste/pixel/">◎ Pixel do Meta <small>anúncios e link da estratégia</small></a></div>');   // /teste/pixel/: a terapeuta cola o ID do pixel dela (dados.pixel_meta)
 }
 /* quem já fez o teste entra na área dele (e-mail e senha), na tela com a foto e as cores desta terapeuta */
 function dvLinkCliente(){
