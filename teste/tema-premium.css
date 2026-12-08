@@ -45,7 +45,7 @@ html.tp a{color:var(--ouro2)}
 html.tp #t-estado{color:var(--tinta)}
 
 /* botões */
-html.tp .btn-primario,html.tp .btn-argila{color:#1A1405;border:0;
+html.tp .btn-primario,html.tp .btn-argila,html.tp .btn-comprar{color:#1A1405;border:0;
   background:linear-gradient(180deg,#F3DC9C 0%,#D9B65E 48%,#B88E35 100%);
   box-shadow:0 1px 0 rgba(255,255,255,.55) inset,0 -2px 0 rgba(120,85,20,.35) inset,0 14px 30px -12px rgba(201,162,74,.65),0 0 0 1px rgba(246,227,174,.35)}
 html.tp .btn-primario:hover,html.tp .btn-argila:hover{background:linear-gradient(180deg,#F8E6B2 0%,#E2C170 48%,#C49A3E 100%)}
