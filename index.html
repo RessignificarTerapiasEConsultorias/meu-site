@@ -423,6 +423,7 @@ a.cli:hover img{transform:translateY(-2px)}
 .quiz .btn{width:100%;margin-top:4px}
 .quiz-erro{color:#A3261B;font-size:14.5px;font-weight:600;margin:-4px 0 10px}
 .quiz-nota{font-size:13.5px;color:var(--muted);margin-top:10px;text-align:center}
+.quiz .quiz-isca{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .quiz-ok{text-align:center;padding:6px 0}
 .quiz-ok .ok-ic{width:56px;height:56px;border-radius:50%;background:var(--wa);display:grid;place-items:center;margin:0 auto 14px}
 .quiz-ok .ok-ic svg{width:28px;height:28px;stroke:#fff;fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
@@ -468,6 +469,23 @@ a.cli:hover img{transform:translateY(-2px)}
 .frente-fecho b{color:var(--gold2)}
 .frente-fecho .btn{width:100%}
 @media(min-width:761px){.frente{padding:30px 28px}.frente-fecho{grid-template-columns:1fr auto;align-items:center;padding:24px 30px}.frente-fecho .btn{width:auto}}
+/* Lia e Bob: vídeo + gancho para o formulário */
+.lb{display:grid;gap:22px;margin-top:26px;padding:20px;border-radius:20px;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid rgba(227,196,119,.38)}
+.lb-video{width:100%;max-width:290px;justify-self:center;box-shadow:0 18px 44px rgba(0,0,0,.45)}
+.lb-video .vbox{aspect-ratio:9/16}
+.lb-tag{display:inline-block;font:700 12.5px/1.2 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--gold2)}
+.lb-cab h3{font:600 clamp(28px,4.2vw,40px)/1.1 var(--serif);margin:8px 0 0;color:#fff}
+.lb-txt > p{color:#D5DCEA;font-size:16.5px}
+.lb-txt > p b{color:#fff}
+.lb-gancho{margin-top:18px;padding:20px;border-radius:16px;background:#FBF6EA;color:var(--navy)}
+.lb-gancho > b{display:block;font:600 22px/1.25 var(--serif);margin-bottom:14px}
+.lb-passos{list-style:none;display:grid;gap:12px;margin:0 0 18px;padding:0}
+.lb-passos li{display:flex;gap:12px;align-items:flex-start;font-size:15.5px;line-height:1.4;color:#2A3A55}
+.lb-passos i{flex-shrink:0;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--navy);color:var(--gold2);font:700 14px/1 var(--sans);font-style:normal}
+.lb-passos li b{color:var(--navy)}
+.lb-gancho .btn{width:100%}
+.lb-nota{font-size:13.5px;color:#5B6478;margin-top:10px;text-align:center}
+@media(min-width:861px){.lb{grid-template-columns:330px 1fr;grid-template-areas:"v c" "v t";column-gap:40px;row-gap:14px;padding:32px 36px}.lb-cab{grid-area:c;align-self:end}.lb-video{grid-area:v;max-width:none;align-self:center}.lb-txt{grid-area:t;align-self:start}}
 @media(min-width:961px){.frente-grid{grid-template-columns:repeat(3,1fr);gap:20px}}
 /* ---------- Três frentes em órbita 3D (só com JS; sem JS ficam os 3 cartões) ---------- */
 .fr3d{display:none}
@@ -769,9 +787,27 @@ footer a.membros-rodape svg{width:18px;height:18px}
       </article>
     </div>
     </div>
-    <div class="frente-fecho">
-      <p><b>Para qualquer ramo:</b> comércio, serviços, clínica, restaurante ou indústria. O primeiro passo é uma sessão estratégica gratuita para ver por onde começar.</p>
-      <button class="btn" type="button" data-quiz data-ref="frentes">Agendar minha sessão gratuita</button>
+    <div class="lb" id="lia-bob">
+      <div class="lb-cab"><small class="lb-tag">Tecnologia e IA na prática</small><h3>Conheça a Lia e o Bob</h3></div>
+      <figure class="vcard lb-video" data-nome="lia-bob">
+        <div class="vbox">
+          <video playsinline muted preload="none" poster="midia/lia-e-bob.jpg" data-src="midia/lia-e-bob.mp4"></video>
+          <button class="som" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Assistir com som</span></button>
+        </div>
+      </figure>
+      <div class="lb-txt">
+        <p>A <b>Lia</b> atende o seu cliente de dia e de noite, agenda, cobra e lança tudo no seu DRE. O <b>Bob</b> revisa cada resposta dela e mostra o que fazer primeiro. Nada sai sem a sua aprovação.</p>
+        <div class="lb-gancho">
+          <b>Quer ver a Lia funcionando na sua empresa?</b>
+          <ol class="lb-passos">
+            <li><i>1</i><span><b>Você responde 6 perguntas</b> em 1 minuto</span></li>
+            <li><i>2</i><span><b>A Lia recebe tudo</b> e já entende o momento da sua empresa</span></li>
+            <li><i>3</i><span><b>Ela te chama no WhatsApp</b> e marca a sua sessão estratégica gratuita com o Mauricio</span></li>
+          </ol>
+          <button class="btn" type="button" data-quiz data-ref="lia-bob" data-perfil="Empresário(a) ou gestor(a)">Quero que a Lia me chame</button>
+          <p class="lb-nota">Gratuito e sem compromisso. Para qualquer ramo: comércio, serviços, clínica, restaurante ou indústria.</p>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -1253,13 +1289,6 @@ footer a.membros-rodape svg{width:18px;height:18px}
   </div>
 </div>
 
-<!-- Formulário oculto para o Netlify registrar os leads (só funciona hospedado no Netlify) -->
-<form name="sessao-estrategica" data-netlify="true" netlify-honeypot="bot-field" hidden>
-  <input type="hidden" name="form-name" value="sessao-estrategica">
-  <input name="nome"><input name="cidade"><input name="perfil"><input name="desafio">
-  <input name="faturamento"><input name="quando"><input name="periodo"><input name="dia"><input name="socio"><input name="observacao"><input name="origem"><input name="bot-field">
-</form>
-
 <script>
 /* ===== CONFIGURAÇÃO: edite só esta parte ===== */
 var CONFIG = {
@@ -1267,7 +1296,7 @@ var CONFIG = {
   linkGoogle: "https://share.google/9r6NkjV0CTtKJt7k8",
   instagram: "https://www.instagram.com/mauriciopinhooficial/",
   cnpj: "",                    // ex.: "CNPJ 00.000.000/0001-00" (fica oculto enquanto vazio)
-  salvarLeadsNoNetlify: true   // registra cada formulário no painel do Netlify (Forms)
+  salvarLeads: true            // grava cada formulário no CRM da Lia (contato + respostas na ficha + aviso)
 };
 /* ============================================= */
 
@@ -1326,11 +1355,20 @@ var CONFIG = {
   var ICONE_OK = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   var ICONE_WA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.3Z"/></svg>';
 
-  function salvarNetlify(r, ref){
-    if (!CONFIG.salvarLeadsNoNetlify || !window.fetch) return;
-var d = {"form-name":"sessao-estrategica", nome:r.nome||"", cidade:r.cidade||"", perfil:r.perfil||"", desafio:r.desafio||"", faturamento:r.faturamento||"", quando:r.quando||"", periodo:r.periodo||"", dia:r.dia||"", socio: r.socio ? "sim" : "não", observacao:r.observacao||"", origem: ref + (campanha ? "/" + campanha : "")};
-    var corpo = Object.keys(d).map(function(k){ return encodeURIComponent(k) + "=" + encodeURIComponent(d[k]); }).join("&");
-    try { fetch("/", {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"}, body:corpo, keepalive:true}).catch(function(){}); } catch(e){}
+  /* grava no CRM da Lia: contato, respostas na ficha e aviso para o Mauricio. Se a pessoa não mandar a
+     mensagem no WhatsApp em 10 minutos, a Lia chama. Texto simples (sem pré-consulta) e keepalive: chega mesmo se a página sair. */
+  function salvarLead(r, ref, isca, ms){
+    if (!CONFIG.salvarLeads || !window.fetch) return;
+    var corpo = JSON.stringify({ nome: r.nome || "", telefone: r.whats || "", origem: ref + (campanha ? "/" + campanha : ""), aceite: true, site: isca || "", ms: ms,
+      respostas: { perfil: r.perfil || "", desafio: r.desafio || "", faturamento: r.faturamento || "", quando: r.quando || "", periodo: r.periodo || "", dia: r.dia || "", cidade: r.cidade || "", socio: !!r.socio, observacao: r.observacao || "" } });
+    try { fetch("https://gobjhepmnijoceirwgow.supabase.co/functions/v1/site-lead", { method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: corpo, keepalive: true }).catch(function(){}); } catch(e){}
+  }
+  /* celular do Brasil com DDD, ou número de fora começando com + (o servidor confere de novo) */
+  function whatsValido(t){
+    var v = String(t || "").trim(), d = v.replace(/\D/g, "").replace(/^0+/, "");
+    if (/^(\+|00)/.test(v) && !/^55/.test(d.replace(/^00/, ""))) return /^[1-9]\d{9,14}$/.test(d.replace(/^00/, ""));
+    if (d.length > 11 && d.indexOf("55") === 0) d = d.slice(2);
+    return /^[1-9][1-9](9\d{8}|[6-9]\d{7})$/.test(d);
   }
 
   function Quiz(raiz, ref, inline){
@@ -1339,7 +1377,7 @@ var d = {"form-name":"sessao-estrategica", nome:r.nome||"", cidade:r.cidade||"",
     this.iniciar({}, ref);
   }
   Quiz.prototype.iniciar = function(pre, ref){
-    this.r = {}; this.fixos = {}; this.feito = false; this.i = 0;
+    this.r = {}; this.fixos = {}; this.feito = false; this.i = 0; this.t0 = Date.now();
     for (var k in pre){ this.r[k] = pre[k]; this.fixos[k] = 1; }
     if (ref) this.ref = ref;
     this.render(false);
@@ -1353,7 +1391,8 @@ var d = {"form-name":"sessao-estrategica", nome:r.nome||"", cidade:r.cidade||"",
     if (this.feito){
       h = '<div class="quiz-ok"><div class="ok-ic">' + ICONE_OK + '</div>' +
           '<h3 class="quiz-q" tabindex="-1">Pronto, ' + esc(this.r.nome.split(" ")[0]) + '!</h3>' +
-          '<p>Abrimos o WhatsApp com as suas respostas. Falta só tocar em enviar.</p>' +
+          '<p><b>A Lia já recebeu as suas respostas.</b> Abrimos o WhatsApp com a mensagem pronta: toque em enviar e ela te responde na hora para marcar a sua sessão com o Mauricio.</p>' +
+          '<p class="quiz-nota" style="margin:10px 0 14px">Se não enviar agora, tudo bem: a Lia te chama no número que você informou.</p>' +
           '<a class="btn wa" href="' + this.url + '" target="_blank" rel="noopener">' + ICONE_WA + 'Abrir o WhatsApp de novo</a>' +
           '<div class="quiz-rodape" style="justify-content:center"><button type="button" class="quiz-voltar" data-recomecar>Responder de novo</button></div></div>';
     } else {
@@ -1364,15 +1403,17 @@ var d = {"form-name":"sessao-estrategica", nome:r.nome||"", cidade:r.cidade||"",
         p.ops.forEach(function(o){ h += '<button type="button" class="quiz-op" aria-pressed="' + (self.r[p.id] === o) + '" data-v="' + esc(o) + '">' + esc(o) + '</button>'; });
         h += '</div>';
       } else {
-        h += '<h3 class="quiz-q" tabindex="-1">Última etapa: como você se chama?</h3>' +
+        h += '<h3 class="quiz-q" tabindex="-1">Última etapa: para a Lia te chamar</h3>' +
              '<form class="quiz-form" novalidate>' +
-             '<label><span>Alguma observação antes de começarmos? <span class="opc">(opcional)</span></span><textarea name="observacao" maxlength="300" rows="2" placeholder="Algo que você queira adiantar para o Mauricio">' + esc(this.r.observacao || "") + '</textarea></label>' +
              '<label>Seu nome<input name="nome" autocomplete="name" maxlength="60" required value="' + esc(this.r.nome || "") + '"></label>' +
+             '<label>Seu WhatsApp com DDD<input name="whats" type="tel" inputmode="tel" autocomplete="tel" maxlength="22" required placeholder="(81) 99999-9999" value="' + esc(this.r.whats || "") + '"></label>' +
+             '<input name="site" class="quiz-isca" tabindex="-1" autocomplete="off" aria-hidden="true">' +
              '<label><span>Cidade ou país <span class="opc">(opcional)</span></span><input name="cidade" autocomplete="address-level2" maxlength="60" placeholder="Ex.: Recife ou Lisboa" value="' + esc(this.r.cidade || "") + '"></label>' +
              '<label class="quiz-check"><input type="checkbox" name="socio"' + (this.r.socio ? ' checked' : '') + '><span>Tenho sócio(a) ou cônjuge que pode participar da sessão</span></label>' +
-             '<p class="quiz-erro" role="alert" hidden>Escreva o seu nome para o Mauricio saber com quem está falando.</p>' +
-             '<button class="btn wa" type="submit">' + ICONE_WA + 'Enviar e abrir o WhatsApp</button>' +
-             '<p class="quiz-nota">Suas respostas chegam prontas no WhatsApp do Mauricio. Sigilo total.</p></form>';
+             '<label><span>Alguma observação antes de começarmos? <span class="opc">(opcional)</span></span><textarea name="observacao" maxlength="300" rows="2" placeholder="Algo que você queira adiantar para o Mauricio">' + esc(this.r.observacao || "") + '</textarea></label>' +
+             '<p class="quiz-erro" role="alert" hidden>Escreva o seu nome para a Lia saber com quem está falando.</p>' +
+             '<button class="btn wa" type="submit">' + ICONE_WA + 'Enviar para a Lia</button>' +
+             '<p class="quiz-nota">A Lia, assistente do Mauricio, recebe as suas respostas e te chama no WhatsApp para marcar o melhor horário. Ao enviar, você autoriza esse contato. Sigilo total.</p></form>';
       }
       h += '<div class="quiz-rodape">' + (this.i > 0 ? '<button type="button" class="quiz-voltar">Voltar</button>' : '<span></span>') +
            '<a class="quiz-direto" href="' + waLink(MSG_PADRAO, this.ref + "-direto") + '" target="_blank" rel="noopener">Prefiro falar direto no WhatsApp</a></div>';
@@ -1398,8 +1439,10 @@ var d = {"form-name":"sessao-estrategica", nome:r.nome||"", cidade:r.cidade||"",
     if (form) form.addEventListener("submit", function(e){
       e.preventDefault();
       var nome = form.nome.value.trim();
-      if (!nome){ form.querySelector(".quiz-erro").hidden = false; form.nome.focus(); return; }
-      self.r.nome = nome; self.r.cidade = form.cidade.value.trim(); self.r.socio = form.socio.checked; self.r.observacao = form.observacao.value.trim();
+      if (!nome){ var en = form.querySelector(".quiz-erro"); en.textContent = "Escreva o seu nome para a Lia saber com quem está falando."; en.hidden = false; form.nome.focus(); return; }
+      if (!whatsValido(form.whats.value)){ var er = form.querySelector(".quiz-erro"); er.textContent = "Confira o seu WhatsApp com DDD, como (81) 99999-9999. De fora do Brasil, comece com + e o código do país."; er.hidden = false; form.whats.focus(); return; }
+      self.isca = form.site.value;
+      self.r.nome = nome; self.r.whats = form.whats.value.trim(); self.r.cidade = form.cidade.value.trim(); self.r.socio = form.socio.checked; self.r.observacao = form.observacao.value.trim();
       self.enviar();
     });
     if (foco) this.foco();
@@ -1413,14 +1456,14 @@ var d = {"form-name":"sessao-estrategica", nome:r.nome||"", cidade:r.cidade||"",
     if (t && !(this.inline && t.tagName === "INPUT" && celular.matches)) { try { t.focus({preventScroll:true}); } catch(e){ t.focus(); } }
   };
   Quiz.prototype.enviar = function(){
-    var r = this.r, linhas = ["Olá, Mauricio! Vim pelo site e quero a Sessão Estratégica gratuita.", "Nome: " + r.nome];
+    var r = this.r, linhas = ["Olá! Vim pelo site e quero a Sessão Estratégica gratuita com o Mauricio.", "Nome: " + r.nome];
     if (r.cidade) linhas.push("Cidade/país: " + r.cidade);
     ["perfil","desafio","faturamento","quando","periodo","dia"].forEach(function(k){ if (r[k]) linhas.push(ROTULOS[k] + ": " + r[k]); });
     if (r.socio) linhas.push("Sócio(a) ou cônjuge pode participar da sessão");
     if (r.observacao) linhas.push("Observação: " + r.observacao);
     this.url = waLink(linhas.join("\n"), this.ref);
+    salvarLead(r, this.ref, this.isca, Date.now() - (this.t0 || Date.now()));
     abrirWa(this.url);
-    salvarNetlify(r, this.ref);
     rastrear("formulario_enviado", {origem:this.ref, perfil:r.perfil||"", desafio:r.desafio||"", faturamento:r.faturamento||"", quando:r.quando||"", periodo:r.periodo||"", dia:r.dia||""});
     if (window.fbq) fbq("track", "Lead");
     if (window.gtag) gtag("event", "generate_lead", {origem: this.ref});
