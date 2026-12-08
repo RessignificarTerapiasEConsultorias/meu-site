@@ -242,7 +242,13 @@ def gerar_ass(palavras, W, H, gancho, dur, caminho, legenda=True, cartoes=()):
             for i, p in enumerate(bl):
                 ini = p["a"] if i else bl[0]["a"]
                 fim = bl[i + 1]["a"] if i + 1 < len(bl) else fim_bloco
-                if fim <= ini or coberto(ini, fim):
+                for c in cartoes:  # o que cai sob o cartão some; o resto da palavra aparece logo depois
+                    if ini < c["b"] and fim > c["a"]:
+                        if ini >= c["a"] and fim > c["b"] + 0.05:
+                            ini = c["b"]
+                        else:
+                            fim = ini
+                if fim <= ini:
                     continue
                 partes = []
                 for j, q in enumerate(bl):
@@ -474,7 +480,9 @@ def main():
             print(f"  ! cartão: não achei a frase \"{f[0]}\" na fala"); continue
         tr = TRANSICOES[len(cartoes) % len(TRANSICOES)]
         extra = float(f[3] or 0.6)  # quanto o cartão fica depois que a frase termina
-        cartoes.append({"a": max(0, t[0] - 0.06), "b": t[1] + extra, "texto": f[1] or f[0], "estilo": f[2] or "escuro", "transicao": tr})
+        prox = next((p["a"] for p in novas if p["a"] > t[1] + 0.02), t[1] + extra)
+        fim_c = max(t[1] + 0.15, min(t[1] + extra, prox - 0.05))  # nunca cobre a frase seguinte
+        cartoes.append({"a": max(0, t[0] - 0.06), "b": fim_c, "texto": f[1] or f[0], "estilo": f[2] or "escuro", "transicao": tr})
         eventos.append((max(0, t[0] - 0.12), SOM_DA_TRANSICAO[tr]))
     for c in a.som:
         f, nome = c.split("|")
@@ -513,21 +521,23 @@ def main():
         print("• legenda e gancho…")
         sh(["ffmpeg", "-y", "-i", base, "-vf", f"subtitles={ass}", "-c:v", "libx264", "-preset", "medium", "-crf", "19",
             "-pix_fmt", "yuv420p", "-c:a", "copy", corpo])
-        if eventos or a.musica:
-            print(f"• {len(eventos)} efeitos sonoros" + (" + música de fundo" if a.musica else "") + "…")
-            mixado = os.path.join(tmp, "mix.mp4")
-            mixar(corpo, sorted(eventos), a.musica, a.volume_musica, mixado, tmp, nova_dur)
-            corpo = mixado
         if a.cta:
             print("• cartão final…")
             fim = os.path.join(tmp, "fim.mp4")
             cartao_final(W, H, a.cta, fim, tmp)
+            junto = os.path.join(tmp, "junto.mp4")
             sh(["ffmpeg", "-y", "-i", corpo, "-i", fim, "-filter_complex",
                 "[0:v][0:a][1:v][1:a]concat=n=2:v=1:a=1[v][a]", "-map", "[v]", "-map", "[a]",
                 "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
-                "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", saida])
-        else:
-            sh(["ffmpeg", "-y", "-i", corpo, "-c", "copy", "-movflags", "+faststart", saida])
+                "-c:a", "aac", "-b:a", "192k", junto])
+            corpo = junto
+        if eventos or a.musica:  # a música segue por baixo do cartão final
+            print(f"• {len(eventos)} efeitos sonoros" + (" + música de fundo" if a.musica else "") + "…")
+            total = float(json.loads(sh(["ffprobe", "-v", "error", "-print_format", "json", "-show_format", corpo]))["format"]["duration"])
+            mixado = os.path.join(tmp, "mix.mp4")
+            mixar(corpo, sorted(eventos), a.musica, a.volume_musica, mixado, tmp, total)
+            corpo = mixado
+        sh(["ffmpeg", "-y", "-i", corpo, "-c", "copy", "-movflags", "+faststart", saida])
     if a.max_mb and os.path.getsize(saida) > a.max_mb * 1e6:
         d = float(json.loads(sh(["ffprobe", "-v", "error", "-print_format", "json", "-show_format", saida]))["format"]["duration"])
         kbps = int(a.max_mb * 8e3 * 0.93 / d - 128)

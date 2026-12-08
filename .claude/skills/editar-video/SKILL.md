@@ -49,7 +49,7 @@ O Mauricio grava; este agente edita, legenda, escreve a copy e entrega no Canva.
 ## Gemini (conta do Mauricio)
 A chave da API do Gemini está salva como segredo de rede do ambiente (host `generativelanguage.googleapis.com`, cabeçalho `x-goog-api-key`). Chame a API com `curl -H "x-goog-api-key: placeholder" ...`: o proxy troca pelo valor real. Nunca leia nem mostre a chave.
 - Texto/análise: `gemini-flash-latest` / `gemini-pro-latest` (ex.: revisar transcrição, sugerir ganchos).
-- Música de fundo: modelos `lyria-3-*` (gerar trilha original para `--musica`).
+- Música de fundo: modelos `lyria-3-*` — **bloqueados no plano gratuito** (quota 0, testado em 08/12). Enquanto não houver faturamento, gere a trilha com `python3 .claude/skills/editar-video/trilha.py SCRATCH/trilha.wav --duracao <segundos do vídeo>` (piano + cordas + pulso que cresce, original, sem direitos de terceiros) e use `--musica SCRATCH/trilha.wav --volume-musica 0.22`. A música continua por baixo do cartão final.
 - Voz: modelos `*-tts`.
 - Veo (vídeo) não aparece na lista de modelos da conta (07/12): provavelmente precisa de faturamento ativo no Google AI Studio.
 - Tudo que gera custo (música, voz, vídeo) só com o OK dele.
