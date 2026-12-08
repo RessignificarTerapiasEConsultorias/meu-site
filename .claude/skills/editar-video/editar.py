@@ -217,7 +217,7 @@ def gerar_ass(palavras, W, H, gancho, dur, caminho, legenda=True, cartoes=()):
         rect = f"m 0 0 l {W} 0 {W} {H} 0 {H}"
         cx, cy, fs = W // 2, H // 2, int(W * 0.095)
         base_t = f"\\an5\\bord0\\shad0\\fs{fs}\\1c{letra}"
-        tr = TRANSICOES[c["transicao"]]
+        tr = c["transicao"]
         if tr == "deslizar":      # entra da direita
             r = f"\\move({W},0,0,0,0,220)"; t = f"\\move({cx + W},{cy},{cx},{cy},0,260)"
         elif tr == "zoom":        # soco de zoom
@@ -454,6 +454,9 @@ def main():
     trechos = [(0.0, dur)] if a.sem_cortes else trechos_mantidos(palavras, dur, a.pausa)
     if not a.sem_cortes:
         trechos = tirar_silencios(trechos, silencios(a.entrada, a.pausa + 0.25))
+        for c in a.cortar:  # o corte manual vale para imagem e som, mesmo no meio de uma palavra "esticada"
+            x, y = [float(v) for v in c.split("-")]
+            trechos = tirar_silencios(trechos, [(x, y)], folga=0)
     novas, nova_dur = remapear(palavras, trechos) if not a.sem_cortes else ([p for p in palavras if not p.get("sai")], dur)
     json.dump({"duracao_original": round(dur, 2), "duracao_editada": round(nova_dur, 2),
                "trechos_mantidos": [[round(x, 2), round(y, 2)] for x, y in trechos],
@@ -488,12 +491,21 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         base = os.path.join(tmp, "base.mp4")
         print("• cortando, enquadrando e tratando o áudio…")
-        cortar_e_enquadrar(a.entrada, trechos, W, H, w0, h0, base, tmp, a.velocidade)
-        if a.retoque:
-            print("• retoque com IA (parede, cabelo, camisa)… leva uns 15 min por minuto de vídeo")
-            ret = os.path.join(tmp, "retocado.mp4")
-            subprocess.run([sys.executable, os.path.join(AQUI, "retoque.py"), base, ret], check=True)
-            base = ret
+        chave = json.dumps({"e": os.path.abspath(a.entrada), "t": [[round(x, 3), round(y, 3)] for x, y in trechos],
+                            "v": a.velocidade, "f": a.formato, "r": a.retoque})
+        cache, cache_k = raiz + ".base.mp4", raiz + ".base.json"
+        if os.path.exists(cache) and os.path.exists(cache_k) and open(cache_k).read() == chave:
+            print("• reaproveitando corte/retoque já feito (mesmos trechos)")
+            base = cache
+        else:
+            cortar_e_enquadrar(a.entrada, trechos, W, H, w0, h0, base, tmp, a.velocidade)
+            if a.retoque:
+                print("• retoque com IA (parede, cabelo, camisa)… leva uns 15 min por minuto de vídeo")
+                ret = os.path.join(tmp, "retocado.mp4")
+                subprocess.run([sys.executable, os.path.join(AQUI, "retoque.py"), base, ret], check=True)
+                base = ret
+            import shutil
+            shutil.copy(base, cache); open(cache_k, "w").write(chave)
         ass = os.path.join(tmp, "leg.ass")
         gerar_ass(novas, W, H, a.gancho, nova_dur, ass, legenda=not a.sem_legenda, cartoes=cartoes)
         gerar_srt(novas, raiz + ".srt")
