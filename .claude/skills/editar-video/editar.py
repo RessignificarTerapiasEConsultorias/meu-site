@@ -189,6 +189,10 @@ def esc(s):
     return s.replace("\\", "").replace("{", "(").replace("}", ")")
 
 
+TRANSICOES = ["deslizar", "zoom", "flash", "subir", "girar", "cortina"]
+SOM_DA_TRANSICAO = {"deslizar": "whoosh", "zoom": "impacto", "flash": "pop", "subir": "whoosh", "girar": "pop", "cortina": "impacto"}
+
+
 def gerar_ass(palavras, W, H, gancho, dur, caminho, legenda=True, cartoes=()):
     fs = int(W * 0.075)
     y_leg = int(H * 0.70)
@@ -203,21 +207,42 @@ def gerar_ass(palavras, W, H, gancho, dur, caminho, legenda=True, cartoes=()):
     ouro = f"&H00{GOLD[4:]}{GOLD[2:4]}{GOLD[:2]}&"
     if gancho:
         linhas.append(f"Dialogue: 2,{ts_ass(0)},{ts_ass(min(3.2, dur))},Gancho,,0,0,0,,{{\\fad(150,250)}}{esc(gancho)}")
-    for c in cartoes:  # tela cheia: escuro (fundo marinho, letra branca/dourada) ou claro (fundo branco, letra azul)
+    # Cartões de tela cheia, sincronizados com a voz. Cada um entra com uma transição diferente.
+    for n, c in enumerate(cartoes):
         claro = c.get("estilo") == "claro"
         fundo = "&H00F8FDFF&" if claro else f"&H00{NAVY[4:]}{NAVY[2:4]}{NAVY[:2]}&"
         letra = f"&H00{NAVY[4:]}{NAVY[2:4]}{NAVY[:2]}&" if claro else "&H00FFFFFF&"
-        a0, b0 = c["a"], c["a"] + c.get("dur", 2.5)
-        linhas.append(f"Dialogue: 3,{ts_ass(a0)},{ts_ass(b0)},Leg,,0,0,0,,{{\\an7\\pos(0,0)\\bord0\\shad0\\1c{fundo}\\fad(120,180)\\p1}}m 0 0 l {W} 0 {W} {H} 0 {H}{{\\p0}}")
-        txt = esc(c["texto"]).replace("/", "\\N")
-        linhas.append(f"Dialogue: 4,{ts_ass(a0)},{ts_ass(b0)},Leg,,0,0,0,,{{\\an5\\pos({W // 2},{H // 2})\\bord0\\shad0\\fs{int(W * 0.095)}\\1c{letra}\\fad(120,180)\\fscx90\\fscy90\\t(0,220,\\fscx100\\fscy100)}}{txt.upper()}")
+        a0, b0 = c["a"], c["b"]
+        txt = esc(c["texto"]).replace("/", "\\N").upper()
+        rect = f"m 0 0 l {W} 0 {W} {H} 0 {H}"
+        cx, cy, fs = W // 2, H // 2, int(W * 0.095)
+        base_t = f"\\an5\\bord0\\shad0\\fs{fs}\\1c{letra}"
+        tr = TRANSICOES[c["transicao"]]
+        if tr == "deslizar":      # entra da direita
+            r = f"\\move({W},0,0,0,0,220)"; t = f"\\move({cx + W},{cy},{cx},{cy},0,260)"
+        elif tr == "zoom":        # soco de zoom
+            r = "\\pos(0,0)\\fad(60,0)"; t = f"\\pos({cx},{cy})\\fscx170\\fscy170\\t(0,200,\\fscx100\\fscy100)"
+        elif tr == "flash":       # clarão branco e revela
+            r = "\\pos(0,0)"; t = f"\\pos({cx},{cy})\\fad(150,0)"
+            linhas.append(f"Dialogue: 5,{ts_ass(a0)},{ts_ass(a0 + 0.35)},Leg,,0,0,0,,{{\\an7\\pos(0,0)\\bord0\\shad0\\1c&H00FFFFFF&\\fad(0,300)\\p1}}{rect}{{\\p0}}")
+        elif tr == "subir":       # sobe de baixo
+            r = f"\\move(0,{H},0,0,0,230)"; t = f"\\move({cx},{cy + H},{cx},{cy},0,270)"
+        elif tr == "girar":       # gira e encaixa
+            r = "\\pos(0,0)\\fad(120,0)"; t = f"\\pos({cx},{cy})\\frz-12\\fscx60\\fscy60\\t(0,260,\\frz0\\fscx100\\fscy100)"
+        else:                     # cortina: desce de cima
+            r = f"\\move(0,{-H},0,0,0,230)"; t = f"\\move({cx},{cy - H},{cx},{cy},0,270)"
+        saida = "\\fad(0,160)"
+        linhas.append(f"Dialogue: 3,{ts_ass(a0)},{ts_ass(b0)},Leg,,0,0,0,,{{\\an7\\bord0\\shad0\\1c{fundo}{r}{saida}\\p1}}{rect}{{\\p0}}")
+        linhas.append(f"Dialogue: 4,{ts_ass(a0)},{ts_ass(b0)},Leg,,0,0,0,,{{{base_t}{t}{saida}}}{txt}")
+    def coberto(t0, t1):  # a legenda some enquanto o cartão está na tela
+        return any(t0 < c["b"] and t1 > c["a"] for c in cartoes)
     if legenda:
         for bl in blocos(palavras):
             fim_bloco = bl[-1]["b"] + 0.05
             for i, p in enumerate(bl):
                 ini = p["a"] if i else bl[0]["a"]
                 fim = bl[i + 1]["a"] if i + 1 < len(bl) else fim_bloco
-                if fim <= ini:
+                if fim <= ini or coberto(ini, fim):
                     continue
                 partes = []
                 for j, q in enumerate(bl):
@@ -376,7 +401,7 @@ def main():
     ap.add_argument("--so-transcrever", action="store_true")
     ap.add_argument("--velocidade", type=float, default=1.0, help="ex.: 1.1 ou 1.2")
     ap.add_argument("--cartao", action="append", default=[],
-                    help='tela cheia quando a frase for falada: "frase falada|TEXTO/2ª linha|escuro|2.5" (estilo escuro ou claro)')
+                    help='tela cheia junto com a voz: "frase falada|TEXTO/2ª linha|escuro|0.6" (estilo escuro/claro; último = segundos a mais depois da frase). Cada cartão usa uma transição e um som diferentes')
     ap.add_argument("--som", action="append", default=[], help='"frase falada|caixa" (caixa, notificacao, whoosh, pop, impacto)')
     ap.add_argument("--sem-sons-automaticos", action="store_true", help="não pôr caixa em 'dinheiro'/notificação em 'WhatsApp'")
     ap.add_argument("--musica", help="trilha de fundo (mp3/wav com direito de uso)")
@@ -384,6 +409,7 @@ def main():
     ap.add_argument("--cortar", action="append", default=[], help="trecho do original a tirar, em segundos: 0-17.0")
     ap.add_argument("--corrigir", action="append", default=[], help='corrige a legenda: "me inscrever=>me escreve"')
     ap.add_argument("--palavras", help="usa este .palavras.json (já revisado) em vez de transcrever de novo")
+    ap.add_argument("--retoque", action="store_true", help="IA: parede limpa, fios soltos do cabelo e camisa branca alisada (retoque.py)")
     ap.add_argument("--max-mb", type=float, default=0, help="reduz a qualidade só o necessário para caber (WhatsApp: 15)")
     a = ap.parse_args()
 
@@ -443,8 +469,10 @@ def main():
         t = achar_frase(novas, f[0])
         if not t:
             print(f"  ! cartão: não achei a frase \"{f[0]}\" na fala"); continue
-        cartoes.append({"a": t[1] + 0.05, "texto": f[1] or f[0], "estilo": f[2] or "escuro", "dur": float(f[3] or 2.5)})
-        eventos.append((t[1] - 0.15, "whoosh"))
+        tr = TRANSICOES[len(cartoes) % len(TRANSICOES)]
+        extra = float(f[3] or 0.6)  # quanto o cartão fica depois que a frase termina
+        cartoes.append({"a": max(0, t[0] - 0.06), "b": t[1] + extra, "texto": f[1] or f[0], "estilo": f[2] or "escuro", "transicao": tr})
+        eventos.append((max(0, t[0] - 0.12), SOM_DA_TRANSICAO[tr]))
     for c in a.som:
         f, nome = c.split("|")
         t = achar_frase(novas, f)
@@ -461,6 +489,11 @@ def main():
         base = os.path.join(tmp, "base.mp4")
         print("• cortando, enquadrando e tratando o áudio…")
         cortar_e_enquadrar(a.entrada, trechos, W, H, w0, h0, base, tmp, a.velocidade)
+        if a.retoque:
+            print("• retoque com IA (parede, cabelo, camisa)… leva uns 15 min por minuto de vídeo")
+            ret = os.path.join(tmp, "retocado.mp4")
+            subprocess.run([sys.executable, os.path.join(AQUI, "retoque.py"), base, ret], check=True)
+            base = ret
         ass = os.path.join(tmp, "leg.ass")
         gerar_ass(novas, W, H, a.gancho, nova_dur, ass, legenda=not a.sem_legenda, cartoes=cartoes)
         gerar_srt(novas, raiz + ".srt")
