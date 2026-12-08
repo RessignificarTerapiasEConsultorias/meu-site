@@ -1,10 +1,10 @@
 /* Modo campanha (link de anúncio com código marcado como campanha) */
-html.camp-espera #tela-capa, html.camp-espera #tela-an-capa, html.camp-espera .cv-barra, html.camp-espera .cv-faixa{visibility:hidden}
+html.camp-espera #tela-capa, html.camp-espera #tela-an-capa, html.camp-espera #tela-ma-capa, html.camp-espera #tela-mp-capa, html.camp-espera #tela-dc-capa, html.camp-espera #tela-tc-capa, html.camp-espera .cv-barra, html.camp-espera .cv-faixa{visibility:hidden}
 html.camp-espera body::after{content:"";position:fixed;left:50%;top:42%;width:34px;height:34px;margin-left:-17px;border-radius:50%;border:3px solid rgba(0,0,0,.12);border-top-color:var(--argila,#9A5A38);animation:camp-gira .8s linear infinite}
 @keyframes camp-gira{to{transform:rotate(360deg)}}
 html.modo-campanha #tela-capa,html.modo-campanha .cv-barra,html.modo-campanha #cv-barra{display:none!important}
 html.modo-campanha .bt-aviso{font-weight:600}
-html.modo-campanha #an-voltar-capa{display:none}   /* Teste de Ansiedade no link da estratégia: não volta para a capa do código */
+html.modo-campanha #an-voltar-capa, html.modo-campanha #ma-voltar-capa, html.modo-campanha #mp-voltar-capa, html.modo-campanha #dc-voltar-capa, html.modo-campanha #tc-voltar-capa{display:none}   /* link da estratégia: não volta para a capa do código */
 
 .camp-lp{max-width:520px;margin:0 auto;padding:18px 18px 28px;text-align:center}
 .camp-foto{width:132px;height:132px;border-radius:50%;object-fit:cover;display:block;margin:6px auto 12px;border:4px solid #fff;box-shadow:0 6px 20px rgba(0,0,0,.14);background:#eee}

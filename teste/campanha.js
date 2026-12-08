@@ -1,8 +1,9 @@
 /* ============================================================================
-   MODO CAMPANHA (link de anúncio / link da estratégia) · Teste de Travas Mentais e Teste de Ansiedade
-   Liga sozinho quando o link traz um código marcado como campanha (travas_codigos.campanha).
-   No Teste de Ansiedade (link .../teste-de-ansiedade/?c=CÓDIGO, que chega aqui como ?an=CÓDIGO) o caminho é o mesmo:
-   página de chegada curta → nome e WhatsApp → perguntas → idade e e-mail junto das perguntas abertas → resultado (montarAn, mais abaixo).
+   MODO CAMPANHA (link de anúncio / link da estratégia) · todos os testes: Travas Mentais, Ansiedade, Traços de Caráter, MPCC, DISC
+   e os 5 Mapas (Vida, Procrastinação, Profissional, Autoestima e Dinheiro). Liga sozinho quando o link traz um código marcado como
+   campanha (travas_codigos.campanha: todo código de "mesmo código para várias pessoas" já nasce assim, para todas as terapeutas).
+   Nos outros testes (link .../<pasta-do-teste>/?c=CÓDIGO, que chega aqui como ?an= ?ct= ?mp= ?dc= ?vi= ?pc= ?pf= ?ae= ?mf=) o caminho é o mesmo:
+   página de chegada curta → nome e WhatsApp → perguntas → "Só mais um passo" (idade, e-mail...) → resultado (adaptador, mais abaixo).
    - página de chegada curta, que repete a promessa do anúncio, com um único botão
    - nome e sobrenome + WhatsApp logo no começo (quem parar no meio vira contato)
    - instruções em poucas linhas; cronômetro de 30 min e de 60 s continuam
@@ -15,7 +16,11 @@
   const URL_BD = 'https://gobjhepmnijoceirwgow.supabase.co';
   const CHAVE_BD = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdvYmpoZXBtbmlqb2NlaXJ3Z293Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIyODgyMDQsImV4cCI6MjEwNzg2NDIwNH0.XPGLdSyG9rwg4VD0hlVAFFWdNeiJom86CSsqnMtMgx4';
   const q = new URLSearchParams(location.search);
-  const COD = (q.get('c') || q.get('codigo') || q.get('code') || q.get('an') || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 9);
+  /* de onde veio o código: ?c= (Travas) ou o parâmetro de cada teste */
+  const PARAMS = ['c', 'codigo', 'code', 'an', 'ct', 'mp', 'dc', 'vi', 'pc', 'pf', 'ae', 'mf'];
+  const PAR = PARAMS.find(k => q.get(k)) || '';
+  const COD = (PAR ? q.get(PAR) : '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 9);
+  const PARAM_DE = { tracos:'ct', mpcc:'mp', disc:'dc', vida:'vi', procrastinacao:'pc', profissional:'pf', autoestima:'ae', dinheiro:'mf' };
   const H = document.documentElement;
   const CAMP = window.CAMP = { codigo:COD, ativo:false, info:null, sessao:null, maior:0, perfilFeito:false, comecou:false, concluiu:false };
   /* Pixel do Meta da terapeuta (travas_paginas.dados.pixel_meta; hoje só a Mônica).
@@ -44,13 +49,14 @@
     const dono = String((T.dados || {}).whatsapp || '').replace(/\D/g, '').slice(-8);
     document.addEventListener('click', ev => {
       const a = ev.target && ev.target.closest && ev.target.closest('a[href*="wa.me/"], a[href*="api.whatsapp.com/"]');
-      if(!a || CAMP.ativo || a.closest('#tela-admin, #tela-form, #tela-deck')) return;
+      if(!a || !ev.isTrusted || CAMP.ativo || a.closest('#tela-admin, #tela-form, #tela-deck') || !a.getClientRects().length) return;
       const n = ((String(a.getAttribute('href') || '').match(/(?:wa\.me\/|phone=)(\d+)/) || [])[1] || '').slice(-8);
       if(dono ? n !== dono : !n) return;
       try{ if(window.fbq) window.fbq('trackSingle', id, 'Contact'); }catch(e){}
     }, true);
   })(0);
-  const NOME_TESTE = { travas:'Teste de Travas Mentais', ansiedade:'Teste de Ansiedade' };
+  const NOME_TESTE = { travas:'Teste de Travas Mentais', ansiedade:'Teste de Ansiedade', tracos:'Teste de Traços de Caráter', mpcc:'MPCC', disc:'DISC',
+    vida:'Mapa da Vida', procrastinacao:'Mapa da Procrastinação', profissional:'Mapa Profissional', autoestima:'Mapa da Autoestima', dinheiro:'Mapa do Dinheiro' };
   const PIX_MAPA = { chegou:['track', 'ViewContent', ' (campanha)'], comecar:['trackCustom', 'ComecouTeste'],
     contato:['track', 'Lead', ''], concluiu:['track', 'CompleteRegistration', ''], whatsapp:['track', 'Contact'] };
 
@@ -82,12 +88,14 @@
   rpc('travas_validar_codigo', { p_codigo:COD }).then(r => r.json()).then(r => {
     if(r && r.teste === 'familia' && (r.ok === true || r.valido === true)){ window.FM_LINK_VALIDO = r; return; }   // Raízes em Família: o módulo dele assume (e solta a tela)
     const teste = (r && r.teste) || 'travas';
-    if(!r || !r.campanha || !(r.ok === true || r.valido === true) || !NOME_TESTE[teste]){ clearTimeout(seguranca); soltar(); return; }
+    if(!r || !r.campanha || !(r.ok === true || r.valido === true) || !NOME_TESTE[teste]
+       || (PARAM_DE[teste] && PAR !== PARAM_DE[teste])          // código de um teste aberto pelo link de outro: segue o caminho normal
+       || (teste === 'tracos' && r.tipo === 'casal')){ clearTimeout(seguranca); soltar(); return; }
     CAMP.teste = teste;
     CAMP.info = { mostrar:r.mostrar_resultado !== false, urgencia:r.urgencia !== false, duracao:r.duracao_min || 30, compartilhado:r.compartilhado === true };
     CAMP.ativo = true; H.classList.add('modo-campanha');
     evento('chegou', null, { origem:origem(), referencia:(document.referrer || '').slice(0, 200), aparelho:matchMedia('(max-width: 820px)').matches ? 'celular' : 'computador' });
-    if(teste === 'ansiedade') esperarAn(montarAn); else esperarApp(montar);
+    if(teste === 'travas') esperarApp(montar); else esperarOutro(montarOutro);
   }).catch(() => { clearTimeout(seguranca); soltar(); });
 
   function esperarApp(fn){
@@ -212,7 +220,7 @@
     if(typeof window.compExpirou === 'function'){ const exp0 = window.compExpirou; window.compExpirou = function(){ evento('expirou', CAMP.maior); return exp0.apply(this, arguments); }; }
     /* cliques no WhatsApp depois do teste */
     document.addEventListener('click', ev => {
-      const a = ev.target.closest && ev.target.closest('a[href*="wa.me"]'); if(!a || !CAMP.ativo) return;
+      const a = ev.target.closest && ev.target.closest('a[href*="wa.me"]'); if(!a || !ev.isTrusted || !CAMP.ativo || !a.getClientRects().length) return;
       const tela = a.closest('.tela'); if(tela && /tela-(obrigada|resultado)/.test(tela.id)) evento('whatsapp', PERGUNTAS.length);
     }, true);
     /* saiu da página (fechou, trocou de app) e voltou */
@@ -233,31 +241,137 @@
     window.finalizar();
   }
   /* ==========================================================================
-     5) TESTE DE ANSIEDADE no modo campanha (link da estratégia)
-     Usa as telas e o motor do devolutiva-ansiedade.js (an, anComecar, anDesenhar, anFinalizar).
+     5) OS OUTROS TESTES no modo campanha (link da estratégia):
+        Teste de Ansiedade, Traços de Caráter, MPCC, DISC e os 5 Mapas (Vida, Procrastinação, Profissional, Autoestima e Dinheiro).
+     Cada teste usa as próprias telas e o próprio motor (devolutiva-*.js); aqui só mudam a entrada e o registro:
+     página de chegada curta → nome e WhatsApp → vaga do link (30 min) → perguntas → "Só mais um passo" (idade, e-mail...) → resultado.
+     No Teste de Ansiedade, o "Só mais um passo" fica na própria tela das perguntas abertas (naUltima).
      ========================================================================== */
-  function esperarAn(fn){
+  const vivo = f => { try{ return f(); }catch(e){ return undefined; } };
+  const MAPA_IDS = ['vida', 'procrastinacao', 'profissional', 'autoestima', 'dinheiro'];
+  const CAMPO = {
+    idade:{ rot:'Sua idade', tipo:'number', modo:'numeric', ph:'Ex.: 34', ok:v => +v >= 10 && +v <= 110, erro:'Escreva a sua idade.' },
+    profissao:{ rot:'Profissão', ph:'Ex.: professora, empresário, estudante', ok:v => v.length >= 2, erro:'Escreva a sua profissão.' },
+    area:{ rot:'Área de atuação', ph:'Ex.: educação, saúde, comércio', ok:v => v.length >= 2, erro:'Escreva a sua área de atuação.' },
+    cargo:{ rot:'Cargo ou função', ph:'Ex.: vendedora, gerente, analista', ok:v => v.length >= 2, erro:'Escreva o seu cargo ou função.' },
+    empresa:{ rot:'Empresa', opc:true, ph:'Onde você trabalha', ok:() => true },
+    email:{ rot:'E-mail', opc:true, tipo:'email', modo:'email', ph:'voce@email.com', ok:v => !v || /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v), erro:'Confira o seu e-mail (ou deixe em branco).' }
+  };
+  const PROVA = ['Perguntas rápidas, uma por vez: é só tocar na resposta.', 'Não existe resposta certa ou errada.', 'Pode fazer agora, no seu tempo, de onde estiver.'];
+  const NAO_DIAG = 'Autoconhecimento, não é diagnóstico.';
+  /* cada teste: textos da chegada, como responder, onde está o progresso e como começar sem a tela de cadastro dele */
+  function adaptador(teste){
+    if(teste === 'ansiedade') return {
+      nome:'Teste de Ansiedade', capa:'tela-an-capa', tela:'tela-an-teste',
+      pronto:() => typeof anInit === 'function' && anInit.feito && typeof anComecar === 'function',
+      selo:'Teste gratuito · Ansiedade', h1:'Não é só nervosismo. <em>É a sua ansiedade pedindo atenção.</em>',
+      sub:'Aperto no peito, pensamento acelerado, sono que não descansa? Descubra como a ansiedade está aparecendo em você hoje, em <b>6 áreas</b>: intensidade, corpo, mente, sono, rotina e recursos emocionais.',
+      min:7, prova:[PROVA[0], PROVA[1], 'Usa uma escala reconhecida (GAD-7). Não é diagnóstico.', PROVA[2]],
+      como:'Primeiro, 7 perguntas sobre as <b>últimas 2 semanas</b>. Depois, notas de <b>1</b> (o lado tranquilo) a <b>10</b> (o lado de mais peso).',
+      desenhar:'anDesenhar', finalizar:'anFinalizar', indice:() => an.indice, total:() => AN.TOTAL,
+      perfil:['idade', 'email'], naUltima:true, cad:() => an.cad, guardar:() => anGuardar(),
+      pularPara(){ an.indice = AN.TOTAL; mostrarTela('#tela-an-teste'); window.anDesenhar(); },
+      iniciar(nome, zap){
+        an.codigo = COD; an.mostrar = CAMP.info.mostrar; an.status = { aplicacoes:0, liberado:true, historico:[] };
+        let prog = vivo(() => ler(anChave(COD), null)); if(!(prog && prog.cad && Array.isArray(prog.itens))) prog = null;
+        an.cad = Object.assign({ email:'', idade:'', contato:false }, prog ? prog.cad : {}, { nome, whatsapp:zap });
+        anComecar(prog);
+      }
+    };
+    if(MAPA_IDS.indexOf(teste) > -1){
+      const c = vivo(() => MA_TESTES[teste]) || {}, esc0 = (c.escala || ['', '']).map(t => esc(String(t).toLowerCase()));
+      return {
+        nome:c.NOME || 'Mapa', capa:'tela-ma-capa', tela:'tela-ma-teste',
+        pronto:() => typeof maInit === 'function' && maInit.feito && typeof maComecar === 'function' && vivo(() => ma.teste === teste),
+        selo:'Teste gratuito · ' + (c.NOME || 'Mapa'), h1:c.h1 || esc(c.NOME || ''), sub:esc(c.capa || ''), min:c.minutos || 7,
+        prova:PROVA.concat([NAO_DIAG]),
+        como:c.INTERESSES ? 'Notas de <b>0 a 10</b> e algumas perguntas de escolher uma opção.' : 'Para cada frase, toque numa nota de <b>0 a 10</b>: 0 é “' + esc0[0] + '” e 10 é “' + esc0[1] + '”.',
+        desenhar:'maDesenhar', finalizar:'maFinalizar', indice:() => ma.indice, total:() => ma.passos.length,
+        perfil:['idade', 'email'], cad:() => ma.cad, guardar:() => maGuardar(),
+        iniciar(nome, zap){
+          maUsar(teste); ma.codigo = COD; ma.mostrar = CAMP.info.mostrar; ma.status = { aplicacoes:0, liberado:true, historico:[] };
+          let prog = vivo(() => ler(maChave(teste, COD), null)); if(!(prog && prog.cad && prog.listas)) prog = null;
+          ma.cad = Object.assign({ email:'', idade:'', contato:false }, prog ? prog.cad : {}, { nome, whatsapp:zap });
+          maComecar(prog);
+        }
+      };
+    }
+    if(teste === 'mpcc') return {
+      nome:'MPCC', capa:'tela-mp-capa', tela:'tela-mp-teste', botao:'Começar minha avaliação gratuita',
+      pronto:() => typeof mpInit === 'function' && mpInit.feito && typeof mpComecar === 'function',
+      selo:'Avaliação gratuita · MPCC', h1:'Como você age, decide e se relaciona? <em>Descubra o seu perfil.</em>',
+      sub:'O Mapa de Perfil Comportamental e Competências mostra o seu jeito de agir, de se comunicar e de tomar decisões, e as competências que você pode desenvolver.',
+      min:7, prova:PROVA.concat([NAO_DIAG]),
+      como:'Para cada afirmação, escolha de <b>1</b> (nunca me identifico) a <b>5</b> (sempre me identifico), pensando em como você <b>normalmente</b> age.',
+      desenhar:'mpDesenhar', finalizar:'mpFinalizar', indice:() => mp.indice, total:() => MP_PERGUNTAS.length,
+      perfil:['idade', 'profissao', 'area', 'email'], idadeNum:true, cad:() => mp.cad, guardar:() => mpGuardar(),
+      iniciar(nome, zap){
+        mp.codigo = COD; mp.mostrar = CAMP.info.mostrar;
+        let prog = vivo(() => ler(mpChave(COD), null)); if(!(prog && prog.cad && Array.isArray(prog.resp))) prog = null;
+        mp.cad = Object.assign({ email:'', idade:'', profissao:'', area:'', objetivo:'', expectativa:'', contato:false }, prog ? prog.cad : {}, { nome, whatsapp:zap });
+        mpComecar(prog);
+      }
+    };
+    if(teste === 'disc') return {
+      nome:'DISC', capa:'tela-dc-capa', tela:'tela-dc-teste', botao:'Começar minha avaliação gratuita',
+      pronto:() => typeof dcInit === 'function' && dcInit.feito && typeof dcComecar === 'function',
+      selo:'Avaliação gratuita · DISC', h1:'Qual é o seu jeito de trabalhar? <em>Descubra o seu perfil DISC.</em>',
+      sub:'Uma análise do seu comportamento no trabalho em 4 fatores: <b>Dominância, Influência, Estabilidade e Conformidade</b>. Não existe perfil melhor ou pior: cada um tem forças diferentes.',
+      min:7, prova:['Blocos de 4 palavras, um por vez: é só tocar.', PROVA[1], PROVA[2]],
+      como:'Em cada bloco de 4 palavras, marque a que <b>MAIS</b> e a que <b>MENOS</b> descreve você <b>no trabalho</b>.',
+      desenhar:'dcDesenhar', finalizar:'dcFinalizar', indice:() => dc.indice, total:() => DISC.BLOCOS.length,
+      perfil:['cargo', 'empresa', 'email'], cad:() => dc.cad, guardar:() => dcGuardar(),
+      iniciar(nome, zap){
+        dc.codigo = COD; dc.mostrar = CAMP.info.mostrar;
+        let prog = vivo(() => ler(dcChave(COD), null)); if(!(prog && prog.cad && Array.isArray(prog.resp))) prog = null;
+        dc.cad = Object.assign({ email:'', empresa:'', cargo:'', contato:false }, prog ? prog.cad : {}, { nome, whatsapp:zap });
+        dcComecar(prog);
+      }
+    };
+    if(teste === 'tracos') return {
+      nome:'Teste de Traços de Caráter', capa:'tela-tc-capa', tela:'tela-tc-teste',
+      pronto:() => typeof tcIniciarTeste === 'function' && typeof tcFinalizarIndividual === 'function' && !!document.getElementById('tela-tc-capa'),
+      selo:'Teste gratuito · Traços de Caráter', h1:'O seu jeito de ser tem uma história. <em>Descubra os seus traços de caráter.</em>',
+      sub:'Os traços de caráter mostram como o seu corpo e a sua mente aprenderam a se proteger, e onde estão os seus maiores talentos. Descubra qual dos <b>5 traços</b> é o mais forte em você.',
+      min:7, prova:PROVA.concat([NAO_DIAG]),
+      como:'Para cada afirmação, escolha de <b>“Nunca”</b> a <b>“Sempre”</b>, pensando em como você é e se sente no dia a dia.',
+      desenhar:'tcDesenhar', finalizar:'tcFinalizarIndividual', indice:() => tc.indice, total:() => TC_PERGUNTAS.length,
+      perfil:['email'], cad:() => tc.dados, guardar:() => {},
+      iniciar(nome, zap){
+        tc.codigo = COD; tc.tipo = 'individual'; tc.mostrar = CAMP.info.mostrar;
+        tc.dados = { nome, whatsapp:zap, email:'', genero:'' };
+        tcIniciarTeste(tcProgKey(COD, 'ind'), '', () => window.tcFinalizarIndividual());
+      }
+    };
+    return null;
+  }
+  CAMP.adaptador = adaptador;
+  /* espera o módulo do teste carregar; o adaptador é montado de novo no fim, já com os textos do teste */
+  function esperarOutro(fn){
+    const ad0 = adaptador(CAMP.teste);
+    if(!ad0){ H.classList.remove('modo-campanha'); CAMP.ativo = false; clearTimeout(seguranca); soltar(); return; }
     let n = 0; const t = setInterval(() => {
       n++;
-      const pronto = typeof an !== 'undefined' && typeof anComecar === 'function' && typeof anFinalizar === 'function' && typeof anDesenhar === 'function'
-        && typeof anInit === 'function' && anInit.feito && typeof compIniciar === 'function' && typeof mostrarTela === 'function' && document.getElementById('tela-an-capa');
-      if(pronto){ clearInterval(t); try{ fn(); }catch(e){ console.log('campanha', e); H.classList.remove('modo-campanha'); CAMP.ativo = false; soltar(); } }
+      const pronto = vivo(ad0.pronto) && typeof compIniciar === 'function' && typeof mostrarTela === 'function' && document.getElementById(ad0.capa);
+      if(pronto){ clearInterval(t); try{ CAMP.ad = adaptador(CAMP.teste); fn(); }catch(e){ console.log('campanha', e); H.classList.remove('modo-campanha'); CAMP.ativo = false; soltar(); } }
       else if(n > 160){ clearInterval(t); H.classList.remove('modo-campanha'); CAMP.ativo = false; soltar(); }
     }, 100);
   }
-  function montarAn(){
-    const P = dadosPagina(), I = CAMP.info, A = P.a, Amai = A.charAt(0).toUpperCase() + A.slice(1);
+  const campoHTML = (k, valor) => { const f = CAMPO[k];
+    return `<div class="campo"><label for="camp-p-${k}">${f.rot}${f.opc ? ' <span class="opc">(opcional)</span>' : ''}</label><input id="camp-p-${k}" type="${f.tipo || 'text'}"${f.modo ? ' inputmode="' + f.modo + '"' : ''}${k === 'email' ? ' autocomplete="email"' : ''}${f.tipo === 'number' ? ' min="10" max="110"' : ''} placeholder="${esc(f.ph)}" value="${esc(valor == null ? '' : valor)}"></div>`; };
+  function montarOutro(){
+    const ad = CAMP.ad, P = dadosPagina(), I = CAMP.info, A = P.a, Amai = A.charAt(0).toUpperCase() + A.slice(1);
     const fotoTag = P.foto ? `<img class="camp-foto" src="${esc(P.foto)}" alt="${esc(P.nome)}">` : '';
-    document.getElementById('tela-an-capa').insertAdjacentHTML('beforebegin', `
+    document.getElementById(ad.capa).insertAdjacentHTML('beforebegin', `
 <section class="tela" id="tela-camp"><div class="camp-lp">
   ${fotoTag}
-  <span class="camp-selo">Teste gratuito · Ansiedade</span>
-  <h1>Não é só nervosismo. <em>É a sua ansiedade pedindo atenção.</em></h1>
-  <p class="camp-sub">Aperto no peito, pensamento acelerado, sono que não descansa? Descubra como a ansiedade está aparecendo em você hoje, em <b>6 áreas</b>: intensidade, corpo, mente, sono, rotina e recursos emocionais.</p>
-  <ul class="camp-chips"><li>100% gratuito</li><li>No celular, cerca de 7 minutos</li><li>Só ${esc(P.prim)} vê as suas respostas</li>${I.mostrar ? '<li>Você vê o seu resultado na hora</li>' : ''}</ul>
-  <button type="button" class="btn btn-primario camp-btn" id="camp-comecar">Começar meu teste gratuito</button>
+  <span class="camp-selo">${esc(ad.selo)}</span>
+  <h1>${ad.h1}</h1>
+  <p class="camp-sub">${ad.sub}</p>
+  <ul class="camp-chips"><li>100% gratuito</li><li>No celular, cerca de ${ad.min} minutos</li><li>Só ${esc(P.prim)} vê as suas respostas</li>${I.mostrar ? '<li>Você vê o seu resultado na hora</li>' : ''}</ul>
+  <button type="button" class="btn btn-primario camp-btn" id="camp-comecar">${esc(ad.botao || 'Começar meu teste gratuito')}</button>
   <p class="camp-quem">${esc(Amai)} analisa o seu resultado pessoalmente e te mostra por onde começar.</p>
-  <div class="camp-prova"><p>✔ Perguntas rápidas, uma por vez: é só tocar na resposta.</p><p>✔ Não existe resposta certa ou errada.</p><p>✔ Usa uma escala reconhecida (GAD-7). Não é diagnóstico.</p><p>✔ Pode fazer agora, no seu tempo, de onde estiver.</p></div>
+  <div class="camp-prova">${ad.prova.map(t => '<p>✔ ' + esc(t) + '</p>').join('')}</div>
 </div></section>
 <section class="tela" id="tela-camp-dados"><div class="camp-form">
   <button class="voltar" id="camp-voltar1" type="button">← Voltar</button>
@@ -267,26 +381,38 @@
     <div class="campo"><label for="camp-nome">Nome e sobrenome</label><input id="camp-nome" type="text" autocomplete="name" placeholder="Ex.: Ana Souza"></div>
     <div class="campo"><label for="camp-zap">WhatsApp com DDD</label><input id="camp-zap" type="tel" inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000"></div>
     <div class="camp-como"><b>Como responder</b><ul>
-      <li>Primeiro, 7 perguntas sobre as <b>últimas 2 semanas</b>. Depois, notas de <b>1</b> (o lado tranquilo) a <b>10</b> (o lado de mais peso).</li>
+      <li>${ad.como}</li>
       <li>Pense em como você está <b>hoje</b> e vá no primeiro impulso.</li>
-      <li>Você tem ${I.duracao} minutos, mas a maioria termina em cerca de 7.</li></ul></div>
+      <li>Você tem ${I.duracao} minutos, mas a maioria termina em cerca de ${ad.min}.</li></ul></div>
     <p class="camp-erro" id="camp-erro" role="alert"></p>
     <button class="btn btn-primario camp-btn" id="camp-ir" type="button">Começar as perguntas</button>
     <p class="camp-quem" style="text-align:center">Ao tocar em “Começar as perguntas”, você concorda com os <a href="/politica-de-privacidade.html" target="_blank" rel="noopener">termos de privacidade</a> e que as suas respostas sejam enviadas para ${esc(A)}, que vai mantê-las em sigilo.</p>
   </div>
-</div></section>`);
-    const bt = document.getElementById('bt-aviso'); if(bt) bt.textContent = 'Sem pressa: a maioria termina em cerca de 7 minutos.';
+</div></section>
+${ad.naUltima ? '' : `<section class="tela" id="tela-camp-perfil"><div class="camp-form">
+  <button class="voltar" id="camp-voltar2" type="button">← Voltar</button>
+  <h1>Pronto! Só mais um passo</h1>
+  <p class="camp-sub">Para ${esc(A)} preparar a sua análise com mais cuidado.</p>
+  <div class="cartao"><div id="camp-perfil-campos"></div>
+    <p class="camp-erro" id="camp-erro2" role="alert"></p>
+    <button class="btn btn-primario camp-btn" id="camp-enviar" type="button">${I.mostrar ? 'Ver o meu resultado' : 'Enviar para ' + esc(A)}</button>
+  </div>
+</div></section>`}`);
+    const bt = document.getElementById('bt-aviso'); if(bt) bt.textContent = 'Sem pressa: a maioria termina em cerca de ' + ad.min + ' minutos.';
     if(typeof mascaraTelefone === 'function') mascaraTelefone(document.getElementById('camp-zap'));
     document.getElementById('camp-comecar').addEventListener('click', () => { evento('comecar'); mostrarTela('#tela-camp-dados'); setTimeout(() => document.getElementById('camp-nome').focus(), 150); });
     document.getElementById('camp-voltar1').addEventListener('click', () => mostrarTela('#tela-camp'));
-    document.getElementById('camp-ir').addEventListener('click', entrarAn);
-    embrulharAn();
+    document.getElementById('camp-ir').addEventListener('click', entrarOutro);
+    const env = document.getElementById('camp-enviar'), v2 = document.getElementById('camp-voltar2');
+    if(v2) v2.addEventListener('click', () => mostrarTela('#' + ad.tela));
+    if(env) env.addEventListener('click', () => { if(!lerPerfil('camp-erro2')) return; CAMP.perfilFeito = true; window[ad.finalizar](); });
+    embrulharOutro();
     clearTimeout(seguranca);
     mostrarTela('#tela-camp');
     H.classList.remove('camp-espera');
   }
   /* nome + WhatsApp → abre a vaga do link (30 min) → perguntas. Se a pessoa já tinha começado neste aparelho, continua de onde parou. */
-  async function entrarAn(){
+  async function entrarOutro(){
     const b = document.getElementById('camp-ir'), erro = document.getElementById('camp-erro');
     const nome = document.getElementById('camp-nome').value.trim().replace(/\s+/g, ' '), zap = document.getElementById('camp-zap').value.trim();
     erro.textContent = '';
@@ -294,7 +420,7 @@
     if(zap.replace(/\D/g, '').length < 10){ erro.textContent = 'Escreva o seu WhatsApp com DDD.'; return; }
     evento('contato', null, { nome, whatsapp:zap });
     b.disabled = true; b.textContent = 'Abrindo o teste...';
-    try{ if(window.CO) CO.testeAtual = 'ansiedade'; }catch(e){}
+    try{ if(window.CO) CO.testeAtual = CAMP.teste; }catch(e){}
     let ac = CAMP.info.compartilhado ? await compIniciar(COD) : { ok:true };
     if(!ac.ok && /tempo/i.test(ac.msg || '')){   // voltou depois de o tempo acabar: abre uma vaga nova
       try{ localStorage.removeItem((typeof CHAVE_ACESSO !== 'undefined' ? CHAVE_ACESSO : '') + COD); }catch(e){}
@@ -302,71 +428,70 @@
     }
     b.disabled = false; b.textContent = 'Começar as perguntas';
     if(!ac.ok){ erro.textContent = ac.msg || 'Não consegui abrir agora. Confira a internet e tente de novo.'; evento('erro', null, {}); return; }
-    an.codigo = COD; an.mostrar = CAMP.info.mostrar; an.status = { aplicacoes:0, liberado:true, historico:[] };
-    let prog = null; try{ prog = ler(anChave(COD), null); }catch(e){}
-    if(!(prog && prog.cad && Array.isArray(prog.itens))) prog = null;
-    an.cad = Object.assign({ email:'', idade:'', contato:false }, prog ? prog.cad : {}, { nome, whatsapp:zap });
-    CAMP.comecou = true; CAMP.maior = 0; CAMP.fimAvisado = false;
+    CAMP.comecou = true; CAMP.maior = 0; CAMP.fimAvisado = false; CAMP.perfilFeito = false;
     evento('perguntas');
-    anComecar(prog);
+    CAMP.ad.iniciar(nome, zap);
   }
-  function embrulharAn(){
-    const A = dadosPagina().a;
-    /* avanço nas perguntas e, na última tela (perguntas abertas), idade e e-mail */
-    const desenhar0 = window.anDesenhar;
-    window.anDesenhar = function(){
+  /* lê e confere os campos do "Só mais um passo"; grava no cadastro do teste */
+  function lerPerfil(idErro){
+    const ad = CAMP.ad, cad = ad.cad(), erro = document.getElementById(idErro);
+    if(erro) erro.textContent = '';
+    for(const k of ad.perfil){
+      const el = document.getElementById('camp-p-' + k); if(!el) continue;
+      const v = el.value.trim().replace(/\s+/g, ' ');
+      if(!CAMPO[k].ok(v)){ if(erro) erro.textContent = CAMPO[k].erro; el.focus(); return false; }
+      if(cad) cad[k] = k === 'idade' && ad.idadeNum ? parseInt(v, 10) : v;
+    }
+    vivo(ad.guardar);
+    return true;
+  }
+  function embrulharOutro(){
+    const ad = CAMP.ad, A = dadosPagina().a, tot = () => vivo(ad.total) || 0;
+    /* avanço nas perguntas (e, na Ansiedade, os campos do último passo junto das perguntas abertas) */
+    const desenhar0 = window[ad.desenhar];
+    window[ad.desenhar] = function(){
       const r = desenhar0.apply(this, arguments);
       if(!CAMP.ativo) return r;
-      const i = an.indice;
-      if(i > CAMP.maior && i <= AN.TOTAL){ CAMP.maior = i; if(i < AN.TOTAL) evento('pergunta', i); }
-      if(i >= AN.TOTAL){
-        if(!CAMP.fimAvisado){ CAMP.fimAvisado = true; evento('fim_perguntas', AN.TOTAL); }
-        const box = document.getElementById('an-pergunta-box');
-        const h = box.querySelector('.an-pergunta'), en = box.querySelector('.an-enunciado');
-        if(h) h.textContent = 'Pronto! Só mais um passo';
-        if(en) en.textContent = 'Para ' + A + ' preparar a sua análise com mais cuidado. As três últimas perguntas são opcionais, mas ajudam muito.';
-        (en || h).insertAdjacentHTML('afterend', `<div class="campo"><label for="camp-an-idade">Sua idade</label><input id="camp-an-idade" type="number" inputmode="numeric" min="10" max="110" placeholder="Ex.: 34" value="${esc(an.cad && an.cad.idade || '')}"></div>
-          <div class="campo"><label for="camp-an-email">E-mail <span class="opc">(opcional)</span></label><input id="camp-an-email" type="email" inputmode="email" autocomplete="email" placeholder="voce@email.com" value="${esc(an.cad && an.cad.email || '')}"></div>
-          <p class="camp-erro" id="camp-an-erro" role="alert"></p>`);
-        const guardarCad = () => { an.cad.idade = document.getElementById('camp-an-idade').value.trim(); an.cad.email = document.getElementById('camp-an-email').value.trim(); anGuardar(); };
-        document.getElementById('camp-an-idade').addEventListener('input', guardarCad);
-        document.getElementById('camp-an-email').addEventListener('input', guardarCad);
-        const prox = document.getElementById('an-prox'); if(prox && !an.mostrar) prox.textContent = 'Enviar para ' + A;
-      }
+      const i = vivo(ad.indice);
+      if(i > CAMP.maior && i < tot()){ CAMP.maior = i; evento('pergunta', i); }
+      if(ad.naUltima && i >= tot()) ultimaTela(ad, A);
       return r;
     };
-    /* antes de enviar: confere a idade; depois de enviar: registra que terminou */
-    const fin0 = window.anFinalizar;
-    window.anFinalizar = async function(){
+    /* antes de enviar: o "Só mais um passo"; depois de enviar: registra que terminou */
+    const fin0 = window[ad.finalizar];
+    window[ad.finalizar] = async function(){
       if(!CAMP.ativo) return fin0.apply(this, arguments);
-      const ci = document.getElementById('camp-an-idade');
-      if(ci){
-        const idade = ci.value.trim(), em = document.getElementById('camp-an-email').value.trim(), erro = document.getElementById('camp-an-erro');
-        if(erro) erro.textContent = '';
-        if(!(+idade >= 10 && +idade <= 110)){ if(erro) erro.textContent = 'Escreva a sua idade.'; ci.focus(); return; }
-        if(em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ if(erro) erro.textContent = 'Confira o seu e-mail (ou deixe em branco).'; return; }
-        an.cad.idade = idade; an.cad.email = em; anGuardar();
-      } else if(!(an.cad && +an.cad.idade >= 10)){ an.indice = AN.TOTAL; mostrarTela('#tela-an-teste'); window.anDesenhar(); return; }
+      if(ad.naUltima){
+        if(document.getElementById('camp-p-' + ad.perfil[0])){ if(!lerPerfil('camp-erro-p')) return; }
+        else if(!(+vivo(() => ad.cad().idade) >= 10)){ if(ad.pularPara) ad.pularPara(); return; }
+      } else if(!CAMP.perfilFeito){
+        if(!CAMP.fimAvisado){ CAMP.fimAvisado = true; CAMP.maior = Math.max(CAMP.maior, tot()); evento('fim_perguntas', tot()); }
+        const cad = vivo(ad.cad) || {};
+        document.getElementById('camp-perfil-campos').innerHTML = ad.perfil.map(k => campoHTML(k, cad[k])).join('');
+        mostrarTela('#tela-camp-perfil'); window.scrollTo({ top:0, behavior:'auto' });
+        return;
+      }
       const exib = (typeof estado !== 'undefined' && estado.acesso) ? estado.acesso.exibicao : COD;
       CAMP.salvo = null;
       const r = await fin0.apply(this, arguments);
-      if(CAMP.salvo && !CAMP.concluiu){ CAMP.concluiu = true; evento('concluiu', AN.TOTAL, { exibicao:exib }); }
+      if(CAMP.salvo && !CAMP.concluiu){ CAMP.concluiu = true; evento('concluiu', tot(), { exibicao:exib }); }
       return r;
     };
     const rpc0 = window.compRpc;
     if(typeof rpc0 === 'function'){
       const g = async function(nome, args){
         const r = await rpc0.apply(this, arguments);
-        try{ if(nome === 'ansiedade_salvar_resposta' && r && r.ok === true) CAMP.salvo = r; }catch(e){}
+        try{ if(/_salvar_resposta$/.test(nome) && nome !== 'travas_salvar_resposta' && r && r.ok === true) CAMP.salvo = r; }catch(e){}
         return r;
       };
       Object.keys(rpc0).forEach(k => { g[k] = rpc0[k]; }); window.compRpc = g;
     }
     if(typeof window.compExpirou === 'function'){ const exp0 = window.compExpirou; window.compExpirou = function(){ evento('expirou', CAMP.maior); return exp0.apply(this, arguments); }; Object.keys(exp0).forEach(k => { window.compExpirou[k] = exp0[k]; }); }
-    /* clique no WhatsApp da terapeuta (resultado, agradecimento ou tempo esgotado) → Contact. "Enviar para o meu WhatsApp" não conta. */
+    /* clique (de verdade, num botão visível) no WhatsApp da terapeuta → Contact. "Enviar para o meu WhatsApp" não conta. */
     const dono = String((typeof CONFIG !== 'undefined' && CONFIG.whatsappNumero) || ((window.__T && __T.dados) || {}).whatsapp || '').replace(/\D/g, '').slice(-8);
     document.addEventListener('click', ev => {
-      const a = ev.target.closest && ev.target.closest('a[href*="wa.me/"], a[href*="api.whatsapp.com/"]'); if(!a || !CAMP.ativo || a.closest('#tela-admin')) return;
+      const a = ev.target.closest && ev.target.closest('a[href*="wa.me/"], a[href*="api.whatsapp.com/"]');
+      if(!a || !ev.isTrusted || !CAMP.ativo || a.closest('#tela-admin') || !a.getClientRects().length) return;
       const n = ((String(a.getAttribute('href') || '').match(/(?:wa\.me\/|phone=)(\d+)/) || [])[1] || '').slice(-8);
       if(dono ? n === dono : !!n) evento('whatsapp', CAMP.maior);
     }, true);
@@ -374,6 +499,18 @@
     const sair = () => { if(fora || !CAMP.ativo || CAMP.concluiu) return; fora = true; evento('saiu', CAMP.maior); };
     document.addEventListener('visibilitychange', () => { if(document.hidden) sair(); else if(fora){ fora = false; if(!CAMP.concluiu) evento('voltou', CAMP.maior); } });
     window.addEventListener('pagehide', sair);
+  }
+  /* Teste de Ansiedade: na tela das perguntas abertas, a idade e o e-mail entram no topo */
+  function ultimaTela(ad, A){
+    if(!CAMP.fimAvisado){ CAMP.fimAvisado = true; CAMP.maior = Math.max(CAMP.maior, ad.total()); evento('fim_perguntas', ad.total()); }
+    const box = document.getElementById('an-pergunta-box'); if(!box) return;
+    const h = box.querySelector('.an-pergunta'), en = box.querySelector('.an-enunciado'), cad = vivo(ad.cad) || {};
+    if(h) h.textContent = 'Pronto! Só mais um passo';
+    if(en) en.textContent = 'Para ' + A + ' preparar a sua análise com mais cuidado. As três últimas perguntas são opcionais, mas ajudam muito.';
+    (en || h).insertAdjacentHTML('afterend', ad.perfil.map(k => campoHTML(k, cad[k])).join('') + '<p class="camp-erro" id="camp-erro-p" role="alert"></p>');
+    const guardarCad = () => { const c = vivo(ad.cad); if(!c) return; ad.perfil.forEach(k => { const el = document.getElementById('camp-p-' + k); if(el) c[k] = el.value.trim(); }); vivo(ad.guardar); };
+    ad.perfil.forEach(k => document.getElementById('camp-p-' + k).addEventListener('input', guardarCad));
+    const prox = document.getElementById('an-prox'); if(prox && !an.mostrar) prox.textContent = 'Enviar para ' + A;
   }
 })();
 
@@ -416,7 +553,12 @@
   const testeDe = cod => ((codigos.find(x => x.codigo === cod) || {}).teste) || 'travas';
   const ehFam = cod => testeDe(cod) === 'familia';
   /* total de perguntas, marcos do funil e nome de cada teste com link de campanha */
-  const INFO = { travas:{ total:50, marcos:[10, 25, 40], min:7, nome:'o Teste de Travas Mentais' }, familia:{ total:0, marcos:[10, 20, 30], min:8, nome:'' }, ansiedade:{ total:37, marcos:[10, 20, 30], min:7, nome:'o Teste de Ansiedade' } };
+  const INFO = { travas:{ total:50, marcos:[10, 25, 40], min:7, nome:'o Teste de Travas Mentais' }, familia:{ total:0, marcos:[10, 20, 30], min:8, nome:'' },
+    ansiedade:{ total:37, marcos:[10, 20, 30], min:7, nome:'o Teste de Ansiedade' }, tracos:{ total:40, marcos:[10, 20, 30], min:7, nome:'o Teste de Traços de Caráter' },
+    mpcc:{ total:40, marcos:[10, 20, 30], min:7, nome:'a avaliação MPCC' }, disc:{ total:24, marcos:[6, 12, 18], min:7, nome:'a avaliação DISC' },
+    vida:{ total:29, marcos:[7, 15, 22], min:5, nome:'o Mapa da Vida' }, procrastinacao:{ total:46, marcos:[10, 25, 35], min:8, nome:'o Mapa da Procrastinação' },
+    profissional:{ total:53, marcos:[10, 25, 40], min:10, nome:'o Mapa Profissional' }, autoestima:{ total:31, marcos:[8, 15, 24], min:6, nome:'o Mapa da Autoestima' },
+    dinheiro:{ total:31, marcos:[8, 15, 24], min:6, nome:'o Mapa do Dinheiro' } };
   const infoDe = cod => INFO[testeDe(cod)] || INFO.travas;
   const nomeDe = cod => ehFam(cod) ? 'o ' + ((window.__T && __T.dados && __T.dados.familia && __T.dados.familia.nome) || 'Raízes em Família') : infoDe(cod).nome;
   function status(s){
