@@ -374,8 +374,8 @@ def cortar_e_enquadrar(entrada, trechos, W, H, w0, h0, saida, tmp, vel=1.0):
         "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", saida])
 
 
-def cartao_final(W, H, cta, saida, tmp, dur=3.0):
-    logo = os.path.join(AQUI, "logo.png")
+def cartao_final(W, H, cta, saida, tmp, dur=3.0, assinatura="RESSIGNIFICAR · TERAPIAS & CONSULTORIAS", logo=None):
+    logo = os.path.join(AQUI, "logo.png") if logo is None else logo
     ass = os.path.join(tmp, "cta.ass")
     fs = int(W * 0.058)
     open(ass, "w", encoding="utf-8").write("\n".join([
@@ -385,9 +385,13 @@ def cartao_final(W, H, cta, saida, tmp, dur=3.0):
         f"Style: M,Inter,{int(fs * 0.55)},&H00{GOLD[4:]}{GOLD[2:4]}{GOLD[:2]},&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,2,0,1,0,0,5,90,90,0,1",
         "", "[Events]", "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
         f"Dialogue: 0,0:00:00.15,{ts_ass(dur)},C,,0,0,0,,{{\\pos({W // 2},{int(H * 0.56)})\\fad(250,0)}}{esc(cta)}",
-        f"Dialogue: 0,0:00:00.40,{ts_ass(dur)},M,,0,0,0,,{{\\pos({W // 2},{int(H * 0.70)})\\fad(250,0)}}RESSIGNIFICAR · TERAPIAS & CONSULTORIAS",
+        f"Dialogue: 0,0:00:00.40,{ts_ass(dur)},M,,0,0,0,,{{\\pos({W // 2},{int(H * 0.70)})\\fad(250,0)}}{esc(assinatura)}",
     ]) + "\n")
     lw = int(W * 0.22)
+    if not logo:  # sem logo (vídeo de cliente): só texto
+        sh(["ffmpeg", "-y", "-f", "lavfi", "-i", f"color=c=0x{NAVY}:s={W}x{H}:r=30:d={dur}", "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo",
+            "-vf", f"subtitles={ass}", "-t", f"{dur}", "-c:v", "libx264", "-crf", "18", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", saida])
+        return
     sh(["ffmpeg", "-y", "-f", "lavfi", "-i", f"color=c=0x{NAVY}:s={W}x{H}:r=30:d={dur}",
         "-f", "lavfi", "-i", f"anullsrc=r=48000:cl=stereo", "-loop", "1", "-i", logo,
         "-filter_complex", f"[2:v]scale={lw}:{lw}:flags=lanczos,format=rgba,fade=in:st=0:d=0.3:alpha=1[lg];"
@@ -399,7 +403,7 @@ def cartao_final(W, H, cta, saida, tmp, dur=3.0):
 def cartao_decisao(W, H, palavra, chamada, saida, tmp, dur=5.0):
     """Tela final só com música: chamada, PALAVRA piscando e seta subindo e descendo (aponta para a resposta)."""
     ass = os.path.join(tmp, "decisao.ass")
-    fs = int(W * 0.17)
+    fs = int(min(W * 0.17, W * 1.45 / max(1, len(palavra))))  # palavra longa: letra menor para caber
     ouro = f"&H00{GOLD[4:]}{GOLD[2:4]}{GOLD[:2]}&"
     ev = [f"Dialogue: 0,0:00:00.00,{ts_ass(dur)},T,,0,0,0,,{{\\pos({W // 2},{int(H * 0.30)})\\fad(200,0)}}{esc(chamada)}"]
     t, liga = 0.0, True
@@ -433,6 +437,8 @@ def main():
     ap.add_argument("--saida")
     ap.add_argument("--gancho", default="")
     ap.add_argument("--cta", default="")
+    ap.add_argument("--assinatura", default="RESSIGNIFICAR · TERAPIAS & CONSULTORIAS", help="linha pequena do cartão final")
+    ap.add_argument("--logo", default=None, help="logo do cartão final (padrão: logo da Ressignificar; '' = sem logo, p/ vídeo de cliente)")
     ap.add_argument("--final-extra", type=float, default=0, help="segundos extras no fim, só com música: palavra piscando + seta")
     ap.add_argument("--final-palavra", default="QUERO", help="palavra que pisca na tela extra")
     ap.add_argument("--final-chamada", default="Responda agora:", help="frase acima da palavra na tela extra")
@@ -596,7 +602,7 @@ def main():
         if a.cta:
             print("• cartão final…")
             fim = os.path.join(tmp, "fim.mp4")
-            cartao_final(W, H, a.cta, fim, tmp)
+            cartao_final(W, H, a.cta, fim, tmp, assinatura=a.assinatura, logo=a.logo)
             partes = [corpo, fim]
             if a.final_extra > 0:
                 extra = os.path.join(tmp, "decisao.mp4")

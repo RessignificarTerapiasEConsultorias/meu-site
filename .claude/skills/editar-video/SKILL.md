@@ -81,3 +81,9 @@ Os roteiros prontos para gravar ficam em `.claude/skills/editar-video/roteiros.m
 Interjeições regionais ("visse", "oxe", "massa") às vezes não aparecem na transcrição e o corte automático come a palavra.
 Para achar onde está, mande o áudio ao Gemini (gemini-3.5-flash-lite aceita áudio) pedindo o tempo da palavra. Depois confira a energia do áudio e use `--manter INÍCIO-FIM` (tempos do original) para devolver o trecho.
 Exemplo: `--manter 60.3-60.95` devolveu o "competência, visse?".
+
+### Vídeo de cliente (ex.: Nadi de Almeida)
+Só com o OK do Mauricio. Não use o logo nem a assinatura da Ressignificar: `--logo "" --assinatura "DRA. NOME · ESPECIALIDADE"`.
+Sem retoque e sem trocar fundo, a não ser que ele peça. Música calma: `trilha.py --clima acolhedor` (piano).
+Para repetições que ele marcar (ex.: "01:33 a 01:41"), confira com energia do áudio + Gemini qual tomada fica. Normalmente fica a última, que é a boa. Teste os cortes só no áudio (aselect) antes de renderizar.
+Gravações do Teleprompter.pw vêm 1920x1080 com rotação -90: o editor já trata como 1080x1920. Elas trazem a marca "Powered by Teleprompter.pw" no canto inferior direito.
