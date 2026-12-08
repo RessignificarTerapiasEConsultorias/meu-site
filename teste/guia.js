@@ -20,6 +20,10 @@
    perguntas de cuidado do Mapa da Vida, resultado) e 3 roteiros do terapeuta (criar e enviar o código; ler o resultado,
    o roteiro sessão por sessão e o reteste; criar, salvar, gerar o PDF e enviar o Plano de Ressignificação).
    O link do convite dos Mapas leva &guia=paciente (devolutiva-mapas.js): a orientação do paciente abre sozinha, com "Não preciso".
+   Para todas as terapeutas e todos os testes da página (Travas, Traços, Ansiedade, DISC, MPCC, Raízes em Família e os 5 Mapas):
+   gerar a apresentação a partir do resultado (com a orientação campo a campo do gerador), criar e enviar o código do DISC e do MPCC,
+   criar o link da estratégia (o "Mesmo código" do anúncio, em qualquer teste), ler o Histórico de campanha e configurar o Pixel do Meta.
+   O menu mostra só o que a página da terapeuta oferece (dados.testes), então quem comprar depois já recebe tudo.
    ============================================================================ */
 (function () {
   'use strict';
@@ -46,7 +50,9 @@
   var paginaTravas = function () { return paginaTem('travas'); };
   var MAPAS = ['vida', 'procrastinacao', 'profissional', 'autoestima', 'dinheiro'];
   var paginaMapas = function () { return MAPAS.some(paginaTem); };
-  var paginaOk = function () { return paginaTem('travas') || paginaTem('tracos') || paginaTem('ansiedade') || paginaMapas(); };
+  var paginaOk = function () { return ['travas', 'tracos', 'ansiedade', 'mpcc', 'disc', 'familia'].some(paginaTem) || paginaMapas(); };
+  /* página sem nenhum roteiro do paciente (só MPCC, DISC ou Raízes em Família): o menu abre direto nos roteiros do terapeuta */
+  var semPaciente = function () { return !(paginaTem('travas') || paginaTem('tracos') || paginaTem('ansiedade') || paginaMapas()); };
 
   /* ---------- como está a tela agora ---------- */
   var telaAtiva = function (id) { return tem($('#' + id), 'ativa'); };
@@ -160,7 +166,7 @@
         { id: 'urgencia', so: so, manual: true, alvo: '#alt-urgencia',
           texto: 'O <b>cronômetro de 60 segundos</b> no final convida a pessoa a falar com você no WhatsApp assim que termina. Pode deixar ligado.' },
         { id: 'modo', so: so, manual: true, alvo: '#alt-modo',
-          texto: '<b>Individual</b>: um código para uma pessoa. <b>Mesmo código</b>: um único link para várias pessoas (bom para divulgar). Para o primeiro, deixe em Individual.' }
+          texto: '<b>Individual</b>: um código para uma pessoa. <b>Mesmo código</b>: um único link para várias pessoas, o <b>link da estratégia</b> do anúncio (tem um roteiro só para ele no menu). Para o primeiro, deixe em Individual.' }
       );
     }
     lista.push({ id: 'gerar', fixo: true, so: so, feito: codigoGerado, alvo: '#btn-gerar',
@@ -176,8 +182,12 @@
      Cada teste tem a sua própria área de códigos (#painel-tc e #painel-an), aberta pelo seletor "Qual teste?". */
   var CFG_TESTE = {
     tc: { v: 'tracos', modo: 'modo-tc', abas: '#tc-abas', aba: 'data-tc-aba', caixaCod: '#tc-aba-codigos', nome: '#tc-cod-nome', whats: '#tc-cod-whats', gerar: '#tc-gerar', caixa: '#tc-caixa-codigo', nomeTeste: 'Traços de Caráter' },
-    an: { v: 'ansiedade', modo: 'modo-an', abas: '#an-abas', aba: 'data-an-aba', caixaCod: '#an-aba-codigos', nome: '#an-cod-nome', whats: '#an-cod-whats', gerar: '#an-gerar', caixa: '#an-caixa-codigo', nomeTeste: 'Teste de Ansiedade' }
+    an: { v: 'ansiedade', modo: 'modo-an', abas: '#an-abas', aba: 'data-an-aba', caixaCod: '#an-aba-codigos', nome: '#an-cod-nome', whats: '#an-cod-whats', gerar: '#an-gerar', caixa: '#an-caixa-codigo', nomeTeste: 'Teste de Ansiedade' },
+    dc: { v: 'disc', modo: 'modo-dc', abas: '#dc-abas', aba: 'data-dc-aba', caixaCod: '#dc-aba-codigos', nome: '#dc-cod-nome', whats: '#dc-cod-whats', gerar: '#dc-gerar', caixa: '#dc-caixa-codigo', nomeTeste: 'DISC' },
+    mp: { v: 'mpcc', modo: 'modo-mp', abas: '#mp-abas', aba: 'data-mp-aba', caixaCod: '#mp-aba-codigos', nome: '#mp-cod-nome', whats: '#mp-cod-whats', gerar: '#mp-gerar', caixa: '#mp-caixa-codigo', nomeTeste: 'MPCC' }
   };
+  /* "Como será o código?": Individual ou Mesmo código (o link da estratégia) */
+  var TXT_MODO = '<b>Individual</b>: um código para uma pessoa (é o que você manda para um cliente). <b>Mesmo código</b>: um único link para várias pessoas, o <b>link da estratégia</b> que vai no anúncio, post ou grupo. Para este roteiro, deixe em <b>Individual</b> e toque em <b>Próximo</b>.';
   var botaoTeste = function (k) { return $('#alt-teste button[data-v="' + CFG_TESTE[k].v + '"]'); };
   var testeEscolhido = function (k) { return tem($('#painel-admin'), CFG_TESTE[k].modo); };
   var rotuloAba = function (k, aba, padrao) { return rotuloBotao($(CFG_TESTE[k].abas + ' button[' + CFG_TESTE[k].aba + '="' + aba + '"]')) || padrao; };
@@ -203,6 +213,11 @@
         texto: 'Aqui você decide se quem responde <b>vê o resultado</b> no final (os traços em porcentagem e o gráfico) ou se só você vê. Se só você vê, a pessoa recebe um agradecimento.' },
       { id: 'tc-urg', so: temUrg('#tc-alt-urg'), manual: true, alvo: '#tc-alt-urg',
         texto: 'O <b>cronômetro de 60 segundos</b> no final convida a pessoa a falar com você no WhatsApp assim que termina. Vale para o código individual. Pode deixar ligado.' });
+    else if (k === 'dc' || k === 'mp') lista.push(
+      { id: k + '-mostrar', manual: true, alvo: '#' + k + '-alt-mostrar',
+        texto: 'Aqui você decide se a pessoa <b>vê o resultado</b> no final (' + (k === 'dc' ? 'o perfil DISC, os gráficos e o PDF' : 'o mapa de competências e o PDF') + ') ou se só você vê. Se só você vê, ela recebe um agradecimento e vocês conversam na devolutiva.' },
+      { id: k + '-urg', so: temUrg('#' + k + '-alt-urg'), manual: true, alvo: '#' + k + '-alt-urg',
+        texto: 'O <b>cronômetro de 60 segundos</b> no final convida a pessoa a falar com você no WhatsApp assim que termina. Pode deixar ligado.' });
     else lista.push(
       { id: 'an-int', manual: true, alvo: '#an-cod-int',
         texto: 'Escolha <b>de quanto em quanto tempo</b> a pessoa refaz o teste. O mesmo código vale para todo o acompanhamento, e a cada aplicação ela vê a própria evolução. A cada 15 dias é o recomendado.' },
@@ -211,6 +226,7 @@
       { id: 'an-urg', so: temUrg('#an-alt-urg'), manual: true, alvo: '#an-alt-urg',
         texto: 'O <b>cronômetro de 60 segundos</b> no final convida a pessoa a falar com você no WhatsApp assim que termina. Pode deixar ligado.' });
     lista.push(
+      { id: k + '-modo', so: function () { return visivel($('#' + k + '-alt-modo')); }, manual: true, alvo: '#' + k + '-alt-modo', texto: TXT_MODO },
       { id: k + '-gerar', fixo: true, feito: function () { return !!$(C.caixa + ' .codigo-gerado'); }, alvo: C.gerar,
         texto: function () {
           var e = caixaErro(k);
@@ -260,6 +276,82 @@
     ].concat(PASSOS_PDF(C.det));
   }
 
+  /* ---------- terapeuta: gerar a apresentação a partir do resultado (Traços, Ansiedade, DISC, MPCC e Raízes em Família) ----------
+     O botão "Gerar apresentação" fica dentro do resultado aberto; o gerador abre por cima e a orientação campo a campo começa sozinha. */
+  var APRES_BTN = { tc: '[data-dv-apres]', an: '[data-an-apres]', dc: '[data-dc-apres]', mp: '[data-mp-apres]', fm: '#fm-apres' };
+  function PASSOS_APRES(k) {
+    var C = CFG_RES[k], achar = function () { return primeiroVisivel(C.det + ' ' + APRES_BTN[k]) || primeiroVisivel(APRES_BTN[k]); };
+    return PASSOS_RESULTADO(k).slice(0, 3).concat([
+      { id: k + '-apres', feito: apresentacaoAberta, alvo: achar,
+        texto: function () {
+          return 'Toque em <b>' + (rotuloBotao(achar()) || 'Gerar apresentação') + '</b>: o sistema monta a proposta de acompanhamento a partir do resultado ' + (k === 'fm' ? 'da família' : 'desta pessoa') + ', com as palavras e os pontos dela. Em seguida eu te oriento campo a campo.'
+            + (k === 'tc' ? ' No resultado do casal, existe um botão para cada pessoa.' : '');
+        } }
+    ]);
+  }
+
+  /* ---------- terapeuta: o link da estratégia (o "Mesmo código" do anúncio), em qualquer teste da página ----------
+     Cada teste tem a própria área de códigos; o roteiro descobre pelo seletor "Qual teste?" qual está aberta. */
+  var MODOS = [['modo-tc', 'tc'], ['modo-an', 'an'], ['modo-dc', 'dc'], ['modo-mp', 'mp'], ['modo-ma', 'ma'], ['modo-fm', 'fm']];
+  var prefixo = function () { var pa = $('#painel-admin'); for (var i = 0; i < MODOS.length; i++) if (tem(pa, MODOS[i][0])) return MODOS[i][1]; return ''; };
+  var idsCod = function () {
+    var k = prefixo();
+    if (!k) return { abaBtn: '.abas button[data-aba="codigos"]', painel: '#aba-codigos', modo: '#alt-modo', qtd: '#comp-qtd', nome: '#comp-nome', gerar: '#btn-gerar', caixa: '#caixa-codigo' };
+    if (k === 'fm') return { abaBtn: '#fm-abas button[data-fm-aba="links"]', painel: '#fm-aba-links', modo: '#fm-alt-modo', qtd: '#fm-comp-qtd', nome: '#fm-comp-nome', gerar: '#fm-gerar', caixa: '#fm-caixa-link' };
+    return { abaBtn: '#' + k + '-abas button[data-' + k + '-aba="codigos"]', painel: '#' + k + '-aba-codigos', modo: '#' + k + '-alt-modo', qtd: '#' + k + '-comp-qtd', nome: '#' + k + '-comp-nome', gerar: '#' + k + '-gerar', caixa: '#' + k + '-caixa-codigo' };
+  };
+  var nomeTesteAdm = function () { return rotuloBotao($('#alt-teste button.ativa')) || 'o teste'; };
+  var painelCod = function () { return visivel($(idsCod().painel)); };
+  var modoComp = function () { var b = $(idsCod().modo + ' button[data-v="comp"]'); return tem(b, 'ativa') || (!!$(idsCod().qtd) && visivel($(idsCod().qtd))); };
+  /* o link do "Mesmo código" já saiu (no Travas: "Copiar o link da campanha"; nos outros: "Copiar o link"; no Raízes em Família todo link já é para várias pessoas) */
+  var linkPronto = function () { var c = idsCod().caixa; return !!$(c + ' #btn-copiar-link-c') || !!$(c + ' [data-co-rot="Copiar o link"]') || (prefixo() === 'fm' && !!$(c + ' .codigo-gerado, ' + c + ' .fm-acoes, ' + c + ' [data-co-copiar]')); };
+  var botaoCopiarLink = function () { var c = idsCod().caixa; return primeiroVisivel(c + ' #btn-copiar-link-c, ' + c + ' [data-co-rot="Copiar o link"], ' + c + ' [data-co-copiar]'); };
+  function PASSOS_ESTRATEGIA() {
+    return [
+      { id: 'e-teste', so: function () { return visivel($('#alt-teste')); }, manual: true, alvo: '#alt-teste',
+        texto: function () { return 'O link da estratégia vale para <b>qualquer teste</b>. Escolha aqui, no seletor <b>“Qual teste?”</b>, o teste do seu anúncio (agora está em <b>' + nomeTesteAdm() + '</b>). Depois toque em <b>Próximo</b>.'; } },
+      { id: 'e-aba', feito: painelCod, alvo: function () { return idsCod().abaBtn; },
+        texto: function () { return 'Toque em <b>' + (rotuloBotao($(idsCod().abaBtn)) || 'Códigos de acesso') + '</b>: é aqui que nasce o link.'; } },
+      { id: 'e-comp', so: function () { return painelCod() && !linkPronto(); }, feito: modoComp, alvo: function () { return primeiroVisivel(idsCod().modo + ' button[data-v="comp"]') || idsCod().modo; },
+        texto: 'Toque em <b>Mesmo código</b>: um único link para várias pessoas. É ele o <b>link da estratégia</b>, que vai no anúncio, no post, na bio ou no grupo.' },
+      { id: 'e-qtd', so: function () { return painelCod() && !linkPronto() && visivel($(idsCod().qtd)); }, manual: true, alvo: function () { return idsCod().qtd; },
+        texto: '<b>Quantas pessoas podem usar o link?</b> Para anúncio, escolha um número folgado (ex.: 500). Cada pessoa que começa ocupa uma vaga e tem 30 minutos para responder. Quando as vagas acabam, o link para de aceitar gente nova.' },
+      { id: 'e-nome', so: function () { return painelCod() && !linkPronto() && visivel($(idsCod().nome)); }, manual: true, alvo: function () { return idsCod().nome; },
+        texto: '<b>Nome da campanha</b> (opcional): só você vê. Ajuda a saber de onde vieram as pessoas (ex.: “Anúncio de dezembro”).' },
+      { id: 'e-gerar', fixo: true, so: painelCod, feito: linkPronto, alvo: function () { return idsCod().gerar; },
+        texto: function () { var e = textoVisivel(idsCod().caixa + ' .aviso'); return e && !linkPronto() ? 'Não deu certo: ' + e : 'Agora toque em <b>' + (rotuloBotao($(idsCod().gerar)) || 'Gerar código') + '</b>.'; } },
+      { id: 'e-copiar', so: linkPronto, manual: true, alvo: function () { return botaoCopiarLink() || idsCod().caixa; },
+        texto: 'Pronto, este é o <b>link da estratégia</b>! Toque em <b>Copiar o link</b> e cole no anúncio. Quem chega por ele vê uma página de chegada curta, deixa <b>nome e WhatsApp</b>, responde e, no final, fala com você. Quem para no meio também fica registrado, para você chamar depois.' },
+      { id: 'e-pixel', so: function () { return visivel($('#dv-pixel')); }, manual: true, alvo: '#dv-pixel',
+        texto: 'Vai anunciar no Instagram ou no Facebook? Em <b>Pixel do Meta</b> você cola o ID do seu pixel uma vez só: cada passo de quem chega pelo link (chegou, começou, deixou contato, terminou, chamou no WhatsApp) vai para o seu Gerenciador de Anúncios.' }
+    ];
+  }
+  /* ---------- terapeuta: Histórico de campanha (quem chegou pelo link da estratégia e até onde foi) ---------- */
+  var histAberto = function () { var d = $('#camp-hist'); return !!d && d.open; };
+  function PASSOS_HISTORICO() {
+    return [
+      { id: 'h-sem', so: function () { return logado() && !$('#camp-hist'); }, manual: true, manualT: 'Entendi', alvo: '#alt-teste',
+        texto: 'O <b>Histórico de campanha</b> aparece aqui em cima assim que você tiver um <b>link da estratégia</b>. Para criar o seu, volte ao menu e escolha <b>Link da estratégia</b>.' },
+      { id: 'h-abrir', so: function () { return !!$('#camp-hist'); }, feito: histAberto, alvo: '#camp-hist summary',
+        texto: 'Toque em <b>Histórico de campanha</b>: aqui está cada pessoa que chegou pelo link da estratégia e até onde ela foi no teste.' },
+      { id: 'h-filtros', so: function () { return histAberto() && !!$('#camp-hist .camp-filtros'); }, manual: true, alvo: '#camp-hist .camp-filtros',
+        texto: 'Escolha o <b>período</b> (Hoje, 7 dias ou Tudo) e, se tiver mais de um link, <b>qual link</b>. <b>Atualizar</b> traz quem acabou de chegar.' },
+      { id: 'h-funil', so: function () { return histAberto() && !!$('#camp-hist .camp-funil'); }, manual: true, alvo: '#camp-hist .camp-funil',
+        texto: 'O <b>funil</b>: quantos chegaram, tocaram em Começar, deixaram nome e WhatsApp, avançaram nas perguntas, terminaram e chamaram você no WhatsApp. Onde o número cai muito é onde vale melhorar o anúncio ou a conversa.' },
+      { id: 'h-pessoa', so: function () { return histAberto() && !!primeiroVisivel('#camp-hist .camp-p'); }, manual: true, alvo: function () { return primeiroVisivel('#camp-hist .camp-p'); },
+        texto: 'Cada <b>pessoa</b>: quando chegou, de onde veio, o WhatsApp e até onde foi. Em <b>Linha do tempo</b> você vê cada passo, com o horário.' },
+      { id: 'h-chamar', so: function () { return histAberto() && !!primeiroVisivel('#camp-hist .camp-p .mini-btn'); }, manual: true, alvo: function () { return primeiroVisivel('#camp-hist .camp-p .mini-btn'); },
+        texto: '<b>Chamar para terminar</b>: abre o WhatsApp da pessoa com uma mensagem pronta e o link, para ela terminar o teste. Quem parou no meio é o contato mais quente que você tem.' }
+    ];
+  }
+  /* ---------- terapeuta: Pixel do Meta (a página /teste/pixel/) ---------- */
+  function PASSOS_PIXEL() {
+    return [
+      { id: 'px-botao', manual: true, manualT: 'Entendi', alvo: function () { return visivel($('#dv-pixel')) ? '#dv-pixel' : null; },
+        texto: 'Toque em <b>Pixel do Meta</b> (aqui em cima) para abrir a página do pixel. Lá você cola o <b>ID do seu pixel</b> (ou o código inteiro que o Meta te deu) e toca em <b>Salvar</b>. Vale para a sua página e para todos os seus links da estratégia, em todos os testes.<br><br>Depois de salvo, o Meta recebe: <b>visita à página</b>, <b>chegou pelo link</b>, <b>começou o teste</b>, <b>deixou contato</b>, <b>terminou</b> e <b>chamou no WhatsApp</b>. Nome, WhatsApp e respostas não vão para o Meta.' }
+    ];
+  }
+
   function montarPassos(tour) {
     var base = [PASSO_IR_ADMIN(), PASSO_SENHA()];
     if (tour === 'entrar') return base.concat([
@@ -279,6 +371,12 @@
       ]);
     if (tour === 'tc-codigo') return base.concat(PASSOS_CODIGO_TESTE('tc'));
     if (tour === 'an-codigo') return base.concat(PASSOS_CODIGO_TESTE('an'));
+    if (tour === 'dc-codigo') return base.concat(PASSOS_CODIGO_TESTE('dc'));
+    if (tour === 'mp-codigo') return base.concat(PASSOS_CODIGO_TESTE('mp'));
+    if (/^(tc|an|dc|mp|fm)-apres$/.test(tour)) return base.concat(PASSOS_APRES(tour.slice(0, 2)));
+    if (tour === 'estrategia') return base.concat(PASSOS_ESTRATEGIA());
+    if (tour === 'historico') return base.concat(PASSOS_HISTORICO());
+    if (tour === 'pixel') return base.concat(PASSOS_PIXEL());
     if (tour === 'paciente') return PASSOS_PACIENTE();
     if (tour === 'paciente-camp') return PASSOS_PACIENTE_CAMP();
     if (tour === 'paciente-tc') return PASSOS_PACIENTE_TC();
@@ -644,6 +742,7 @@
       { id: 'ma-whats', manual: true, alvo: '#ma-cod-whats', texto: 'Coloque o <b>WhatsApp</b> de quem vai receber o link, com DDD. Com o número, o botão de envio já abre a conversa certa, com a mensagem pronta. Toque em <b>Próximo</b> quando terminar.' },
       { id: 'ma-int', manual: true, alvo: '#ma-cod-int', texto: 'Escolha <b>de quanto em quanto tempo</b> a pessoa refaz o Mapa. O mesmo código vale para todo o acompanhamento: é assim que o reteste mostra o antes e agora. A cada 30 dias é o recomendado.' },
       { id: 'ma-mostrar', manual: true, alvo: '#ma-alt-mostrar', texto: 'Aqui você decide se a pessoa <b>vê o resultado</b> no final ou se só você vê. Se só você vê, ela recebe um agradecimento e vocês conversam a partir do resultado.' },
+      { id: 'ma-modo', so: function () { return visivel($('#ma-alt-modo')); }, manual: true, alvo: '#ma-alt-modo', texto: TXT_MODO },
       { id: 'ma-gerar', fixo: true, feito: function () { return !!$('#ma-caixa-codigo .codigo-gerado'); }, alvo: '#ma-gerar',
         texto: function () { var e = textoVisivel('#ma-caixa-codigo .aviso'); return e ? 'Não deu certo: ' + e : 'Agora toque em <b>' + (rotuloBotao($('#ma-gerar')) || 'Gerar código') + '</b>.'; } },
       { id: 'ma-zap', feito: function () { return S.zap; }, alvo: '#ma-caixa-codigo .btn-zap',
@@ -739,6 +838,7 @@
     ];
   }
 
+  var TXT_FIM_RES = 'Pronto! 🎉 Agora você sabe onde está a Jornada 12 Encontros e quando usar cada PDF: o do cliente para enviar, o do terapeuta para conduzir as sessões.';
   var FIM = {
     entrar: { t: 'Pronto, você já sabe entrar na sua área. 🎉', prox: 'codigo', proxT: 'Criar um código' },
     codigo: { t: 'Código criado! 🎉 Cada código abre o teste uma única vez, e ele fica salvo em <b>Códigos criados</b>, logo abaixo.', prox: 'whats', proxT: 'Mandar pelo WhatsApp' },
@@ -754,38 +854,55 @@
     'paciente-ma': { t: 'Pronto! 🎉 Você chegou ao fim. Na próxima aplicação, é só abrir o mesmo link: assim você vê o que mudou.', prox: null },
     'ma-codigo': { t: 'Link enviado! 🎉 Quando a pessoa responder, a aplicação aparece em <b>Acompanhamentos</b>, no Mapa que você escolheu. O mesmo link vale para as próximas aplicações (o reteste).', prox: 'ma-resultado', proxT: 'Ler o resultado e o roteiro' },
     'ma-resultado': { t: 'Pronto! 🎉 Agora você sabe ler o resultado, o roteiro sessão por sessão e cuidar do reteste.', prox: 'ma-plano', proxT: 'Criar o Plano de Ressignificação' },
-    'tc-resultado': { t: 'Pronto! 🎉 Agora você sabe onde está a Jornada 12 Encontros e quando usar cada PDF: o do cliente para enviar, o do terapeuta para conduzir as sessões.', prox: null },
-    'an-resultado': { t: 'Pronto! 🎉 Agora você sabe onde está a Jornada 12 Encontros e quando usar cada PDF: o do cliente para enviar, o do terapeuta para conduzir as sessões.', prox: null },
-    'dc-resultado': { t: 'Pronto! 🎉 Agora você sabe onde está a Jornada 12 Encontros e quando usar cada PDF: o do cliente para enviar, o do terapeuta para conduzir as sessões.', prox: null },
-    'mp-resultado': { t: 'Pronto! 🎉 Agora você sabe onde está a Jornada 12 Encontros e quando usar cada PDF: o do cliente para enviar, o do terapeuta para conduzir as sessões.', prox: null },
-    'fm-resultado': { t: 'Pronto! 🎉 Agora você sabe onde está a Jornada 12 Encontros e quando usar cada PDF: o do cliente para enviar, o do terapeuta para conduzir as sessões.', prox: null },
+    'tc-resultado': { t: TXT_FIM_RES, prox: 'tc-apres', proxT: 'Gerar a apresentação' },
+    'an-resultado': { t: TXT_FIM_RES, prox: 'an-apres', proxT: 'Gerar a apresentação' },
+    'dc-resultado': { t: TXT_FIM_RES, prox: 'dc-apres', proxT: 'Gerar a apresentação' },
+    'mp-resultado': { t: TXT_FIM_RES, prox: 'mp-apres', proxT: 'Gerar a apresentação' },
+    'fm-resultado': { t: TXT_FIM_RES, prox: 'fm-apres', proxT: 'Gerar a apresentação' },
+    'tc-apres': { t: 'Gerador aberto! 🎉', auto: 'apresform' }, 'an-apres': { t: 'Gerador aberto! 🎉', auto: 'apresform' }, 'dc-apres': { t: 'Gerador aberto! 🎉', auto: 'apresform' },
+    'mp-apres': { t: 'Gerador aberto! 🎉', auto: 'apresform' }, 'fm-apres': { t: 'Gerador aberto! 🎉', auto: 'apresform' },
+    'dc-codigo': { t: 'Link enviado! 🎉 Quando a pessoa terminar, a avaliação aparece na aba <b>Avaliações DISC</b>. O código fica salvo em <b>Códigos criados</b>.', prox: 'dc-resultado', proxT: 'Ver o resultado e os PDFs' },
+    'mp-codigo': { t: 'Link enviado! 🎉 Quando a pessoa terminar, a avaliação aparece na aba <b>Avaliações</b> do MPCC. O código fica salvo em <b>Códigos criados</b>.', prox: 'mp-resultado', proxT: 'Ver o resultado e os PDFs' },
+    estrategia: { t: 'Link da estratégia pronto! 🎉 Cole no anúncio, no post ou na bio. Cada pessoa que chegar por ele aparece no <b>Histórico de campanha</b>, aqui na sua área, e o resultado chega nas respostas do teste, numerado (ex.: AB-1234-1).', prox: 'historico', proxT: 'Ver o Histórico de campanha' },
+    historico: { t: 'Pronto! 🎉 Agora você sabe acompanhar quem chega pelo link da estratégia e chamar quem parou no meio.', prox: 'pixel', proxT: 'Configurar o Pixel do Meta' },
+    pixel: { t: 'Ainda não tem pixel? Crie um no <b>Gerenciador de Eventos</b> do Meta (Conectar fontes de dados → Web) e copie o número que aparece. Na dúvida, peça ajuda para quem cuida dos seus anúncios.', prox: null },
     'ma-plano': { t: 'Plano enviado! 🎉 Quando o cliente confirmar, o aceite aparece na aba <b>Planos</b>. Nas sessões 6 e 12, abra o plano, mude a etapa e atualize.', prox: null }
   };
   var TELAS = { paciente: ETAPAS, 'paciente-camp': CAMP_ETAPAS, 'paciente-tc': TC_ETAPAS, 'paciente-an': AN_ETAPAS, 'paciente-ma': ['tela-capa'].concat(MA_ETAPAS), apresform: ['tela-admin'] };
   var telasDe = function (t) { return TELAS[t] || ['tela-admin', 'tela-capa']; };
   var PACIENTES = ['paciente', 'paciente-camp', 'paciente-tc', 'paciente-an', 'paciente-ma'];
   var TELAS_PACIENTE = ETAPAS.concat(CAMP_ETAPAS, TC_ETAPAS, AN_ETAPAS, MA_ETAPAS);
-  var CAPAS = ['tela-capa', 'tela-tc-capa', 'tela-an-capa', 'tela-ma-capa'];
+  var CAPAS = ['tela-capa', 'tela-tc-capa', 'tela-an-capa', 'tela-ma-capa', 'tela-mp-capa', 'tela-dc-capa'];
   var MENU_RAIZ = [
-    { id: '@terapeuta', i: '🩺', t: 'Sou terapeuta', s: 'Entrar, criar códigos, enviar e gerar a apresentação' },
+    { id: '@terapeuta', i: '🩺', t: 'Sou terapeuta', s: 'Códigos, link da estratégia, resultados e apresentação' },
     { id: 'paciente', i: '🙋', t: 'Sou paciente', s: 'Como fazer o teste, passo a passo' }
   ];
-  /* "teste": o item só aparece se a página oferece aquele teste */
+  /* "teste": o item só aparece se a página oferece aquele teste · "g": o grupo (título) do item no menu */
   var MENU = [
-    { id: 'entrar', i: '🔑', t: 'Entrar na minha área', s: 'Abrir a área e fazer o login' },
-    { id: 'codigo', teste: 'travas', i: '🆕', t: 'Criar um código de acesso', s: 'O código que a pessoa usa para fazer o teste' },
-    { id: 'whats', teste: 'travas', i: '💬', t: 'Mandar o código pelo WhatsApp', s: 'Enviar o link com a mensagem pronta' },
-    { id: 'apres', teste: 'travas', i: '📊', t: 'Ver o resultado e gerar a apresentação', s: 'Transformar a resposta em proposta de acompanhamento' },
-    { id: 'tc-codigo', teste: 'tracos', i: '🧩', t: 'Traços de Caráter: criar e enviar um código', s: 'Individual ou casal, com o link pronto no WhatsApp' },
-    { id: 'an-codigo', teste: 'ansiedade', i: '🌿', t: 'Ansiedade: criar e enviar um código', s: 'O código do acompanhamento, com o link pronto no WhatsApp' },
-    { id: 'tc-resultado', teste: 'tracos', i: '📄', t: 'Traços de Caráter: resultado, Jornada e PDFs', s: 'A Jornada 12 Encontros e os PDFs do cliente e do terapeuta' },
-    { id: 'an-resultado', teste: 'ansiedade', i: '📄', t: 'Ansiedade: resultado, Jornada e PDFs', s: 'A Jornada 12 Encontros e os PDFs do cliente e do terapeuta' },
-    { id: 'dc-resultado', teste: 'disc', i: '📄', t: 'DISC: resultado, Jornada e PDFs', s: 'A Jornada 12 Encontros e os PDFs do cliente e do terapeuta' },
-    { id: 'mp-resultado', teste: 'mpcc', i: '📄', t: 'MPCC: resultado, Jornada e PDFs', s: 'A Jornada 12 Encontros e os PDFs do cliente e do terapeuta' },
-    { id: 'fm-resultado', teste: 'familia', i: '📄', t: 'Raízes em Família: resultado, Jornada e PDFs', s: 'A Jornada 12 Encontros e os PDFs do cliente e do terapeuta' },
-    { id: 'ma-codigo', teste: '@mapas', i: '🗺️', t: 'Mapas: criar e enviar um código', s: 'Escolher o Mapa, gerar o código e mandar o link no WhatsApp' },
-    { id: 'ma-resultado', teste: '@mapas', i: '📍', t: 'Mapas: ler o resultado e o roteiro', s: 'Áreas mais altas, foco, sessão por sessão, reteste e os PDFs do cliente e do terapeuta' },
-    { id: 'ma-plano', teste: '@mapas', i: '📝', t: 'Mapas: Plano de Ressignificação', s: 'Criar, preencher, salvar, gerar o PDF e enviar ao cliente' }
+    { id: 'entrar', g: 'Primeiros passos', i: '🔑', t: 'Entrar na minha área', s: 'Abrir a área e fazer o login' },
+    { id: 'estrategia', g: 'Link da estratégia (anúncios)', i: '📣', t: 'Criar o link da estratégia', s: 'Um link para várias pessoas, em qualquer teste: anúncio, post, bio ou grupo' },
+    { id: 'historico', g: 'Link da estratégia (anúncios)', i: '📈', t: 'Histórico de campanha', s: 'Quem chegou pelo link, até onde foi e como chamar para terminar' },
+    { id: 'pixel', g: 'Link da estratégia (anúncios)', i: '🎯', t: 'Pixel do Meta', s: 'Medir o anúncio no seu Gerenciador de Anúncios' },
+    { id: 'codigo', teste: 'travas', g: 'Teste de Travas Mentais', i: '🆕', t: 'Criar um código de acesso', s: 'O código que a pessoa usa para fazer o teste' },
+    { id: 'whats', teste: 'travas', g: 'Teste de Travas Mentais', i: '💬', t: 'Mandar o código pelo WhatsApp', s: 'Enviar o link com a mensagem pronta' },
+    { id: 'apres', teste: 'travas', g: 'Teste de Travas Mentais', i: '📊', t: 'Ver o resultado e gerar a apresentação', s: 'Transformar a resposta em proposta de acompanhamento' },
+    { id: 'tc-codigo', teste: 'tracos', g: 'Traços de Caráter', i: '🧩', t: 'Criar e enviar um código', s: 'Individual ou casal, com o link pronto no WhatsApp' },
+    { id: 'tc-resultado', teste: 'tracos', g: 'Traços de Caráter', i: '📄', t: 'Resultado, Jornada e PDFs', s: 'A Jornada 12 Encontros e os PDFs do cliente e do terapeuta' },
+    { id: 'tc-apres', teste: 'tracos', g: 'Traços de Caráter', i: '📊', t: 'Gerar a apresentação', s: 'A proposta de acompanhamento a partir do resultado' },
+    { id: 'an-codigo', teste: 'ansiedade', g: 'Teste de Ansiedade', i: '🌿', t: 'Criar e enviar um código', s: 'O código do acompanhamento, com o link pronto no WhatsApp' },
+    { id: 'an-resultado', teste: 'ansiedade', g: 'Teste de Ansiedade', i: '📄', t: 'Resultado, Jornada e PDFs', s: 'A Jornada 12 Encontros e os PDFs do cliente e do terapeuta' },
+    { id: 'an-apres', teste: 'ansiedade', g: 'Teste de Ansiedade', i: '📊', t: 'Gerar a apresentação', s: 'A proposta de acompanhamento a partir do resultado' },
+    { id: 'dc-codigo', teste: 'disc', g: 'DISC', i: '🆕', t: 'Criar e enviar um código', s: 'O código da avaliação, com o link pronto no WhatsApp' },
+    { id: 'dc-resultado', teste: 'disc', g: 'DISC', i: '📄', t: 'Resultado, Jornada e PDFs', s: 'A Jornada 12 Encontros e os PDFs do cliente e do terapeuta' },
+    { id: 'dc-apres', teste: 'disc', g: 'DISC', i: '📊', t: 'Gerar a apresentação', s: 'A proposta de desenvolvimento a partir do perfil' },
+    { id: 'mp-codigo', teste: 'mpcc', g: 'MPCC', i: '🆕', t: 'Criar e enviar um código', s: 'O código da avaliação, com o link pronto no WhatsApp' },
+    { id: 'mp-resultado', teste: 'mpcc', g: 'MPCC', i: '📄', t: 'Resultado, Jornada e PDFs', s: 'A Jornada 12 Encontros e os PDFs do cliente e do terapeuta' },
+    { id: 'mp-apres', teste: 'mpcc', g: 'MPCC', i: '📊', t: 'Gerar a apresentação', s: 'O plano de acompanhamento a partir do resultado' },
+    { id: 'fm-resultado', teste: 'familia', g: 'Raízes em Família', i: '📄', t: 'Resultado, Jornada e PDFs', s: 'A Jornada 12 Encontros e os PDFs do cliente e do terapeuta' },
+    { id: 'fm-apres', teste: 'familia', g: 'Raízes em Família', i: '📊', t: 'Gerar a apresentação', s: 'As sessões e os bônus a partir do resultado da família' },
+    { id: 'ma-codigo', teste: '@mapas', g: 'Mapas (Vida, Procrastinação, Profissional, Autoestima e Dinheiro)', i: '🗺️', t: 'Criar e enviar um código', s: 'Escolher o Mapa, gerar o código e mandar o link no WhatsApp' },
+    { id: 'ma-resultado', teste: '@mapas', g: 'Mapas (Vida, Procrastinação, Profissional, Autoestima e Dinheiro)', i: '📍', t: 'Ler o resultado e o roteiro', s: 'Áreas mais altas, foco, sessão por sessão, reteste e os PDFs do cliente e do terapeuta' },
+    { id: 'ma-plano', teste: '@mapas', g: 'Mapas (Vida, Procrastinação, Profissional, Autoestima e Dinheiro)', i: '📝', t: 'Plano de Ressignificação', s: 'Criar, preencher, salvar, gerar o PDF e enviar ao cliente' }
   ];
 
   /* ---------- peças da tela ---------- */
@@ -798,7 +915,7 @@
     botao.addEventListener('click', function () {
       if (apresentacaoAberta()) iniciar('apresform');
       else if (SO_PACIENTE || TC_ETAPAS.concat(AN_ETAPAS, MA_ETAPAS).some(telaAtiva)) iniciar(tourPaciente());      // nas telas do Traços, da Ansiedade e dos Mapas só existe o roteiro do paciente
-      else abrirMenu();
+      else abrirMenu(semPaciente() ? 'terapeuta' : undefined);
     });
     document.body.appendChild(botao);
 
@@ -836,7 +953,7 @@
     var terap = vista === 'terapeuta', lista = terap ? MENU.filter(function (m) { return !m.teste || (m.teste === '@mapas' ? paginaMapas() : paginaTem(m.teste)); }) : MENU_RAIZ;
     menu.innerHTML = '<div class="guia-topo"><h2>' + (terap ? 'Orientação para terapeutas' : 'Orientação guiada') + '</h2><button type="button" class="guia-x" aria-label="Fechar">×</button></div>' +
       '<p class="sub">' + (terap ? 'O que você quer aprender agora? Eu te mostro passo a passo, com uma seta.' : 'Para te orientar melhor: você é terapeuta ou paciente?') + '</p>' +
-      lista.map(function (m) { return '<button type="button" class="guia-op" data-tour="' + m.id + '"><span class="i">' + m.i + '</span><span><b>' + m.t + '</b><small>' + m.s + '</small></span></button>'; }).join('') +
+      lista.map(function (m, n) { return (terap && m.g && (n === 0 || lista[n - 1].g !== m.g) ? '<p class="guia-grupo">' + m.g + '</p>' : '') + '<button type="button" class="guia-op" data-tour="' + m.id + '"><span class="i">' + m.i + '</span><span><b>' + m.t + '</b><small>' + m.s + '</small></span></button>'; }).join('') +
       (terap ? '<button type="button" class="guia-btn fraco guia-volta">← Voltar</button>' : '');
   }
   function abrirMenu(vista) { desenharMenu(vista === 'terapeuta' ? 'terapeuta' : 'raiz'); S.aberto = true; $('#guia-menu-raiz').hidden = false; menu.style.display = 'block'; botao.classList.remove('ver'); raiz.hidden = true; }
@@ -845,8 +962,9 @@
   function iniciar(tour) {
     fecharMenu(); botao.classList.remove('ver');
     S.tour = tour; S.ack = {}; S.zap = false; S.zap2 = false; S.semCodigo = undefined; S.ultimoId = null; S.auto = false; ultimoHTML = ''; guardar();
-    var caixa = { codigo: '#caixa-codigo', whats: '#caixa-codigo', apres: '#caixa-codigo', 'tc-codigo': '#tc-caixa-codigo', 'an-codigo': '#an-caixa-codigo', 'ma-codigo': '#ma-caixa-codigo' }[tour];
-    if (caixa) { var c = $(caixa); if (c) c.innerHTML = ''; }      // cada roteiro de código começa pedindo um código novo
+    var caixa = { codigo: '#caixa-codigo', whats: '#caixa-codigo', apres: '#caixa-codigo', 'tc-codigo': '#tc-caixa-codigo', 'an-codigo': '#an-caixa-codigo', 'ma-codigo': '#ma-caixa-codigo',
+      'dc-codigo': '#dc-caixa-codigo', 'mp-codigo': '#mp-caixa-codigo', estrategia: '#caixa-codigo, #tc-caixa-codigo, #an-caixa-codigo, #dc-caixa-codigo, #mp-caixa-codigo, #ma-caixa-codigo, #fm-caixa-link' }[tour];
+    if (caixa) $$(caixa).forEach(function (c) { c.innerHTML = ''; });      // cada roteiro de código começa pedindo um código novo
     raiz.hidden = false;
   }
   /* roteiro do paciente que abriu sozinho (link com &guia=paciente): o primeiro cartão oferece "Não preciso" */
@@ -964,7 +1082,7 @@
     ajustarViewport();
     var fr = document.getElementById('ap-frame');
     /* o gerador de apresentação abriu sozinho (por qualquer caminho): oferece a orientação uma vez por abertura */
-    if (fr && fr !== S.frameVisto && !S.aberto && paginaTravas() && (!S.tour || S.tour === 'apres')) { S.frameVisto = fr; iniciar('apresform'); }
+    if (fr && fr !== S.frameVisto && !S.aberto && paginaOk() && (!S.tour || /(^|-)apres$/.test(S.tour) || /-resultado$/.test(S.tour))) { S.frameVisto = fr; iniciar('apresform'); }
     if (S.tour === 'apresform' && !fr) { encerrar(); return; }
     /* link com &guia=paciente (campanha ou robô): começa sozinho assim que a primeira tela do teste aparece (uma vez por visita) */
     if (SO_PACIENTE && !S.autoPac && !S.tour && !S.aberto && paginaOk()) {
@@ -1018,7 +1136,7 @@
         else { S.ack[info.p.id] = true; S.aviso = null; guardar(); ultimoHTML = ''; }
       }
       else if (g === 'extra' && info && info.p) { var x = (info.p.botoes || [])[+b.dataset.i]; if (x) x.fn(); }
-      else if (g === 'menu') { encerrar(); abrirMenu(); }
+      else if (g === 'menu') { var eraPac = PACIENTES.indexOf(S.tour) >= 0; encerrar(); abrirMenu(eraPac && !semPaciente() ? undefined : 'terapeuta'); }
       else if (g === 'seguir') { iniciar((FIM[S.tour] || {}).prox); }
       else if (g === 'fechar') { encerrar(); }
       else if (g === 'nao-preciso') { encerrar(); guardaSessao('guia_pac_fechado', '1'); }      // não abre sozinha de novo nesta visita
