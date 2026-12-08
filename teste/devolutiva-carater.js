@@ -1039,7 +1039,12 @@ function dvCapaVendas(modo){
   if(bv && selo && Array.isArray(bv.paragrafos) && bv.paragrafos.length && !lt.querySelector('.cv-boasvindas'))
     selo.insertAdjacentHTML('beforebegin', '<section class="cv-boasvindas" aria-label="Boas-vindas">' + (bv.titulo ? '<h2>' + escV(bv.titulo) + '</h2>' : '') + bv.paragrafos.map(t => '<p>' + escV(t) + '</p>').join('') + '</section>');
   lt.querySelectorAll('.texto-capa, .lista-leve').forEach(x => x.remove());
-  const lead = soTravas
+  /* sanfona (dados.capa_sanfona = true): com vários testes, cada teste vira um botão que abre os detalhes ali mesmo,
+     no lugar das seções longas de cada teste; o resto da página fica mais curto (sem "O que você recebe" geral, casal dentro do Traços) */
+  const SANFONA = comExtras && !!(dd && dd.capa_sanfona === true);
+  const lead = SANFONA
+    ? 'Quase sempre é um padrão antigo, que age sem pedir licença no trabalho, nas relações e nas decisões do dia a dia. Aqui você encontra <b>' + (NUM[lista.length] || lista.length) + ' testes</b>, e cada um responde a uma pergunta diferente. Toque no que mais combina com o seu momento para ver como ele funciona.'
+    : soTravas
     ? 'Quase sempre é uma trava mental: um padrão antigo que age sem pedir licença no trabalho, nas relações e nas decisões do dia a dia. Em poucos minutos, você descobre <b>quais travas estão mais ativas em você hoje</b>, em números.'
     : soTracos
     ? 'Desde a infância, o corpo e a mente aprendem a se proteger, e esses jeitos de se proteger viram traços que aparecem até hoje nas suas relações e decisões. Em poucos minutos, você descobre <b>como a sua história moldou o seu jeito de ser</b>. Sozinho(a) ou em casal.'
@@ -1064,7 +1069,7 @@ function dvCapaVendas(modo){
   /* páginas com testes extras (ex.: Miralene): logo no topo, um menu com todos os testes, cada um levando ao seu detalhe */
   const CV_NOME_CURTO = k => k === 'travas' ? (dvNomeTeste() || 'Travas Mentais') : k === 'tracos' ? 'Traços de Caráter' : k === 'mpcc' ? 'MPCC' : (EX[k].curto || EX[k].rot);
   const CV_PERGUNTA = k => k === 'travas' ? 'O que está travando você hoje?' : k === 'tracos' ? 'Como a sua história moldou o seu jeito de ser?' : k === 'mpcc' ? 'Onde você já é forte e onde pode crescer?' : EX[k].pergunta;
-  if(comExtras){
+  if(comExtras && !SANFONA){
     const chipsEl = lt.querySelector('.cv-chips');
     if(chipsEl) chipsEl.insertAdjacentHTML('afterend', `<nav class="cv-menu" aria-label="Os testes desta página"><p class="cv-menu-tit">Escolha o seu teste e veja os detalhes:</p>
       ${lista.map((k, i) => `<a class="cv-menu-i" href="#cv-t-${k}"><span class="cv-det-n">${i + 1}</span><span class="cv-menu-tx"><b>${escV(CV_NOME_CURTO(k))}</b><small>${escV(CV_PERGUNTA(k))}</small></span><span class="cv-menu-seta" aria-hidden="true">↓</span></a>`).join('')}</nav>`);
@@ -1148,6 +1153,54 @@ function dvCapaVendas(modo){
       <div class="cv-itens">${e.itens.map((t, j) => `<div class="cv-item"><span class="cv-item-n">${j + 1}</span><b>${escV(t.nome)}</b>${t.desc ? '<small>' + escV(t.desc) + '</small>' : ''}</div>`).join('')}</div>` : ''}
       <div class="cv-det-cta">${bt('btn-primario', Z[k], 'Quero fazer este teste', sub(Z[k], 'fale com ' + escV(comQuem) + ' e receba o seu código'), true)}</div>
     </div></section>`; };
+    if(SANFONA){
+      /* dúvidas de cada teste ficam dentro do próprio teste; nas perguntas frequentes do fim, só as gerais */
+      const faqDe = k => k === 'tracos' ? [pq('Os nomes dos traços são diagnósticos?', 'Não. Os nomes vêm da psicanálise e descrevem estilos de funcionamento. Nenhum deles é doença, e cada um traz talentos próprios.')]
+        : k === 'mpcc' ? [pq('O MPCC é um teste psicológico?', 'Não. É uma ferramenta de autoconhecimento e desenvolvimento pessoal, que mostra tendências de comportamento neste momento. Não é diagnóstico.')]
+        : (EX[k] && typeof EX[k].faq === 'function') ? [pq.apply(null, EX[k].faq(escV(comQuem)))] : [];
+      const casalSf = `<div class="cv-det-bloco cv-sf-casal"><h3>Também em casal</h3>
+        <p>Quando as duas pessoas respondem, dá para cruzar os resultados e descobrir como cada um funciona, onde os traços de vocês se encontram e onde entram em atrito, por que certas discussões se repetem e como apoiar um ao outro no estresse.</p>
+        <p>Cada um responde no próprio celular, com o mesmo código. Cada um recebe a sua devolutiva individual, e vocês recebem a do casal.</p>
+        <div class="cv-sf-casal-bt">${bt('btn-contorno', Z.casal, 'Quero fazer em casal', interno(Z.casal) ? 'pague uma vez; os dois usam o mesmo código' : 'fale com ' + escV(comQuem) + ' pelo WhatsApp', true)}</div></div>`;
+      const painel = (k, i) => { const e = DET[k], fq = faqDe(k);
+        return `<div class="cv-sf-i" data-k="${k}">
+        <button type="button" class="cv-menu-i cv-sf-bt" id="cv-sf-b-${k}" aria-expanded="false" aria-controls="cv-t-${k}" data-cv-abre="${k}"><span class="cv-det-n">${i + 1}</span><span class="cv-menu-tx"><b>${escV(CV_NOME_CURTO(k))}</b><small>${escV(CV_PERGUNTA(k))}</small></span><span class="cv-sf-mais" aria-hidden="true"></span></button>
+        <div class="cv-det cv-sf-painel" id="cv-t-${k}" role="region" aria-labelledby="cv-sf-b-${k}" hidden>
+          <div class="cv-det-topo"><span class="cv-tag">${escV(e.tag)}</span></div>
+          <div class="cv-det-grade">
+            <div class="cv-det-bloco"><h3>Para que serve</h3>${e.aviso && e.aviso_topo ? '<p class="cv-aviso"><b>Aviso importante:</b> ' + escV(e.aviso) + '</p>' : ''}${String(e.objetivo || e.texto || '').split(/\n+/).map(x => '<p>' + escV(x) + '</p>').join('')}${Array.isArray(e.topicos) && e.topicos.length ? '<ul class="cv-topicos">' + e.topicos.map(t => '<li>' + escV(t) + '</li>').join('') + '</ul>' : ''}${e.fecho ? '<p>' + escV(e.fecho) + '</p>' : ''}${e.aviso && !e.aviso_topo ? '<p class="cv-aviso"><b>Aviso importante:</b> ' + escV(e.aviso) + '</p>' : ''}</div>
+            <div class="cv-det-bloco"><h3>Como funciona</h3><ul>${(e.como || [e.meta]).map(c => '<li>' + escV(c) + '</li>').join('')}</ul></div>
+            <div class="cv-det-bloco"><h3>O que você recebe</h3><p>${escV(e.resultado ? e.resultado(comQuem) : e.recebe(comQuem))}</p></div>
+            ${k === 'tracos' && casal ? casalSf : ''}
+          </div>
+          ${e.itens && e.itens.length ? `<h3 class="cv-det-mapa">${escV(e.mapaTitulo || 'O que o teste mapeia')}</h3>
+          <div class="cv-itens">${e.itens.map((t, j) => `<div class="cv-item"><span class="cv-item-n">${j + 1}</span><b>${escV(t.nome)}</b>${t.desc ? '<small>' + escV(t.desc) + '</small>' : ''}</div>`).join('')}</div>` : ''}
+          ${fq.length ? '<div class="cv-faq cv-sf-faq"><h3>Dúvidas sobre este teste</h3>' + fq.join('') + '</div>' : ''}
+          <div class="cv-det-cta">${bt('btn-primario', Z[k], 'Quero fazer este teste', sub(Z[k], 'fale com ' + escV(comQuem) + ' e receba o seu código'), true)}</div>
+          <button type="button" class="cv-sf-fechar" data-cv-abre="${k}">Fechar os detalhes ↑</button>
+        </div></div>`; };
+      const alvoSf = lt.querySelector('.cv-chips') || lt.querySelector('.cv-lead') || h1;
+      if(alvoSf) alvoSf.insertAdjacentHTML('afterend', `<div class="cv-menu cv-sf" role="group" aria-label="Os testes desta página"><p class="cv-menu-tit">Toque no teste para ver os detalhes:</p>
+        ${lista.map((k, i) => painel(k, i)).join('')}</div>`);
+      const sf = lt.querySelector('.cv-sf');
+      if(sf){
+        /* um aberto por vez; tocar de novo fecha. Se o botão sair da tela (o de cima fechou), a página volta até ele */
+        const alternar = (k, abrirSempre) => {
+          let aberto = null;
+          sf.querySelectorAll('.cv-sf-i').forEach(it => {
+            const b = it.querySelector('.cv-sf-bt'), pn = it.querySelector('.cv-sf-painel');
+            const abre = it.dataset.k === k && (abrirSempre || b.getAttribute('aria-expanded') !== 'true');
+            b.setAttribute('aria-expanded', abre ? 'true' : 'false'); pn.hidden = !abre; it.classList.toggle('aberto', abre);
+            if(abre) aberto = it;
+          });
+          const alvo = aberto || sf.querySelector('.cv-sf-i[data-k="' + k + '"]');
+          if(alvo){ const r = alvo.getBoundingClientRect(); if(r.top < 0 || r.top > window.innerHeight * 0.75) alvo.scrollIntoView({ behavior:'smooth', block:'start' }); }
+        };
+        sf.addEventListener('click', ev => { const b = ev.target.closest('[data-cv-abre]'); if(b) alternar(b.getAttribute('data-cv-abre')); });
+        const h = String(location.hash || '').match(/^#cv-t-([a-z]+)$/);
+        if(h && lista.indexOf(h[1]) > -1) setTimeout(() => alternar(h[1], true), 300);
+      }
+    } else
     meio = `<section class="cv-faixa"><div class="cv-in cv-centro"><span class="cv-olho">Aqui você encontra ${NUM[lista.length] || lista.length} testes</span>
       <h2>${maius(NUM[lista.length] || String(lista.length))} olhares que mudam o jeito como você se enxerga</h2>
       <p class="cv-sub">Cada teste responde a uma pergunta diferente. Veja abaixo para que serve cada um, como funciona e o que você recebe. Se tiver dúvida sobre qual fazer primeiro, fale com ${escV(comQuem)}.</p>
@@ -1191,7 +1244,7 @@ function dvCapaVendas(modo){
   </div></section>`;
   }
 
-  const secCasal = !casal ? '' : `<section class="cv-faixa cv-escura"><div class="cv-in">
+  const secCasal = (!casal || SANFONA) ? '' : `<section class="cv-faixa cv-escura"><div class="cv-in">
     <div class="cv-casal-grade">
       <div>
         <span class="cv-olho">Tem um parceiro ou uma parceira?</span>
@@ -1225,7 +1278,13 @@ function dvCapaVendas(modo){
   const imgRecebe = soTravas || (comExtras && tem('travas')) ? `<img src="${CV_IMG}vendas-travas.jpg" alt="Resultado do Teste de Travas com as 10 travas em números" loading="lazy" width="600" height="1200">`
                              : comExtras ? '' : soMpcc ? `<img src="${CV_IMG}vendas-mpcc.jpg" alt="Mapa de perfil do MPCC com o gráfico radar das 8 dimensões" loading="lazy" width="600" height="1200">`
                              : `<img src="${CV_IMG}vendas-individual.jpg" alt="Devolutiva com os traços em porcentagem e o gráfico de teia" loading="lazy" width="600" height="1200">`;
-  const faq = soTravas ? [
+  const faq = SANFONA ? [
+      pq('Como consigo o meu código?', vendeAlgum ? 'Toque em “Quero fazer este teste” no teste que você escolheu, pague no Pix ou no cartão e receba o seu código na hora, com o link que já abre o teste certo.'
+        : 'Toque em “Quero fazer o meu teste” e fale com ' + escV(comQuem) + ' pelo WhatsApp. Você recebe o seu código, e o link já abre o teste certo.'),
+      pq('Preciso fazer todos os testes?', 'Não. Você pode fazer só um deles, ou quantos quiser. Cada um olha para o seu jeito de funcionar por um ângulo diferente. Se tiver dúvida sobre qual fazer primeiro, fale com ' + escV(comQuem) + '.'),
+      pq('Quem vê as minhas respostas?', 'Só ' + escV(quem) + '. O resultado serve para a conversa de vocês, com cuidado e sigilo.'),
+      pq('Quanto tempo leva?', 'Depende do teste: o tempo de cada um está nos detalhes dele, lá em cima. Escolha um momento tranquilo e responda com sinceridade.')
+    ] : soTravas ? [
       pq('Como consigo o meu código?', 'Toque em “Quero fazer o meu teste” e fale com ' + escV(comQuem) + ' pelo WhatsApp. Você recebe o seu código, e o link já abre o teste.'),
       pq('O que é uma trava mental?', 'É um padrão de pensamento e de comportamento que se repete e segura você, mesmo quando você sabe o que precisa fazer. O teste mostra quais estão mais ativas hoje.'),
       pq('Quem vê as minhas respostas?', 'Só ' + escV(quem) + '. O resultado serve para a conversa de vocês, com cuidado e sigilo.'),
@@ -1276,7 +1335,7 @@ function dvCapaVendas(modo){
   ${meio}
   ${secCasal}
 
-  <section class="cv-faixa cv-areia"><div class="cv-in">
+  ${SANFONA ? '' : `<section class="cv-faixa cv-areia"><div class="cv-in">
     <div class="cv-recebe-grade${imgRecebe ? '' : ' cv-sem-img'}">
       ${imgRecebe ? '<figure class="cv-cel">' + imgRecebe + '</figure>' : ''}
       <div>
@@ -1286,7 +1345,7 @@ function dvCapaVendas(modo){
         ${imgRecebe ? '<p class="cv-nota">' + (comExtras ? 'Tela real do resultado do Teste de Travas, com nome fictício.' : 'Telas reais do resultado, com nomes fictícios.') + '</p>' : ''}
       </div>
     </div>
-  </div></section>
+  </div></section>`}
 
   <section class="cv-faixa"><div class="cv-in">
     <div class="cv-centro"><span class="cv-olho">Como funciona</span><h2>Do primeiro toque ao seu próximo passo</h2></div>
