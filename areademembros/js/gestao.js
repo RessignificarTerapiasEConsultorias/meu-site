@@ -8,7 +8,7 @@
   ligarAbas(document.getElementById("abas"));
 
   const SERVICOS = ["consultoria_empresarial", "terapia", "mentoria"];
-  let perfis = [], servicos = [], empresas = [], grupo = {}, aulasAcesso = {}, dadosExtraOrig = null;
+  let perfis = [], servicos = [], empresas = [], grupo = {}, aulasAcesso = {}, dadosExtraOrig = null, tel2 = {}, tel2Orig = null;
   function lerDadosExtra(pref) {
     return { endereco: document.getElementById(pref + "Endereco").value.trim(), cpf: document.getElementById(pref + "Cpf").value.replace(/\D/g, ""), profissao: document.getElementById(pref + "Prof").value.trim(), estado_civil: document.getElementById(pref + "Ec").value };
   }
@@ -22,6 +22,11 @@
     if (r1.error) { aviso("Não foi possível carregar as pessoas.", true); return; }
     perfis = r1.data || [];
     servicos = r2.data || [];
+    try {   // WhatsApp secundário (só cadastro)
+      const rt = await supa().from("perfis_dados").select("perfil_id,telefone2").not("telefone2", "is", null);
+      tel2 = {};
+      (rt.data || []).forEach(function (d) { tel2[d.perfil_id] = d.telefone2; });
+    } catch (e) { tel2 = {}; }
     try {   // quem está no grupo ao vivo da mentoria
       const rg = await supa().rpc("chat_grupo_lista");
       grupo = {};
@@ -48,7 +53,7 @@
       const servs = servicosDe(p.id).map(function (t) { return '<span class="selo">' + ROTULO_SERVICO[t] + "</span>"; }).join("") + (grupo[p.id] ? '<span class="selo ouro">Grupo ao vivo</span>' : "") + (aulasAcesso[p.id] ? '<span class="selo ouro">Aulas</span>' : "");
       return "<tr>" +
         "<td><b>" + esc(p.nome) + "</b>" + (p.id === eu.id ? ' <span class="selo">você</span>' : "") + "</td>" +
-        "<td>" + esc(p.email) + (p.telefone ? '<br><span class="vazio" style="padding:0">' + foneBR(p.telefone) + "</span>" : "") + "</td>" +
+        "<td>" + esc(p.email) + (p.telefone ? '<br><span class="vazio" style="padding:0">' + foneBR(p.telefone) + "</span>" : "") + (tel2[p.id] ? '<br><span class="vazio" style="padding:0">2º: ' + esc(foneBR(tel2[p.id])) + "</span>" : "") + "</td>" +
         '<td><span class="selo' + (p.papel === "master" ? " ouro" : "") + '">' + ROTULO_PAPEL[p.papel] + "</span></td>" +
         '<td class="quebra">' + (servs || '<span class="vazio">—</span>') + "</td>" +
         "<td>" + (p.ativo ? '<span class="selo ok">Ativo</span>' : '<span class="selo off">Desativado</span>') + "</td>" +
@@ -148,14 +153,18 @@
     janela.querySelectorAll("input[name=edServico]").forEach(function (c) { c.checked = ativos.indexOf(c.value) > -1; });
     document.getElementById("edGrupo").checked = !!grupo[p.id];
     document.getElementById("edAulas").checked = !!aulasAcesso[p.id];
-    dadosExtraOrig = null;
-    ["edEndereco", "edCpf", "edProf", "edEc"].forEach(function (i) { document.getElementById(i).value = ""; });
-    supa().rpc("perfil_dados_ler", { p_perfil: p.id }).then(function (r) {
+    dadosExtraOrig = null; tel2Orig = null;
+    const campoTel2 = document.getElementById("edTelefone2");
+    if (campoTel2) { campoTel2.value = tel2[p.id] ? foneBR(tel2[p.id]) : ""; campoTel2.disabled = true; }
+    const temExtras = !!document.getElementById("edEndereco");   // no painel do suporte esses campos não existem
+    if (temExtras) ["edEndereco", "edCpf", "edProf", "edEc"].forEach(function (i) { document.getElementById(i).value = ""; });
+    if (temExtras) supa().rpc("perfil_dados_ler", { p_perfil: p.id }).then(function (r) {
       if (!r.data || !r.data.ok) return;
       const d = r.data;
       document.getElementById("edEndereco").value = d.endereco || ""; document.getElementById("edProf").value = d.profissao || ""; document.getElementById("edEc").value = d.estado_civil || "";
       document.getElementById("edCpf").value = d.cpf ? d.cpf.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, "$1.$2.$3-$4") : "";
       dadosExtraOrig = lerDadosExtra("ed");
+      if (campoTel2 && editando === p) { campoTel2.value = d.telefone2 ? foneBR(d.telefone2) : ""; campoTel2.disabled = false; tel2Orig = d.telefone2 || ""; }
     });
     document.getElementById("edGrupoBox").hidden = p.papel !== "cliente";
     if (master) {
@@ -187,6 +196,11 @@
         if (nome !== p.nome || papel !== p.papel || normal(telefone) !== normal(telAtual) || (email && email !== p.email)) {
           const r = await chamarServidor({ acao: "editar", perfil_id: p.id, nome: nome, papel: papel, telefone: telefone, email: email !== p.email ? email : undefined });
           if (!r.ok) { aviso(r.erro, true); return; }
+        }
+        const campoTel2 = document.getElementById("edTelefone2");
+        if (campoTel2 && tel2Orig !== null && normal(campoTel2.value) !== normal(tel2Orig)) {
+          const rt = await supa().rpc("perfil_telefone2_salvar", { p_perfil: p.id, p_telefone: campoTel2.value });
+          if (rt.error || !rt.data || !rt.data.ok) { aviso((rt.data && rt.data.erro && rt.data.erro.indexOf("_") === -1 ? rt.data.erro : "Não foi possível salvar o WhatsApp secundário."), true); return; }
         }
         const ativo = document.getElementById("edAtivo").checked;
         if (ativo !== p.ativo) {
