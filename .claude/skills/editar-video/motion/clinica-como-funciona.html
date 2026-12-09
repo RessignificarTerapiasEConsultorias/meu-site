@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="fontes/local.css">
+<style>
+  :root { --navy:#0B1F3A; --fundo:#06142A; --ouro:#C9A24A; --ouro2:#E3C477; --creme:#F3EEE4; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { background:#000; overflow:hidden; }
+  #palco { position:relative; overflow:hidden; background:radial-gradient(ellipse at 50% 38%, #10294b 0%, #0B1F3A 38%, #06142A 75%, #040d1c 100%); }
+  canvas#ceu { position:absolute; inset:0; }
+  .titulo { position:absolute; left:0; right:0; text-align:center; color:#FFFDF8; font-family:'Newsreader',serif; font-weight:500;
+            letter-spacing:-0.01em; line-height:1.12; text-shadow:0 2px 24px rgba(0,0,0,.55); will-change:opacity,transform; }
+  .titulo b { font-weight:600; color:var(--ouro2); background:linear-gradient(180deg,#F1D98E,#C9A24A); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .camada { position:absolute; inset:0; will-change:opacity,transform; }
+  /* notebook */
+  .notebook { position:absolute; transform-style:preserve-3d; }
+  .tampa { position:absolute; left:0; top:0; right:0; border-radius:26px; background:linear-gradient(160deg,#2b2f36,#121418 60%); padding:18px 18px 22px;
+           box-shadow:0 0 0 2px #3c414a, 0 40px 90px rgba(0,0,0,.55), 0 0 60px rgba(201,162,74,.10); }
+  .tampa .cam { position:absolute; top:7px; left:50%; width:8px; height:8px; margin-left:-4px; border-radius:50%; background:#0a0b0d; box-shadow:inset 0 0 2px #444; }
+  .tela { position:relative; width:100%; height:100%; overflow:hidden; border-radius:8px; background:var(--creme); }
+  .tela img { position:absolute; left:0; top:0; width:100%; transform-origin:0 0; will-change:transform; }
+  .base { position:absolute; left:-7%; right:-7%; height:30px; background:linear-gradient(180deg,#d9dce1,#9da2aa 55%,#6b7078);
+          clip-path:polygon(2% 0,98% 0,100% 62%,99% 100%,1% 100%,0 62%); }
+  .base:after { content:""; position:absolute; left:42%; right:42%; top:0; height:9px; border-radius:0 0 10px 10px; background:#8b9098; }
+  /* iPhone */
+  .celular { position:absolute; border-radius:78px; background:linear-gradient(145deg,#4a4f57,#1b1d21 40%,#2a2d33); padding:16px;
+             box-shadow:0 0 0 2px #6a6f78, 0 50px 110px rgba(0,0,0,.6), 0 0 70px rgba(201,162,74,.12); will-change:transform; }
+  .celular .tela { border-radius:62px; }
+  .ilha { position:absolute; top:20px; left:50%; width:128px; height:36px; margin-left:-64px; border-radius:20px; background:#000; z-index:5; }
+  .status { position:absolute; left:0; right:0; top:0; height:64px; background:var(--creme); z-index:4; font-family:'Figtree',sans-serif; font-weight:600;
+            font-size:22px; color:#0B1F3A; padding:22px 0 0 52px; }
+  .status i { position:absolute; right:46px; top:25px; width:34px; height:16px; border:2px solid #0B1F3A; border-radius:5px; }
+  .status i:after { content:""; position:absolute; inset:2px 6px 2px 2px; background:#0B1F3A; border-radius:2px; }
+  .celular .tela img { top:64px; }
+  /* destaques */
+  .anel { position:absolute; border:4px solid var(--ouro2); border-radius:16px; box-shadow:0 0 28px rgba(227,196,119,.7), inset 0 0 18px rgba(227,196,119,.35); opacity:0; pointer-events:none; }
+  .toque { position:absolute; width:70px; height:70px; margin:-35px 0 0 -35px; border-radius:50%; background:rgba(255,255,255,.55); box-shadow:0 0 0 3px rgba(255,255,255,.85), 0 6px 18px rgba(0,0,0,.35); opacity:0; }
+  .onda { position:absolute; width:70px; height:70px; margin:-35px 0 0 -35px; border-radius:50%; border:4px solid var(--ouro2); opacity:0; }
+  .selo { position:absolute; display:flex; align-items:center; gap:14px; padding:16px 26px; border-radius:999px; background:rgba(11,31,58,.88);
+          border:1.5px solid rgba(227,196,119,.75); color:#FFFDF8; font-family:'Figtree',sans-serif; font-weight:600; font-size:30px;
+          box-shadow:0 14px 40px rgba(0,0,0,.45), 0 0 30px rgba(201,162,74,.25); opacity:0; white-space:nowrap; }
+  .selo svg { width:30px; height:30px; }
+  .pilula { position:absolute; padding:10px 20px; border-radius:999px; background:#1f7a46; color:#fff; font-family:'Figtree',sans-serif; font-weight:700; font-size:24px;
+            box-shadow:0 8px 24px rgba(0,0,0,.35); opacity:0; white-space:nowrap; }
+  /* cena 1: caderno e celular desfocados */
+  .caderno { position:absolute; border-radius:14px; background:#efe7d6; box-shadow:0 30px 60px rgba(0,0,0,.5);
+             background-image:repeating-linear-gradient(180deg, transparent 0 46px, rgba(70,90,140,.35) 46px 48px); }
+  .caderno:before { content:""; position:absolute; left:-14px; top:20px; bottom:20px; width:26px;
+                    background:repeating-linear-gradient(180deg,#8a8f98 0 10px, transparent 10px 34px); border-radius:6px; }
+  .cel-mesa { position:absolute; border-radius:46px; background:#15181d; box-shadow:0 0 0 3px #2c3037, 0 30px 60px rgba(0,0,0,.5); }
+  .cel-mesa:after { content:""; position:absolute; inset:14px; border-radius:36px; background:linear-gradient(160deg,#1d3d6b,#0f2342 60%,#24476f); }
+  /* cena 2: ícones */
+  .icone { position:absolute; display:flex; flex-direction:column; align-items:center; gap:18px; opacity:0; }
+  .icone .bola { width:220px; height:220px; border-radius:44px; background:rgba(255,255,255,.06); border:1.5px solid rgba(227,196,119,.55);
+                 display:flex; align-items:center; justify-content:center; box-shadow:0 0 40px rgba(201,162,74,.18), inset 0 0 30px rgba(255,255,255,.04); }
+  .icone svg { width:112px; height:112px; stroke:var(--ouro2); fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+  .icone span { font-family:'Figtree',sans-serif; color:rgba(255,253,248,.85); font-size:34px; font-weight:500; }
+  .risco { position:absolute; height:4px; background:linear-gradient(90deg,#c0392b,#e05a4b); border-radius:3px; transform-origin:0 50%; }
+  /* final */
+  .logo { position:absolute; border-radius:50%; overflow:hidden; box-shadow:0 0 0 2px rgba(227,196,119,.6), 0 0 80px rgba(80,150,255,.45), 0 0 160px rgba(201,162,74,.25); }
+  .logo img { width:100%; height:100%; display:block; }
+  .marca { position:absolute; left:0; right:0; text-align:center; font-family:'Figtree',sans-serif; font-weight:700; color:#FFFDF8; letter-spacing:.32em; }
+  .marca small { display:block; margin-top:10px; font-weight:500; letter-spacing:.38em; color:var(--ouro2); }
+</style>
+</head>
+<body>
+<div id="palco">
+  <canvas id="ceu"></canvas>
+
+  <!-- cena 1 -->
+  <div class="camada" id="c1">
+    <div class="caderno" id="caderno"></div>
+    <div class="cel-mesa" id="celmesa"></div>
+  </div>
+
+  <!-- cena 2 -->
+  <div class="camada" id="c2">
+    <div class="icone" id="i1"><div class="bola"><svg viewBox="0 0 64 64"><rect x="14" y="8" width="38" height="48" rx="4"/><path d="M14 18h-5M14 28h-5M14 38h-5M14 48h-5M22 20h22M22 29h22M22 38h14"/></svg></div><span>caderno</span></div>
+    <div class="icone" id="i2"><div class="bola"><svg viewBox="0 0 64 64"><path d="M10 30c0-11 10-20 22-20s22 9 22 20-10 20-22 20c-3 0-6-.5-9-1.5L12 52l3.5-9.5C12 39 10 35 10 30z"/><path d="M24 30h0M32 30h0M40 30h0" stroke-width="4"/></svg></div><span>WhatsApp</span></div>
+    <div class="icone" id="i3"><div class="bola"><svg viewBox="0 0 64 64"><path d="M20 44c-6 0-10-4.5-10-10 0-5 3.5-9 8.5-9.8C19.5 17 25 12 32 12c6.5 0 11.5 4.3 13 10 5.5.3 9 4.7 9 10.2 0 6-4.5 11.8-10.5 11.8z"/><circle cx="22" cy="52" r="3"/><circle cx="14" cy="57" r="2"/></svg></div><span>memória</span></div>
+  </div>
+
+  <!-- cena 3: notebook -->
+  <div class="camada" id="c3">
+    <div class="notebook" id="nb">
+      <div class="tampa" id="tampa"><div class="cam"></div><div class="tela" id="telanb"><img id="imglista" src="limpas/clinica-lista.jpg"></div></div>
+      <div class="base" id="base"></div>
+    </div>
+  </div>
+
+  <!-- cenas 4 a 7: celular -->
+  <div class="camada" id="c4">
+    <div class="celular" id="cel"><div class="ilha"></div>
+      <div class="tela" id="telacel"><div class="status">9:41<i></i></div><img id="imgcel" src="limpas/clinica-ficha.jpg"></div>
+    </div>
+  </div>
+  <div class="anel" id="anel"></div>
+  <div class="toque" id="toque"></div><div class="onda" id="onda"></div>
+  <div class="selo" id="selo"><svg viewBox="0 0 24 24" fill="none" stroke="#E3C477" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Só você vê.</div>
+  <div class="pilula" id="pilula">✓ cliente ativo</div>
+
+  <!-- final -->
+  <div class="camada" id="c9">
+    <div class="logo" id="logo"><img src="telas/logo.png"></div>
+    <div class="marca" id="marca">RESSIGNIFICAR<small>TERAPIAS &amp; CONSULTORIAS</small></div>
+  </div>
+
+  <div class="titulo" id="t1"></div>
+  <div class="titulo" id="t2"></div>
+</div>
+
+<script>
+const P = new URLSearchParams(location.search);
+const W = +(P.get('w') || 1920), H = +(P.get('h') || 1080), V = H > W;
+const palco = document.getElementById('palco'); palco.style.width = W + 'px'; palco.style.height = H + 'px';
+const cv = document.getElementById('ceu'); cv.width = W; cv.height = H; const g = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+
+// ---------- utilidades
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const eout = x => 1 - Math.pow(1 - clamp(x), 3);
+const lerp = (a, b, x) => a + (b - a) * x;
+// opacidade de uma cena: entra em a (fade fi), sai em b (fade fo)
+const janela = (t, a, b, fi = .6, fo = .6) => clamp((t - a) / fi) * clamp((b - t) / fo);
+let semente = 7; const rnd = () => (semente = (semente * 16807) % 2147483647) / 2147483647;
+
+// ---------- céu: estrelas, brilhos, rastros de luz dourada
+const estrelas = Array.from({ length: Math.round(W * H / 6500) }, () => ({ x: rnd() * W, y: rnd() * H, r: .5 + rnd() * 1.6, f: rnd() * 6.28, v: .4 + rnd() * 1.4, ouro: rnd() < .25 }));
+const cruzes = Array.from({ length: 7 }, () => ({ x: rnd() * W, y: rnd() * H, s: 8 + rnd() * 10, f: rnd() * 6.28 }));
+const bokeh = Array.from({ length: 22 }, () => ({ x: rnd() * W, y: rnd() * H, r: 6 + rnd() * 26, f: rnd() * 6.28, vx: (rnd() - .5) * 8, vy: -4 - rnd() * 8 }));
+function rastro(t, y0, amp, fase, larg, alfa) {
+  // faixa de luz dourada ondulando pela tela, com brilho correndo ao longo dela
+  const pts = []; const n = 60;
+  for (let i = 0; i <= n; i++) { const u = i / n; pts.push([u * W * 1.2 - W * .1, y0 + Math.sin(u * 3.2 + fase + t * .25) * amp + Math.sin(u * 7 + t * .4) * amp * .18]); }
+  const corre = ((t * .09 + fase) % 1.4) - .2;
+  const gr = g.createLinearGradient(0, 0, W, 0);
+  gr.addColorStop(0, 'rgba(201,162,74,0)'); gr.addColorStop(clamp(corre - .25), 'rgba(201,162,74,0)');
+  gr.addColorStop(clamp(corre), `rgba(241,217,142,${alfa})`); gr.addColorStop(clamp(corre + .25), 'rgba(201,162,74,0)'); gr.addColorStop(1, 'rgba(201,162,74,0)');
+  for (const [lw, a2] of [[larg * 6, .08], [larg * 2.2, .25], [larg, 1]]) {
+    g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y));
+    g.strokeStyle = gr; g.globalAlpha = a2; g.lineWidth = lw; g.lineCap = 'round'; g.stroke();
+  }
+  g.globalAlpha = 1;
+}
+function ceu(t, brilho) {
+  g.clearRect(0, 0, W, H);
+  for (const s of estrelas) {
+    const a = (.25 + .75 * (.5 + .5 * Math.sin(t * s.v + s.f))) * .8;
+    g.fillStyle = s.ouro ? `rgba(241,217,142,${a})` : `rgba(255,255,255,${a})`;
+    g.beginPath(); g.arc((s.x + t * 3) % W, s.y, s.r, 0, 6.28); g.fill();
+  }
+  for (const c of cruzes) {
+    const a = .35 + .4 * Math.sin(t * .8 + c.f); const s = c.s * (1 + .2 * Math.sin(t + c.f));
+    g.fillStyle = `rgba(255,253,240,${a})`; g.beginPath();
+    g.moveTo(c.x, c.y - s); g.quadraticCurveTo(c.x, c.y, c.x + s * .3, c.y); g.quadraticCurveTo(c.x, c.y, c.x, c.y + s);
+    g.quadraticCurveTo(c.x, c.y, c.x - s * .3, c.y); g.quadraticCurveTo(c.x, c.y, c.x, c.y - s); g.fill();
+  }
+  for (const b of bokeh) {
+    const x = ((b.x + b.vx * t) % W + W) % W, y = ((b.y + b.vy * t) % H + H) % H;
+    const gr = g.createRadialGradient(x, y, 0, x, y, b.r);
+    const a = (.10 + .10 * Math.sin(t * .7 + b.f)) * brilho;
+    gr.addColorStop(0, `rgba(241,217,142,${a * 1.6})`); gr.addColorStop(1, 'rgba(201,162,74,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, b.r, 0, 6.28); g.fill();
+  }
+  rastro(t, H * (V ? .78 : .74), H * .07, 0, V ? 2.4 : 2.2, .85 * brilho);
+  rastro(t, H * (V ? .86 : .84), H * .05, 2.2, V ? 1.6 : 1.5, .6 * brilho);
+  rastro(t, H * (V ? .30 : .26), H * .05, 4.1, 1.2, .35 * brilho);
+}
+
+// ---------- títulos (topo; a palavra entre ** fica dourada)
+const fmt = s => s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, V ? ' ' : '<br>');
+const TIT = [
+  [0.25, 3.9, 'Quantas sessões você atendeu e\nesqueceu de **cobrar** este mês?'],
+  [4.15, 8.85, 'Anotação no caderno. Horário no WhatsApp.\nPagamento na **memória**.'],
+  [9.15, 15.85, 'Todos os seus clientes, num **relance**.'],
+  [16.15, 21.85, 'A ficha de cada cliente, **sem papel**.'],
+  [22.15, 25.9, '**Realizada.** Faltou. Recebi.'],
+  [26.1, 29.85, 'Nenhuma sessão atendida\nfica **sem cobrar**.'],
+  [30.15, 37.85, 'Quem fez o seu **mapa** vira cliente\ncom **um toque**.'],
+  [38.15, 43.85, 'A sua semana inteira,\nna **palma da mão**.'],
+  [44.15, 47.85, 'Você cuida tão bem dos seus clientes.\nAgora algo cuida do **seu consultório**.'],
+  [48.4, 52.5, 'Quer isso no\n**seu consultório**?'],
+];
+const FS = V ? 76 : 66;
+function titulos(t) {
+  const ativos = TIT.filter(([a, b]) => t > a - .05 && t < b + .05).slice(0, 2);
+  ['t1', 't2'].forEach((id, k) => {
+    const el = $(id), it = ativos[k];
+    if (!it) { el.style.opacity = 0; return; }
+    const [a, b, txt] = it;
+    if (el.dataset.txt !== txt) { el.innerHTML = fmt(txt); el.dataset.txt = txt; }
+    const fim = a >= 48;   // frase final: centralizada abaixo do logo
+    const cena8 = a >= 44 && a < 48;
+    const fs = cena8 ? FS * 1.08 : fim ? FS * 1.15 : FS;
+    el.style.fontSize = fs + 'px';
+    el.style.padding = V ? '0 70px' : '0 120px';
+    const top = fim ? (V ? H * .60 : H * .64) : cena8 ? (H / 2 - fs * 1.2) : (V ? 210 : 70);
+    const ent = eout((t - a) / .7), sai = clamp((b - t) / .5);
+    el.style.top = top + 'px';
+    el.style.opacity = Math.min(ent, sai);
+    el.style.transform = `translateY(${(1 - ent) * 26}px)`;
+    el.style.filter = `blur(${(1 - ent) * 6}px)`;
+  });
+}
+
+// ---------- cena 1
+function cena1(t) {
+  const o = janela(t, -1, 4.0, .1, .7); $('c1').style.opacity = o;
+  const cad = $('caderno'), cm = $('celmesa');
+  const s = V ? 1.25 : 1;
+  Object.assign(cad.style, { width: 620 * s + 'px', height: 800 * s + 'px', left: (V ? W * .06 : W * .2) + 'px', top: (V ? H * .38 : H * .30) + 'px',
+    transform: `rotate(${-12 + t * .8}deg) translate(${t * 6}px,0)`, filter: 'blur(13px)', opacity: .55 });
+  Object.assign(cm.style, { width: 300 * s + 'px', height: 620 * s + 'px', left: (V ? W * .55 : W * .58) + 'px', top: (V ? H * .46 : H * .36) + 'px',
+    transform: `rotate(${14 - t * .6}deg) translate(${-t * 5}px,0)`, filter: 'blur(11px)', opacity: .6 });
+}
+// ---------- cena 2
+function cena2(t) {
+  $('c2').style.opacity = janela(t, 4.0, 9.0, .3, .6);
+  const xs = V ? [W * .5, W * .5, W * .5] : [W * .3, W * .5, W * .7];
+  const ys = V ? [H * .40, H * .58, H * .76] : [H * .55, H * .55, H * .55];
+  ['i1', 'i2', 'i3'].forEach((id, k) => {
+    const a = 4.4 + k * 1.35, e = eout((t - a) / .7), el = $(id);
+    el.style.opacity = e * clamp((9 - t) / .6);
+    el.style.left = (xs[k] - 110) + 'px'; el.style.top = (ys[k] - 130 + (1 - e) * 40 + Math.sin(t * 1.3 + k) * 6) + 'px';
+  });
+}
+// ---------- cena 3: notebook com a lista
+const LISTA = { w: 1200, h: 915 };
+function cena3(t) {
+  const o = janela(t, 9.0, 16.0, .7, .5); $('c3').style.opacity = o; if (!o) return;
+  const nb = $('nb'), tampa = $('tampa'), base = $('base');
+  const lw = V ? W * .92 : W * .62, lh = lw * 10 / 16;      // tela 16:10
+  const e = eout((t - 9) / 1.1);
+  const zoomCam = 1 + .05 * (t - 9) / 7;                      // câmera aproximando devagar
+  nb.style.width = lw + 'px'; nb.style.height = lh + 'px';
+  nb.style.left = (W - lw) / 2 + 'px'; nb.style.top = (V ? H * .30 : H * .245) + (1 - e) * 120 + 'px';
+  nb.style.transform = `perspective(2600px) rotateX(${7 - 4 * e}deg) rotateY(${-5 + (t - 9) * 1.1}deg) scale(${zoomCam * (.92 + .08 * e)})`;
+  tampa.style.height = lh + 'px'; base.style.top = lh - 2 + 'px';
+  // dentro da tela: visão geral → números do mês → quem está devendo
+  const telaW = lw - 36, escalaBase = telaW / LISTA.w;
+  const alvos = [ // [t, zoom, cx, cy] em px da imagem original
+    [9.0, 1.0, 600, 330], [11.0, 1.0, 600, 330], [12.0, 1.3, 745, 352], [13.4, 1.32, 760, 352], [14.3, 2.15, 930, 800], [16, 2.2, 960, 790]];
+  let z = 1, cx = 600, cy = 330;
+  for (let i = 0; i < alvos.length - 1; i++) {
+    const [ta, za, xa, ya] = alvos[i], [tb, zb, xb, yb] = alvos[i + 1];
+    if (t >= ta && t <= tb) { const u = ease((t - ta) / (tb - ta)); z = lerp(za, zb, u); cx = lerp(xa, xb, u); cy = lerp(ya, yb, u); }
+    if (t > tb) { z = zb; cx = xb; cy = yb; }
+  }
+  const telaH = lh - 40, s = escalaBase * z;
+  let tx = telaW / 2 - cx * s, ty = telaH / 2 - cy * s;
+  tx = clamp(tx, telaW - LISTA.w * s, 0); ty = clamp(ty, telaH - LISTA.h * s, 0);
+  const img = $('imglista'); img.style.width = LISTA.w + 'px'; img.style.transform = `translate(${tx}px,${ty}px) scale(${s})`;
+  // anéis dourados: números do mês, depois "a receber"
+  const r = $('telanb').getBoundingClientRect();
+  const marca = (x0, y0, x1, y1, a, b) => {
+    const k = janela(t, a, b, .4, .4); if (!k) return false;
+    const an = $('anel'); an.style.opacity = k * (.75 + .25 * Math.sin(t * 5));
+    Object.assign(an.style, { left: r.left + tx + x0 * s * zoomCam + 'px', top: r.top + ty + y0 * s * zoomCam + 'px', width: (x1 - x0) * s * zoomCam + 'px', height: (y1 - y0) * s * zoomCam + 'px' });
+    return true;
+  };
+  marca(605, 290, 888, 414, 12.2, 13.6) || marca(1078, 682, 1172, 730, 14.6, 15.9) || ($('anel').style.opacity = 0);
+}
+// ---------- cenas 4 a 7: celular
+const CEL = [ // [início, fim, imagem, altura original, lado(-1 esq, 1 dir)]
+  [16.0, 22.0, 'limpas/clinica-ficha.jpg', 980, 1],
+  [22.0, 30.0, 'limpas/clinica-sessoes.jpg', 980, -1],
+  [30.0, 38.0, 'limpas/clinica-testes.jpg', 1022, 1],
+  [38.0, 44.0, 'limpas/clinica-agenda.jpg', 1022, -1],
+];
+function celular(t) {
+  const c = CEL.find(([a, b]) => t >= a - .01 && t < b + .01);
+  const cel = $('cel'), img = $('imgcel');
+  if (!c) { $('c4').style.opacity = 0; return null; }
+  const [a, b, src, hOrig, lado] = c;
+  if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+  const pw = V ? 820 : 500, ph = pw * 2.16;
+  const ent = eout((t - a) / 1.0), sai = clamp((b - t) / .55);
+  $('c4').style.opacity = Math.min(clamp((t - a) / .5), sai);
+  const x0 = V ? (W - pw) / 2 : W / 2 - pw / 2 + lado * W * .02;
+  const y0 = V ? H * .27 : H * .27;
+  const local = (t - a) / (b - a);
+  cel.style.width = pw + 'px'; cel.style.height = ph + 'px';
+  cel.style.left = x0 + (1 - ent) * lado * 260 + 'px'; cel.style.top = y0 + (1 - ent) * 140 + 'px';
+  cel.style.transform = `perspective(2200px) rotateY(${lado * (-14 + 10 * ent) + lado * 6 * (local - .5)}deg) rotateX(${4 - 2 * local}deg) rotateZ(${lado * (1 - ent) * 6}deg) scale(${.97 + .05 * local})`;
+  const telaW = pw - 32, s = telaW / 600;
+  img.style.width = '600px';
+  return { a, b, s, local, src, telaW, ph };
+}
+function rolar(st, de, ate, t, ta, tb) { // rolagem da imagem dentro do celular (px originais)
+  const y = lerp(de, ate, ease((t - ta) / (tb - ta)));
+  $('imgcel').style.transform = `translateY(${-y * st.s}px) scale(${st.s})`;
+  return y;
+}
+function ponto(st, x, y, rolado) { // posição na tela do palco de um ponto da imagem
+  const r = $('telacel').getBoundingClientRect();
+  const k = r.width / st.telaW;
+  return [r.left + x * st.s * k, r.top + (64 + (y - rolado) * st.s) * k * (r.height / r.height)];
+}
+function anelEm(st, x0, y0, x1, y1, rolado, k) {
+  const an = $('anel'); if (!k) return;
+  const [ax, ay] = ponto(st, x0, y0, rolado), [bx, by] = ponto(st, x1, y1, rolado);
+  Object.assign(an.style, { left: ax + 'px', top: ay + 'px', width: bx - ax + 'px', height: by - ay + 'px', opacity: k * (.75 + .25 * Math.sin(Date.now() * 0 + ax)) });
+}
+function toque(st, x, y, rolado, tt, t) {
+  const [px, py] = ponto(st, x, y, rolado);
+  const d = t - tt, to = $('toque'), on = $('onda');
+  to.style.left = on.style.left = px + 'px'; to.style.top = on.style.top = py + 'px';
+  to.style.opacity = clamp(1 - Math.abs(d) / .45) * .9; to.style.transform = `scale(${d < 0 ? 1.1 : .85})`;
+  on.style.opacity = d > 0 && d < .8 ? 1 - d / .8 : 0; on.style.transform = `scale(${1 + d * 3})`;
+}
+function cenasCelular(t) {
+  ['toque', 'onda', 'selo', 'pilula'].forEach(id => $(id).style.opacity = 0); if (t >= 16 && t < 44) $('anel').style.opacity = 0;
+  const st = celular(t); if (!st) return;
+  if (st.a === 16) { // ficha + selo "Só você vê."
+    const y = rolar(st, 0, 200, t, 17.0, 21.5);
+    const sel = $('selo'), k = janela(t, 18.2, 21.9, .5, .4);
+    const r = $('cel').getBoundingClientRect();
+    sel.style.opacity = k; sel.style.left = (V ? W / 2 - 150 : r.right - 40) + 'px'; sel.style.top = (V ? H * .885 : r.top + 300) + 'px';
+    sel.style.transform = `scale(${.85 + .15 * eout((t - 18.2) / .5)})`;
+  } else if (st.a === 22) { // sessões: Realizada, Faltou, Recebi
+    const y = t < 26 ? 0 : rolar(st, 0, 150, t, 26.0, 28.0);
+    if (t < 26) rolar(st, 0, 0, t, 22, 23);
+    const bot = [[60, 4, 206, 64, 22.6], [210, 4, 326, 64, 23.6], [330, 4, 449, 64, 24.6]];
+    let feito = false;
+    for (const [x0, y0, x1, y1, ta] of bot) { const k = janela(t, ta, ta + 1.0, .2, .3); if (k && !feito) { anelEm(st, x0 - 4, y0 + 2, x1 + 4, y1 + 4, y, k); toque(st, (x0 + x1) / 2, 34, y, ta + .25, t); feito = true; } }
+    if (t > 26.3) anelEm(st, 165, 292, 475, 330, y, janela(t, 26.6, 29.8, .4, .4)); // "Realizada · R$ 180,00 · paga ✓"
+  } else if (st.a === 30) { // trazer quem fez o mapa
+    const y = rolar(st, 120, 560, t, 30.6, 32.6);
+    if (t > 32.6) { toque(st, 140, 821, y, 34.0, t); anelEm(st, 58, 790, 222, 852, y, janela(t, 33.0, 34.6, .3, .3)); }
+    const pi = $('pilula'), k = janela(t, 34.5, 37.8, .35, .4);
+    if (k) { const [px, py] = ponto(st, 250, 880, y); pi.style.opacity = k; pi.style.left = px + 'px'; pi.style.top = py + 'px'; pi.style.transform = `scale(${.7 + .3 * eout((t - 34.5) / .4)})`;
+             anelEm(st, 60, 866, 540, 1022, y, k * .9); }
+  } else if (st.a === 38) { // agenda
+    const y = rolar(st, 80, 560, t, 38.6, 41.0);
+    anelEm(st, 60, 718, 540, 966, y, janela(t, 41.3, 43.8, .4, .4));
+  }
+}
+// ---------- final
+function cena9(t) {
+  const o = clamp((t - 47.9) / .8); $('c9').style.opacity = o;
+  const lg = $('logo'), m = $('marca');
+  const d = V ? 330 : 250, e = eout((t - 47.9) / 1.2);
+  Object.assign(lg.style, { width: d + 'px', height: d + 'px', left: (W - d) / 2 + 'px', top: (V ? H * .26 : H * .13) + 'px',
+    transform: `scale(${.85 + .15 * e}) rotate(${(1 - e) * -8}deg)` });
+  m.style.top = (V ? H * .26 + d + 40 : H * .13 + d + 28) + 'px'; m.style.fontSize = (V ? 44 : 34) + 'px';
+  m.querySelector('small').style.fontSize = (V ? 24 : 19) + 'px';
+  m.style.opacity = clamp((t - 48.5) / .8);
+}
+
+window.render = function (t) {
+  const brilho = t < 9 ? .55 : t > 44 ? 1.15 : .9;
+  ceu(t, brilho);
+  cena1(t); cena2(t); cena3(t); cenasCelular(t); cena9(t); titulos(t);
+  if (!(t >= 9 && t < 16) && !(t >= 16 && t < 44)) $('anel').style.opacity = 0;
+};
+window.pronto = Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode().catch(() => 0)),
+  ...CEL.map(c => { const i = new Image(); i.src = c[2]; return i.decode().catch(() => 0); })]);
+</script>
+</body>
+</html>
