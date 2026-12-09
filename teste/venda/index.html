@@ -144,6 +144,7 @@
 
             <div class="campo" id="campoTestes">
               <span class="rotulo">Quais testes ficam à venda?</span>
+              <label class="chk" id="todosBox"><input type="checkbox" id="fTodos"><span>Vender todos os meus testes<small>Os testes que entrarem na sua página depois também ficam à venda sozinhos, sem você voltar aqui.</small></span></label>
               <div id="listaTestes" class="testes"></div>
             </div>
 
@@ -322,6 +323,9 @@
     $("#listaTestes").innerHTML = D.disponiveis.map(function (t) {
       return '<label class="chk"><input type="checkbox" name="teste" value="' + esc(t.id) + '"' + (marcados.indexOf(t.id) >= 0 ? " checked" : "") + "><span>" + esc(t.nome) + "</span></label>";
     }).join("") || '<p class="dica">A sua página ainda não tem testes para vender. Fale com a Ressignificar.</p>';
+    $("#todosBox").hidden = !D.disponiveis.length;
+    $("#fTodos").checked = !!V.todos && D.disponiveis.length > 0;
+    aplicarTodos();
     $("#fDv").checked = !!V.devolutiva.ativo;
     $("#fDvNome").value = V.devolutiva.nome || "";
     $("#fDvPreco").value = paraCampo(V.devolutiva.preco);
@@ -330,6 +334,11 @@
 
     $("#linkPagina").href = D.link_pagina;
     $("#linkArea").href = "/teste/?t=" + encodeURIComponent(D.slug) + "#admin";
+  }
+  /* "todos": marca e trava todos os testes; desmarcando, ela escolhe um por um */
+  function aplicarTodos() {
+    var t = $("#fTodos").checked;
+    document.querySelectorAll('input[name="teste"]').forEach(function (i) { if (t) i.checked = true; i.disabled = t; });
   }
   function atualizarForm() {
     var casal = Array.prototype.some.call(document.querySelectorAll('input[name="teste"]:checked'), function (i) { return D.disponiveis.some(function (t) { return t.id === i.value && t.casal; }); });
@@ -395,6 +404,7 @@
 
   ["#fPreco"].forEach(function (s) { $(s).addEventListener("input", function () { desenharConta(); $("#salvo").hidden = true; }); });
   $("#listaTestes").addEventListener("change", function () { atualizarForm(); $("#salvo").hidden = true; });
+  $("#fTodos").addEventListener("change", function () { aplicarTodos(); atualizarForm(); $("#salvo").hidden = true; });
   $("#fDv").addEventListener("change", function () { atualizarForm(); if (this.checked && !$("#fDvPreco").value) $("#fDvPreco").focus(); });
   $("#p3").addEventListener("submit", async function (e) {
     e.preventDefault(); limpar(); $("#salvo").hidden = true;
@@ -407,7 +417,7 @@
     if (!$("#campoCasal").hidden && (!casal || casal < 1000)) return aviso(av, "Coloque o preço do Traços em casal (a partir de R$ 10).");
     if (dv && (!dvPreco || dvPreco < 1000)) return aviso(av, "Coloque o valor da devolutiva (a partir de R$ 10), ou desmarque essa opção.");
     var b = $("#btnSalvar"); b.disabled = true; b.textContent = "Salvando…";
-    var r = await api("salvar_venda", { quer: quer, preco: preco, preco_casal: casal, testes: testes, devolutiva: { ativo: dv, nome: $("#fDvNome").value.trim(), preco: dvPreco } });
+    var r = await api("salvar_venda", { quer: quer, preco: preco, preco_casal: casal, testes: testes, todos: $("#fTodos").checked, devolutiva: { ativo: dv, nome: $("#fDvNome").value.trim(), preco: dvPreco } });
     b.disabled = false; b.textContent = "Salvar";
     if (!r.j || !r.j.ok) return aviso(av, (r.j && r.j.erro) || "Não foi possível salvar agora. Tente de novo.");
     await carregar(true);
