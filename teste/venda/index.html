@@ -128,43 +128,9 @@
           <p class="travado-nota" id="p1ok" hidden></p>
         </div>
 
-        <!-- 2. Stripe -->
-        <div class="passo" id="p2">
-          <div class="passo-cab"><span class="num" id="p2n">2</span><div><h3>Cadastro no Stripe</h3><p class="sub">A sua conta para receber</p></div><span class="selo-st falta" id="p2st">A fazer</span></div>
-          <p class="travado-nota" id="p2trava">Disponível depois do passo 1.</p>
-          <div class="passo-corpo" id="p2corpo">
-            <p id="p2txt">O Stripe é a empresa que processa os pagamentos, a mesma usada por grandes lojas. É nele que fica a sua conta para receber o dinheiro das vendas.</p>
-            <details class="onde" id="p2tenha">
-              <summary>Tenha em mãos (leva uns 10 minutos)</summary>
-              <ul>
-                <li>CPF (ou CNPJ, se tiver empresa);</li>
-                <li>documento com foto (RG ou CNH);</li>
-                <li>conta bancária no seu nome (ou da sua empresa);</li>
-                <li>endereço e celular.</li>
-              </ul>
-            </details>
-            <details class="onde" id="p2passos">
-              <summary>Passo a passo no Stripe</summary>
-              <ol>
-                <li>Toque em <b>Abrir o cadastro no Stripe</b>. A página do Stripe abre já ligada à Ressignificar.</li>
-                <li>Coloque o seu e-mail e o seu celular. O Stripe manda um código para confirmar.</li>
-                <li>No tipo de negócio, escolha <b>Pessoa física</b> (ou <b>Empresa</b>, se tiver CNPJ).</li>
-                <li>Preencha nome, CPF, data de nascimento e endereço, igual ao documento.</li>
-                <li>Se perguntar a atividade, escolha <b>Serviços educacionais</b> ou <b>Consultoria</b>. O site já vem preenchido com a sua página.</li>
-                <li>Coloque a conta bancária onde você quer receber.</li>
-                <li>Se o Stripe pedir, envie a foto do documento.</li>
-                <li>Revise e envie. No final, você volta sozinha para esta página.</li>
-              </ol>
-              <p>A aprovação costuma sair em minutos, mas pode levar até 2 dias úteis. Não precisa ficar olhando: quando o Stripe aprovar, a venda liga sozinha e você recebe um e-mail.</p>
-            </details>
-            <div class="aviso" id="avisoP2" role="alert"></div>
-            <button class="btn" type="button" id="btnStripe">Abrir o cadastro no Stripe</button>
-          </div>
-        </div>
-
-        <!-- 3. preços -->
+        <!-- 2. preços -->
         <form class="passo" id="p3" novalidate>
-          <div class="passo-cab"><span class="num" id="p3n">3</span><div><h3>Preços e testes</h3><p class="sub">O que aparece na sua página</p></div><span class="selo-st falta" id="p3st">A fazer</span></div>
+          <div class="passo-cab"><span class="num" id="p3n">2</span><div><h3>Preços e testes</h3><p class="sub">O que aparece na sua página</p></div><span class="selo-st falta" id="p3st">A fazer</span></div>
           <div class="passo-corpo">
             <label class="chk grande"><input type="checkbox" id="fQuer"><span>Quero vender os testes pela minha página<small>Se você desmarcar, os botões de compra somem da página.</small></span></label>
 
@@ -199,6 +165,40 @@
             <div class="salvo" id="salvo" hidden></div>
           </div>
         </form>
+
+        <!-- 3. Stripe -->
+        <div class="passo" id="p2">
+          <div class="passo-cab"><span class="num" id="p2n">3</span><div><h3>Cadastro no Stripe</h3><p class="sub">A sua conta para receber</p></div><span class="selo-st falta" id="p2st">A fazer</span></div>
+          <p class="travado-nota" id="p2trava">Disponível depois do passo 1.</p>
+          <div class="passo-corpo" id="p2corpo">
+            <p id="p2txt">O Stripe é a empresa que processa os pagamentos, a mesma usada por grandes lojas. É nele que fica a sua conta para receber o dinheiro das vendas.</p>
+            <details class="onde" id="p2tenha">
+              <summary>Tenha em mãos (leva uns 10 minutos)</summary>
+              <ul>
+                <li>CPF (ou CNPJ, se tiver empresa);</li>
+                <li>documento com foto (RG ou CNH);</li>
+                <li>conta bancária no seu nome (ou da sua empresa);</li>
+                <li>endereço e celular.</li>
+              </ul>
+            </details>
+            <details class="onde" id="p2passos">
+              <summary>Passo a passo no Stripe</summary>
+              <ol>
+                <li>Toque em <b>Abrir o cadastro no Stripe</b>. A página do Stripe abre já ligada à Ressignificar.</li>
+                <li>Coloque o seu e-mail e o seu celular. O Stripe manda um código para confirmar.</li>
+                <li>No tipo de negócio, escolha <b>Pessoa física</b> (ou <b>Empresa</b>, se tiver CNPJ).</li>
+                <li>Preencha nome, CPF, data de nascimento e endereço, igual ao documento.</li>
+                <li>Se perguntar a atividade, escolha <b>Serviços educacionais</b> ou <b>Consultoria</b>. O site já vem preenchido com a sua página.</li>
+                <li>Coloque a conta bancária onde você quer receber.</li>
+                <li>Se o Stripe pedir, envie a foto do documento.</li>
+                <li>Revise e envie. No final, você volta sozinha para esta página.</li>
+              </ol>
+              <p>A aprovação costuma sair em minutos, mas pode levar até 2 dias úteis. Não precisa ficar olhando: quando o Stripe aprovar, a venda liga sozinha e você recebe um e-mail.</p>
+            </details>
+            <div class="aviso" id="avisoP2" role="alert"></div>
+            <button class="btn" type="button" id="btnStripe">Abrir o cadastro no Stripe</button>
+          </div>
+        </div>
 
         <p class="acoes-fim"><a href="#" id="linkPagina" target="_blank" rel="noopener">Ver a minha página</a> · <a href="/teste/" id="linkArea">Voltar para a Área do teste</a> · <a href="#" id="btnSair">Sair</a></p>
       </div>
@@ -270,7 +270,7 @@
     // estado geral
     var est = $("#estado"), txt;
     if (V.ativo) { est.className = "estado on"; txt = 'Venda ligada: os botões de compra já aparecem na <a href="' + esc(D.link_pagina) + '" target="_blank" rel="noopener">sua página</a>.'; }
-    else if (V.quer) { est.className = "estado espera"; txt = "Preços salvos. A venda liga sozinha assim que " + (!liberada ? "os passos 1 e 2 estiverem prontos." : "o Stripe aprovar o seu cadastro."); }
+    else if (V.quer) { est.className = "estado espera"; txt = "Preços salvos. A venda liga sozinha assim que " + (!liberada ? "o pagamento e o cadastro no Stripe estiverem prontos." : "o Stripe aprovar o seu cadastro."); }
     else { est.className = "estado off"; txt = "A venda ainda não está ligada na sua página. Siga os 3 passos abaixo."; }
     $("#estadoTxt").innerHTML = txt;
 
@@ -292,7 +292,7 @@
     // passo 2
     var p2 = $("#p2");
     p2.classList.toggle("travado", !liberada); $("#p2trava").hidden = liberada;
-    p2.classList.toggle("feito", aprovado); $("#p2n").textContent = aprovado ? "✓" : "2";
+    p2.classList.toggle("feito", aprovado); $("#p2n").textContent = aprovado ? "✓" : "3";
     var b = $("#btnStripe");
     $("#p2tenha").hidden = $("#p2passos").hidden = false; b.hidden = false; b.className = "btn";
     if (aprovado) {
@@ -357,7 +357,7 @@
       aviso($("#avisoP1"), "Estamos confirmando o seu pagamento. No Pix, pode levar alguns minutos: pode deixar esta página aberta.");
       $("#avisoP1").classList.add("ok");
       if (tentativas++ < 20) setTimeout(function () { carregar(true); }, 6000);
-    } else if (D.liberacao.status === "liberada" && tentativas) { tentativas = 0; $("#p2").scrollIntoView({ behavior: "smooth", block: "start" }); }
+    } else if (D.liberacao.status === "liberada" && tentativas) { tentativas = 0; $(D.venda.quer ? "#p2" : "#p3").scrollIntoView({ behavior: "smooth", block: "start" }); }
     if (voltouStripe === "ok") { voltouStripe = ""; if (D.stripe.enviado) $("#p2").scrollIntoView({ behavior: "smooth", block: "start" }); }
   }
 
@@ -412,7 +412,7 @@
     if (!r.j || !r.j.ok) return aviso(av, (r.j && r.j.erro) || "Não foi possível salvar agora. Tente de novo.");
     await carregar(true);
     $("#salvo").innerHTML = r.j.ativo ? '✓ Salvo. A venda está ligada: <a href="' + esc(r.j.link_pagina) + '" target="_blank" rel="noopener">ver a minha página</a>.'
-      : r.j.esperando ? "✓ Salvo. A venda liga sozinha assim que " + (D.liberacao.status !== "liberada" ? "os passos 1 e 2 estiverem prontos." : "o Stripe aprovar o seu cadastro.")
+      : r.j.esperando ? "✓ Salvo. A venda liga sozinha assim que " + (D.liberacao.status !== "liberada" ? "o pagamento e o cadastro no Stripe estiverem prontos." : "o Stripe aprovar o seu cadastro.")
       : "✓ Salvo. A venda está desligada: os botões de compra não aparecem na sua página.";
     $("#salvo").hidden = false;
   });
