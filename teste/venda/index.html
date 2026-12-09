@@ -299,6 +299,7 @@
       selo("#p2st", "ok", "Aprovado");
       $("#p2txt").textContent = "O Stripe aprovou a sua conta. O dinheiro das vendas cai nela, e de lá vai para a sua conta bancária.";
       $("#p2tenha").hidden = $("#p2passos").hidden = true; b.textContent = "Ver a minha conta no Stripe"; b.className = "btn line";
+      if (S.propria) { $("#p2txt").textContent = "Esta é uma página da Ressignificar: as vendas caem direto na conta da Ressignificar no Stripe."; b.hidden = true; }
     } else if (S.pendencias > 0) {
       selo("#p2st", "espera", "Falta algo");
       $("#p2txt").textContent = "O Stripe pediu mais alguma informação para aprovar a sua conta. Toque abaixo para completar: abre direto no que falta.";
