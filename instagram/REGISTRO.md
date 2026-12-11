@@ -1,10 +1,12 @@
 # Registro de publicações — @mauriciopinhooficial
 
-Horários em America/Recife. Comparar Views, interações e seguidores novos 7 dias depois.
+Horários em America/Recife. Métricas lidas 7 dias depois (fonte: Muse ou API de insights). Sem dado, fica em branco.
 
-| Data | Horário | Formato | Tema | Link | 7 dias: views / interações / seguidores |
+Colunas de 7 dias: Views · % não seguidores · Likes · Comments · Saves · Shares · Reposts · Follows · Profile visits · cliques no link da bio · sessões agendadas (origem).
+
+| Data | Horário | Formato | Tema | Link | Métricas de 7 dias |
 |---|---|---|---|---|---|
 | 11/12/2026 | 07h–11h | Stories 1–5 | Quem é Mauricio Pinho | — | — |
-| 11/12/2026 | 12h02 | Carrossel (10 telas) | Quem é Mauricio Pinho | https://www.instagram.com/p/Dg0AV3CAAfo/ | revisar em 18/12 |
 | 11/12/2026 | 12h01 | Story 6 | Quem é Mauricio Pinho | — | — |
+| 11/12/2026 | 12h02 | Carrossel (10 telas) | Quem é Mauricio Pinho | https://www.instagram.com/p/Dg0AV3CAAfo/ | Parcial em 11/12 15h59 (Muse): Views 144 (93,1% seguidores), Likes 12, Comments 2, Reposts 2, Shares 0, Saves 0, Follows 0, Profile visits 1. Revisar em 18/12. |
 | 11/12/2026 | 13h–16h | Stories 7–10 | Quem é Mauricio Pinho | — | — |

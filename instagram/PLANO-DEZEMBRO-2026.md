@@ -121,7 +121,7 @@ Números usados: só os já confirmados.
 - **Pergunta:** "Qual desses 4 passos falta no seu negócio?"
 - **Stories 18h30:** a capa.
 
-**Qua 23/12 — 12h15 — Reel: "Estoque depois do Natal"**
+**Qua 23/12 — 12h15 — Reel: "Estoque para depois do Natal"**
 - **Gancho:** "Janeiro chega e a loja está cheia do que não vendeu?"
 - **Roteiro:**
   1. Contar o estoque antes de comprar de novo.
@@ -162,7 +162,7 @@ Números usados: só os já confirmados.
 **Ter 29/12 — 12h15 — Carrossel: "Fechamento do ano em 6 números"** (8 telas)
 - **Telas:**
   - Capa: "Antes de definir a meta de 2027, olhe estes números."
-  - Os números: faturamento, lucro, custo fixo, ticket médio, clientes que voltaram, horas que você trabalhou.
+  - Os números a olhar: faturamento, lucro, custo fixo, ticket médio, clientes que voltaram, horas que você trabalhou. As telas não mostram valores; qualquer número só entra se o Mauricio confirmar um a um.
   - Pergunta.
 - **Pergunta:** "Qual desses números você não sabe de cabeça?"
 - **Stories 18h30:** a capa.
@@ -186,6 +186,8 @@ Números usados: só os já confirmados.
 - **Stories 18h30:** não tem (véspera de Ano-Novo).
 
 ## Pendente de decisão do Mauricio
+
+0. 22/12 (sugestão do Muse): trocar o caso real por "Caixa separado: o passo a passo", sem o número na capa, porque repete a tela 9 do carrossel fixado.
 
 1. Aprovar ou trocar os temas acima.
 2. Gravar os 7 Reels. Os de voz são 14/12, 21/12 e 28/12. O ideal é gravar todos até 13/12 para não apertar.
