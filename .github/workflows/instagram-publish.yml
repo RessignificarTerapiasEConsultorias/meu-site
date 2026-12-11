@@ -1,0 +1,51 @@
+name: Instagram - publicar
+
+on:
+  workflow_dispatch:
+    inputs:
+      type:
+        description: "Tipo do post"
+        required: true
+        default: image
+        type: choice
+        options: [image, reel, carousel, story]
+      media_urls:
+        description: "URL(s) pública(s) https da mídia (separe por vírgula; carrossel: 2 a 10)"
+        required: true
+        type: string
+      caption:
+        description: "Legenda"
+        required: false
+        type: string
+      dry_run:
+        description: "true = só simula; false = publica de verdade"
+        required: true
+        default: "true"
+        type: choice
+        options: ["true", "false"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: instagram-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Publicar
+        env:
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          TYPE: ${{ inputs.type }}
+          MEDIA_URLS: ${{ inputs.media_urls }}
+          CAPTION: ${{ inputs.caption }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: node instagram/publish.mjs
