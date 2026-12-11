@@ -17,6 +17,10 @@ on:
         description: "Legenda"
         required: false
         type: string
+      cover_url:
+        description: "Capa do Reel (JPEG https, opcional)"
+        required: false
+        type: string
       dry_run:
         description: "true = só simula; false = publica de verdade"
         required: true
@@ -47,5 +51,6 @@ jobs:
           TYPE: ${{ inputs.type }}
           MEDIA_URLS: ${{ inputs.media_urls }}
           CAPTION: ${{ inputs.caption }}
+          COVER_URL: ${{ inputs.cover_url }}
           DRY_RUN: ${{ inputs.dry_run }}
         run: node instagram/publish.mjs

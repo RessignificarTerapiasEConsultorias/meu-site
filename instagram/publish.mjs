@@ -8,6 +8,9 @@
 //   MEDIA_URLS       URLs públicas, separadas por vírgula ou quebra de linha
 //   CAPTION          legenda (opcional)
 //   DRY_RUN          "true" (padrão) só simula; "false" publica de verdade
+//   COVER_URL        opcional: capa do Reel (JPEG https)
+//   THUMB_OFFSET     opcional: ms do vídeo usado como capa se não houver COVER_URL
+//   ALLOW_REPEAT     "true" libera publicar legenda idêntica a um post recente (padrão: bloqueia)
 //   IG_API_BASE      opcional (testes)
 
 const TOKEN = (process.env.IG_ACCESS_TOKEN || '').trim();
@@ -18,6 +21,9 @@ const USER = (process.env.IG_USER_ID || '').trim();
 const TYPE = (process.env.TYPE || 'image').toLowerCase();
 const CAPTION = process.env.CAPTION || '';
 const DRY = (process.env.DRY_RUN ?? 'true').toLowerCase() !== 'false';
+const COVER = (process.env.COVER_URL || '').trim();
+const THUMB = (process.env.THUMB_OFFSET || '').trim();
+const ALLOW_REPEAT = (process.env.ALLOW_REPEAT || '').toLowerCase() === 'true';
 const MEDIA = (process.env.MEDIA_URLS || '')
   .split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
 
@@ -34,8 +40,12 @@ if (TYPE === 'carousel' && (MEDIA.length < 2 || MEDIA.length > 10)) fail('Carros
 if (TYPE !== 'carousel' && MEDIA.length !== 1) fail(`${TYPE} exige exatamente 1 mídia`);
 if (TYPE === 'reel' && !isVideo(MEDIA[0])) fail('Reel exige um vídeo .mp4/.mov');
 if (TYPE === 'image' && isVideo(MEDIA[0])) fail('Tipo image recebeu um vídeo; use reel ou story');
+if (COVER && !urlOk.test(COVER)) fail(`COVER_URL precisa ser https pública: ${COVER}`);
+if ((COVER || THUMB) && TYPE !== 'reel') fail('COVER_URL/THUMB_OFFSET só valem para reel');
+if (THUMB && !/^\d+$/.test(THUMB)) fail('THUMB_OFFSET deve ser um número em milissegundos');
 if (CAPTION.length > 2200) fail('Legenda acima de 2200 caracteres');
-if ((CAPTION.match(/#\w+/g) || []).length > 30) fail('Mais de 30 hashtags');
+if ((CAPTION.match(/#[\p{L}\p{N}_]+/gu) || []).length > 30) fail('Mais de 30 hashtags');
+if ((CAPTION.match(/@[\w.]+/g) || []).length > 20) fail('Mais de 20 marcações (@)');
 if (!DRY && (!TOKEN || !USER)) fail('IG_ACCESS_TOKEN e IG_USER_ID são obrigatórios para publicar');
 
 // ---------- chamadas à API (o token nunca é impresso) ----------
@@ -53,9 +63,47 @@ async function call(method, path, params = {}) {
   return data;
 }
 
-async function checkMedia(url) {
-  const res = await fetch(url, { method: 'HEAD', redirect: 'follow' }).catch(() => null);
+// Lê largura/altura de um JPEG (marcadores SOF).
+function jpegSize(b) {
+  if (b[0] !== 0xFF || b[1] !== 0xD8) return null;
+  let i = 2;
+  while (i + 9 < b.length) {
+    if (b[i] !== 0xFF) { i++; continue; }
+    const m = b[i + 1];
+    if (m >= 0xC0 && m <= 0xCF && ![0xC4, 0xC8, 0xCC].includes(m))
+      return { h: b.readUInt16BE(i + 5), w: b.readUInt16BE(i + 7) };
+    i += 2 + b.readUInt16BE(i + 2);
+  }
+  return { w: 0, h: 0 };
+}
+
+// Confere se a mídia está pública; imagens: JPEG e proporção aceita pelo Instagram.
+async function checkMedia(url, role) {
+  if (isVideo(url)) {
+    const res = await fetch(url, { method: 'HEAD', redirect: 'follow' }).catch(() => null);
+    if (!res || !res.ok) fail(`Mídia inacessível publicamente (${res ? res.status : 'sem resposta'}): ${url}`);
+    const mb = Number(res.headers.get('content-length') || 0) / 1e6;
+    if (mb > 300) fail(`Vídeo com ${mb.toFixed(0)} MB; o limite do Reel é 300 MB: ${url}`);
+    return;
+  }
+  const res = await fetch(url, { redirect: 'follow' }).catch(() => null);
   if (!res || !res.ok) fail(`Mídia inacessível publicamente (${res ? res.status : 'sem resposta'}): ${url}`);
+  const size = jpegSize(Buffer.from(await res.arrayBuffer()));
+  if (!size) fail(`Imagem não é JPEG: ${url}`);
+  if (!size.w || !size.h) { console.log(`  aviso: não consegui ler as dimensões de ${url}`); return; }
+  const r = size.w / size.h;
+  console.log(`  ${role}: ${size.w}x${size.h}`);
+  if (role === 'feed' && (r < 0.8 - 0.005 || r > 1.91 + 0.005))
+    fail(`Proporção ${size.w}x${size.h} fora do aceito no feed (entre 4:5 e 1.91:1): ${url}`);
+}
+
+// Evita publicar o mesmo post duas vezes: compara a legenda com os posts recentes.
+async function checkNotRepeated() {
+  if (!CAPTION.trim() || ALLOW_REPEAT) return;
+  const norm = t => (t || '').replace(/\s+/g, ' ').trim();
+  const r = await call('GET', `${USER}/media`, { fields: 'caption,timestamp,permalink', limit: '25' });
+  const dup = (r.data || []).find(m => norm(m.caption) === norm(CAPTION));
+  if (dup) fail(`Já existe post com esta mesma legenda (${dup.timestamp} ${dup.permalink || ''}). Nada foi publicado.`);
 }
 
 async function waitFinished(id) {
@@ -75,7 +123,8 @@ function containerParams(url, extra = {}) {
 // ---------- plano ----------
 function plan() {
   if (TYPE === 'image') return [{ kind: 'single', params: { image_url: MEDIA[0], caption: CAPTION } }];
-  if (TYPE === 'reel')  return [{ kind: 'single', params: { media_type: 'REELS', video_url: MEDIA[0], caption: CAPTION, share_to_feed: 'true' } }];
+  if (TYPE === 'reel')  return [{ kind: 'single', params: { media_type: 'REELS', video_url: MEDIA[0], caption: CAPTION, share_to_feed: 'true',
+    ...(COVER ? { cover_url: COVER } : {}), ...(THUMB ? { thumb_offset: THUMB } : {}) } }];
   if (TYPE === 'story') return [{ kind: 'single', params: { media_type: 'STORIES', ...containerParams(MEDIA[0]) } }];
   return [{ kind: 'carousel', items: MEDIA, params: { media_type: 'CAROUSEL', caption: CAPTION } }];
 }
@@ -83,6 +132,11 @@ function plan() {
 const [step] = plan();
 console.log(`Tipo: ${TYPE} | mídias: ${MEDIA.length} | legenda: ${CAPTION.length} caracteres | modo: ${DRY ? 'SIMULAÇÃO (nada será publicado)' : 'PUBLICAÇÃO REAL'}`);
 MEDIA.forEach((u, i) => console.log(`  mídia ${i + 1}: ${u}`));
+if (COVER) console.log(`  capa: ${COVER}`);
+
+const role = TYPE === 'story' ? 'story' : 'feed';
+for (const u of MEDIA) await checkMedia(u, role);
+if (COVER) await checkMedia(COVER, 'capa');
 
 if (DRY) {
   console.log('\nSimulação concluída: validações OK. Rode com DRY_RUN=false para publicar.');
@@ -90,7 +144,7 @@ if (DRY) {
 }
 
 // ---------- execução ----------
-for (const u of MEDIA) await checkMedia(u);
+await checkNotRepeated();
 
 let containerId;
 if (step.kind === 'single') {
@@ -111,4 +165,5 @@ if (step.kind === 'single') {
 await waitFinished(containerId);
 const pub = await call('POST', `${USER}/media_publish`, { creation_id: containerId });
 const info = await call('GET', pub.id, { fields: 'permalink' }).catch(() => ({}));
-console.log(`\nPUBLICADO. id=${pub.id}${info.permalink ? ' ' + info.permalink : ''}`);
+const quando = new Date().toLocaleString('pt-BR', { timeZone: 'America/Recife' });
+console.log(`\nPUBLICADO. id=${pub.id}${info.permalink ? ' ' + info.permalink : ''} | ${quando} (Recife)`);
