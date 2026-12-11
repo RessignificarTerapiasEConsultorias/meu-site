@@ -10,9 +10,11 @@
 //   DRY_RUN          "true" (padrão) só simula; "false" publica de verdade
 //   IG_API_BASE      opcional (testes)
 
-const API = process.env.IG_API_BASE || 'https://graph.instagram.com/v23.0';
-const TOKEN = process.env.IG_ACCESS_TOKEN || '';
-const USER = process.env.IG_USER_ID || '';
+const TOKEN = (process.env.IG_ACCESS_TOKEN || '').trim();
+// Token "IGAA…" (login do Instagram) usa graph.instagram.com; token "EAA…" (login do Facebook) usa graph.facebook.com.
+const API = process.env.IG_API_BASE ||
+  (TOKEN.startsWith('IG') ? 'https://graph.instagram.com/v23.0' : 'https://graph.facebook.com/v23.0');
+const USER = (process.env.IG_USER_ID || '').trim();
 const TYPE = (process.env.TYPE || 'image').toLowerCase();
 const CAPTION = process.env.CAPTION || '';
 const DRY = (process.env.DRY_RUN ?? 'true').toLowerCase() !== 'false';
