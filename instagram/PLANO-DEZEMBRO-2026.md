@@ -17,8 +17,8 @@ Números usados: só os já confirmados.
 | Reels (3 de voz) | 7 |
 | Carrosséis | 6 |
 | Bastidores | 3 |
-| Stories às 18h30 | 16 |
-| **Total** | **32** |
+| Stories a partir das 18h30 (5 por dia) | 80 |
+| **Total** | **96** |
 | Pausas | 4 domingos + 25/12 (Natal) |
 
 **Quem produz o quê:**

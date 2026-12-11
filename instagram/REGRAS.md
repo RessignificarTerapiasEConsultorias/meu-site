@@ -5,7 +5,7 @@ Definidas pelo Mauricio em 11/12/2026. Valem para toda publicação. Se uma regr
 ## 1. Horários (sempre America/Recife)
 
 - Post principal (Reel ou carrossel): **12h15, de segunda a sábado**.
-- Stories ou segundo toque: **18h30**.
+- Stories: **no mínimo 5 por dia**, de segunda a sábado, em sequência **a partir das 18h30** (definido pelo Mauricio em 11/12). Estrutura: pergunta que nomeia o problema → a dor em uma frase → uma dica prática → convite para responder por DM → chamada para a sessão estratégica (link na bio).
 - Domingo: pausa e revisão. Se houver bastidores, **18h15**.
 - **Nunca postar entre 00h e 09h.**
 
