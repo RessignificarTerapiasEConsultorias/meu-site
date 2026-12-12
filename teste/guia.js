@@ -24,6 +24,9 @@
    gerar a apresentação a partir do resultado (com a orientação campo a campo do gerador), criar e enviar o código do DISC e do MPCC,
    criar o link da estratégia (o "Mesmo código" do anúncio, em qualquer teste), ler o Histórico de campanha e configurar o Pixel do Meta.
    O menu mostra só o que a página da terapeuta oferece (dados.testes), então quem comprar depois já recebe tudo.
+   Em cada teste do menu, dois roteiros de código: "Criar código individual" (um cliente; cada campo explicado, o envio e a lista
+   de Códigos criados) e "Criar código para estratégias" (o Mesmo código: vagas, nome da campanha, o modo campanha que a pessoa vê,
+   o link, o Histórico de campanha e o Pixel). Ids dos roteiros: <tv|tc|an|dc|mp|ma|fm>-ind e -estr (PASSOS_IND e PASSOS_ESTR).
    ============================================================================ */
 (function () {
   'use strict';
@@ -331,7 +334,7 @@
   function PASSOS_HISTORICO() {
     return [
       { id: 'h-sem', so: function () { return logado() && !$('#camp-hist'); }, manual: true, manualT: 'Entendi', alvo: '#alt-teste',
-        texto: 'O <b>Histórico de campanha</b> aparece aqui em cima assim que você tiver um <b>link da estratégia</b>. Para criar o seu, volte ao menu e escolha <b>Link da estratégia</b>.' },
+        texto: 'O <b>Histórico de campanha</b> aparece aqui em cima assim que você tiver um <b>link da estratégia</b>. Para criar o seu, volte ao menu e escolha <b>Criar código para estratégias</b>, no teste do seu anúncio.' },
       { id: 'h-abrir', so: function () { return !!$('#camp-hist'); }, feito: histAberto, alvo: '#camp-hist summary',
         texto: 'Toque em <b>Histórico de campanha</b>: aqui está cada pessoa que chegou pelo link da estratégia e até onde ela foi no teste.' },
       { id: 'h-filtros', so: function () { return histAberto() && !!$('#camp-hist .camp-filtros'); }, manual: true, alvo: '#camp-hist .camp-filtros',
@@ -352,7 +355,187 @@
     ];
   }
 
+  /* ---------- terapeuta: "Criar código individual" e "Criar código para estratégias", um par em cada teste da página ----------
+     tv = Teste de Travas (formulário principal, sem prefixo) · tc, an, dc, mp, ma = os outros testes (codigo-opcoes.js) · fm = Raízes em Família (Links e QR code).
+     Cada roteiro começa explicando como o código funciona de verdade, passa campo a campo e termina mostrando onde o código e as respostas ficam. */
+  var KC = {
+    tv: { v: 'travas', nome: 'Teste de Travas Mentais', resp: 'Respostas', mostrar: '#alt-resultado', urg: '#alt-urgencia', viu: 'o mapa e a análise de cada trava' },
+    tc: { v: 'tracos', nome: 'Traços de Caráter', resp: 'Respostas', viu: 'os traços em porcentagem e o gráfico' },
+    an: { v: 'ansiedade', nome: 'Teste de Ansiedade', resp: 'Acompanhamentos', viu: 'o nível, o mapa das 6 áreas, a evolução e o PDF' },
+    dc: { v: 'disc', nome: 'DISC', resp: 'Avaliações DISC', viu: 'o perfil DISC, os gráficos e o PDF' },
+    mp: { v: 'mpcc', nome: 'MPCC', resp: 'Avaliações', viu: 'o mapa de competências e o PDF' },
+    ma: { v: '@mapas', nome: 'Mapa', resp: 'Acompanhamentos', viu: 'o mapa e o que mudou desde a última vez' },
+    fm: { v: 'familia', nome: 'Raízes em Família', resp: 'Respostas', viu: 'o resultado da família' }
+  };
+  /* os seletores de cada teste */
+  var idsK = function (k) {
+    if (k === 'tv') return { modoCls: '', aba: '.abas button[data-aba="codigos"]', painel: '#aba-codigos', modo: '#alt-modo', qtd: '#cod-qtd', nome: '#cod-nome', zap: '#cod-whats',
+      comp: '#comp-qtd', compNome: '#comp-nome', gerar: '#btn-gerar', caixa: '#caixa-codigo', lista: '#lista-codigos', mostrar: KC.tv.mostrar, urg: KC.tv.urg };
+    if (k === 'fm') return { modoCls: 'modo-fm', aba: '#fm-abas button[data-fm-aba="links"]', painel: '#fm-aba-links', modo: '#fm-alt-modo', qtd: '#fm-cod-qtd', nome: '#fm-l-pessoa', zap: '#fm-l-zap',
+      comp: '#fm-comp-qtd', compNome: '#fm-l-nome', gerar: '#fm-gerar', caixa: '#fm-caixa-link', lista: '#fm-lista-links', mostrar: '#fm-alt-mostrar', urg: '#fm-alt-urg' };
+    return { modoCls: 'modo-' + k, aba: '#' + k + '-abas button[data-' + k + '-aba="codigos"]', painel: '#' + k + '-aba-codigos', modo: '#' + k + '-alt-modo', qtd: '#' + k + '-cod-qtd',
+      nome: '#' + k + '-cod-nome', zap: '#' + k + '-cod-whats', comp: '#' + k + '-comp-qtd', compNome: '#' + k + '-comp-nome', gerar: '#' + k + '-gerar', caixa: '#' + k + '-caixa-codigo',
+      lista: '#' + k + '-lista-codigos', mostrar: '#' + k + '-alt-mostrar', urg: '#' + k + '-alt-urg' };
+  };
+  var noTeste = function (k) { var pa = $('#painel-admin'), c = idsK(k).modoCls; return logado() && (c ? tem(pa, c) : !prefixo() && travasEscolhido()); };
+  var painelK = function (k) { return noTeste(k) && visivel($(idsK(k).painel)); };
+  var compK = function (k) { return tem($(idsK(k).modo + ' button[data-v="comp"]'), 'ativa'); };
+  var qtdK = function (k) { return parseInt(valor(idsK(k).qtd), 10) || 1; };
+  var vis = function (sel) { return function () { return visivel($(sel)); }; };
+  /* para a contagem "Passo X de Y" não pular: antes de a aba abrir, os campos contam como presentes; antes de gerar, os passos de depois também */
+  var visK = function (k, sel) { return function () { return !painelK(k) || visivel($(sel)); }; };
+  var depoisK = function (k, f) { return function () { return !(umGerado(k) || variosGerados(k) || linkCompPronto(k)) || f(); }; };
+  var naCaixa = function (k, sel) { var c = idsK(k).caixa; return primeiroVisivel(sel.split(',').map(function (x) { return c + ' ' + x.trim(); }).join(', ')); };      // cada parte da lista fica presa à caixa deste teste
+  var umGerado = function (k) { return !!naCaixa(k, '.codigo-gerado .valor') || (k === 'fm' && !!naCaixa(k, '.fm-link-gerado')); };
+  var variosGerados = function (k) { return !!naCaixa(k, '.lista-gerados'); };
+  var linkCompPronto = function (k) { return !!naCaixa(k, '#btn-copiar-link-c, [data-co-rot="Copiar o link"], #fm-copiar'); };
+  var rotK = function (sel, padrao) { return rotuloBotao($(sel)) || padrao; };
+  /* Travas, Traços e MPCC têm o botão Excluir em cada código (devolutiva-carater.js) */
+  var excluirTxt = function (k) { return primeiroVisivel(idsK(k).lista + ' .dv-exc') ? ' <b>Excluir</b> apaga o código: o link para de funcionar, e o resultado de quem já respondeu continua salvo.' : ''; };
+  var botaoNaCaixa = function (k, txt) { return $$(idsK(k).caixa + ' button').some(function (b) { return visivel(b) && rotuloBotao(b) === txt; }); };
+
+  /* 1) escolher o teste no seletor "Qual teste?" */
+  function PASSO_TESTE_K(k) {
+    if (k === 'ma') return PASSO_MA_TESTE();
+    var b = function () { var x = $('#alt-teste button[data-v="' + KC[k].v + '"]'); return x && visivel(x) ? x : null; };
+    return { id: k + '-k-teste', so: function () { return logado() && !!$('#alt-teste'); }, feito: function () { return noTeste(k); }, alvo: b,
+      texto: function () { return 'No seletor <b>“Qual teste?”</b>, toque em <b>' + (rotuloBotao(b()) || KC[k].nome) + '</b>. Cada teste tem os seus próprios códigos e as suas próprias respostas.'; } };
+  }
+  /* 2) a aba onde os códigos nascem */
+  function PASSO_ABA_K(k) {
+    var I = idsK(k);
+    return { id: k + '-k-aba', fixo: true, feito: function () { return painelK(k); }, alvo: I.aba,
+      texto: function () { return 'Toque em <b>' + rotK(I.aba, k === 'fm' ? 'Links e QR code' : 'Códigos de acesso') + '</b>: é aqui que os códigos e os links nascem.' + (k === 'ma' ? ' Confira no título qual Mapa está aberto: <b>' + nomeMapaAdm() + '</b>.' : ''); } };
+  }
+  /* o que muda de um teste para outro, nos campos próprios dele */
+  function PASSOS_OPCOES_K(k, estr) {
+    var I = idsK(k), L = [];
+    var pMostrar = { id: k + '-k-mostrar', so: visK(k, I.mostrar), manual: true, alvo: I.mostrar,
+      texto: k === 'fm'
+        ? '<b>Quando a pessoa vê o resultado?</b> <b>Na hora</b>: assim que termina. <b>Depois</b>: só quando você liberar, pela sua área (bom quando você quer conversar antes).'
+        : '<b>A pessoa vê o resultado no final?</b> <b>Sim</b>: ela vê ' + KC[k].viu + ' assim que termina. <b>Não, só eu vejo</b>: ela recebe só um agradecimento, e o resultado fica só na sua área, para você apresentar na conversa.'
+          + (estr ? ' No anúncio, deixar ela ver costuma ser a recompensa por ter respondido e o gancho para falar com você.' : '') };
+    var pUrg = { id: k + '-k-urg', so: visK(k, I.urg), manual: true, alvo: I.urg,
+      texto: '<b>Cronômetro de 60 segundos no final.</b> <b>Sim</b>: quando termina, a pessoa tem 60 s com o botão verde para falar com você no WhatsApp, enquanto o assunto está quente; depois disso, fica só a notificação. <b>Não</b>: o WhatsApp fica sempre disponível. Nos dois casos o botão verde pisca, e o que a pessoa fizer fica anotado na resposta dela.'
+        + (k === 'tc' ? ' No Traços, vale para o código individual (não para o casal).' : '') };
+    if (k === 'tc' && !estr) L.push({ id: 'tc-k-tipo', so: visK(k, '#tc-alt-tipo'), manual: true, alvo: '#tc-alt-tipo',
+      texto: '<b>Individual</b>: o código é de uma pessoa. <b>Casal</b>: um link só para os dois; cada um responde a própria parte e, quando os dois terminam, sai também o <b>resultado do casal</b>.' });
+    if ((k === 'an' || k === 'ma') && !estr) L.push({ id: k + '-k-int', so: visK(k, '#' + k + '-cod-int'), manual: true, alvo: '#' + k + '-cod-int',
+      texto: '<b>De quanto em quanto tempo a pessoa refaz?</b> O mesmo código vale para todo o acompanhamento: quando chega a data, ela abre o <b>mesmo link</b> e responde de novo, e o resultado mostra o antes e o agora. '
+        + (k === 'an' ? 'A cada <b>15 dias</b> é o recomendado.' : 'A cada <b>30 dias</b> é o recomendado (é o reteste das sessões 6 e 12).') + ' Em <b>Nenhum</b>, ela responde uma vez só.' });
+    if (k === 'fm') {
+      L.push({ id: 'fm-k-origem', so: visK(k, '#fm-l-origem'), manual: true, alvo: '#fm-l-origem',
+        texto: '<b>Origem</b> (opcional): uma etiqueta sua, sem espaços (ex.: <b>palestra-escola-12-12</b> ou <b>indicacao-joana</b>). Ela aparece em cada resposta e na planilha (CSV), para você saber de onde cada família veio.' });
+      L.push(pMostrar);
+      L.push({ id: 'fm-k-cron', so: visK(k, '#fm-alt-cron'), manual: true, alvo: '#fm-alt-cron',
+        texto: '<b>Tempo para responder.</b> <b>Sem cronômetro</b> (o padrão): a pessoa responde no tempo dela. <b>Com cronômetro</b>: você escolhe os minutos (ex.: 30); o relógio aparece no alto da tela e, quando acaba, o teste fecha e a pessoa pede um novo link a você.' });
+      L.push(pUrg);
+      if (estr) L.push({ id: 'fm-k-camp', so: visK(k, '#fm-alt-camp'), manual: true, alvo: '#fm-alt-camp',
+        texto: '<b>Estratégia de tráfego.</b> Para anúncio, escolha <b>Link de anúncio</b>: a página de chegada fica mais curta e cada passo da pessoa (chegou, começou, deixou contato, parou na pergunta tal, terminou) aparece no <b>Histórico de campanha</b>, com o botão para chamá-la no WhatsApp.' });
+      return L;
+    }
+    L.push(pMostrar, pUrg);
+    return L;
+  }
+
+  function PASSOS_IND(k) {
+    var I = idsK(k), K = KC[k];
+    var uso = k === 'an' || k === 'ma'
+      ? 'O código <b>acompanha a pessoa</b>: ela refaz ' + (k === 'ma' ? 'o Mapa' : 'o teste') + ' pelo <b>mesmo link</b> no intervalo que você escolher, e cada aplicação mostra a evolução. Em “Nenhum”, ela responde uma vez só.'
+      : 'Cada código vale para <b>uma pessoa, uma vez só</b>. Depois que ela responde, ele passa a aparecer como <b>usado</b>. Para outra pessoa, gere outro código.' + (k === 'tc' ? ' No <b>Casal</b>, um mesmo link serve para os dois.' : '');
+    return [
+      { id: k + '-i-intro', manual: true, centro: true, manualT: 'Vamos lá',
+        texto: '<b>Código individual: como funciona</b><br>É o código de <b>uma pessoa só</b>, o seu cliente. Você gera o código (algo como <b>AB-1234</b>), manda o link pelo WhatsApp e o link já abre ' + (k === 'ma' ? 'o Mapa' : 'o teste') + ' com o código preenchido.<br>• ' + uso
+          + '<br>• Quando a pessoa termina, o resultado chega na aba <b>' + K.resp + '</b>, com o nome dela.<br>• Para anúncio, post ou grupo, o caminho é outro: o <b>Código para estratégias</b>, que tem um roteiro próprio no menu.' },
+      PASSO_IR_ADMIN(), PASSO_SENHA(), PASSO_TESTE_K(k), PASSO_ABA_K(k),
+      { id: k + '-i-modo', so: visK(k, I.modo), manual: !compK(k), alvo: function () { return compK(k) ? primeiroVisivel(I.modo + ' button[data-v="uni"]') || I.modo : I.modo; },      // em Mesmo código, a seta espera o toque em Individual
+        texto: function () {
+          if (compK(k)) return 'Em <b>Como será o código?</b>, toque em <b>Individual</b>.' + (k === 'fm' ? ' No Raízes em Família o formulário abre em <b>Mesmo código</b>, porque o mais comum é um link para várias famílias (palestra, QR code).' : '');
+          return 'Em <b>Como será o código?</b>, fique em <b>Individual</b> (um código por pessoa). <b>Mesmo código</b> é o link para várias pessoas, o das estratégias.';
+        } },
+      { id: k + '-i-qtd', so: function () { return !painelK(k) || (visivel($(I.qtd)) && !compK(k)); }, manual: true, alvo: I.qtd,
+        texto: '<b>Quantos ' + (k === 'fm' ? 'links' : 'códigos') + ' gerar?</b> Deixe <b>1</b> para mandar a uma pessoa, com o nome e o WhatsApp dela. Com 2 ou mais (uma turma, vários clientes de uma vez), sai um ' + (k === 'fm' ? 'link' : 'código') + ' diferente para cada pessoa; aí o nome e o WhatsApp não são usados e você copia cada link para enviar.' },
+      { id: k + '-i-nome', so: function () { return !painelK(k) || (visivel($(I.nome)) && qtdK(k) === 1); }, manual: true, alvo: I.nome,
+        texto: 'Escreva o <b>nome</b> da pessoa (opcional). Ele entra na mensagem do WhatsApp (“Olá, Maria!”), aparece em <b>' + (k === 'fm' ? 'Links criados' : 'Códigos criados') + '</b> e ajuda você a reconhecer o resultado depois. Toque em <b>Próximo</b>.' },
+      { id: k + '-i-zap', so: function () { return !painelK(k) || (visivel($(I.zap)) && qtdK(k) === 1); }, manual: true, alvo: I.zap,
+        texto: 'O <b>WhatsApp</b> da pessoa, com DDD (opcional). Com ele, o botão verde já abre a conversa <b>com ela</b>, com o link e a mensagem prontos. Sem ele, o WhatsApp abre e você escolhe o contato na hora.' }
+    ].concat(PASSOS_OPCOES_K(k, false), [
+      { id: k + '-i-gerar', fixo: true, feito: function () { return umGerado(k) || variosGerados(k); }, alvo: I.gerar,
+        texto: function () { var e = textoVisivel(I.caixa + ' .aviso'); return e ? 'Não deu certo: ' + e : 'Tudo escolhido. Toque em <b>' + rotK(I.gerar, 'Gerar código') + '</b>.'; } },
+      { id: k + '-i-varios', so: function () { return variosGerados(k); }, manual: true, alvo: function () { return naCaixa(k, '.lista-gerados') || I.caixa; },
+        texto: 'Pronto! Saiu <b>um código para cada pessoa</b>. Toque em <b>Copiar link</b> ao lado de cada um e mande cada link para uma pessoa diferente (ou use <b>Copiar todos os links</b>, logo abaixo). Cada link vale para uma pessoa.' },
+      { id: k + '-i-caixa', so: depoisK(k, function () { return umGerado(k); }), manual: true, alvo: function () { return naCaixa(k, '.codigo-gerado') || I.caixa; },
+        texto: k === 'fm'
+          ? 'Pronto! Este é o link da pessoa, com o <b>QR code</b> ao lado. No resumo: a origem, quando ela vê o resultado e o tempo. Para mandar: o <b>botão verde</b> (WhatsApp com a mensagem pronta), <b>Copiar o link</b> ou <b>Baixar o QR code</b>.'
+          : function () {
+            var so = botaoNaCaixa(k, 'Copiar só o código');
+            return 'Pronto! Este é o código. Logo abaixo, o resumo do que você escolheu: para quem, se a pessoa vê o resultado e o cronômetro. ' + (so ? 'Três' : 'Dois') + ' jeitos de mandar:<br>• <b>botão verde</b>: abre o WhatsApp com a mensagem pronta;<br>• <b>Copiar o link com o código</b>: para colar onde quiser (Direct, e-mail)'
+              + (so ? ';<br>• <b>Copiar só o código</b>: para a pessoa digitar na página dos testes.' : '.');
+          } },
+      { id: k + '-i-enviar', so: depoisK(k, function () { return !!naCaixa(k, '.btn-zap'); }), feito: function () { return S.zap; }, alvo: function () { return naCaixa(k, '.btn-zap'); },
+        texto: 'Toque no <b>botão verde</b> e envie. A mensagem já vai acolhedora, com o link, o código (para o caso de o link não abrir) e quanto tempo leva.',
+        botoes: [{ t: 'Envio depois', fn: function () { S.ack[k + '-i-enviar'] = true; guardar(); ultimoHTML = ''; } }] },
+      { id: k + '-i-lista', so: depoisK(k, function () { return painelK(k) && !!primeiroVisivel(I.lista + ' .linha-item'); }), manual: true, manualT: 'Entendi', alvo: function () { return primeiroVisivel(I.lista + ' .linha-item'); },
+        texto: function () { return k === 'an' || k === 'ma'
+          ? 'Em <b>Códigos criados</b> fica cada código, com o nome e o intervalo. <b>Ativo</b>: o acompanhamento está aberto e a pessoa pode responder na próxima data. <b>Respondido</b> (quando o intervalo é “Nenhum”) ou <b>encerrado</b>: o código fechou.'
+          : k === 'fm'
+            ? 'Em <b>Links criados</b> fica cada link, com a origem e as opções. O link individual aparece como <b>individual</b>, com “aguardando resposta” ou “já respondido”. <b>QR code e link</b> mostra de novo o link para copiar.'
+            : 'Em <b>Códigos criados</b> fica cada código: <b>disponível</b> enquanto ninguém usou e <b>usado</b> (com quem usou e quando) depois que a pessoa responde. A etiqueta mostra se é a pessoa que vê o resultado ou só você.' + excluirTxt(k); } }
+    ]);
+  }
+
+  function PASSOS_ESTR(k) {
+    var I = idsK(k), K = KC[k], fm = k === 'fm';
+    return [
+      { id: k + '-e-intro', manual: true, centro: true, manualT: 'Continuar',
+        texto: fm
+          ? '<b>Link para estratégias: como funciona</b><br>É <b>um único link para muitas famílias</b>: o da palestra, do QR code impresso, do post, da bio ou do anúncio. Você cria uma vez e coloca onde quiser.<br>• Em <b>Sem limite</b>, ele aceita quantas respostas vierem. Com um número, para de aceitar gente nova quando chega nele.<br>• Cada resposta chega na aba <b>Respostas</b>, com a origem que você deu ao link.'
+          : '<b>Código para estratégias: como funciona</b><br>É <b>um único link para muitas pessoas</b>: o que vai no anúncio, no post, na bio, no grupo ou na live. Você cria uma vez e coloca onde quiser.<br>• Cada pessoa que abre o link e começa ocupa uma <b>vaga numerada</b> (AB-1234-1, AB-1234-2…) e tem <b>30 minutos</b> para responder, com cronômetro na tela. Quando as vagas acabam, o link para de aceitar gente nova.<br>• Cada resposta chega na aba <b>' + K.resp + '</b>, com o número da vaga e o nome que a pessoa deixou.'
+            + (k === 'an' || k === 'ma' ? '<br>• Pelo link da estratégia, cada pessoa responde <b>uma vez</b>. O acompanhamento com reaplicação é do código individual.' : '') },
+      { id: k + '-e-intro2', manual: true, centro: true, manualT: 'Vamos criar',
+        texto: fm
+          ? '<b>O que a família vê.</b> No link de anúncio, a página de chegada é mais curta, e cada passo da pessoa (chegou, começou, deixou contato, parou na pergunta tal, terminou) fica registrado no <b>Histórico de campanha</b>, com o botão para chamá-la no WhatsApp. Se a sua página tiver o <b>Pixel do Meta</b>, os passos também vão para ele, sem nome nem respostas.'
+          : '<b>O que a pessoa vê</b> (o modo campanha, que liga sozinho neste link):<br>1. Uma <b>página de chegada curta</b>, que repete a promessa do anúncio, com um botão só.<br>2. <b>Nome e WhatsApp logo no começo</b>: quem para no meio já virou contato para você.<br>3. As perguntas, sem número, com uma frase de incentivo a cada 5.<br>4. Os outros dados (idade, e-mail…) só no fim, em “Só mais um passo”.<br>5. O resultado (se você deixar visível) e o botão para falar com você.<br>Cada passo fica no <b>Histórico de campanha</b> e, com o <b>Pixel do Meta</b>, vai para o seu Gerenciador de Anúncios (sem nome nem respostas).' },
+      PASSO_IR_ADMIN(), PASSO_SENHA(), PASSO_TESTE_K(k), PASSO_ABA_K(k),
+      { id: k + '-e-comp', fixo: true, so: visK(k, I.modo), feito: function () { return compK(k); }, alvo: function () { return primeiroVisivel(I.modo + ' button[data-v="comp"]') || I.modo; },
+        texto: function () {
+          var b = $(I.modo + ' button[data-v="comp"]');
+          if (b && b.disabled) return 'O <b>Mesmo código</b> ainda não chegou a este teste na sua página. Use o código individual por enquanto, ou escolha outro teste.';
+          return 'Em <b>Como será o código?</b>, toque em <b>Mesmo código</b>: um link para várias pessoas.';
+        } },
+      { id: k + '-e-vagas', so: function () { return !painelK(k) || !compK(k) || visivel($(I.comp)); }, manual: true, alvo: I.comp,
+        texto: fm
+          ? '<b>Quantas pessoas podem usar o link?</b> <b>Sem limite</b> (o padrão) serve para palestra e QR code. Com um número, o link para de aceitar novas respostas quando chega nele.'
+          : '<b>Quantas pessoas podem usar o link?</b> Cada pessoa que começa ocupa uma vaga, mesmo que pare no meio. Para anúncio pago, escolha folgado (<b>200 ou 500</b>); para um grupo ou uma live, um pouco mais que o número de pessoas. Em <b>Outro número…</b> você digita até 1000. Acabou? É só criar outro link.' },
+      { id: k + '-e-nome', so: function () { return !painelK(k) || !compK(k) || visivel($(I.compNome)); }, manual: true, alvo: I.compNome,
+        texto: fm
+          ? '<b>Nome do link</b>: só você vê (ex.: “Palestra Novembro Azul”). Ele aparece em <b>Links criados</b> e no Histórico de campanha.'
+          : '<b>Nome da campanha</b> (opcional, só você vê). Ex.: “Reels de dezembro”. Ele aparece em <b>Códigos criados</b> e no Histórico de campanha. Dica: um link para cada anúncio ou canal mostra qual trouxe mais gente.' }
+    ].concat(PASSOS_OPCOES_K(k, true), [
+      { id: k + '-e-gerar', fixo: true, feito: function () { return linkCompPronto(k); }, alvo: I.gerar,
+        texto: function () { var e = textoVisivel(I.caixa + ' .aviso');
+          return e ? 'Não deu certo: ' + e : 'Tudo escolhido. Toque em <b>' + rotK(I.gerar, 'Gerar código compartilhado') + '</b>.'; } },
+      { id: k + '-e-caixa', so: depoisK(k, function () { return linkCompPronto(k); }), manual: true, alvo: function () { return naCaixa(k, '.codigo-gerado') || I.caixa; },
+        texto: 'Pronto, este é o seu <b>link da estratégia</b>. No resumo: ' + (fm ? 'a origem, quando a pessoa vê o resultado e o tempo' : 'quantas vagas, se a pessoa vê o resultado e o cronômetro') + '. Logo abaixo está o link inteiro.' },
+      { id: k + '-e-copiar', so: depoisK(k, function () { return linkCompPronto(k); }), manual: true, alvo: function () { return naCaixa(k, '#btn-copiar-link-c, [data-co-rot="Copiar o link"], #fm-copiar'); },
+        texto: function () {
+          return 'Toque em <b>' + (rotuloBotao(naCaixa(k, '#btn-copiar-link-c, [data-co-rot="Copiar o link"], #fm-copiar')) || 'Copiar o link') + '</b> e cole onde a pessoa vai tocar: no anúncio (no campo do site), na bio, no post ou no grupo. É o link que abre o teste já no modo campanha.'
+            + (fm ? ' <b>Baixar o QR code</b> serve para slide, cartaz ou folheto.' : '') + (naCaixa(k, '.btn-zap') ? ' O <b>botão verde</b> abre o WhatsApp para você escolher um contato ou um grupo.' : '');
+        } },
+      { id: k + '-e-lista', so: depoisK(k, function () { return painelK(k) && !!primeiroVisivel(I.lista + ' .linha-item'); }), manual: true, alvo: function () { return primeiroVisivel(I.lista + ' .linha-item'); },
+        texto: function () { return fm
+          ? 'Em <b>Links criados</b>, o link aparece como <b>aberto</b>, com a origem e quantas respostas já chegaram. <b>QR code e link</b> mostra de novo o link e o QR code.'
+          : 'Em <b>Códigos criados</b>, o link aparece com a etiqueta <b>mesmo código</b> e a conta das vagas (ex.: 12 de 500 vagas usadas). <b>Ativo</b> enquanto há vagas; <b>esgotado</b> quando acabam. <b>Copiar link</b> copia de novo e <b>Encerrar link</b> fecha para gente nova (quem já entrou ainda termina).' + excluirTxt(k); } },
+      { id: k + '-e-hist', so: function () { return visivel($('#camp-hist')); }, manual: true, alvo: '#camp-hist summary',
+        texto: 'Aqui em cima fica o <b>Histórico de campanha</b>: cada pessoa que chegou pelo link e até onde foi, com o botão <b>Chamar para terminar</b> para quem parou no meio. Ele tem um roteiro próprio no menu.' },
+      { id: k + '-e-pixel', so: function () { return visivel($('#dv-pixel')); }, manual: true, manualT: 'Entendi', alvo: '#dv-pixel',
+        texto: 'Vai anunciar no Instagram ou no Facebook? Em <b>Pixel do Meta</b> você cola o ID do seu pixel uma vez só, e cada passo de quem chega pelo link (chegou, começou, deixou contato, terminou, chamou no WhatsApp) vai para o seu Gerenciador de Anúncios.' }
+    ]);
+  }
+
   function montarPassos(tour) {
+    var kk = /^(tv|tc|an|dc|mp|ma|fm)-(ind|estr)$/.exec(tour || '');
+    if (kk) return kk[2] === 'ind' ? PASSOS_IND(kk[1]) : PASSOS_ESTR(kk[1]);
     var base = [PASSO_IR_ADMIN(), PASSO_SENHA()];
     if (tour === 'entrar') return base.concat([
       { id: 'boas-vindas', manual: true, alvo: '#alt-teste',
@@ -840,7 +1023,21 @@
 
   var TXT_FIM_RES = 'Pronto! 🎉 Agora você sabe onde está a Jornada 12 Encontros e quando usar cada PDF: o do cliente para enviar, o do terapeuta para conduzir as sessões.';
   var FIM = {
-    entrar: { t: 'Pronto, você já sabe entrar na sua área. 🎉', prox: 'codigo', proxT: 'Criar um código' },
+    'tv-ind': { t: 'Pronto! 🎉 Quando a pessoa terminar, o resultado aparece na aba <b>Respostas</b> e o código passa a <b>usado</b> em Códigos criados. Para outra pessoa, gere outro código.', prox: 'apres', proxT: 'Ver o resultado e gerar a apresentação' },
+    'tv-estr': { t: 'Link da estratégia pronto! 🎉 Cole no anúncio, no post, na bio ou no grupo. As respostas chegam na aba <b>Respostas</b>, numeradas (ex.: AB-1234-1), e quem parou no meio fica no <b>Histórico de campanha</b>, para você chamar depois.', prox: 'historico', proxT: 'Ver o Histórico de campanha' },
+    'tc-ind': { t: 'Pronto! 🎉 Quando a pessoa terminar, o resultado aparece na aba <b>Respostas</b> do Traços de Caráter (no casal, quando os dois concluírem), e o código passa a <b>usado</b> em Códigos criados.', prox: 'tc-resultado', proxT: 'Resultado, Jornada e PDFs' },
+    'tc-estr': { t: 'Link da estratégia pronto! 🎉 Cole no anúncio, no post, na bio ou no grupo. As respostas chegam na aba <b>Respostas</b>, numeradas (ex.: AB-1234-1), e quem parou no meio fica no <b>Histórico de campanha</b>, para você chamar depois.', prox: 'historico', proxT: 'Ver o Histórico de campanha' },
+    'an-ind': { t: 'Pronto! 🎉 Quando a pessoa responder, a aplicação aparece na aba <b>Acompanhamentos</b>. Na próxima data, ela abre o <b>mesmo link</b> e responde de novo: o resultado mostra a evolução.', prox: 'an-resultado', proxT: 'Resultado, Jornada e PDFs' },
+    'an-estr': { t: 'Link da estratégia pronto! 🎉 Cole no anúncio, no post, na bio ou no grupo. As respostas chegam na aba <b>Acompanhamentos</b>, numeradas (ex.: AB-1234-1), e quem parou no meio fica no <b>Histórico de campanha</b>, para você chamar depois.', prox: 'historico', proxT: 'Ver o Histórico de campanha' },
+    'dc-ind': { t: 'Pronto! 🎉 Quando a pessoa terminar, o resultado aparece na aba <b>Avaliações DISC</b> e o código passa a <b>usado</b> em Códigos criados. Para outra pessoa, gere outro código.', prox: 'dc-resultado', proxT: 'Resultado, Jornada e PDFs' },
+    'dc-estr': { t: 'Link da estratégia pronto! 🎉 Cole no anúncio, no post, na bio ou no grupo. As respostas chegam na aba <b>Avaliações DISC</b>, numeradas (ex.: AB-1234-1), e quem parou no meio fica no <b>Histórico de campanha</b>, para você chamar depois.', prox: 'historico', proxT: 'Ver o Histórico de campanha' },
+    'mp-ind': { t: 'Pronto! 🎉 Quando a pessoa terminar, o resultado aparece na aba <b>Avaliações</b> e o código passa a <b>usado</b> em Códigos criados. Para outra pessoa, gere outro código.', prox: 'mp-resultado', proxT: 'Resultado, Jornada e PDFs' },
+    'mp-estr': { t: 'Link da estratégia pronto! 🎉 Cole no anúncio, no post, na bio ou no grupo. As respostas chegam na aba <b>Avaliações</b>, numeradas (ex.: AB-1234-1), e quem parou no meio fica no <b>Histórico de campanha</b>, para você chamar depois.', prox: 'historico', proxT: 'Ver o Histórico de campanha' },
+    'ma-ind': { t: 'Pronto! 🎉 Quando a pessoa responder, a aplicação aparece na aba <b>Acompanhamentos</b>, no Mapa que você escolheu. Na próxima data, ela abre o <b>mesmo link</b> e responde de novo: o resultado mostra a evolução.', prox: 'ma-resultado', proxT: 'Ler o resultado e o roteiro' },
+    'ma-estr': { t: 'Link da estratégia pronto! 🎉 Cole no anúncio, no post, na bio ou no grupo. As respostas chegam na aba <b>Acompanhamentos</b>, numeradas (ex.: AB-1234-1), e quem parou no meio fica no <b>Histórico de campanha</b>, para você chamar depois.', prox: 'historico', proxT: 'Ver o Histórico de campanha' },
+    'fm-ind': { t: 'Pronto! 🎉 Quando a família terminar, o resultado aparece na aba <b>Respostas</b>, com a origem do link. O link fica salvo em <b>Links criados</b>.', prox: 'fm-resultado', proxT: 'Resultado, Jornada e PDFs' },
+    'fm-estr': { t: 'Link pronto! 🎉 Coloque no slide, no cartaz (QR code), no post ou no anúncio. As respostas chegam na aba <b>Respostas</b>, com a origem, e quem parou no meio fica no <b>Histórico de campanha</b> (ele aparece no alto da área quando o seletor “Qual teste?” está em outro teste).', prox: 'historico', proxT: 'Ver o Histórico de campanha' },
+    entrar: { t: 'Pronto, você já sabe entrar na sua área. 🎉 Volte ao menu e escolha o próximo passo: por exemplo, <b>Criar código individual</b> no teste que você vai usar.', prox: null },
     codigo: { t: 'Código criado! 🎉 Cada código abre o teste uma única vez, e ele fica salvo em <b>Códigos criados</b>, logo abaixo.', prox: 'whats', proxT: 'Mandar pelo WhatsApp' },
     whats: { t: 'Link enviado! 🎉 Quando a pessoa terminar, o resultado chega na aba <b>Respostas</b>. De lá você gera a apresentação.', prox: 'apres', proxT: 'Gerar a apresentação' },
     apres: { t: 'Gerador aberto! 🎉', auto: 'apresform' },
@@ -880,29 +1077,35 @@
   /* "teste": o item só aparece se a página oferece aquele teste · "g": o grupo (título) do item no menu */
   var MENU = [
     { id: 'entrar', g: 'Primeiros passos', i: '🔑', t: 'Entrar na minha área', s: 'Abrir a área e fazer o login' },
-    { id: 'estrategia', g: 'Link da estratégia (anúncios)', i: '📣', t: 'Criar o link da estratégia', s: 'Um link para várias pessoas, em qualquer teste: anúncio, post, bio ou grupo' },
-    { id: 'historico', g: 'Link da estratégia (anúncios)', i: '📈', t: 'Histórico de campanha', s: 'Quem chegou pelo link, até onde foi e como chamar para terminar' },
-    { id: 'pixel', g: 'Link da estratégia (anúncios)', i: '🎯', t: 'Pixel do Meta', s: 'Medir o anúncio no seu Gerenciador de Anúncios' },
-    { id: 'codigo', teste: 'travas', g: 'Teste de Travas Mentais', i: '🆕', t: 'Criar um código de acesso', s: 'O código que a pessoa usa para fazer o teste' },
-    { id: 'whats', teste: 'travas', g: 'Teste de Travas Mentais', i: '💬', t: 'Mandar o código pelo WhatsApp', s: 'Enviar o link com a mensagem pronta' },
+    { id: 'tv-ind', teste: 'travas', g: 'Teste de Travas Mentais', i: '👤', t: 'Criar código individual', s: 'Para um cliente: cada campo explicado e o link pronto no WhatsApp' },
+    { id: 'tv-estr', teste: 'travas', g: 'Teste de Travas Mentais', i: '📣', t: 'Criar código para estratégias', s: 'Um link para muitas pessoas: anúncio, post, bio, grupo ou live' },
     { id: 'apres', teste: 'travas', g: 'Teste de Travas Mentais', i: '📊', t: 'Ver o resultado e gerar a apresentação', s: 'Transformar a resposta em proposta de acompanhamento' },
-    { id: 'tc-codigo', teste: 'tracos', g: 'Traços de Caráter', i: '🧩', t: 'Criar e enviar um código', s: 'Individual ou casal, com o link pronto no WhatsApp' },
+    { id: 'tc-ind', teste: 'tracos', g: 'Traços de Caráter', i: '👤', t: 'Criar código individual', s: 'Para uma pessoa ou um casal, com o link pronto no WhatsApp' },
+    { id: 'tc-estr', teste: 'tracos', g: 'Traços de Caráter', i: '📣', t: 'Criar código para estratégias', s: 'Um link para muitas pessoas: anúncio, post, bio, grupo ou live' },
     { id: 'tc-resultado', teste: 'tracos', g: 'Traços de Caráter', i: '📄', t: 'Resultado, Jornada e PDFs', s: 'A Jornada 12 Encontros e os PDFs do cliente e do terapeuta' },
     { id: 'tc-apres', teste: 'tracos', g: 'Traços de Caráter', i: '📊', t: 'Gerar a apresentação', s: 'A proposta de acompanhamento a partir do resultado' },
-    { id: 'an-codigo', teste: 'ansiedade', g: 'Teste de Ansiedade', i: '🌿', t: 'Criar e enviar um código', s: 'O código do acompanhamento, com o link pronto no WhatsApp' },
+    { id: 'an-ind', teste: 'ansiedade', g: 'Teste de Ansiedade', i: '👤', t: 'Criar código individual', s: 'O código do acompanhamento: a pessoa refaz pelo mesmo link' },
+    { id: 'an-estr', teste: 'ansiedade', g: 'Teste de Ansiedade', i: '📣', t: 'Criar código para estratégias', s: 'Um link para muitas pessoas: anúncio, post, bio, grupo ou live' },
     { id: 'an-resultado', teste: 'ansiedade', g: 'Teste de Ansiedade', i: '📄', t: 'Resultado, Jornada e PDFs', s: 'A Jornada 12 Encontros e os PDFs do cliente e do terapeuta' },
     { id: 'an-apres', teste: 'ansiedade', g: 'Teste de Ansiedade', i: '📊', t: 'Gerar a apresentação', s: 'A proposta de acompanhamento a partir do resultado' },
-    { id: 'dc-codigo', teste: 'disc', g: 'DISC', i: '🆕', t: 'Criar e enviar um código', s: 'O código da avaliação, com o link pronto no WhatsApp' },
+    { id: 'dc-ind', teste: 'disc', g: 'DISC', i: '👤', t: 'Criar código individual', s: 'Para um cliente: cada campo explicado e o link pronto no WhatsApp' },
+    { id: 'dc-estr', teste: 'disc', g: 'DISC', i: '📣', t: 'Criar código para estratégias', s: 'Um link para muitas pessoas: anúncio, post, bio, grupo ou live' },
     { id: 'dc-resultado', teste: 'disc', g: 'DISC', i: '📄', t: 'Resultado, Jornada e PDFs', s: 'A Jornada 12 Encontros e os PDFs do cliente e do terapeuta' },
     { id: 'dc-apres', teste: 'disc', g: 'DISC', i: '📊', t: 'Gerar a apresentação', s: 'A proposta de desenvolvimento a partir do perfil' },
-    { id: 'mp-codigo', teste: 'mpcc', g: 'MPCC', i: '🆕', t: 'Criar e enviar um código', s: 'O código da avaliação, com o link pronto no WhatsApp' },
+    { id: 'mp-ind', teste: 'mpcc', g: 'MPCC', i: '👤', t: 'Criar código individual', s: 'Para um cliente: cada campo explicado e o link pronto no WhatsApp' },
+    { id: 'mp-estr', teste: 'mpcc', g: 'MPCC', i: '📣', t: 'Criar código para estratégias', s: 'Um link para muitas pessoas: anúncio, post, bio, grupo ou live' },
     { id: 'mp-resultado', teste: 'mpcc', g: 'MPCC', i: '📄', t: 'Resultado, Jornada e PDFs', s: 'A Jornada 12 Encontros e os PDFs do cliente e do terapeuta' },
     { id: 'mp-apres', teste: 'mpcc', g: 'MPCC', i: '📊', t: 'Gerar a apresentação', s: 'O plano de acompanhamento a partir do resultado' },
+    { id: 'ma-ind', teste: '@mapas', g: 'Mapas (Vida, Procrastinação, Profissional, Autoestima e Dinheiro)', i: '👤', t: 'Criar código individual', s: 'O código do acompanhamento: o reteste pelo mesmo link' },
+    { id: 'ma-estr', teste: '@mapas', g: 'Mapas (Vida, Procrastinação, Profissional, Autoestima e Dinheiro)', i: '📣', t: 'Criar código para estratégias', s: 'Um link para muitas pessoas: anúncio, post, bio, grupo ou live' },
+    { id: 'ma-resultado', teste: '@mapas', g: 'Mapas (Vida, Procrastinação, Profissional, Autoestima e Dinheiro)', i: '📍', t: 'Ler o resultado e o roteiro', s: 'Áreas mais altas, foco, sessão por sessão, reteste e os PDFs do cliente e do terapeuta' },
+    { id: 'ma-plano', teste: '@mapas', g: 'Mapas (Vida, Procrastinação, Profissional, Autoestima e Dinheiro)', i: '📝', t: 'Plano de Ressignificação', s: 'Criar, preencher, salvar, gerar o PDF e enviar ao cliente' },
+    { id: 'fm-ind', teste: 'familia', g: 'Raízes em Família', i: '👤', t: 'Criar código individual', s: 'O link de uma família, com o QR code e o WhatsApp' },
+    { id: 'fm-estr', teste: 'familia', g: 'Raízes em Família', i: '📣', t: 'Criar código para estratégias', s: 'Um link para muitas famílias: palestra, QR code, post ou anúncio' },
     { id: 'fm-resultado', teste: 'familia', g: 'Raízes em Família', i: '📄', t: 'Resultado, Jornada e PDFs', s: 'A Jornada 12 Encontros e os PDFs do cliente e do terapeuta' },
     { id: 'fm-apres', teste: 'familia', g: 'Raízes em Família', i: '📊', t: 'Gerar a apresentação', s: 'As sessões e os bônus a partir do resultado da família' },
-    { id: 'ma-codigo', teste: '@mapas', g: 'Mapas (Vida, Procrastinação, Profissional, Autoestima e Dinheiro)', i: '🗺️', t: 'Criar e enviar um código', s: 'Escolher o Mapa, gerar o código e mandar o link no WhatsApp' },
-    { id: 'ma-resultado', teste: '@mapas', g: 'Mapas (Vida, Procrastinação, Profissional, Autoestima e Dinheiro)', i: '📍', t: 'Ler o resultado e o roteiro', s: 'Áreas mais altas, foco, sessão por sessão, reteste e os PDFs do cliente e do terapeuta' },
-    { id: 'ma-plano', teste: '@mapas', g: 'Mapas (Vida, Procrastinação, Profissional, Autoestima e Dinheiro)', i: '📝', t: 'Plano de Ressignificação', s: 'Criar, preencher, salvar, gerar o PDF e enviar ao cliente' }
+    { id: 'historico', g: 'Anúncios: acompanhar e medir', i: '📈', t: 'Histórico de campanha', s: 'Quem chegou pelo link, até onde foi e como chamar para terminar' },
+    { id: 'pixel', g: 'Anúncios: acompanhar e medir', i: '🎯', t: 'Pixel do Meta', s: 'Medir o anúncio no seu Gerenciador de Anúncios' }
   ];
 
   /* ---------- peças da tela ---------- */
@@ -964,6 +1167,7 @@
     S.tour = tour; S.ack = {}; S.zap = false; S.zap2 = false; S.semCodigo = undefined; S.ultimoId = null; S.auto = false; ultimoHTML = ''; guardar();
     var caixa = { codigo: '#caixa-codigo', whats: '#caixa-codigo', apres: '#caixa-codigo', 'tc-codigo': '#tc-caixa-codigo', 'an-codigo': '#an-caixa-codigo', 'ma-codigo': '#ma-caixa-codigo',
       'dc-codigo': '#dc-caixa-codigo', 'mp-codigo': '#mp-caixa-codigo', estrategia: '#caixa-codigo, #tc-caixa-codigo, #an-caixa-codigo, #dc-caixa-codigo, #mp-caixa-codigo, #ma-caixa-codigo, #fm-caixa-link' }[tour];
+    var kk = /^(tv|tc|an|dc|mp|ma|fm)-(ind|estr)$/.exec(tour || ''); if (kk) caixa = idsK(kk[1]).caixa;
     if (caixa) $$(caixa).forEach(function (c) { c.innerHTML = ''; });      // cada roteiro de código começa pedindo um código novo
     raiz.hidden = false;
   }

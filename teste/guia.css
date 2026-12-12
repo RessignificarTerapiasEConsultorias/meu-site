@@ -54,3 +54,4 @@
 @keyframes guia-pulso{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.08)}}
 @media (prefers-reduced-motion:reduce){#guia-seta svg,#guia-foco::after{animation:none}}
 @media print{#guia-abrir,#guia-raiz{display:none!important}}
+#guia-card{max-height:calc(100vh - 24px - var(--guia-dy,0px) - var(--guia-dt,0px));overflow-y:auto;overscroll-behavior:contain}
