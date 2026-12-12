@@ -1446,20 +1446,31 @@ function dvSemTeste(){
 }
 
 /* ============================================================================
-   EXCLUIR CÓDIGOS (Travas, Traços e MPCC): botão "Excluir" em cada código da área da terapeuta.
-   O resultado de quem já respondeu continua salvo. Código de casal já começado não pode ser excluído
-   (apagaria a devolutiva do casal).
+   EXCLUIR CÓDIGOS: botão "Excluir" em cada código (ou link) da área da terapeuta. Travas, Traços e MPCC
+   para todas; DISC, Ansiedade, os 5 Mapas e Raízes em Família por enquanto só nas páginas de DV_EXC_PRIMEIRO. O resultado de quem já respondeu continua
+   salvo. Código de casal já começado não pode ser excluído (apagaria a devolutiva do casal).
    ============================================================================ */
+/* O Excluir nos outros testes (DISC, Ansiedade, Mapas e Raízes em Família) está liberado primeiro só nestas
+   páginas. Para valer para todas as terapeutas, é só deixar a lista vazia: [] */
+const DV_EXC_PRIMEIRO = ['tatiana-barbora-terapeuta'];
+function dvExcNovo(){
+  const s = typeof T_SLUG !== 'undefined' && T_SLUG ? String(T_SLUG).toLowerCase() : '';
+  return !DV_EXC_PRIMEIRO.length || DV_EXC_PRIMEIRO.indexOf(s) > -1;
+}
 function dvExcluirCodigos(){
   if(window.__dvExc) return; window.__dvExc = true;
-  const LISTAS = ['lista-codigos', 'tc-lista-codigos', 'mp-lista-codigos'];
+  const BASE = ['lista-codigos', 'tc-lista-codigos', 'mp-lista-codigos'], NOVAS = ['dc-lista-codigos', 'an-lista-codigos', 'ma-lista-codigos', 'fm-lista-links'];
   const RE = /\b([A-Z0-9]{2}|[A-Z0-9]{4})-[A-Z0-9]{4}\b/;
   function marcar(){
+    const novo = dvExcNovo(), LISTAS = novo ? BASE.concat(NOVAS) : BASE;
     LISTAS.forEach(id => {
       const box = document.getElementById(id); if(!box) return;
       box.querySelectorAll('.linha-item:not([data-dv-exc])').forEach(l => {
         l.setAttribute('data-dv-exc', '1');
-        const nome = l.querySelector('.nome'), m = nome && nome.textContent.match(RE); if(!m) return;
+        // o código fica no texto do nome (sem as etiquetas, que vêm grudadas nele); no Raízes em Família, na linha de baixo
+        const nome = l.querySelector('.nome'), sub = l.querySelector('.sub');
+        const txtNome = !nome ? '' : novo ? Array.from(nome.childNodes).filter(n => n.nodeType === 3).map(n => n.textContent).join(' ') : nome.textContent;
+        const m = txtNome.match(RE) || (novo && sub && sub.textContent.match(RE)); if(!m) return;
         const etq = (l.querySelector('.etiqueta') || {}).textContent || '';
         const casalComecado = /em andamento|concluído/i.test(etq);
         let barra = Array.from(l.children).find(x => x.tagName === 'SPAN' && /width:\s*100%/.test(x.getAttribute('style') || ''));
@@ -1475,8 +1486,10 @@ function dvExcluirCodigos(){
   if('MutationObserver' in window) new MutationObserver(() => { clearTimeout(window.__dvExcT); window.__dvExcT = setTimeout(marcar, 60); }).observe(document.body, { childList:true, subtree:true });
 }
 async function dvExcluirCodigo(codigo, linha, botao, lista){
-  const usado = /usado|concluído/i.test(((linha.querySelector('.etiqueta') || {}).textContent || ''));
-  if(!confirm('Excluir o código ' + codigo + '?\n\n' + (usado ? 'O resultado de quem já respondeu continua salvo na sua lista de respostas.' : 'O link deste código deixa de funcionar.'))) return;
+  const etq = ((linha.querySelector('.etiqueta') || {}).textContent || ''), sub = ((linha.querySelector('.sub') || {}).textContent || '');
+  const usado = /usado|concluído|respondido|encerrado|esgotado/i.test(etq) || /respondid|última aplicação|encerrado|\b[1-9]\d* (de \S+ vagas usadas|respostas?)\b/i.test(sub);
+  const link = lista === 'fm-lista-links';
+  if(!confirm('Excluir ' + (link ? 'o link ' : 'o código ') + codigo + '?\n\n' + (usado ? 'O resultado de quem já respondeu continua salvo na sua lista de respostas. ' + (link ? 'O link' : 'O link deste código') + ' deixa de funcionar.' : (link ? 'O link' : 'O link deste código') + ' deixa de funcionar.'))) return;
   if(typeof clienteMembros !== 'function'){ alert('Entre de novo na sua área para excluir.'); return; }
   botao.disabled = true; botao.textContent = 'Excluindo...';
   try{
@@ -1484,9 +1497,19 @@ async function dvExcluirCodigo(codigo, linha, botao, lista){
     if(!sess || !sess.session) throw new Error('sessão');
     const { data, error } = await c.from('travas_codigos').delete().eq('codigo', codigo).eq('terapeuta_id', sess.session.user.id).select('id');
     if(error || !data || !data.length) throw new Error(error ? error.message : 'nada');
+    dvTirarDaMemoria(lista, codigo);
     linha.style.transition = 'opacity .25s'; linha.style.opacity = '0';
-    setTimeout(() => { const box = document.getElementById(lista); linha.remove(); if(box && !box.querySelector('.linha-item')) box.innerHTML = '<div class="vazio">Nenhum código ainda. Gere o primeiro acima.</div>'; }, 260);
+    setTimeout(() => { const box = document.getElementById(lista); linha.remove(); if(box && !box.querySelector('.linha-item')) box.innerHTML = lista === 'fm-lista-links' ? '<div class="vazio">Nenhum link ainda. Crie o primeiro acima.</div>' : '<div class="vazio">Nenhum código ainda. Gere o primeiro acima.</div>'; }, 260);
   }catch(e){ botao.disabled = false; botao.textContent = 'Excluir'; alert('Não consegui excluir agora. Tente de novo em instantes.'); }
+}
+/* tira o código excluído da lista que cada teste guarda na memória (a ficha da pessoa deixa de oferecer
+   "liberar" ou "encerrar" num código que não existe mais) */
+function dvTirarDaMemoria(lista, codigo){
+  try{
+    if(lista === 'an-lista-codigos' && typeof anCodigos !== 'undefined') anCodigos = anCodigos.filter(x => x.codigo !== codigo);
+    if(lista === 'ma-lista-codigos' && typeof maCodigos !== 'undefined') maCodigos = maCodigos.filter(x => x.codigo !== codigo);
+    if(lista === 'fm-lista-links' && typeof fmLinks !== 'undefined') fmLinks = fmLinks.filter(x => x.codigo !== codigo);
+  }catch(e){}
 }
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', dvExcluirCodigos); else dvExcluirCodigos();
 
