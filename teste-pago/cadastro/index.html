@@ -9,12 +9,41 @@
 <main style="max-width:560px;margin:0 auto;padding:40px 16px;text-align:center">
   <h1 id="tit">Cadastro enviado!</h1>
   <p class="lead" id="txt" style="margin:12px auto">Obrigado! O Stripe vai conferir os seus dados. Assim que a conta estiver aprovada, as vendas do teste pela sua página passam a cair direto na sua conta. Se faltar alguma informação, o próprio Stripe te avisa por e-mail.</p>
+  <p id="continuar" hidden style="margin:18px auto"><a class="btn" id="btn-continuar" href="#">Continuar o cadastro no Stripe</a></p>
   <p class="lead" style="margin:12px auto">Qualquer dúvida, fale com o Mauricio pelo WhatsApp.</p>
 </main>
 <script>
-if (!new URLSearchParams(location.search).get("ok")) {
-  document.getElementById("tit").textContent = "O link de cadastro expirou";
-  document.getElementById("txt").textContent = "Por segurança, o link do Stripe vale por pouco tempo. Peça um novo link ao Mauricio pelo WhatsApp e continue de onde parou.";
-}
+/* Link fixo de cadastro: /teste-pago/cadastro/?t=<página>&k=<chave>. Cada vez que abre, o servidor gera um link novo
+   do Stripe (o do Stripe vale por pouco tempo), então este link pode ser aberto quantas vezes for preciso. */
+(function () {
+  var FUNCAO = "https://gobjhepmnijoceirwgow.supabase.co/functions/v1/travas-venda";
+  var q = new URLSearchParams(location.search);
+  var t = (q.get("t") || "").replace(/[^a-z0-9.-]/gi, ""), k = (q.get("k") || "").replace(/[^A-Za-z0-9_-]/g, "");
+  var tit = document.getElementById("tit"), txt = document.getElementById("txt");
+  var de = function (a, b) { tit.textContent = a; txt.textContent = b; };
+  var link = "?t=" + encodeURIComponent(t) + "&k=" + encodeURIComponent(k);
+  if (q.get("ok")) {
+    /* voltou do Stripe: se ainda faltar algo, dá para continuar pelo mesmo link */
+    if (t && k) { document.getElementById("btn-continuar").href = link; document.getElementById("continuar").hidden = false; }
+    return;
+  }
+  if (!t || !k) {
+    de("O link de cadastro expirou", "Por segurança, o link do Stripe vale por pouco tempo. Peça um novo link ao Mauricio pelo WhatsApp e continue de onde parou.");
+    return;
+  }
+  de("Abrindo o seu cadastro no Stripe…", "Só um instante. Você vai preencher os seus dados no site do Stripe, com segurança. É lá que fica a conta onde as vendas dos testes vão cair.");
+  fetch(FUNCAO, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ acao: "cadastro", slug: t, k: k }) })
+    .then(function (r) { return r.json(); })
+    .then(function (j) {
+      if (j && j.url) { location.replace(j.url); return; }
+      if (j && j.pronto) { de("A sua conta já está pronta", "O Stripe já aprovou o seu cadastro. As vendas dos testes pela sua página caem direto na sua conta."); return; }
+      de("Não foi possível abrir o cadastro", (j && j.erro) || "Tente de novo em alguns minutos.");
+      document.getElementById("btn-continuar").href = link; document.getElementById("btn-continuar").textContent = "Tentar de novo"; document.getElementById("continuar").hidden = false;
+    })
+    .catch(function () {
+      de("Não foi possível abrir o cadastro", "Confira a sua internet e tente de novo.");
+      document.getElementById("btn-continuar").href = link; document.getElementById("btn-continuar").textContent = "Tentar de novo"; document.getElementById("continuar").hidden = false;
+    });
+})();
 </script>
 </body></html>

@@ -373,3 +373,29 @@ body.cv-on{overflow-x:clip}
 .dv-clinica strong{color:var(--ardosia,#0B1F3A)}
 .dv-clinica-btn{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border-radius:999px;background:var(--argila,#C9742F);color:#fff!important;font-weight:700;font-size:14.5px;text-decoration:none!important;white-space:nowrap}
 @media print{.dv-clinica{display:none!important}}
+
+/* sanfona (dados.capa_sanfona): cada teste é um botão que abre os detalhes ali mesmo, um por vez */
+.cv-menu.cv-sf{grid-template-columns:1fr}
+.cv-sf-i{display:grid;scroll-margin-top:14px}
+.cv-sf-bt{width:100%;font:inherit;text-align:left;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}
+.cv-sf-mais{flex:none;position:relative;width:30px;height:30px;border-radius:50%;border:1.6px solid var(--argila)}
+.cv-sf-mais::before,.cv-sf-mais::after{content:"";position:absolute;left:50%;top:50%;width:12px;height:2px;border-radius:2px;background:var(--argila);transform:translate(-50%,-50%);transition:transform .2s ease}
+.cv-sf-mais::after{transform:translate(-50%,-50%) rotate(90deg)}
+.cv-sf-i.aberto .cv-sf-mais::after{transform:translate(-50%,-50%) rotate(0deg)}
+.cv-sf-i.aberto .cv-sf-bt{border-color:var(--argila)}
+.cv-sf-painel{padding:14px 0 4px;animation:cvSfAbre .25s ease}
+.cv-sf-painel[hidden]{display:none}
+@keyframes cvSfAbre{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.cv-sf .cv-det-grade{grid-template-columns:1fr;margin:0 0 14px}
+.cv-sf .cv-det-topo{margin:0 0 12px}
+.cv-sf .dv-video{margin:0 0 14px}
+.cv-sf-faq{margin:14px 0 0}
+.cv-sf-faq h3{font-size:17px;margin:0 0 10px;color:var(--ardosia)}
+.cv-sf-faq summary{font-size:16px}
+.cv-sf-casal-bt{margin-top:12px}
+.cv-sf-fechar{display:block;margin:12px auto 2px;background:none;border:0;color:var(--argila);font:inherit;font-weight:700;font-size:15px;cursor:pointer;padding:8px 12px}
+html.tp .cv-sf-mais{border-color:var(--ouro2)}
+html.tp .cv-sf-mais::before,html.tp .cv-sf-mais::after{background:var(--ouro2)}
+html.tp .cv-sf-i.aberto .cv-sf-bt{border-color:var(--ouro)}
+html.tp .cv-sf-faq h3{color:var(--ouro2)}
+html.tp .cv-sf-fechar{color:var(--ouro2)}
