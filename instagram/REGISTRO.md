@@ -10,3 +10,4 @@ Colunas de 7 dias: Views · % não seguidores · Likes · Comments · Saves · S
 | 11/12/2026 | 12h01 | Story 6 | Quem é Mauricio Pinho | — | — |
 | 11/12/2026 | 12h02 | Carrossel (10 telas) | Quem é Mauricio Pinho | https://www.instagram.com/p/Dg0AV3CAAfo/ | Parcial em 11/12 15h59 (Muse): Views 144 (93,1% seguidores), Likes 12, Comments 2, Reposts 2, Shares 0, Saves 0, Follows 0, Profile visits 1. Revisar em 18/12. |
 | 11/12/2026 | 13h–16h | Stories 7–10 | Quem é Mauricio Pinho | — | — |
+| 12/12/2026 | 12h16 | Reel (18 s, bastidores; foto feita com IA, exceção aprovada) | Sábado: olhar o caixa com calma | https://www.instagram.com/reel/Dg2mqZ1Bi9E/ | revisar em 19/12 |
