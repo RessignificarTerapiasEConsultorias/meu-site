@@ -1447,12 +1447,12 @@ function dvSemTeste(){
 
 /* ============================================================================
    EXCLUIR CÓDIGOS: botão "Excluir" em cada código (ou link) da área da terapeuta. Travas, Traços e MPCC
-   para todas; DISC, Ansiedade, os 5 Mapas e Raízes em Família por enquanto só nas páginas de DV_EXC_PRIMEIRO. O resultado de quem já respondeu continua
+   e DISC, Ansiedade, os 5 Mapas e Raízes em Família, para todas as terapeutas (DV_EXC_PRIMEIRO vazio). O resultado de quem já respondeu continua
    salvo. Código de casal já começado não pode ser excluído (apagaria a devolutiva do casal).
    ============================================================================ */
 /* O Excluir nos outros testes (DISC, Ansiedade, Mapas e Raízes em Família) está liberado primeiro só nestas
    páginas. Para valer para todas as terapeutas, é só deixar a lista vazia: [] */
-const DV_EXC_PRIMEIRO = ['tatiana-barbora-terapeuta'];
+const DV_EXC_PRIMEIRO = [];   // vazio = todas as terapeutas
 function dvExcNovo(){
   const s = typeof T_SLUG !== 'undefined' && T_SLUG ? String(T_SLUG).toLowerCase() : '';
   return !DV_EXC_PRIMEIRO.length || DV_EXC_PRIMEIRO.indexOf(s) > -1;
