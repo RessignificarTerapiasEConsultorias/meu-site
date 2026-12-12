@@ -21,6 +21,12 @@ on:
         description: "Capa do Reel (JPEG https, opcional)"
         required: false
         type: string
+      trial:
+        description: "Reel de teste, só não seguidores (nao / manual / automatico)"
+        required: false
+        default: "nao"
+        type: choice
+        options: ["nao", "manual", "automatico"]
       dry_run:
         description: "true = só simula; false = publica de verdade"
         required: true
@@ -52,5 +58,6 @@ jobs:
           MEDIA_URLS: ${{ inputs.media_urls }}
           CAPTION: ${{ inputs.caption }}
           COVER_URL: ${{ inputs.cover_url }}
+          TRIAL: ${{ inputs.trial }}
           DRY_RUN: ${{ inputs.dry_run }}
         run: node instagram/publish.mjs

@@ -39,19 +39,35 @@ Números usados: só os já confirmados.
 - **Stories 18h30 (5):** "Você só olha o caixa quando falta dinheiro?" · "Negócio que só anda com o dono presente cansa o dono." · "Primeiro passo: separar o que é da empresa e o que é seu. Conta, cartão e retirada fixa." · "O que pesa mais hoje: agenda ou dinheiro? Me responde por DM." · "Sessão estratégica gratuita · link na bio"
 - **Precisa:** mídia sua.
 
-**Dom 13/12 — Pausa e revisão**
+**Dom 13/12 — Pausa e revisão** (exceção: o Reel de 14/12 sai como **Reel de teste**, só para não seguidores; horário a confirmar, nunca entre 00h e 09h)
 
-### Semana 2
+### Semana 2 — versão revisada dos Reels (12/12)
 
-**Seg 14/12 — 12h15 — Reel de voz: "Agenda cheia, conta vazia"**
-- **Gancho (0–3s):** "Sua agenda está cheia e mesmo assim o dinheiro não sobra?"
-- **Roteiro:**
-  1. Agenda cheia não é lucro.
-  2. Separe o caixa da empresa do seu.
-  3. Saiba quanto custa cada hora sua.
-  4. Fecho com: "quando quem lidera se esgota, a empresa sente."
-- **Pergunta:** "O que pesa mais hoje: agenda ou dinheiro?"
-- **Stories 18h30:** a frase do gancho mais "nova série toda segunda".
+**Regras dos 3 Reels:**
+- 30 a 40 s, vertical 1080×1920.
+- Primeira frase no 1º segundo, sem "oi, gente".
+- Gancho escrito grande na tela no 1º frame, dentro da margem de segurança.
+- Legenda embutida em creme #f5f1e8 com a palavra-chave em dourado #d4af37, 2 a 3 palavras por vez, ortografia revisada.
+- Corte ou troca de imagem a cada 2 a 3 s.
+- Trilha instrumental calma e baixa, embutida no vídeo (a API não usa músicas do Instagram), com a voz em primeiro plano.
+- A legenda do post faz a ponte para a sessão gratuita antes da pergunta final.
+- Stories 18h30 repetem o gancho do dia.
+
+**Seg 14/12 — 12h15 — Reel: "Agenda cheia, conta vazia"**
+- **Formato:** Mauricio fala o gancho para a câmera; depois a voz segue sobre imagens em movimento (mãos na agenda, celular com calendário, mesa), trocando a cada 2 a 3 s.
+- **Fala:**
+  - (0–3s) Sua agenda está cheia e mesmo assim o dinheiro não sobra?
+  - (1) Agenda cheia não é lucro. Dá para trabalhar o mês inteiro e fechar no zero.
+  - (2) Primeiro passo: separe o caixa da empresa do seu. Conta misturada esconde o problema.
+  - (3) Segundo: saiba quanto custa cada hora sua. Some tudo que o negócio custa no mês e divida pelas horas que você realmente atende. Se o seu preço está abaixo disso, cada atendimento te deixa mais pobre.
+  - (fecho) Quando quem lidera se esgota, a empresa sente.
+- **Texto na tela:** AGENDA CHEIA, CONTA VAZIA
+- **Legenda:** Agenda cheia não é sinônimo de lucro. Se você é terapeuta ou dono de negócio e só olha o dinheiro quando ele falta, a sessão estratégica gratuita está no link da bio: 50 minutos para olhar onde está travando. O que pesa mais hoje: agenda ou dinheiro?
+- **Teste de domingo:**
+  - Sai em 13/12 como Reel de teste (manual), invisível para seguidores.
+  - Segunda de manhã, leitura com o Muse: views de não seguidores, pulo nos 3 primeiros segundos, compartilhamentos, salvamentos e visitas ao perfil.
+  - Se segurar, o Mauricio libera para todos no app às 12h15. A API não faz essa liberação.
+  - Se pular muito, ajustamos a abertura antes de ir ao grid. Isso vira um Reel novo, porque o vídeo e a legenda não mudam depois de publicados.
 
 **Ter 15/12 — 12h15 — Carrossel: "A DRE que cabe numa folha"** (7 telas)
 - **Telas:**
@@ -64,13 +80,16 @@ Números usados: só os já confirmados.
 - **Stories 18h30:** a capa do carrossel.
 
 **Qua 16/12 — 12h15 — Reel: "O dono que não pode ficar doente"**
-- **Gancho:** "Se você parar uma semana, sua empresa para junto?"
-- **Roteiro:**
-  1. Sinais de que tudo depende de você.
-  2. O primeiro passo é escrever um processo (POP).
-  3. Treinar alguém para executar.
-- **Pergunta:** "Qual tarefa só você sabe fazer hoje?"
-- **Stories 18h30:** a frase do gancho.
+- **Formato:** Mauricio falando para a câmera, luz de frente.
+- **Fala:**
+  - (0–3s) Se você parar uma semana, sua empresa para junto?
+  - (1) Os sinais: todo mundo te liga para decidir tudo, ninguém resolve sem você, e você não tira férias há anos.
+  - (2) O primeiro passo não é contratar. É escrever um processo: o passo a passo de uma tarefa que hoje só está na sua cabeça.
+  - (3) Depois, treinar alguém para executar. E deixar errar no começo, sem tomar de volta na primeira falha.
+  - (fecho) Empresa que depende só do dono não é empresa, é emprego.
+- **Texto na tela:** O DONO QUE NÃO PODE FICAR DOENTE
+- **Legenda:** Se a empresa para quando você para, o problema não é a equipe: é processo que só existe na sua cabeça. Na sessão estratégica gratuita, no link da bio, a gente olha onde está travando: agenda, dinheiro ou equipe. Qual tarefa só você sabe fazer hoje?
+- **Stories 18h30:** o gancho do dia.
 
 **Qui 17/12 — 12h15 — Carrossel: "Como escrevo um POP em 20 minutos"** (8 telas)
 - **Telas:**
@@ -81,19 +100,23 @@ Números usados: só os já confirmados.
 - **Stories 18h30:** a capa.
 
 **Sex 18/12 — 12h15 — Reel: "Natal: venda com conexão, não com pressão"**
-- **Gancho:** "Seu vendedor empurra produto ou entende quem está na frente dele?"
-- **Roteiro:**
-  1. Escutar antes de oferecer.
-  2. Perguntar para quem é o presente.
-  3. Uma recomendação só.
-- **Pergunta:** "Qual foi a última compra em que você se sentiu bem atendido?"
-- **Stories 18h30:** a frase do gancho.
+- **Formato:** Mauricio falando para a câmera. Se der, loja ou equipe ao fundo, sem rosto de cliente.
+- **Fala:**
+  - (0–3s) Seu vendedor empurra produto ou entende quem está na frente dele?
+  - (1) No Natal, todo mundo entra com pressa. Quem escuta antes de oferecer, vende melhor.
+  - (2) Uma pergunta muda tudo: "é presente para quem?"
+  - (3) E depois, uma recomendação só. Dez opções confundem; uma certa fecha a venda.
+  - (fecho) Venda boa é a que o cliente sai querendo voltar.
+- **Texto na tela:** VENDA COM CONEXÃO, NÃO COM PRESSÃO
+- **Legenda:** Vender bem é entender a pessoa antes do produto, no Natal e no ano inteiro. Se você é dono de negócio e quer olhar seu caso comigo, a sessão estratégica gratuita está no link da bio. Qual foi a última compra em que você se sentiu bem atendido?
+- **Stories 18h30:** o gancho do dia.
 
 **Sáb 19/12 — 12h15 — Bastidores: "Treinando equipe"**
-- **Conteúdo:** foto ou vídeo de um treinamento, reunião ou quadro de metas. Rostos só com autorização.
+- **Conteúdo:** foto ou vídeo curto (10 a 20 s) de treinamento, reunião ou quadro de metas, com áudio ambiente. Rosto só de quem autorizar.
 - **Pergunta:** "Quando foi o último treinamento da sua equipe?"
-- **Stories 18h30:** a foto com "Equipe treinada anda sem você."
+- **Stories 18h30:** liga com o Reel de quarta: "Equipe treinada é o que permite ao dono parar."
 - **Precisa:** mídia sua.
+- **Medição da semana (7 dias, foco em cliente qualificado):** views de não seguidores, visitas ao perfil, cliques no link, salvamentos, compartilhamentos e sessões agendadas.
 
 **Dom 20/12 — Pausa e revisão**
 

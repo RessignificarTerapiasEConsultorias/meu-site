@@ -10,6 +10,7 @@
 //   DRY_RUN          "true" (padrão) só simula; "false" publica de verdade
 //   COVER_URL        opcional: capa do Reel (JPEG https)
 //   THUMB_OFFSET     opcional: ms do vídeo usado como capa se não houver COVER_URL
+//   TRIAL            opcional, só reel: "manual" ou "automatico" = Reel de teste (só não seguidores)
 //   ALLOW_REPEAT     "true" libera publicar legenda idêntica a um post recente (padrão: bloqueia)
 //   IG_API_BASE      opcional (testes)
 
@@ -23,6 +24,8 @@ const CAPTION = process.env.CAPTION || '';
 const DRY = (process.env.DRY_RUN ?? 'true').toLowerCase() !== 'false';
 const COVER = (process.env.COVER_URL || '').trim();
 const THUMB = (process.env.THUMB_OFFSET || '').trim();
+const TRIAL_IN = (process.env.TRIAL || '').trim().toLowerCase();
+const TRIAL = { '': '', nao: '', 'não': '', manual: 'MANUAL', automatico: 'SS_PERFORMANCE', 'automático': 'SS_PERFORMANCE' }[TRIAL_IN];
 const ALLOW_REPEAT = (process.env.ALLOW_REPEAT || '').toLowerCase() === 'true';
 const MEDIA = (process.env.MEDIA_URLS || '')
   .split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
@@ -42,6 +45,8 @@ if (TYPE === 'reel' && !isVideo(MEDIA[0])) fail('Reel exige um vídeo .mp4/.mov'
 if (TYPE === 'image' && isVideo(MEDIA[0])) fail('Tipo image recebeu um vídeo; use reel ou story');
 if (COVER && !urlOk.test(COVER)) fail(`COVER_URL precisa ser https pública: ${COVER}`);
 if ((COVER || THUMB) && TYPE !== 'reel') fail('COVER_URL/THUMB_OFFSET só valem para reel');
+if (TRIAL === undefined) fail(`TRIAL inválido: "${TRIAL_IN}" (use nao, manual ou automatico)`);
+if (TRIAL && TYPE !== 'reel') fail('Reel de teste (TRIAL) só vale para reel');
 if (THUMB && !/^\d+$/.test(THUMB)) fail('THUMB_OFFSET deve ser um número em milissegundos');
 if (CAPTION.length > 2200) fail('Legenda acima de 2200 caracteres');
 if ((CAPTION.match(/#[\p{L}\p{N}_]+/gu) || []).length > 30) fail('Mais de 30 hashtags');
@@ -124,7 +129,8 @@ function containerParams(url, extra = {}) {
 function plan() {
   if (TYPE === 'image') return [{ kind: 'single', params: { image_url: MEDIA[0], caption: CAPTION } }];
   if (TYPE === 'reel')  return [{ kind: 'single', params: { media_type: 'REELS', video_url: MEDIA[0], caption: CAPTION, share_to_feed: 'true',
-    ...(COVER ? { cover_url: COVER } : {}), ...(THUMB ? { thumb_offset: THUMB } : {}) } }];
+    ...(COVER ? { cover_url: COVER } : {}), ...(THUMB ? { thumb_offset: THUMB } : {}),
+    ...(TRIAL ? { trial_params: JSON.stringify({ graduation_strategy: TRIAL }) } : {}) } }];
   if (TYPE === 'story') return [{ kind: 'single', params: { media_type: 'STORIES', ...containerParams(MEDIA[0]) } }];
   return [{ kind: 'carousel', items: MEDIA, params: { media_type: 'CAROUSEL', caption: CAPTION } }];
 }
@@ -133,6 +139,7 @@ const [step] = plan();
 console.log(`Tipo: ${TYPE} | mídias: ${MEDIA.length} | legenda: ${CAPTION.length} caracteres | modo: ${DRY ? 'SIMULAÇÃO (nada será publicado)' : 'PUBLICAÇÃO REAL'}`);
 MEDIA.forEach((u, i) => console.log(`  mídia ${i + 1}: ${u}`));
 if (COVER) console.log(`  capa: ${COVER}`);
+if (TRIAL) console.log(`  REEL DE TESTE: só para não seguidores (liberação ${TRIAL === 'MANUAL' ? 'manual, no app' : 'automática pelo Instagram'})`);
 
 const role = TYPE === 'story' ? 'story' : 'feed';
 for (const u of MEDIA) await checkMedia(u, role);
