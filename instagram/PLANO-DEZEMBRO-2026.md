@@ -17,8 +17,8 @@ Números usados: só os já confirmados.
 | Reels (3 de voz) | 7 |
 | Carrosséis | 6 |
 | Bastidores | 3 |
-| Stories a partir das 18h30 (5 por dia) | 80 |
-| **Total** | **96** |
+| Stories a partir das 18h30 (5 por dia) | 90 |
+| **Total** | **106** |
 | Pausas | 4 domingos + 25/12 (Natal) |
 
 **Quem produz o quê:**
@@ -136,7 +136,7 @@ Números usados: só os já confirmados.
   - Três frases curtas.
   - Desejo de Natal.
 - **Pergunta:** "O que você quer comemorar deste ano?"
-- **Stories 18h30:** não tem (véspera de Natal).
+- **Stories 18h30 (5):** "Você chegou no Natal no limite?" · "Quem carrega a empresa também precisa de pausa." · "Hoje, desligue o celular da empresa por algumas horas." · "O que você quer comemorar deste ano? Me responde por DM." · "Sessão estratégica gratuita · link na bio"
 
 **Sex 25/12 — Pausa (Natal)**
 
@@ -183,7 +183,7 @@ Números usados: só os já confirmados.
   - Cinco lições, uma por tela.
   - Pergunta.
 - **Pergunta:** "Qual lição de liderança 2026 te deixou?"
-- **Stories 18h30:** não tem (véspera de Ano-Novo).
+- **Stories 18h30 (5):** "Qual lição de 2026 você leva para 2027?" · "Líder que não forma ninguém vira gargalo." · "Antes da meta: escolha uma pessoa da equipe para desenvolver em 2027." · "Qual é a sua única meta para 2027? Me responde por DM." · "Sessão estratégica gratuita · link na bio"
 
 ## Pendente de decisão do Mauricio
 
@@ -191,5 +191,5 @@ Números usados: só os já confirmados.
 
 1. Aprovar ou trocar os temas acima.
 2. Gravar os 7 Reels. Os de voz são 14/12, 21/12 e 28/12. O ideal é gravar todos até 13/12 para não apertar.
-3. Confirmar as pausas de 25/12 e dos stories em 24/12 e 31/12.
+3. Confirmar a pausa de 25/12. Stories de 24/12 e 31/12 confirmados.
 4. Enviar a mídia do bastidor de amanhã (12/12), ou eu seguro o post.
