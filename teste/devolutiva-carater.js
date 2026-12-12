@@ -1446,23 +1446,31 @@ function dvSemTeste(){
 }
 
 /* ============================================================================
-   EXCLUIR CÓDIGOS (todos os testes: Travas, Traços, MPCC, DISC, Ansiedade, os 5 Mapas e Raízes em Família):
-   botão "Excluir" em cada código (ou link) da área da terapeuta. O resultado de quem já respondeu continua
+   EXCLUIR CÓDIGOS: botão "Excluir" em cada código (ou link) da área da terapeuta. Travas, Traços e MPCC
+   para todas; DISC, Ansiedade, os 5 Mapas e Raízes em Família por enquanto só nas páginas de DV_EXC_PRIMEIRO. O resultado de quem já respondeu continua
    salvo. Código de casal já começado não pode ser excluído (apagaria a devolutiva do casal).
    ============================================================================ */
+/* O Excluir nos outros testes (DISC, Ansiedade, Mapas e Raízes em Família) está liberado primeiro só nestas
+   páginas. Para valer para todas as terapeutas, é só deixar a lista vazia: [] */
+const DV_EXC_PRIMEIRO = ['tatiana-barbora-terapeuta'];
+function dvExcNovo(){
+  const s = typeof T_SLUG !== 'undefined' && T_SLUG ? String(T_SLUG).toLowerCase() : '';
+  return !DV_EXC_PRIMEIRO.length || DV_EXC_PRIMEIRO.indexOf(s) > -1;
+}
 function dvExcluirCodigos(){
   if(window.__dvExc) return; window.__dvExc = true;
-  const LISTAS = ['lista-codigos', 'tc-lista-codigos', 'mp-lista-codigos', 'dc-lista-codigos', 'an-lista-codigos', 'ma-lista-codigos', 'fm-lista-links'];
+  const BASE = ['lista-codigos', 'tc-lista-codigos', 'mp-lista-codigos'], NOVAS = ['dc-lista-codigos', 'an-lista-codigos', 'ma-lista-codigos', 'fm-lista-links'];
   const RE = /\b([A-Z0-9]{2}|[A-Z0-9]{4})-[A-Z0-9]{4}\b/;
   function marcar(){
+    const novo = dvExcNovo(), LISTAS = novo ? BASE.concat(NOVAS) : BASE;
     LISTAS.forEach(id => {
       const box = document.getElementById(id); if(!box) return;
       box.querySelectorAll('.linha-item:not([data-dv-exc])').forEach(l => {
         l.setAttribute('data-dv-exc', '1');
         // o código fica no texto do nome (sem as etiquetas, que vêm grudadas nele); no Raízes em Família, na linha de baixo
         const nome = l.querySelector('.nome'), sub = l.querySelector('.sub');
-        const txtNome = nome ? Array.from(nome.childNodes).filter(n => n.nodeType === 3).map(n => n.textContent).join(' ') : '';
-        const m = txtNome.match(RE) || (sub && sub.textContent.match(RE)); if(!m) return;
+        const txtNome = !nome ? '' : novo ? Array.from(nome.childNodes).filter(n => n.nodeType === 3).map(n => n.textContent).join(' ') : nome.textContent;
+        const m = txtNome.match(RE) || (novo && sub && sub.textContent.match(RE)); if(!m) return;
         const etq = (l.querySelector('.etiqueta') || {}).textContent || '';
         const casalComecado = /em andamento|concluído/i.test(etq);
         let barra = Array.from(l.children).find(x => x.tagName === 'SPAN' && /width:\s*100%/.test(x.getAttribute('style') || ''));
