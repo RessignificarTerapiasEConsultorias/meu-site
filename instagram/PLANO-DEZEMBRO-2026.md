@@ -36,7 +36,7 @@ Números usados: só os já confirmados.
 **Sáb 12/12 — 12h15 — Bastidores: "Um sábado de trabalho"**
 - **Conteúdo:** foto ou vídeo curto do seu dia (atendimento, planilha, reunião), com o áudio original.
 - **Legenda:** "Sábado também é dia de olhar o caixa com calma. Qual tarefa do seu negócio você só consegue fazer no fim de semana?"
-- **Stories 18h30:** a mesma foto com a frase "Negócio que só anda com o dono presente cansa o dono."
+- **Stories 18h30 (5):** "Você só olha o caixa quando falta dinheiro?" · "Negócio que só anda com o dono presente cansa o dono." · "Primeiro passo: separar o que é da empresa e o que é seu. Conta, cartão e retirada fixa." · "O que pesa mais hoje: agenda ou dinheiro? Me responde por DM." · "Sessão estratégica gratuita · link na bio"
 - **Precisa:** mídia sua.
 
 **Dom 13/12 — Pausa e revisão**
