@@ -15,7 +15,8 @@
   var modo = "nova", sessao = null, eu = null;
   var aviso = $("cAviso"), botao = $("cBotao");
   var rotuloBotao = "Assinar agora · " + PRECO;
-  /* planos dos testes (data-planos="1"): Anual, Vitalício e Mensal no cartão. O servidor diz os preços, o prazo da promoção e se o mensal está disponível. */
+  /* planos dos testes (data-planos="1"): Anual e Mensal. O servidor diz os preços e se o mensal está disponível.
+     [13/12] O vitalício saiu da oferta dos Mapas (o servidor não manda mais); só aparece se o servidor mandar (MPCC). */
   var COM_PLANOS = caixa.getAttribute("data-planos") === "1";
   var plano = "anual", planosInfo = null, rotuloAnual = rotuloBotao;
   var planoUrl = (new URLSearchParams(location.search).get("plano") || "").toLowerCase();
@@ -89,20 +90,20 @@
     document.querySelectorAll("#cPlanos input").forEach(function (i) { i.checked = i.value === plano; });
   }
   function montarPlanos(pl) {
-    if (!pl || !pl.vitalicio || $("cPlanos") || !resumoEl) return;
+    if (!pl || (!pl.vitalicio && !pl.mensal) || $("cPlanos") || !resumoEl) return;
     planosInfo = pl;
     var v = pl.vitalicio;
-    /* [fase 4] Mapas Ressignificar (pl.mapas): Mensal (1º mês agora, depois link por e-mail), Anual e Vitalício, sem promoção e sem upgrade */
+    /* [fase 4] Mapas Ressignificar (pl.mapas): Anual e Mensal (1º mês agora, depois link por e-mail). [13/12] Sem vitalício. */
     if (pl.mapas) return montarPlanosMapas(pl);
     var h = '<div class="planos" id="cPlanos" role="radiogroup" aria-label="Escolha o plano">' +
       '<label class="plano"><input type="radio" name="cPlano" value="anual"><span><b>Anual</b><small>' + brl(pl.anual) + ' por ano · Pix ou cartão em até 12x</small></span></label>' +
-      '<label class="plano"><input type="radio" name="cPlano" value="vitalicio"><span><b>Vitalício' + (v.promo ? ' <em>promoção</em>' : '') + '</b><small>' + brl(v.preco) + ' uma vez só, sem renovação · Pix ou cartão em até 12x</small>' +
-        (v.promo && v.ate ? '<small class="prazo">Preço promocional até ' + v.ate + '. Depois, ' + brl(v.cheio) + '.</small>' : '') + '</span></label>' +
+      (v ? '<label class="plano"><input type="radio" name="cPlano" value="vitalicio"><span><b>Vitalício' + (v.promo ? ' <em>promoção</em>' : '') + '</b><small>' + brl(v.preco) + ' uma vez só, sem renovação · Pix ou cartão em até 12x</small>' +
+        (v.promo && v.ate ? '<small class="prazo">Preço promocional até ' + v.ate + '. Depois, ' + brl(v.cheio) + '.</small>' : '') + '</span></label>' : '') +
       (pl.upgrade ? '<label class="plano"><input type="radio" name="cPlano" value="upgrade"><span><b>Já tenho o anual · virar vitalício</b><small>+&nbsp;' + brl(pl.upgrade) + ' uma vez só · a renovação anual é encerrada · Pix ou cartão</small></span></label>' : '') +
       (pl.mensal ? '<label class="plano"><input type="radio" name="cPlano" value="mensal"><span><b>Mensal no cartão</b><small>' + brl(pl.mensal.preco) + ' por mês · débito automático no cartão</small></span></label>' : '') +
       '</div><p class="dica nota-mensal" id="cNotaMensal" hidden>No mensal, a assinatura é feita na InfinitePay. Assim que ela aparecer para mim, eu libero o seu acesso e te aviso pelo WhatsApp.</p>' +
-      '<p class="dica nota-mensal" id="cNotaVit" hidden>' + (v.promo && v.ate ? 'O vitalício sai por ' + brl(v.preco) + ' até ' + v.ate + '; depois, ' + brl(v.cheio) + '. ' : 'O vitalício sai por ' + brl(v.preco) + '. ') +
-        (pl.upgrade ? 'Já tem o plano anual deste teste? Não precisa pagar o vitalício inteiro: escolha <b>Já tenho o anual</b> e pague só +&nbsp;' + brl(pl.upgrade) + ', em qualquer data.' : '') + '</p>' +
+      (v ? '<p class="dica nota-mensal" id="cNotaVit" hidden>' + (v.promo && v.ate ? 'O vitalício sai por ' + brl(v.preco) + ' até ' + v.ate + '; depois, ' + brl(v.cheio) + '. ' : 'O vitalício sai por ' + brl(v.preco) + '. ') +
+        (pl.upgrade ? 'Já tem o plano anual deste teste? Não precisa pagar o vitalício inteiro: escolha <b>Já tenho o anual</b> e pague só +&nbsp;' + brl(pl.upgrade) + ', em qualquer data.' : '') + '</p>' : '') +
       (pl.upgrade ? '<p class="dica nota-mensal" id="cNotaUp" hidden>Entre com o e-mail e a senha da conta onde está o seu plano anual. O valor do upgrade é fixo (+&nbsp;' + brl(pl.upgrade) + '), não muda com a promoção.</p>' : '');
     resumoEl.parentNode.insertAdjacentHTML("afterend", h);
     document.querySelectorAll("#cPlanos input").forEach(function (i) { i.addEventListener("change", function () { aplicarPlano(i.value); }); });
@@ -111,11 +112,9 @@
   }
   function montarPlanosMapas(pl) {
     var h = '<div class="planos" id="cPlanos" role="radiogroup" aria-label="Escolha o plano">' +
-      '<label class="plano"><input type="radio" name="cPlano" value="mensal"><span><b>Mensal</b><small>' + brl(pl.mensal.preco) + ' por mês · o 1º mês agora, no Pix ou no cartão</small></span></label>' +
       '<label class="plano"><input type="radio" name="cPlano" value="anual"><span><b>Anual</b><small>' + brl(pl.anual) + ' por ano · Pix ou cartão em até 12x</small></span></label>' +
-      '<label class="plano"><input type="radio" name="cPlano" value="vitalicio"><span><b>Vitalício</b><small>' + brl(pl.vitalicio.preco) + ' uma vez só, sem renovação · Pix ou cartão em até 12x</small></span></label>' +
-      '</div><p class="dica nota-mensal" id="cNotaMensal" hidden>Paga o primeiro mês agora; nos meses seguintes você recebe o link de pagamento por e-mail (Pix ou cartão). Se uma mensalidade ficar em atraso, o acesso é pausado até o pagamento.</p>' +
-      '<p class="dica nota-mensal" id="cNotaVit" hidden>O vitalício sai por ' + brl(pl.vitalicio.preco) + ', pago uma vez só: sem mensalidade e sem renovação.</p>';
+      '<label class="plano"><input type="radio" name="cPlano" value="mensal"><span><b>Mensal</b><small>' + brl(pl.mensal.preco) + ' por mês · o 1º mês agora; depois, um link de pagamento por mês. Não é débito automático.</small></span></label>' +
+      '</div><p class="dica nota-mensal" id="cNotaMensal" hidden>No mensal não tem cobrança automática no cartão: você paga o primeiro mês agora e, nos meses seguintes, recebe por e-mail o link de pagamento da mensalidade (Pix ou cartão). Se uma mensalidade ficar em atraso, o acesso é pausado até o pagamento.</p>';
     resumoEl.parentNode.insertAdjacentHTML("afterend", h);
     document.querySelectorAll("#cPlanos input").forEach(function (i) { i.addEventListener("change", function () { aplicarPlano(i.value); }); });
     aplicarPlano(planoUrl);

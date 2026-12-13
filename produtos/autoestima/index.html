@@ -13,9 +13,9 @@
 <link rel="icon" href="../../img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Figtree:wght@400;500;600;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../teste-de-travas/loja.css?v=202611191300">
-<link rel="stylesheet" href="../produto.css">
+<link rel="stylesheet" href="../produto.css?v=20261213">
 <style>
   .especial{background:#E9F6EC;color:#15502E;border:1px solid #B9DFC3;border-radius:10px;padding:10px 12px;font-weight:700;text-align:center;margin:0 0 12px}
   .mapa-card{background:var(--paper);color:var(--ink);border-radius:18px;padding:20px 18px;box-shadow:0 30px 60px rgba(0,0,0,.3);max-width:460px;margin:0 auto;width:100%}
@@ -57,7 +57,7 @@
       <p class="lead">30 afirmações sobre 6 áreas da autoestima, respondidas no celular em cerca de 6 minutos. No final, o gráfico das 6 áreas, as 2 mais altas com um texto de acolhimento e o foco sugerido para as sessões.</p>
       <div class="cta-linha">
         <a class="btn" href="#comprar">Quero o Mapa da Autoestima</a>
-        <small>A partir de R$ 9,70 por mês · ou R$ 97 por ano · ou R$ 197 vitalício</small>
+        <small>R$ 97 por ano · ou R$ 9,70 por mês · garantia de 7 dias</small>
       </div>
       <div class="garantias"><span>Cerca de 6 minutos no celular</span><span>Gráfico das 6 áreas</span><span>Reaplicação com antes e agora</span></div>
     </div>
@@ -134,17 +134,24 @@
   <div class="w centro">
     <span class="olho" style="color:var(--gold2)">Quanto custa</span>
     <h2>Escolha o plano que cabe na sua rotina</h2>
-    <div class="ancora">
-      <div>Mensal<b>R$ 9,70</b>por mês</div>
-      <div class="nossa">Anual<b>R$ 97</b>por ano</div>
-      <div>Vitalício<b>R$ 197</b>uma vez só</div>
+    <div class="ancora duas">
+      <div class="nossa">Anual<b>R$ 97</b>por ano · Pix ou cartão em até 12x</div>
+      <div>Mensal<b>R$ 9,70</b>por mês · um link de pagamento por mês</div>
     </div>
-    <p class="por-dia" style="margin-top:18px">No mensal, você paga o primeiro mês agora e recebe o link das próximas mensalidades por e-mail.</p>
+    <p class="plano-explica">Nenhum dos planos tem cobrança automática no cartão. No mensal, você paga o primeiro mês agora e recebe por e-mail o link de cada mensalidade. No anual, recebe o link para renovar daqui a 1 ano.</p>
   </div>
 </section>
 
 <section id="assinar">
   <div class="w">
+      <div class="garantia7" role="note" aria-labelledby="g7tit">
+        <div class="g7-selo" aria-hidden="true"><b>7</b><span>dias</span></div>
+        <div class="g7-txt">
+          <h3 id="g7tit">Garantia de 7 dias</h3>
+          <p>Se nos primeiros 7 dias você entender que os Mapas não são para o seu consultório, é só chamar no <a href="#" data-wa="Olá, Mauricio! Quero usar a garantia de 7 dias dos Mapas.">WhatsApp</a> que devolvemos o valor pago. Sem burocracia e sem precisar justificar.</p>
+          <p class="g7-regra">A garantia vale para os planos dos Mapas comprados nesta página. O pedido é feito pelo WhatsApp oficial da Ressignificar e a devolução sai pelo mesmo meio de pagamento, em até 7 dias úteis depois do pedido.</p>
+        </div>
+      </div>
     <div class="caixa" id="comprar" data-planos="1" data-produto="autoestima" data-nome="Mapa da Autoestima" data-preco="R$ 97/ano">
       <div class="resumo-compra"><b>Mapa da Autoestima</b><span>R$ 97/ano</span></div>
       <p class="especial" id="cEspecial" hidden></p>
@@ -191,11 +198,12 @@
     <details><summary>Preciso ter outro teste?</summary><p>Não. Se você ainda não tem página de teste, depois do pagamento você monta a sua em 2 minutos (nome, foto, cores e link). Se já tem uma página, entre com a sua conta: o Mapa da Autoestima entra na mesma página, no mesmo link.</p></details>
     <details><summary>É diagnóstico?</summary><p>Não. Os Mapas são ferramentas de autoconhecimento. O resultado fala em áreas e tendências, nunca em diagnóstico, e serve de apoio para a conversa na sessão.</p></details>
     <details><summary>Como funciona o plano mensal?</summary><p>Você paga o primeiro mês (R$ 9,70) agora, no Pix ou no cartão. Nos meses seguintes, você recebe por e-mail o link de pagamento da mensalidade, com aviso nos dias antes do vencimento. Não é débito automático: cada mês é um pagamento. Se uma mensalidade ficar em atraso, o acesso é pausado e volta quando o pagamento entra.</p></details>
-    <details><summary>E o anual e o vitalício?</summary><p>No anual (R$ 97 por ano), daqui a 1 ano você recebe por e-mail o link para renovar. O vitalício (R$ 197) é pago uma vez só, sem renovação.</p></details>
+    <details><summary>Como funciona o plano anual?</summary><p>Você paga R$ 97 uma vez, no Pix ou no cartão em até 12x. Daqui a 1 ano, nos dias antes do vencimento, você recebe por e-mail o link para renovar. A renovação não é automática.</p></details>
+    <details><summary>Tem garantia?</summary><p>Tem. Se nos primeiros 7 dias você entender que os Mapas não são para o seu consultório, é só chamar no WhatsApp que devolvemos o valor pago, sem burocracia e sem precisar justificar. O pedido é feito pelo WhatsApp oficial e a devolução sai pelo mesmo meio de pagamento, em até 7 dias úteis depois do pedido.</p></details>
     <details><summary>Como funciona o acompanhamento?</summary><p>Você gera um código para cada pessoa e escolhe o intervalo entre as aplicações (15, 30, 60 ou 90 dias; o padrão é 30). O mesmo link libera uma nova aplicação no dia certo, e o resultado mostra o antes e o agora.</p></details>
     <details><summary>A pessoa vê o resultado?</summary><p>Você escolhe ao gerar cada código: a pessoa vê o resultado na hora, ou só você vê e entrega a devolutiva na sessão.</p></details>
     <details><summary>E a privacidade dos dados?</summary><p>Antes de começar, a pessoa lê e aceita os termos de privacidade. As respostas ficam só na sua área.</p></details>
-    <details><summary>Posso cancelar?</summary><p>Pode. É só falar com o Mauricio pelo WhatsApp antes da próxima cobrança.</p></details>
+    <details><summary>Posso cancelar?</summary><p>Pode. Como não tem cobrança automática, é só não pagar a próxima mensalidade ou renovação; se quiser, avise o Mauricio pelo WhatsApp. E nos primeiros 7 dias vale a garantia: devolvemos o valor pago.</p></details>
     <p class="centro" style="margin-top:22px"><a class="btn wa" href="#" data-wa="Olá, Mauricio! Tenho uma dúvida sobre o Mapa da Autoestima." style="width:auto">Tirar dúvida no WhatsApp</a></p>
   </div>
 </section>
@@ -212,7 +220,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="../../areademembros/js/config.js"></script>
 <script src="../../areademembros/js/auth.js"></script>
-<script src="../compra.js"></script>
+<script src="../compra.js?v=20261213"></script>
 <script src="/senha-olho.js" defer></script>
 </body>
 </html>
