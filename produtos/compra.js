@@ -31,6 +31,29 @@
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j.__s = r.status; return j; }); });
   }
   function avisar(msg, ok) { aviso.textContent = msg || ""; aviso.classList.toggle("on", !!msg); aviso.classList.toggle("ok", !!ok); }
+  /* [13/12] WhatsApp com DDI, igual ao Jogo: um campo só, sem a lista de países e sem a máscara do Brasil.
+     Aceita +55, +1, +351, +46… com espaço, traço ou só números. Sem DDI: aviso na tela, sem apagar o que a pessoa escreveu.
+     Vai para o servidor como "+" e os números; o servidor grava só os números, já com o DDI. */
+  var SEM_DDI = "Coloque o DDI do seu país, por exemplo +55 para o Brasil.";
+  function zapDdi(texto) {
+    var t = String(texto || "").trim(), comMais = /^(\+|00)/.test(t), dig = t.replace(/\D/g, "");
+    if (/^00/.test(t)) dig = dig.replace(/^00/, "");
+    if (!dig) return { erro: "Escreva o seu WhatsApp com DDI e DDD. Exemplo: +55 81 99999-0000." };
+    if (!comMais && dig.length >= 10 && dig.length <= 11) return { erro: SEM_DDI };
+    var ok = dig.indexOf("55") === 0 ? (dig.length === 12 || dig.length === 13) : (comMais ? dig.length >= 8 && dig.length <= 15 : dig.length >= 12 && dig.length <= 15);
+    if (!ok) return { erro: comMais || dig.length > 11 ? "Confira o número: DDI, DDD e número. Exemplo: +55 81 99999-0000." : SEM_DDI };
+    return { numero: "+" + dig };
+  }
+  (function campoZap() {
+    var el = $("cZap"); if (!el) return;
+    el.setAttribute("data-sem-ddi", "");                       // a lista de países (teste/ddi.js) não entra neste campo
+    if (el.__ddiSel) {                                          // se a lista já tiver entrado, tira
+      var w = el.parentNode; w.parentNode.insertBefore(el, w); w.parentNode.removeChild(w);
+      try { delete el.value; } catch (e) {} el.__ddiSel = null; el.style.flex = el.style.minWidth = el.style.width = "";
+    }
+    el.setAttribute("placeholder", "+55 81 99999-0000"); el.setAttribute("maxlength", "24");
+    var rot = document.querySelector('label[for="cZap"]'); if (rot) rot.textContent = "WhatsApp com DDI e DDD";
+  })();
   function ocupado(sim, txt) { botao.disabled = sim; botao.textContent = sim ? (txt || "Aguarde…") : rotuloBotao; }
   function mostrarAbas() { $("cAbas").hidden = SO_CLIENTE || plano === "upgrade" || !!sessao; }
   /* preço desta pessoa: se houver condição especial, mostra na caixa e no botão */
@@ -162,6 +185,7 @@
   function checar() {
     if (modo !== "nova" || sessao) return;
     var email = $("cEmail").value.trim().toLowerCase(), zap = $("cZap").value.trim();
+    var zd = zapDdi(zap); if (zd.numero) zap = zd.numero;
     var chave = email + "|" + zap.replace(/\D/g, "");
     if (chave === ultimaChecagem || (!/@.+\./.test(email) && zap.replace(/\D/g, "").length < 10)) return;
     ultimaChecagem = chave;
@@ -171,10 +195,9 @@
   }
   $("cEmail").addEventListener("blur", checar);
   $("cZap").addEventListener("blur", checar);
-  $("cZap").addEventListener("input", function () {
-    if (window.ddiEstrangeiro && window.ddiEstrangeiro(this)) return;
-    var d = this.value.replace(/\D/g, "").slice(0, 11);
-    this.value = d.length > 6 ? "(" + d.slice(0, 2) + ") " + d.slice(2, d.length - 4) + "-" + d.slice(-4) : d.length > 2 ? "(" + d.slice(0, 2) + ") " + d.slice(2) : d;
+  $("cZap").addEventListener("input", function () {   // aceita só números, +, espaço, traço e parênteses (sem máscara: o DDI fica como a pessoa escreveu)
+    var limpo = this.value.replace(/[^\d+\s().-]/g, "");
+    if (limpo !== this.value) this.value = limpo;
   });
   document.querySelectorAll("#cAbas button").forEach(function (b) { b.addEventListener("click", function () { trocarModo(b.getAttribute("data-modo")); }); });
   $("cEsqueci").href = "https://wa.me/" + ZAP + "?text=" + encodeURIComponent("Olá, Mauricio! Esqueci a senha da Área de Membros e quero assinar " + NOME + ".");
@@ -232,7 +255,9 @@
     var corpo = { acao: "iniciar", produto: PRODUTO, modo: "nova", nome: $("cNome").value, email: $("cEmail").value.trim().toLowerCase(), whatsapp: $("cZap").value, senha: $("cSenha").value, negocio: $("cNegocio") ? $("cNegocio").value : "" };
     if (corpo.nome.trim().split(/\s+/).length < 2) { avisar("Escreva o seu nome e sobrenome."); $("cNome").focus(); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(corpo.email)) { avisar("Confira o seu e-mail."); $("cEmail").focus(); return; }
-    if (corpo.whatsapp.replace(/\D/g, "").length < 10) { avisar("Escreva o seu WhatsApp com DDD."); $("cZap").focus(); return; }
+    var zz = zapDdi(corpo.whatsapp);
+    if (zz.erro) { avisar(zz.erro); $("cZap").focus(); return; }
+    corpo.whatsapp = zz.numero;
     if (corpo.senha.length < 8) { avisar("Crie uma senha com pelo menos 8 caracteres."); $("cSenha").focus(); return; }
     ocupado(true, "Criando o seu acesso…");
     chamar(corpo).then(function (j) {
