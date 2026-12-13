@@ -16,7 +16,7 @@
   var aviso = $("cAviso"), botao = $("cBotao");
   var rotuloBotao = "Assinar agora · " + PRECO;
   /* planos dos testes (data-planos="1"): Anual e Mensal. O servidor diz os preços e se o mensal está disponível.
-     [13/12] O vitalício saiu da oferta dos Mapas (o servidor não manda mais); só aparece se o servidor mandar (MPCC). */
+     [13/12] O vitalício saiu da oferta (Mapas, Ansiedade, Caráter, DISC e MPCC): o servidor não manda mais; o código fica só para o caso de voltar. */
   var COM_PLANOS = caixa.getAttribute("data-planos") === "1";
   var plano = "anual", planosInfo = null, rotuloAnual = rotuloBotao;
   var planoUrl = (new URLSearchParams(location.search).get("plano") || "").toLowerCase();

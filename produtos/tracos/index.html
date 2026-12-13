@@ -13,14 +13,14 @@
 <link rel="icon" href="../../img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Figtree:wght@400;500;600;700&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../../teste-de-travas/loja.css?v=202611191300">
-<link rel="stylesheet" href="../produto.css">
+<link rel="stylesheet" href="../produto.css?v=20261213b">
 <style>
   .especial{background:#E9F6EC;color:#15502E;border:1px solid #B9DFC3;border-radius:10px;padding:10px 12px;font-weight:700;text-align:center;margin:0 0 12px}
 </style>
 </head>
-<body>
+<body class="g7">
 <header class="topo">
   <div class="w">
     <a class="marca" href="../../" aria-label="Ressignificar, ir para o site">
@@ -40,8 +40,9 @@
       <p class="lead">Uma página de teste com o seu nome e a sua foto: 40 afirmações (o seu cliente não vê a contagem: aparece uma pergunta por vez, com frases de incentivo; a maioria termina em cerca de 7 minutos), os 5 traços de caráter em porcentagem e uma devolutiva completa, pronta para a sua sessão. Já tem uma página de testes? O novo teste entra na mesma página.</p>
       <div class="cta-linha">
         <a class="btn" href="#comprar">Quero o meu Teste de Traços de Caráter</a>
-        <small>R$ 97 por ano · a sua página fica pronta em 2 minutos</small>
+        <small>R$ 97 por ano · página pronta em 2 minutos</small>
       </div>
+      <a class="g7-topo" href="#assinar"><span class="g7-selo" aria-hidden="true"><b>7</b><span>dias</span></span><span class="g7-topo-txt"><b>Garantia de 7 dias</b>Não é para o seu consultório? Devolvemos o valor pago.</span></a>
       <div class="garantias"><span>Página com o seu nome e a sua foto</span><span>Individual e em casal</span><span>Devolutiva pronta em PDF</span></div>
     </div>
     <div class="hero-telas" aria-hidden="true">
@@ -221,6 +222,14 @@
 
 <section id="assinar">
   <div class="w">
+      <div class="garantia7" role="note" aria-labelledby="g7tit">
+        <div class="g7-selo" aria-hidden="true"><b>7</b><span>dias</span></div>
+        <div class="g7-txt">
+          <h3 id="g7tit">Garantia de 7 dias</h3>
+          <p>Se nos primeiros 7 dias você entender que os Mapas não são para o seu consultório, é só chamar no <a href="#" data-wa="Olá, Mauricio! Quero usar a garantia de 7 dias dos Mapas.">WhatsApp</a> que devolvemos o valor pago. Sem burocracia e sem precisar justificar.</p>
+          <p class="g7-regra">A garantia vale para os planos dos Mapas comprados nesta página. O pedido é feito pelo WhatsApp oficial da Ressignificar e a devolução sai pelo mesmo meio de pagamento, em até 7 dias úteis depois do pedido.</p>
+        </div>
+      </div>
     <div class="caixa" id="comprar" data-planos="1" data-produto="tracos" data-nome="Teste de Traços de Caráter" data-preco="R$ 97/ano">
       <div class="resumo-compra"><b>Teste de Traços de Caráter</b><span>R$ 97/ano</span></div>
       <p class="especial" id="cEspecial" hidden></p>
@@ -269,7 +278,8 @@
     <details><summary>Como funciona o teste em casal?</summary><p>Você gera um código de casal. Cada um responde no próprio celular, com o mesmo código (ou juntos, no mesmo aparelho). Quem termina vê a sua devolutiva individual; quando os dois terminam, aparece a do casal, com o acordo para os dois assinarem.</p></details>
     <details><summary>Os nomes dos traços assustam o cliente?</summary><p>A devolutiva começa explicando que os nomes vêm da psicanálise e descrevem estilos de funcionamento, não doenças. Cada traço aparece junto com os talentos que traz.</p></details>
     <details><summary>Como pago a renovação?</summary><p>A assinatura é anual. Nos 5 dias antes do vencimento você recebe um e-mail por dia, com o link para renovar. Se passar da data, os avisos continuam até o pagamento, e ao pagar chega a confirmação.</p></details>
-    <details><summary>Posso cancelar?</summary><p>Pode. É só falar com o Mauricio pelo WhatsApp antes da renovação.</p></details>
+    <details><summary>Tem garantia?</summary><p>Tem. Se nos primeiros 7 dias você entender que os Mapas não são para o seu consultório, é só chamar no WhatsApp que devolvemos o valor pago, sem burocracia e sem precisar justificar. O pedido é feito pelo WhatsApp oficial e a devolução sai pelo mesmo meio de pagamento, em até 7 dias úteis depois do pedido.</p></details>
+    <details><summary>Posso cancelar?</summary><p>Pode. A renovação não é automática: é só não pagar o link de renovação; se quiser, avise o Mauricio pelo WhatsApp. E nos primeiros 7 dias vale a garantia: devolvemos o valor pago.</p></details>
     <p class="centro" style="margin-top:22px"><a class="btn wa" href="#" data-wa="Olá, Mauricio! Tenho uma dúvida sobre o Teste de Traços de Caráter." style="width:auto">Tirar dúvida no WhatsApp</a></p>
   </div>
 </section>
@@ -286,7 +296,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="../../areademembros/js/config.js"></script>
 <script src="../../areademembros/js/auth.js"></script>
-<script src="../compra.js?v=20261213"></script>
+<script src="../compra.js?v=20261213b"></script>
 <script src="../../teste-de-travas/video-venda.js"></script>
 <script src="/senha-olho.js" defer></script>
 </body>
