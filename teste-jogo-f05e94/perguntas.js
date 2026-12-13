@@ -64,13 +64,13 @@ window.JOGO_PERGUNTAS = [
    e:"Toda mudança começa por uma decisão. Por isso o primeiro encontro é uma conversa sem compromisso, para você decidir com clareza se é o momento.",
    d:"A mudança pode estar esperando uma decisão que ainda não foi tomada, e aí qualquer plano fica no papel."},
 
-  {t:"mente", f:"site, acompanhamento de 1 ano (fases Entender, Mudar o padrão e Nova rotina)",
-   q:"Num acompanhamento de 1 ano para reorganizar a vida e a empresa, por onde é melhor começar?",
-   o:["Entender: onde você está, o que se repete e o que esse padrão protege",
+  {t:"mente", f:"site, acompanhamento de 1 ano (frentes Entender, Mudar o padrão e Sustentar a nova rotina)",
+   q:"Num acompanhamento de 1 ano para reorganizar a vida e a empresa, qual é a base para a mudança se manter?",
+   o:["Entender o que se repete e o que esse padrão protege, antes de trocar as respostas",
       "Aplicar todas as técnicas de uma vez para ganhar tempo",
       "Organizar só a parte financeira da empresa",
-      "Montar logo a nova rotina do dia a dia"], c:0,
-   e:"Primeiro vem entender. Depois, mudar o padrão. Por fim, deixar a nova rotina de pé, sem depender de ninguém. É um ano para a mudança se manter, e não voltar ao que era.",
+      "Copiar a rotina de alguém que já deu certo"], c:0,
+   e:"Mudança que se mantém nasce de entender o padrão: o que se repete e o que ele protege. Ao longo do ano, entender, mudar o padrão e sustentar a nova rotina caminham juntos, e a cada 3 meses o foco é ajustado.",
    d:"Mudanças podem estar começando pela solução, antes de entender o padrão que se repete, e por isso não se mantêm."},
 
   {t:"mente", f:"site, seção Como funciona e Perguntas (comunicação; conexão)",
@@ -125,7 +125,7 @@ window.JOGO_PERGUNTAS = [
       "Metas, indicadores e reuniões curtas acompanhadas na frequência que o caso pede",
       "Uma reunião longa por mês com todo mundo",
       "Ter um sócio que lembre do que você esquece"], c:1,
-   e:"Rotina de gestão é o que segura a empresa: meta clara, número acompanhado e conversa curta. O normal é toda semana; quando o caso pede, como uma meta arriscada de vendas de fim de ano com investimento alto, o acompanhamento é diário.",
+   e:"Rotina de gestão é o que segura a empresa: meta clara, número acompanhado e conversa curta. O padrão é acompanhar toda semana; quando o momento pede, como uma meta alta com investimento alto, o acompanhamento passa a ser diário.",
    d:"A gestão pode estar apoiada na sua memória, sem metas e números acompanhados com a equipe."},
 
   {t:"empresa", f:"site, caso da loja de moda (Resultados)",
