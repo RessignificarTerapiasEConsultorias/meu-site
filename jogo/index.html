@@ -103,6 +103,23 @@ h2{font-size:clamp(32px,9vw,44px)}
 .escolher .guia{width:104px;filter:drop-shadow(0 8px 12px rgba(0,0,0,.4))}
 .escolher b{font-family:var(--tit);font-size:22px;text-transform:uppercase;line-height:1}
 .escolher span{font-size:13.5px;color:var(--creme2)}
+.dor{margin:0 0 16px;padding:12px 14px;border-left:3px solid #ef4444;background:rgba(239,68,68,.08);border-radius:0 12px 12px 0;font-size:16px;line-height:1.45}
+.dor b{display:block;font-weight:700;margin-bottom:2px}
+.campo{display:block;margin:0 0 14px}
+.campo span{display:block;font-weight:700;font-size:15px;margin-bottom:6px}
+.campo input{width:100%;min-height:54px;border-radius:12px;border:1.5px solid var(--linha);background:rgba(15,23,42,.85);color:var(--creme);font:500 17px var(--txt);padding:12px 14px}
+.campo input:focus{outline:none;border-color:var(--creme)}
+.campo input[aria-invalid=true]{border-color:#ef4444}
+.isca{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.erro{color:#fca5a5;font-weight:600;font-size:14.5px;margin:-4px 0 12px}
+.cad-tit{font-size:30px;margin:4px 0 14px}
+.btn:disabled{opacity:.6;cursor:wait}
+.sente{margin:0 0 16px;padding:14px 16px;border-radius:14px;background:rgba(26,41,66,.94);border:1px solid var(--linha)}
+.sente b{display:block;font-family:var(--tit);font-size:20px;text-transform:uppercase;margin-bottom:6px}
+.sente ul{margin:0;padding-left:18px}
+.sente li{margin:4px 0}
+.indica{margin:18px 0 0;padding:16px;border-radius:16px;border:1px dashed rgba(245,241,232,.35);text-align:center}
+.indica p{margin:0 0 12px;font-size:16px;line-height:1.4}
 .cartas-tit{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--creme2);margin:22px 0 10px}
 
 /* trilhas como cartas */
@@ -222,6 +239,7 @@ h2{font-size:clamp(32px,9vw,44px)}
     <h1>Jogo do Empreendedor</h1>
     <p class="sobre">Ressignificando sua empresa</p>
     <p class="gancho">Veja como está sua empresa através de um jogo.</p>
+    <p class="dor"><b>Fatura, mas não vê o dinheiro sobrar? Tudo depende de você e não dá para parar?</b>Muita gente que lidera vive isso em silêncio. O jogo mostra de onde costuma vir.</p>
     <p class="sub">8 perguntas, 2 minutos, e você descobre onde está travando: mente, empresa, captação ou investimento.</p>
     <p class="escolha-tit">Quem vai te acompanhar?</p>
     <div class="escolha">
@@ -232,9 +250,26 @@ h2{font-size:clamp(32px,9vw,44px)}
         <div class="guia acena" data-guia="boneca"></div><b>A empresária</b><span>Toque para começar</span>
       </button>
     </div>
-    <p class="nota">Sem cadastro para jogar. Sem cronômetro.</p>
+    <p class="nota">Leva 2 minutos. Sem cronômetro.</p>
     <p class="cartas-tit">O que o jogo olha na sua empresa</p>
     <div class="cartas" id="cartas"></div>
+  </section>
+
+  <!-- 1b. CADASTRO -->
+  <section id="t-cadastro" class="tela" hidden>
+    <div class="guia-linha">
+      <div class="guia grande acena" data-guia="jogo"></div>
+      <div class="balao">Para eu te mandar o seu mapa no WhatsApp, me diz seu nome e seu número?</div>
+    </div>
+    <form id="c-form" novalidate>
+      <label class="campo"><span>Nome e sobrenome</span><input id="c-nome" name="nome" autocomplete="name" autocapitalize="words" maxlength="80" placeholder="Ex.: Ana Souza"></label>
+      <label class="campo"><span>WhatsApp com DDD</span><input id="c-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="22" placeholder="(81) 99999-0000"></label>
+      <input class="isca" id="c-isca" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="erro" id="c-erro" role="alert" hidden></p>
+      <button class="btn btn-ouro" id="c-ir" type="submit">Começar o jogo</button>
+      <p class="nota">Ao continuar, você autoriza a Ressignificar a te mandar o seu mapa e falar com você pelo WhatsApp. <a href="../politica-de-privacidade.html" style="color:inherit">Política de privacidade</a></p>
+      <button class="link" type="button" id="c-voltar">Trocar de boneco</button>
+    </form>
   </section>
 
   <!-- 2. PERGUNTA -->
@@ -256,6 +291,7 @@ h2{font-size:clamp(32px,9vw,44px)}
     <h2>O mapa da sua empresa</h2>
     <div class="placar"><b id="f-pontos">0</b><span id="f-de">de 8 respostas certas</span></div>
     <div class="mapa" id="f-mapa"><div class="titulo">Onde você está</div><div id="f-areas"></div></div>
+    <div class="sente" id="f-sente" hidden><b>No dia a dia, isso costuma aparecer assim</b><ul id="f-sente-l"></ul></div>
     <p class="alerta" id="f-alerta"></p>
     <div class="fim-guia">
       <div class="guia grande" data-guia="jogo"></div>
@@ -264,6 +300,10 @@ h2{font-size:clamp(32px,9vw,44px)}
     <div class="acoes">
       <a class="btn btn-wa" id="f-wa" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-wa"/></svg>Mandar meu resultado no WhatsApp</a>
       <button class="btn btn-linha" id="f-compartilhar">Compartilhar meu mapa</button>
+    </div>
+    <div class="indica">
+      <p>Indique um amigo empresário para fazer e descobrir a saúde da empresa dele.</p>
+      <a class="btn btn-linha" id="f-indicar" target="_blank" rel="noopener"><svg aria-hidden="true" style="width:22px;height:22px"><use href="#i-wa"/></svg>Indicar pelo WhatsApp</a>
     </div>
     <button class="link" id="f-denovo">Jogar de novo</button>
     <details class="revisao">
@@ -287,6 +327,15 @@ var POR_TRILHA = 2;                        // 2 perguntas de cada trilha = 8 por
 var CONTADOR = {ativo:/(^|\.)ressignificarterapiaseconsultorias\.com$/.test(location.hostname), url:"https://gobjhepmnijoceirwgow.supabase.co/rest/v1/rpc/jogo_registrar",
   chave:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdvYmpoZXBtbmlqb2NlaXJ3Z293Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIyODgyMDQsImV4cCI6MjEwNzg2NDIwNH0.XPGLdSyG9rwg4VD0hlVAFFWdNeiJom86CSsqnMtMgx4"};
 
+/* Cadastro (nome + WhatsApp -> CRM com a etiqueta "Jogo"). Só grava no site publicado. Ver jogo/cadastro.sql. */
+var LEAD = {ativo:CONTADOR.ativo, url:"https://gobjhepmnijoceirwgow.supabase.co/rest/v1/rpc/"};
+var LINK_INDICA = "https://ressignificarterapiaseconsultorias.com/jogo/?origem=indicacao";
+/* como a área costuma aparecer no dia a dia (sem acusar: "costuma") */
+var DOR = {mente:"Decidir cansado, adiar o que importa e sentir que tudo depende de você.",
+  empresa:"Faturar e, no fim do mês, não saber para onde o dinheiro foi.",
+  captacao:"Vender bem num mês e mal no outro, sem saber por quê.",
+  investir:"Colocar dinheiro em anúncio, curso ou estoque sem saber o que volta."};
+
 var TRILHAS = [
   {id:"mente",    nome:"Mente de quem lidera"},
   {id:"empresa",  nome:"Empresa organizada"},
@@ -300,7 +349,7 @@ var INTRO = {mente:"Essa é sobre a cabeça de quem decide.",empresa:"Agora, a o
 
 /* ================= ESTADO ================= */
 var $ = function(id){return document.getElementById(id)};
-var rodada=[], idx=0, porTrilha={}, erros=[], codigo="", origem="", boneco="";
+var rodada=[], idx=0, porTrilha={}, erros=[], codigo="", origem="", boneco="", cadastrado=false, tCad=0;
 var nomeTrilha = {}; TRILHAS.forEach(function(t){nomeTrilha[t.id]=t.nome});
 
 /* ================= MEDIÇÃO ================= */
@@ -342,7 +391,7 @@ function humor(el, h){
 function embaralhar(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=a[i];a[i]=a[j];a[j]=x}return a}
 function icone(id){return '<svg aria-hidden="true"><use href="#i-'+id+'"/></svg>'}
 function sorteia(a){return a[Math.floor(Math.random()*a.length)]}
-function mostrar(id){["t-inicio","t-jogo","t-fim"].forEach(function(s){$(s).hidden=s!==id});window.scrollTo(0,0)}
+function mostrar(id){["t-inicio","t-cadastro","t-jogo","t-fim"].forEach(function(s){$(s).hidden=s!==id});window.scrollTo(0,0)}
 
 /* ================= TELAS ================= */
 function inicio(){
@@ -360,6 +409,44 @@ function comecar(qual){
   idx=0; erros=[]; porTrilha={}; TRILHAS.forEach(function(t){porTrilha[t.id]=0});
   medir("jogo_inicio");
   mostrar("t-jogo"); pergunta();
+}
+
+/* ================= CADASTRO ================= */
+function escolher(qual){
+  boneco=qual; montarGuias();
+  if(cadastrado){ comecar(); return; }
+  mostrar("t-cadastro"); tCad=Date.now();
+  humor(document.querySelector("#t-cadastro [data-guia]"),"acena");
+  setTimeout(function(){ try{$("c-nome").focus({preventScroll:true})}catch(e){} },300);
+}
+function erroCad(campo,msg){
+  var e=$("c-erro"); e.textContent=msg; e.hidden=!msg;
+  ["c-nome","c-tel"].forEach(function(id){ $(id).setAttribute("aria-invalid", id===campo?"true":"false") });
+  if(campo) $(campo).focus();
+}
+function rpc(nome,corpo){
+  var ctl=window.AbortController?new AbortController():null; if(ctl) setTimeout(function(){ctl.abort()},7000);
+  return fetch(LEAD.url+nome,{method:"POST",keepalive:true,signal:ctl?ctl.signal:undefined,
+    headers:{"Content-Type":"application/json",apikey:CONTADOR.chave,Authorization:"Bearer "+CONTADOR.chave},body:JSON.stringify(corpo)});
+}
+function enviarCadastro(ev){
+  ev.preventDefault();
+  var nome=$("c-nome").value.replace(/\s+/g," ").trim(), tel=$("c-tel").value.trim(), dig=tel.replace(/\D/g,"");
+  if(nome.split(" ").length<2 || /[0-9<>]/.test(nome) || nome.length<3) return erroCad("c-nome","Escreva o seu nome e sobrenome.");
+  var ok = /^\+/.test(tel) ? dig.length>=10 && dig.length<=15 : (dig.length===10||dig.length===11||((dig.length===12||dig.length===13)&&dig.indexOf("55")===0));
+  if(!ok) return erroCad("c-tel","Confira o seu WhatsApp com DDD. Exemplo: (81) 99999-0000.");
+  erroCad(null,"");
+  var btn=$("c-ir"); btn.disabled=true; btn.textContent="Um instante…";
+  function seguir(){ cadastrado=true; btn.disabled=false; btn.textContent="Começar o jogo"; medir("jogo_cadastro"); comecar(); }
+  if(!LEAD.ativo){ setTimeout(seguir,400); return; }
+  rpc("jogo_lead_registrar",{p_nome:nome,p_telefone:tel,p_codigo:codigo,p_origem:origem,p_boneco:boneco,p_ms:Date.now()-tCad,p_isca:$("c-isca").value})
+    .then(function(r){return r.json()}).then(function(d){
+      if(d && d.ok===false && (d.codigo==="nome"||d.codigo==="telefone")){
+        btn.disabled=false; btn.textContent="Começar o jogo";
+        return erroCad(d.codigo==="nome"?"c-nome":"c-tel", d.erro||"Confira os dados.");
+      }
+      seguir();
+    }).catch(seguir);   // se a rede falhar, a pessoa joga do mesmo jeito
 }
 
 function pergunta(){
@@ -419,6 +506,12 @@ function resultado(){
   }
   $("f-alerta").innerHTML=alerta;
 
+  var piores = TRILHAS.filter(function(t){return porTrilha[t.id]===0});
+  if(!piores.length) piores = TRILHAS.filter(function(t){return porTrilha[t.id]===1});
+  piores = piores.slice(0,2);
+  $("f-sente-l").innerHTML = piores.map(function(t){return "<li>"+DOR[t.id]+"</li>"}).join("");
+  $("f-sente").hidden = !piores.length;
+
   var linhas=TRILHAS.map(function(t){return "• "+t.nome+": "+porTrilha[t.id]+"/"+POR_TRILHA+(travas.indexOf(t)>=0?" (trava)":"")});
   var msg="Olá, Mauricio! Joguei o Jogo do Empreendedor e fiz "+acertos+" de "+total+".\n\nMeu mapa:\n"+linhas.join("\n")+
     (travas.length?"\n\nOnde mais travo: "+juntar(travas.map(function(t){return t.nome}))+".":"")+
@@ -432,6 +525,7 @@ function resultado(){
   var mapa={}; TRILHAS.forEach(function(t){mapa[t.id]=porTrilha[t.id]});
   window.__resultado={acertos:acertos,total:total,travas:travas,mapa:mapa};
   medir("jogo_fim",{acertos:acertos,mapa:mapa});
+  if(cadastrado && LEAD.ativo){ try{ rpc("jogo_lead_resultado",{p_codigo:codigo,p_acertos:acertos,p_mapa:mapa}).catch(function(){}); }catch(e){} }
   mostrar("t-fim");
   humor(document.querySelector("#t-fim [data-guia]"),"aponta");
 }
@@ -484,7 +578,12 @@ function compartilhar(){
 }
 
 /* ================= LIGAÇÕES ================= */
-document.querySelectorAll("[data-boneco]").forEach(function(b){ b.onclick=function(){ comecar(b.getAttribute("data-boneco")); }; });
+document.querySelectorAll("[data-boneco]").forEach(function(b){ b.onclick=function(){ escolher(b.getAttribute("data-boneco")); }; });
+$("c-form").addEventListener("submit",enviarCadastro);
+["c-nome","c-tel"].forEach(function(id){ $(id).addEventListener("input",function(){ if($(id).getAttribute("aria-invalid")==="true") erroCad(null,""); }); });
+$("c-voltar").onclick=function(){ mostrar("t-inicio"); };
+$("f-indicar").href="https://wa.me/?text="+encodeURIComponent("Fiz o Jogo do Empreendedor e lembrei de você. São 8 perguntas, 2 minutos, e mostra a saúde da empresa: mente de quem lidera, organização, captação e investimento. Faz o seu: "+LINK_INDICA);
+$("f-indicar").addEventListener("click",function(){ medir("jogo_indicar"); });
 $("p-seguir").onclick=function(){ idx++; idx<rodada.length?pergunta():resultado(); };
 $("f-denovo").onclick=function(){ comecar(); };
 $("f-compartilhar").onclick=compartilhar;

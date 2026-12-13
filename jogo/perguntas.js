@@ -74,7 +74,7 @@ window.JOGO_PERGUNTAS = [
 
   /* ---------------- EMPRESA ORGANIZADA (7) ---------------- */
   {t:"empresa", f:"site, POP",
-   q:"O que é um POP?",
+   q:"Só você sabe como as coisas funcionam, e cada funcionário novo leva meses para aprender. O que ajuda?",
    o:["Um relatório mensal de vendas",
       "Um manual curto de como fazer uma tarefa do começo ao fim",
       "Um plano de metas para o ano",
@@ -82,7 +82,7 @@ window.JOGO_PERGUNTAS = [
    e:"POP é o Procedimento Operacional Padrão: quem faz, como faz e como conferir. Funcionário novo aprende mais rápido e você deixa de ser o único que sabe como as coisas funcionam."},
 
   {t:"empresa", f:"site, Gestão e estruturação",
-   q:"Para que serve a DRE no dia a dia?",
+   q:"Você fatura, mas no fim do mês não sabe para onde o dinheiro foi. Para que serve a DRE nesse caso?",
    o:["Principalmente para calcular os impostos",
       "Para conseguir crédito no banco",
       "Para enxergar o resultado real e decidir onde investir o próximo real",
@@ -106,7 +106,7 @@ window.JOGO_PERGUNTAS = [
    e:"Funciona enquanto você aguenta. A estruturação existe para a empresa continuar de pé mesmo quando você precisa se afastar."},
 
   {t:"empresa", f:"site, Profissionalização da gestão",
-   q:"O que deixa a gestão independente da sua memória?",
+   q:"Você não consegue tirar uns dias sem o celular tocar, porque tudo depende de você lembrar. O que deixa a gestão independente da sua memória?",
    o:["Anotar tudo no celular ao longo do dia",
       "Metas, indicadores e reuniões curtas acompanhadas na frequência que o caso pede",
       "Uma reunião longa por mês com todo mundo",
@@ -187,12 +187,12 @@ window.JOGO_PERGUNTAS = [
    e:"Sem mostrar a evolução, o progresso vira opinião. Quando o cliente vê o antes e o depois junto com você, a conexão se renova e ele entende por que continuar."},
 
   {t:"captacao", f:"vídeo Mapas Ressignificar; aula 3",
-   q:"Qual isca costuma trazer contatos mais qualificados?",
+   q:"Qual isca costuma trazer contatos mais qualificados, para serviço ou produto?",
    o:["Um sorteio de brinde para quem seguir o perfil",
       "Um post pedindo indicação aos seguidores",
       "Um desconto para quem fechar na mesma semana",
-      "Um teste gratuito que mostra onde a pessoa trava"], c:3,
-   e:"Quando a pessoa enxerga onde dói, ela chega na conversa já sabendo por que precisa de ajuda."},
+      "Um diagnóstico ou avaliação gratuita que mostra onde a pessoa está"], c:3,
+   e:"Vale para qualquer negócio: um diagnóstico da empresa, uma avaliação, uma consultoria de estilo numa loja de roupa. Quando a pessoa enxerga onde está, ela chega na conversa já sabendo por que precisa de você."},
 
   /* ---------------- INVESTIR MAIS (8) ---------------- */
   {t:"investir", f:"site, Vendas e marketing sob supervisão",
@@ -204,7 +204,7 @@ window.JOGO_PERGUNTAS = [
    e:"Sem indicadores, não dá para saber se o problema está no anúncio, no atendimento ou no preço."},
 
   {t:"investir", f:"aula 3 do Terapeuta 10x, estratégias de baixo custo",
-   q:"Pouco dinheiro para anunciar. Qual é o caminho mais seguro?",
+   q:"O caixa está apertado e você precisa vender mais, mas tem pouco para anunciar. Qual é o caminho mais seguro?",
    o:["Esperar juntar um valor maior para começar",
       "Começar pequeno, medir o resultado e só então aumentar",
       "Colocar tudo numa campanha só",
