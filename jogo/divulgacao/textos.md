@@ -5,7 +5,7 @@
 | Onde usar | Link |
 |---|---|
 | Adesivo de link nos stories | https://ressignificarterapiaseconsultorias.com/jogo/?origem=stories |
-| Legenda dos posts | https://ressignificarterapiaseconsultorias.com/jogo/?origem=legenda |
+| Direct para quem comentar JOGO na legenda | https://ressignificarterapiaseconsultorias.com/jogo/?origem=legenda |
 | Indicação (mandar para alguém) | https://ressignificarterapiaseconsultorias.com/jogo/?origem=indicacao |
 
 A home do site usa `?origem=site`. Quem abre pelo link do mapa compartilhado chega com `?origem=compartilhado`.
@@ -24,6 +24,7 @@ Texto do adesivo de link: **Jogar agora**
 
 > Veja como está sua empresa através de um jogo.
 > São 8 perguntas, 2 minutos, e você descobre onde está travando: mente, empresa, captação ou investimento. O resultado sai na hora.
-> Jogue pelo link: ressignificarterapiaseconsultorias.com/jogo/?origem=legenda
+> Comente JOGO que eu te mando o link.
 
-(No Instagram, link na legenda não é clicável. Se preferir, troque a última linha por "Comente JOGO que eu te mando o link".)
+Para quem comentar JOGO, mande no direct o link da legenda (assim conta como "legenda" no contador):
+https://ressignificarterapiaseconsultorias.com/jogo/?origem=legenda
