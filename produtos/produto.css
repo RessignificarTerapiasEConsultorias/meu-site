@@ -131,3 +131,35 @@
 /* [13/12] No máximo um dourado por tela: o plano escolhido fica marcado em azul (o dourado fica com o selo da garantia) */
 .plano:has(input:checked){border-color:#0f172a;background:#F3F5FA}
 .plano input{accent-color:#0f172a}
+/* [13/12] Páginas com a garantia (body.g7): padrão da marca. Azul-marinho #0f172a, azul #1a2942, creme #f5f1e8,
+   títulos sem serifa condensados e um só dourado por tela: o selo "7 dias" (no topo e na caixa de compra). */
+body.g7{--navy:#0f172a;--deep:#0b1222;--navy2:#1a2942;--gold:#f5f1e8;--gold2:#f5f1e8;--goldtxt:#1a2942}
+body.g7 .hero{background:radial-gradient(120% 90% at 85% 0%,#22365a 0%,#1a2942 42%,#0f172a 100%)}
+body.g7 h1,body.g7 h2{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;font-stretch:condensed;letter-spacing:.005em;line-height:1.04}
+body.g7 h1{font-size:clamp(38px,9.6vw,62px)}
+body.g7 h2{font-size:clamp(31px,7.6vw,46px)}
+body.g7 .mapa-card h2{font-size:27px}
+body.g7 .hero h1 em{color:#f5f1e8;text-decoration:underline;text-decoration-color:rgba(245,241,232,.35);text-decoration-thickness:3px;text-underline-offset:7px}
+body.g7 .selo{color:#f5f1e8;border-color:rgba(245,241,232,.38)}
+body.g7 .btn{background:#0f172a;color:#f5f1e8;box-shadow:0 10px 24px rgba(15,23,42,.2)}
+body.g7 .btn:hover{background:#1a2942}
+body.g7 .hero .btn,body.g7 .barra .btn,body.g7 .lv-fim .btn{background:#f5f1e8;color:#0f172a;box-shadow:none}
+body.g7 .hero .btn:hover,body.g7 .barra .btn:hover,body.g7 .lv-fim .btn:hover{background:#fff}
+body.g7 .btn.line{background:transparent;color:#0f172a;border-color:#0f172a;box-shadow:none}
+body.g7 .btn.wa{background:var(--wa);color:#fff}
+body.g7 .barra{background:rgba(15,23,42,.97)}
+body.g7 .lista li::before{background:#1a2942 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f5f1e8' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/12px no-repeat}
+body.g7 .campo input:focus,body.g7 .campo textarea:focus{border-color:#0f172a;box-shadow:0 0 0 3px rgba(15,23,42,.14)}
+body.g7 .girar{border-top-color:#0f172a}
+body.g7 .ancora .nossa{border-color:rgba(245,241,232,.55);background:rgba(245,241,232,.07)}
+body.g7 .autora-foto img{box-shadow:0 0 0 3px #1a2942,0 14px 34px rgba(15,23,42,.18)}
+body.g7 .nao-diag{background:#F3F5FA;border-color:#D9E0EC}
+body.g7 .plano em{background:#1a2942;color:#f5f1e8}
+/* selo do topo: o único dourado da primeira tela */
+.g7-topo{display:flex;align-items:center;gap:12px;margin-top:18px;color:#f5f1e8;text-decoration:none;max-width:460px}
+.g7-topo .g7-selo{width:56px;height:56px}
+.g7-topo .g7-selo b{font-size:26px}
+.g7-topo-txt{font-size:15px;line-height:1.4;color:rgba(245,241,232,.86)}
+.g7-topo-txt b{display:block;font:700 21px/1.1 'Barlow Condensed','Arial Narrow',sans-serif;text-transform:uppercase;letter-spacing:.01em;color:#f5f1e8;margin-bottom:2px}
+.g7-topo:hover .g7-topo-txt b{text-decoration:underline;text-underline-offset:3px}
+body.g7 .tela-pc::before{background:#5b6b8c;box-shadow:13px 0 0 #5b6b8c,26px 0 0 #5b6b8c}
