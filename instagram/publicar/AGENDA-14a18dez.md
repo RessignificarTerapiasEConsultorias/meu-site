@@ -16,3 +16,10 @@ Um run por vez, conferir `PUBLICADO` no log; falhou → para, sem nova tentativa
 
 Simulações OK em 13/12: carrossel 15/12 e reel 16/12.
 Depois de cada publicação: registrar em instagram/REGISTRO.md e no Doc 1Zg09KThPo0pz6WfXokMTF1jGqpKdsZrUXXOeJRDEVQ4 (o que saiu, onde, horário). Story de apoio às 18h30 de cada post.
+
+## Aprovação
+
+- 13/12/2026, ~01h20 (Recife): Mauricio, nesta conversa: **"OK semana, pode publicar automático de segunda a sexta."**
+- Vale para todos os posts e stories de 14 a 18/12 desta agenda. Continuam valendo: story-01 só sai se o post do dia saiu; segunda depende da liberação do Reel de teste no app; falha = sem nova tentativa, avisar.
+- Sábado 19/12 não está incluído (aguarda mídia).
+- Semanas seguintes: ainda exigem aprovação própria.
