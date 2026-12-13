@@ -13,7 +13,8 @@
      f  = de onde veio o conteúdo (para conferência; não aparece no jogo)
    Regras de conteúdo: nenhuma promessa que não dê para provar, nenhum número
    sem fonte, nada colocado na boca de cliente. Tom amigável, sem acusar.
-   Cada rodada sorteia 2 perguntas de cada trilha (8 no total).
+   Cada rodada sorteia 2 perguntas de cada trilha (8 no total), juntando este
+   arquivo com perguntas-novas.js (as 70 novas, aguardando a revisão do Muse).
    ============================================================================ */
 window.JOGO_PERGUNTAS = [
 

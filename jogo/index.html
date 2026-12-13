@@ -338,6 +338,7 @@ h2{font-size:clamp(32px,9vw,44px)}
 </div>
 
 <script src="perguntas.js"></script>
+<script src="perguntas-novas.js"></script>
 <script>
 (function(){
 "use strict";
@@ -423,7 +424,7 @@ function inicio(){
 
 function comecar(qual){
   if(qual){ boneco=qual; montarGuias(); }
-  var banco = window.JOGO_PERGUNTAS || [];
+  var banco = (window.JOGO_PERGUNTAS || []).concat(window.JOGO_PERGUNTAS_NOVAS || []);
   var grupos = TRILHAS.map(function(t){return embaralhar(banco.filter(function(p){return p.t===t.id})).slice(0,POR_TRILHA)});
   rodada=[];
   for(var r=0;r<POR_TRILHA;r++){ embaralhar(grupos).forEach(function(g){ if(g[r]) rodada.push(g[r]) }) }
