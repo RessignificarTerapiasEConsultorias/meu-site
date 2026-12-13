@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jogo do Empreendedor | Ressignificando sua empresa</title>
+<meta name="description" content="Veja como está sua empresa através de um jogo. 8 perguntas, 2 minutos, e você descobre onde está travando: mente, empresa, captação ou investimento.">
+<meta name="theme-color" content="#0f172a">
+<meta property="og:title" content="Jogo do Empreendedor: ressignificando sua empresa">
+<meta property="og:description" content="8 perguntas, 2 minutos, e você descobre onde a sua empresa está travando.">
+<meta property="og:image" content="https://ressignificarterapiaseconsultorias.com/midia/topo-desktop.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<link rel="preload" as="image" href="../midia/topo-celular.jpg" media="(max-width:640px)">
+<link rel="preload" as="image" href="../midia/topo-desktop.jpg" media="(min-width:641px)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="../px.js" defer></script>
+<style>
+:root{
+  --fundo:#0f172a;--azul2:#1a2942;--azul3:#24365a;--ouro:#d4af37;--creme:#f5f1e8;
+  --creme2:rgba(245,241,232,.74);--linha:rgba(245,241,232,.16);--wa:#1FA855;
+  --tit:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --txt:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:400 16px/1.5 var(--txt);color:var(--creme);background:var(--fundo);min-height:100vh;min-height:100dvh;-webkit-font-smoothing:antialiased}
+/* fundo: foto do site escurecida para o texto ler por cima */
+.fundo{position:fixed;inset:0;z-index:0;background:var(--fundo) url(../midia/topo-celular.jpg) center 20%/cover no-repeat}
+.fundo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,23,42,.82) 0%,rgba(15,23,42,.93) 45%,#0f172a 100%)}
+@media(min-width:641px){.fundo{background-image:url(../midia/topo-desktop.jpg)}}
+.app{position:relative;z-index:1;max-width:560px;margin:0 auto;padding:0 18px calc(40px + env(safe-area-inset-bottom))}
+a{color:inherit}
+button{font:inherit;color:inherit}
+
+/* topo */
+.topo{display:flex;align-items:center;justify-content:space-between;padding:16px 0 6px}
+.topo a{text-decoration:none;display:flex;align-items:center;gap:9px;font-weight:600;font-size:15px}
+.topo img{width:28px;height:28px;border-radius:50%}
+.topo .voltar{font-size:14px;color:var(--creme2)}
+
+h1,h2,.titulo{font-family:var(--tit);font-weight:800;text-transform:uppercase;letter-spacing:.01em;line-height:.98;margin:0}
+h1{font-size:clamp(46px,13vw,68px)}
+h2{font-size:clamp(32px,9vw,44px)}
+.sobre{font:700 15px var(--txt);letter-spacing:.14em;text-transform:uppercase;color:var(--creme2);margin:8px 0 18px}
+.gancho{font-size:20px;font-weight:600;margin:0 0 6px;line-height:1.35}
+.sub{color:var(--creme2);margin:0 0 22px}
+.nota{font-size:13.5px;color:var(--creme2);text-align:center;margin:12px 0 0}
+
+/* botões */
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:58px;border:0;border-radius:14px;padding:16px 22px;font:700 17px var(--txt);cursor:pointer;text-decoration:none;transition:transform .12s ease,filter .2s;-webkit-tap-highlight-color:transparent}
+.btn:active{transform:scale(.98)}
+.btn-ouro{background:var(--ouro);color:#0f172a;box-shadow:0 10px 30px rgba(212,175,55,.25)}
+.btn-wa{background:var(--wa);color:#fff;box-shadow:0 10px 30px rgba(31,168,85,.3);font-size:18px}
+.btn-linha{background:transparent;border:1.5px solid var(--linha);color:var(--creme)}
+.btn-linha:hover{border-color:rgba(245,241,232,.4)}
+.btn svg{width:22px;height:22px;flex:none}
+.link{background:none;border:0;color:var(--creme2);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:10px;font-size:15px;display:block;margin:6px auto 0}
+
+/* boneco guia: imagem oficial em 2 camadas (corpo + cabeça) */
+.guia-linha{display:flex;align-items:flex-end;gap:12px;margin:8px 0 14px}
+.guia{position:relative;flex:none;width:92px;aspect-ratio:300/535;filter:drop-shadow(0 10px 16px rgba(0,0,0,.4))}
+.guia.grande{width:120px}
+.guia .fig{position:absolute;inset:0;transform-origin:50% 100%;transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.guia img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
+.guia .cab{transform-origin:50% 41.5%;transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.guia .brilho{position:absolute;width:10px;height:10px;opacity:0;pointer-events:none;color:var(--creme)}
+.guia .brilho svg{width:100%;height:100%}
+.guia .brilho:nth-of-type(1){left:-6%;top:8%}.guia .brilho:nth-of-type(2){right:-8%;top:2%}.guia .brilho:nth-of-type(3){right:-14%;top:26%}.guia .brilho:nth-of-type(4){left:-14%;top:30%}
+.guia .seta{position:absolute;left:96%;bottom:4%;width:46px;height:46px;color:var(--creme);opacity:0;pointer-events:none}
+/* acerto: pula, balança a cabeça e solta brilhos */
+.guia.feliz .fig{animation:pula .75s ease 1}
+.guia.feliz .cab{animation:balanca .75s ease 1}
+.guia.feliz .brilho{animation:brilha .8s ease .1s 1}
+/* erro: "eu sei como é" — inclina a cabeça e o corpo de leve */
+.guia.empatia .cab{transform:rotate(-5deg)}
+.guia.empatia .fig{transform:rotate(-5deg)}
+/* resultado: inclina na direção do botão e aponta */
+.guia.aponta .fig{transform:rotate(5deg)}
+.guia.aponta .cab{transform:rotate(4deg)}
+.guia.aponta .seta{opacity:1;animation:seta 1.2s ease-in-out infinite}
+/* entrada: aceno leve */
+.guia.acena .fig{animation:acena 1.3s ease .3s 1}
+.balao{position:relative;background:var(--creme);color:#0f172a;border-radius:16px 16px 16px 4px;padding:12px 14px;font-weight:600;font-size:15.5px;line-height:1.35;margin-bottom:26px;max-width:290px}
+.balao::before{content:"";position:absolute;left:-7px;bottom:0;border:8px solid transparent;border-right-color:var(--creme);border-bottom-color:var(--creme)}
+.balao.pulsa{animation:pop .3s ease}
+@keyframes pula{0%,100%{transform:translateY(0) scale(1)}20%{transform:translateY(0) scale(1.04,.95)}45%{transform:translateY(-12%) scale(.98,1.03)}70%{transform:translateY(0) scale(1.03,.97)}85%{transform:translateY(-3%)}}
+@keyframes balanca{0%,100%{transform:rotate(0)}30%{transform:rotate(-5deg)}60%{transform:rotate(4deg)}}
+@keyframes brilha{0%{opacity:0;transform:scale(.3)}40%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:scale(.6) translateY(-12px)}}
+@keyframes acena{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}50%{transform:rotate(3deg)}75%{transform:rotate(-2deg)}}
+@keyframes seta{0%,100%{transform:translate(0,0)}50%{transform:translate(5px,6px)}}
+@keyframes pop{from{transform:scale(.94);opacity:.4}to{transform:none;opacity:1}}
+@keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* escolha do guia */
+.escolha-tit{font-family:var(--tit);font-weight:800;text-transform:uppercase;font-size:26px;line-height:1;margin:0 0 12px}
+.escolha{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 10px}
+.escolher{display:flex;flex-direction:column;align-items:center;gap:6px;background:rgba(26,41,66,.9);border:1.5px solid var(--linha);border-radius:18px;padding:14px 10px 14px;cursor:pointer;transition:border-color .2s,transform .12s;-webkit-tap-highlight-color:transparent}
+.escolher:hover,.escolher:focus-visible{border-color:rgba(245,241,232,.55);outline:none}
+.escolher:active{transform:scale(.98)}
+.escolher .guia{width:104px;filter:drop-shadow(0 8px 12px rgba(0,0,0,.4))}
+.escolher b{font-family:var(--tit);font-size:22px;text-transform:uppercase;line-height:1}
+.escolher span{font-size:13.5px;color:var(--creme2)}
+.cartas-tit{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--creme2);margin:22px 0 10px}
+
+/* trilhas como cartas */
+.cartas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 22px}
+.carta{background:rgba(26,41,66,.88);border:1px solid var(--linha);border-radius:14px;padding:14px 12px;display:flex;flex-direction:column;gap:8px;min-height:96px}
+.carta svg{width:26px;height:26px;color:var(--creme)}
+.carta b{font-family:var(--tit);font-size:21px;line-height:1;text-transform:uppercase;letter-spacing:.01em}
+
+/* pergunta */
+.progresso{display:flex;align-items:center;gap:12px;margin:6px 0 4px;font-size:14px;color:var(--creme2)}
+.barra{flex:1;height:8px;background:var(--azul2);border-radius:999px;overflow:hidden}
+.barra i{display:block;height:100%;width:0;background:var(--ouro);border-radius:999px;transition:width .4s ease}
+.chip{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--creme2)}
+.chip svg{width:16px;height:16px}
+.pergunta{font-family:var(--tit);font-weight:700;font-size:clamp(27px,7.4vw,34px);line-height:1.08;margin:8px 0 16px;animation:entra .3s ease}
+.opcoes{display:grid;gap:10px}
+.opcao{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:rgba(26,41,66,.92);border:1.5px solid var(--linha);border-radius:14px;padding:14px 15px;font-size:16px;font-weight:500;line-height:1.35;cursor:pointer;transition:border-color .2s,background .2s;animation:entra .3s ease both}
+.opcao:hover:not([disabled]){border-color:rgba(245,241,232,.45)}
+.opcao .l{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--linha);display:grid;place-items:center;font-size:13px;font-weight:700}
+.opcao.certa{background:rgba(31,168,85,.16);border-color:#38c172}
+.opcao.certa .l{background:#38c172;border-color:#38c172;color:#0f172a}
+.opcao.errada{background:rgba(245,241,232,.06);border-color:rgba(245,241,232,.4)}
+.opcao.errada .l{background:var(--creme);color:#0f172a}
+.opcao[disabled]{cursor:default}
+.opcao[disabled]:not(.certa):not(.errada){opacity:.55}
+.explica{margin-top:14px;background:var(--azul2);border-radius:14px;padding:14px 16px;font-size:15.5px;animation:entra .3s ease}
+.explica b{display:block;font-family:var(--tit);font-size:20px;text-transform:uppercase;letter-spacing:.02em;margin-bottom:2px}
+.seguir{margin-top:14px}
+
+/* resultado */
+.placar{display:flex;align-items:baseline;gap:10px;margin:2px 0 14px}
+.placar b{font-family:var(--tit);font-size:64px;line-height:1}
+.placar span{color:var(--creme2);font-weight:600}
+.mapa{background:rgba(26,41,66,.94);border:1px solid var(--linha);border-radius:18px;padding:16px;margin:0 0 18px}
+.mapa .titulo{font-size:22px;margin-bottom:12px}
+.area{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:6px 10px;padding:11px 10px;border-radius:12px;border:1.5px solid transparent}
+.area+.area{margin-top:4px}
+.area svg{width:24px;height:24px}
+.area .nome{font-weight:700;font-size:15.5px;line-height:1.2}
+.area .st{font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;text-align:center;padding:5px 10px;border-radius:999px;background:var(--cor);color:var(--cor-txt);white-space:nowrap}
+.area .pts{grid-column:2/4;display:flex;gap:5px}
+.area .pts i{flex:1;height:9px;border-radius:999px;background:rgba(255,255,255,.12)}
+.area .pts i.on{background:var(--cor)}
+.area svg{color:var(--cor)}
+.area{border-color:color-mix(in srgb,var(--cor) 55%,transparent);background:color-mix(in srgb,var(--cor) 11%,transparent);border-left-width:6px}
+.area.s0{--cor:#ef4444;--cor-txt:#fff}
+.area.s1{--cor:#facc15;--cor-txt:#1a1300}
+.area.s2{--cor:#22c55e;--cor-txt:#052e14}
+.legenda{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:12.5px;color:var(--creme2)}
+.legenda span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:var(--c)}
+/* botão verde: pulsa com calma, chamando para entrar */
+.btn-wa{position:relative;animation:chama 2.4s ease-in-out infinite}
+.btn-wa::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 0 rgba(37,211,102,.55);animation:anel 2.4s ease-out infinite;pointer-events:none}
+@keyframes chama{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+@keyframes anel{0%{box-shadow:0 0 0 0 rgba(37,211,102,.5)}70%,100%{box-shadow:0 0 0 16px rgba(37,211,102,0)}}
+@media(prefers-reduced-motion:reduce){.btn-wa,.btn-wa::after{animation:none}}
+.alerta{font-size:17px;line-height:1.5;margin:0 0 16px}
+.alerta strong{font-weight:700}
+.fim-guia{display:flex;align-items:flex-end;gap:6px;margin:0 0 -6px}
+.fim-guia{gap:18px}
+.fim-guia .balao{margin-bottom:118px}
+.acoes{display:grid;gap:10px}
+.revisao{margin-top:22px;border-top:1px solid var(--linha);padding-top:14px}
+.revisao summary{cursor:pointer;font-weight:700;padding:6px 0}
+.revisao li{margin:10px 0;font-size:14.5px;color:var(--creme2)}
+.revisao li b{color:var(--creme)}
+.rodape{margin-top:28px;font-size:12px;color:rgba(245,241,232,.55);text-align:center;line-height:1.5}
+#t-fim h2{margin-top:14px}
+@media(max-height:720px) and (max-width:640px){#t-jogo .guia{width:62px}.guia-linha{margin:4px 0 8px}.balao{margin-bottom:14px;font-size:14.5px}}
+[hidden]{display:none!important}
+.tela{animation:entra .35s ease}
+
+@media(min-width:641px){
+  .app{padding-top:10px}
+  .guia{width:104px}
+  .guia.grande{width:132px}
+  .escolher .guia{width:130px}
+  .cartas{grid-template-columns:repeat(4,1fr)}
+  .carta b{font-size:19px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="fundo" aria-hidden="true"></div>
+
+<!-- Ícones das trilhas (reutilizados) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-mente" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M9 21h6M10 17.5h4M12 3a6 6 0 0 0-3.6 10.8c.7.5 1.1 1.3 1.1 2.2v1.5h5V16c0-.9.4-1.7 1.1-2.2A6 6 0 0 0 12 3zM12 7v3M10.5 8.5h3"/></symbol>
+  <symbol id="i-empresa" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V8l7-4 7 4v13M9 21v-5h6v5M9 11h.01M12 11h.01M15 11h.01"/></symbol>
+  <symbol id="i-captacao" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.2"/><circle cx="12" cy="12" r=".9" fill="currentColor"/><path d="M12 2v3M22 12h-3"/></g></symbol>
+  <symbol id="i-investir" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 7-7M15 8h5v5M3 21h18"/></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.1 5.1 0 0 0 1.1 2.7 11.7 11.7 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></symbol>
+</svg>
+
+<!-- Boneco guia: imagens oficiais em camadas (jogo/img). {b} = boneco ou boneca -->
+<template id="tpl-guia">
+  <div class="fig">
+    <img class="corpo" src="img/{b}-corpo.webp" alt="" width="300" height="535" decoding="async">
+    <img class="cab" src="img/{b}-cabeca.webp" alt="" width="300" height="535" decoding="async">
+    <span class="brilho"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg></span>
+    <span class="brilho"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg></span>
+    <span class="brilho"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg></span>
+    <span class="brilho"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg></span>
+  </div>
+  <svg class="seta" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 6c4 18 14 28 30 32" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M28 42l11-3-4-11" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</template>
+
+<div class="app">
+  <header class="topo">
+    <a href="../"><img src="../img/favicon.png" alt="" width="28" height="28"> Ressignificar</a>
+    <a class="voltar" href="../">Voltar ao site</a>
+  </header>
+
+  <!-- 1. INÍCIO -->
+  <section id="t-inicio" class="tela">
+    <h1>Jogo do Empreendedor</h1>
+    <p class="sobre">Ressignificando sua empresa</p>
+    <p class="gancho">Veja como está sua empresa através de um jogo.</p>
+    <p class="sub">8 perguntas, 2 minutos, e você descobre onde está travando: mente, empresa, captação ou investimento.</p>
+    <p class="escolha-tit">Quem vai te acompanhar?</p>
+    <div class="escolha">
+      <button class="escolher" type="button" data-boneco="boneco" aria-label="Jogar com o empresário">
+        <div class="guia acena" data-guia="boneco"></div><b>O empresário</b><span>Toque para começar</span>
+      </button>
+      <button class="escolher" type="button" data-boneco="boneca" aria-label="Jogar com a empresária">
+        <div class="guia acena" data-guia="boneca"></div><b>A empresária</b><span>Toque para começar</span>
+      </button>
+    </div>
+    <p class="nota">Sem cadastro para jogar. Sem cronômetro.</p>
+    <p class="cartas-tit">O que o jogo olha na sua empresa</p>
+    <div class="cartas" id="cartas"></div>
+  </section>
+
+  <!-- 2. PERGUNTA -->
+  <section id="t-jogo" class="tela" hidden>
+    <div class="progresso"><span id="p-cont">1 de 8</span><div class="barra"><i id="p-barra"></i></div></div>
+    <div class="guia-linha">
+      <div class="guia" data-guia="jogo"></div>
+      <div class="balao" id="p-balao"></div>
+    </div>
+    <div class="chip" id="p-chip"></div>
+    <div class="pergunta" id="p-q"></div>
+    <div class="opcoes" id="p-opcoes"></div>
+    <div class="explica" id="p-exp" hidden></div>
+    <button class="btn btn-linha seguir" id="p-seguir" hidden>Próxima pergunta</button>
+  </section>
+
+  <!-- 3. RESULTADO -->
+  <section id="t-fim" class="tela" hidden>
+    <h2>O mapa da sua empresa</h2>
+    <div class="placar"><b id="f-pontos">0</b><span id="f-de">de 8 respostas certas</span></div>
+    <div class="mapa" id="f-mapa"><div class="titulo">Onde você está</div><div id="f-areas"></div></div>
+    <p class="alerta" id="f-alerta"></p>
+    <div class="fim-guia">
+      <div class="guia grande" data-guia="jogo"></div>
+      <div class="balao">A sessão estratégica com o Mauricio é gratuita. Manda o seu mapa!</div>
+    </div>
+    <div class="acoes">
+      <a class="btn btn-wa" id="f-wa" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-wa"/></svg>Mandar meu resultado no WhatsApp</a>
+      <button class="btn btn-linha" id="f-compartilhar">Compartilhar meu mapa</button>
+    </div>
+    <button class="link" id="f-denovo">Jogar de novo</button>
+    <details class="revisao">
+      <summary>Ver as respostas que vale revisar</summary>
+      <ul id="f-revisao"></ul>
+    </details>
+  </section>
+
+  <p class="rodape">Jogo educativo de Mauricio Pinho · Ressignificar Terapias &amp; Consultorias.<br>Não substitui acompanhamento médico, psicológico ou psiquiátrico. Em crise, ligue 188 (CVV).</p>
+</div>
+
+<script src="perguntas.js"></script>
+<script>
+(function(){
+"use strict";
+/* ================= CONFIGURAÇÃO ================= */
+var WHATSAPP = "5581992531561";            // mesmo número do site
+var POR_TRILHA = 2;                        // 2 perguntas de cada trilha = 8 por rodada
+/* Contador próprio (Supabase). Fica desligado até a tabela ser criada (ver jogo/medicao.sql). */
+/* Só conta no site publicado: prévias e testes não entram nos números. */
+var CONTADOR = {ativo:/(^|\.)ressignificarterapiaseconsultorias\.com$/.test(location.hostname), url:"https://gobjhepmnijoceirwgow.supabase.co/rest/v1/rpc/jogo_registrar",
+  chave:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdvYmpoZXBtbmlqb2NlaXJ3Z293Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIyODgyMDQsImV4cCI6MjEwNzg2NDIwNH0.XPGLdSyG9rwg4VD0hlVAFFWdNeiJom86CSsqnMtMgx4"};
+
+var TRILHAS = [
+  {id:"mente",    nome:"Mente de quem lidera"},
+  {id:"empresa",  nome:"Empresa organizada"},
+  {id:"captacao", nome:"Captação e vendas"},
+  {id:"investir", nome:"Investir mais"}
+];
+var STATUS = ["Urgente","Pede atenção","Firme"], CORES=["#ef4444","#facc15","#22c55e"];
+var ACERTO = ["Isso! Mandou bem.","Exatamente isso!","Boa! É isso mesmo.","Acertou em cheio."];
+var ERRO = ["Eu sei como é. Muita gente pensa assim.","Normal pensar assim. Olha só:","Essa engana muita gente.","Calma, é aqui que a gente aprende."];
+var INTRO = {mente:"Essa é sobre a cabeça de quem decide.",empresa:"Agora, a organização da empresa.",captacao:"Vamos falar de trazer clientes.",investir:"Essa é sobre onde colocar o dinheiro."};
+
+/* ================= ESTADO ================= */
+var $ = function(id){return document.getElementById(id)};
+var rodada=[], idx=0, porTrilha={}, erros=[], codigo="", origem="", boneco="";
+var nomeTrilha = {}; TRILHAS.forEach(function(t){nomeTrilha[t.id]=t.nome});
+
+/* ================= MEDIÇÃO ================= */
+function medir(evento, dados){
+  dados = dados || {}; dados.codigo = codigo; dados.origem = origem; if(boneco) dados.boneco = boneco;
+  try{ window.dataLayer = window.dataLayer || []; var o={event:evento}; for(var k in dados)o[k]=dados[k]; window.dataLayer.push(o); }catch(e){}
+  try{ if(window.fbq) fbq("trackCustom", evento, dados); }catch(e){}
+  try{ if(window.gtag) gtag("event", evento, dados); }catch(e){}
+  if(CONTADOR.ativo){
+    try{
+      fetch(CONTADOR.url,{method:"POST",keepalive:true,headers:{"Content-Type":"application/json",apikey:CONTADOR.chave,Authorization:"Bearer "+CONTADOR.chave},
+        body:JSON.stringify({p_evento:evento,p_codigo:codigo,p_origem:origem,p_acertos:dados.acertos==null?null:dados.acertos,p_mapa:dados.mapa||null,p_boneco:boneco||null})}).catch(function(){});
+    }catch(e){}
+  }
+}
+function novoCodigo(){var c="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",s="J-";for(var i=0;i<5;i++)s+=c[Math.floor(Math.random()*c.length)];return s}
+function lerOrigem(){
+  var p=new URLSearchParams(location.search);
+  var o=p.get("origem")||p.get("utm_source")||"";
+  if(!o&&document.referrer){try{var h=new URL(document.referrer).hostname;o=h.indexOf("ressignificar")>=0?"site":h.replace(/^www\.|^l\.|^lm\./,"")}catch(e){}}
+  return (o||"direto").slice(0,40);
+}
+
+/* ================= BONECO ================= */
+function montarGuias(){
+  var tpl=$("tpl-guia").innerHTML;
+  document.querySelectorAll("[data-guia]").forEach(function(el){
+    var qual=el.getAttribute("data-guia"); if(qual==="jogo") qual=boneco||"boneco";
+    el.innerHTML=tpl.replace(/\{b\}/g,qual);
+  });
+}
+function humor(el, h){
+  el.classList.remove("feliz","empatia","aponta","acena");
+  void el.offsetWidth;                     // reinicia a animação
+  if(h) el.classList.add(h);
+}
+
+/* ================= UTIL ================= */
+function embaralhar(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var x=a[i];a[i]=a[j];a[j]=x}return a}
+function icone(id){return '<svg aria-hidden="true"><use href="#i-'+id+'"/></svg>'}
+function sorteia(a){return a[Math.floor(Math.random()*a.length)]}
+function mostrar(id){["t-inicio","t-jogo","t-fim"].forEach(function(s){$(s).hidden=s!==id});window.scrollTo(0,0)}
+
+/* ================= TELAS ================= */
+function inicio(){
+  $("cartas").innerHTML = TRILHAS.map(function(t){return '<div class="carta">'+icone(t.id)+'<b>'+t.nome+'</b></div>'}).join("");
+  mostrar("t-inicio");
+}
+
+function comecar(qual){
+  if(qual){ boneco=qual; montarGuias(); }
+  var banco = window.JOGO_PERGUNTAS || [];
+  var grupos = TRILHAS.map(function(t){return embaralhar(banco.filter(function(p){return p.t===t.id})).slice(0,POR_TRILHA)});
+  rodada=[];
+  for(var r=0;r<POR_TRILHA;r++){ embaralhar(grupos).forEach(function(g){ if(g[r]) rodada.push(g[r]) }) }
+  rodada = rodada.map(function(p){ return {p:p, ordem:embaralhar(p.o.map(function(txt,i){return {txt:txt,ok:i===p.c}}))} });
+  idx=0; erros=[]; porTrilha={}; TRILHAS.forEach(function(t){porTrilha[t.id]=0});
+  medir("jogo_inicio");
+  mostrar("t-jogo"); pergunta();
+}
+
+function pergunta(){
+  var item=rodada[idx], p=item.p, guia=document.querySelector("#t-jogo [data-guia]");
+  $("p-cont").textContent=(idx+1)+" de "+rodada.length;
+  $("p-barra").style.width=(idx/rodada.length*100)+"%";
+  humor(guia,null);
+  $("p-balao").textContent = idx===0 ? "Sem pressa. Responda o que você faria de verdade." : INTRO[p.t];
+  $("p-balao").classList.remove("pulsa");
+  $("p-chip").innerHTML = icone(p.t)+nomeTrilha[p.t];
+  $("p-q").textContent=p.q;
+  $("p-exp").hidden=true; $("p-seguir").hidden=true;
+  var box=$("p-opcoes"); box.innerHTML="";
+  item.ordem.forEach(function(op,i){
+    var b=document.createElement("button"); b.className="opcao"; b.type="button"; b.style.animationDelay=(i*50)+"ms";
+    b.innerHTML='<span class="l">'+"ABCD"[i]+'</span><span></span>'; b.lastChild.textContent=op.txt;
+    b.onclick=function(){responder(b,op.ok)};
+    box.appendChild(b);
+  });
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function responder(btn, ok){
+  var item=rodada[idx], p=item.p, guia=document.querySelector("#t-jogo [data-guia]");
+  Array.prototype.forEach.call($("p-opcoes").children,function(b,i){b.disabled=true;if(item.ordem[i].ok)b.classList.add("certa")});
+  if(ok){ porTrilha[p.t]++; humor(guia,"feliz"); }
+  else { btn.classList.add("errada"); erros.push(p); humor(guia,"empatia"); }
+  var bal=$("p-balao"); bal.textContent = ok?sorteia(ACERTO):sorteia(ERRO); bal.classList.remove("pulsa"); void bal.offsetWidth; bal.classList.add("pulsa");
+  $("p-exp").innerHTML='<b>'+(ok?"Por que é isso":"O que eu ensino")+'</b><span></span>'; $("p-exp").lastChild.textContent=p.e; $("p-exp").hidden=false;
+  $("p-barra").style.width=((idx+1)/rodada.length*100)+"%";
+  $("p-seguir").textContent = idx===rodada.length-1 ? "Ver o mapa da minha empresa" : "Próxima pergunta";
+  $("p-seguir").hidden=false;
+  setTimeout(function(){ $("p-seguir").scrollIntoView({behavior:"smooth",block:"nearest"}) },120);
+}
+
+function resultado(){
+  var total=rodada.length, acertos=0, min=POR_TRILHA;
+  TRILHAS.forEach(function(t){acertos+=porTrilha[t.id]; if(porTrilha[t.id]<min)min=porTrilha[t.id]});
+  /* trava = área com 0 acertos; sem nenhum zero, as áreas com 1 acerto, se forem só 1 ou 2 */
+  var travas = TRILHAS.filter(function(t){return porTrilha[t.id]===0});
+  if(!travas.length){ travas = TRILHAS.filter(function(t){return porTrilha[t.id]<POR_TRILHA}); if(travas.length>2) travas=[]; }
+  function juntar(l){return l.length<2?l.join(""):l.slice(0,-1).join(", ")+" e "+l[l.length-1]}
+  $("f-pontos").textContent=acertos; $("f-de").textContent="de "+total+" respostas certas";
+  $("f-areas").innerHTML = TRILHAS.map(function(t){
+    var n=porTrilha[t.id], trava=travas.indexOf(t)>=0, pts="";
+    for(var i=0;i<POR_TRILHA;i++) pts+='<i class="'+(i<n?"on":"")+'"></i>';
+    return '<div class="area s'+n+'">'+icone(t.id)+'<span class="nome">'+t.nome+'</span><span class="st">'+STATUS[n]+'</span><span class="pts">'+pts+'</span></div>';
+  }).join("")+'<div class="legenda"><span style="--c:#ef4444">Urgente</span><span style="--c:#facc15">Pede atenção</span><span style="--c:#22c55e">Firme</span></div>';
+
+  var alerta;
+  if(acertos<total){
+    alerta='Isso foi só um jogo. Mas, se fosse a sua empresa de verdade, esse mapa mostra onde você precisaria melhorar — e muito'+
+      (travas.length?', principalmente em <strong>'+juntar(travas.map(function(t){return t.nome.toLowerCase()}))+'</strong>':'')+
+      '. Quer olhar o seu caso comigo? A sessão estratégica gratuita está a um toque.';
+  } else {
+    alerta='Isso foi só um jogo, e você mostrou que conhece o caminho. Na empresa de verdade, saber e fazer todo dia são coisas diferentes. Quer olhar o seu caso comigo? A sessão estratégica gratuita está a um toque.';
+  }
+  $("f-alerta").innerHTML=alerta;
+
+  var linhas=TRILHAS.map(function(t){return "• "+t.nome+": "+porTrilha[t.id]+"/"+POR_TRILHA+(travas.indexOf(t)>=0?" (trava)":"")});
+  var msg="Olá, Mauricio! Joguei o Jogo do Empreendedor e fiz "+acertos+" de "+total+".\n\nMeu mapa:\n"+linhas.join("\n")+
+    (travas.length?"\n\nOnde mais travo: "+juntar(travas.map(function(t){return t.nome}))+".":"")+
+    "\n\nQuero agendar a minha sessão estratégica gratuita.\n(Código do jogo: "+codigo+")";
+  $("f-wa").href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(msg);
+
+  var ul=$("f-revisao"); ul.innerHTML="";
+  if(!erros.length) ul.innerHTML="<li>Você acertou todas. Nada para revisar!</li>";
+  erros.forEach(function(p){var li=document.createElement("li");li.innerHTML="<b></b><br><span></span>";li.firstChild.textContent=p.q;li.lastChild.textContent=p.e;ul.appendChild(li)});
+
+  var mapa={}; TRILHAS.forEach(function(t){mapa[t.id]=porTrilha[t.id]});
+  window.__resultado={acertos:acertos,total:total,travas:travas,mapa:mapa};
+  medir("jogo_fim",{acertos:acertos,mapa:mapa});
+  mostrar("t-fim");
+  humor(document.querySelector("#t-fim [data-guia]"),"aponta");
+}
+
+/* ================= CARTÃO PARA COMPARTILHAR ================= */
+function desenharCartao(){
+  var r=window.__resultado, W=1080, H=1350;
+  var cv=document.createElement("canvas"); cv.width=W; cv.height=H; var c=cv.getContext("2d");
+  c.fillStyle="#0f172a"; c.fillRect(0,0,W,H);
+  var g=c.createRadialGradient(W*.8,0,50,W*.8,0,900); g.addColorStop(0,"rgba(36,54,90,.9)"); g.addColorStop(1,"rgba(15,23,42,0)"); c.fillStyle=g; c.fillRect(0,0,W,H);
+  c.fillStyle="#f5f1e8"; c.textBaseline="alphabetic";
+  c.font="800 112px 'Barlow Condensed', Arial Narrow, sans-serif"; c.fillText("JOGO DO",80,200); c.fillText("EMPREENDEDOR",80,312);
+  c.font="700 34px Figtree, sans-serif"; c.fillStyle="rgba(245,241,232,.72)"; c.fillText("O MAPA DA MINHA EMPRESA",80,374);
+  c.fillStyle="#f5f1e8"; c.font="800 150px 'Barlow Condensed', sans-serif"; c.fillText(r.acertos+"/"+r.total,80,540);
+  var y=620;
+  TRILHAS.forEach(function(t){
+    var n=r.mapa[t.id], trava=r.travas.indexOf(t)>=0;
+    var cor=CORES[n], st=STATUS[n].toUpperCase();
+    c.fillStyle="rgba(26,41,66,.95)"; rr(c,70,y,W-140,140,24); c.fill();
+    c.globalAlpha=.13; c.fillStyle=cor; rr(c,70,y,W-140,140,24); c.fill(); c.globalAlpha=1;
+    c.strokeStyle=cor; c.lineWidth=4; rr(c,70,y,W-140,140,24); c.stroke();
+    c.fillStyle="#f5f1e8"; c.font="700 40px Figtree, sans-serif"; c.fillText(t.nome,110,y+60);
+    c.font="800 26px Figtree, sans-serif"; var tw=c.measureText(st).width+44;
+    c.fillStyle=cor; rr(c,W-110-tw,y+24,tw,50,25); c.fill();
+    c.fillStyle= n===1?"#1a1300":n===2?"#052e14":"#fff"; c.textAlign="center"; c.fillText(st,W-110-tw/2,y+58); c.textAlign="left";
+    for(var i=0;i<POR_TRILHA;i++){ c.fillStyle= i<n?cor:"#24365a"; rr(c,110+i*((W-230)/POR_TRILHA+10),y+88,(W-230)/POR_TRILHA-10,18,9); c.fill() }
+    y+=160;
+  });
+  c.fillStyle="rgba(245,241,232,.8)"; c.font="600 32px Figtree, sans-serif";
+  c.fillText("Jogue também: ressignificarterapiaseconsultorias.com/jogo",80,H-44);
+  return cv;
+  function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+}
+function compartilhar(){
+  var r=window.__resultado, url="https://ressignificarterapiaseconsultorias.com/jogo/?origem=compartilhado";
+  var texto="Fiz "+r.acertos+" de "+r.total+" no Jogo do Empreendedor e vi o mapa da minha empresa. Faz o seu:";
+  medir("jogo_compartilhar",{acertos:r.acertos});
+  (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){
+    desenharCartao().toBlob(function(blob){
+      var arq = blob && window.File ? new File([blob],"mapa-da-minha-empresa.png",{type:"image/png"}) : null;
+      if(arq && navigator.canShare && navigator.canShare({files:[arq]})){
+        navigator.share({files:[arq],text:texto+" "+url}).catch(function(){});
+      } else if(navigator.share){
+        navigator.share({title:"Jogo do Empreendedor",text:texto,url:url}).catch(function(){});
+      } else if(blob){
+        var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="mapa-da-minha-empresa.png"; a.click();
+      }
+    },"image/png");
+  });
+}
+
+/* ================= LIGAÇÕES ================= */
+document.querySelectorAll("[data-boneco]").forEach(function(b){ b.onclick=function(){ comecar(b.getAttribute("data-boneco")); }; });
+$("p-seguir").onclick=function(){ idx++; idx<rodada.length?pergunta():resultado(); };
+$("f-denovo").onclick=function(){ comecar(); };
+$("f-compartilhar").onclick=compartilhar;
+$("f-wa").addEventListener("click",function(){
+  var r=window.__resultado||{};
+  medir("jogo_whatsapp",{acertos:r.acertos,mapa:r.mapa});
+  try{ if(window.fbq) fbq("track","Contact",{content_name:"jogo"}); }catch(e){}
+});
+
+codigo=novoCodigo(); origem=lerOrigem();
+montarGuias(); inicio();
+["boneco","boneca"].forEach(function(b){["corpo","cabeca"].forEach(function(c){var i=new Image();i.src="img/"+b+"-"+c+".webp"})});
+medir("jogo_aberto");
+})();
+</script>
+</body>
+</html>
