@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desafio Ressignificar | Mauricio Pinho</title>
+<meta name="description" content="Um jogo rápido para testar o que você sabe sobre mente, gestão e captação de clientes. Descubra onde a sua empresa trava.">
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --deep:#06142A;--navy:#0B1F3A;--ink:#16203A;--muted:#4C5670;
+  --gold:#C9A24A;--goldtxt:#8A6A22;--paper:#FFFDF8;--sand:#F4EFE5;--line:#E3DCCD;
+  --ok:#1F7A4D;--okbg:#E6F4EC;--bad:#A33A2B;--badbg:#FBEAE7;--wa:#1FA855;
+  --serif:"Newsreader",Georgia,"Times New Roman",serif;
+  --sans:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--sans);color:var(--ink);background:var(--sand);min-height:100vh;line-height:1.5}
+a{color:inherit}
+.top{background:var(--navy);color:#fff;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top a{text-decoration:none;display:flex;align-items:center;gap:10px;font-family:var(--serif);font-size:18px}
+.top img{width:30px;height:30px}
+.top .back{font-family:var(--sans);font-size:14px;opacity:.85}
+main{max-width:680px;margin:0 auto;padding:28px 18px 60px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:28px 24px;box-shadow:0 6px 24px rgba(11,31,58,.06)}
+h1,h2,h3{font-family:var(--serif);color:var(--navy);line-height:1.2;margin:0 0 10px}
+h1{font-size:34px}
+h2{font-size:26px}
+.eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--goldtxt);font-weight:600;margin-bottom:8px}
+p{margin:0 0 14px}
+.muted{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:14px 22px;font:600 16px var(--sans);cursor:pointer;text-decoration:none;transition:transform .08s ease,opacity .2s}
+.btn:active{transform:scale(.98)}
+.btn-gold{background:var(--gold);color:var(--deep)}
+.btn-navy{background:var(--navy);color:#fff}
+.btn-wa{background:var(--wa);color:#fff}
+.btn-ghost{background:transparent;color:var(--navy);border:1.5px solid var(--line)}
+.btn[disabled]{opacity:.4;cursor:default}
+.full{width:100%}
+.row{display:grid;gap:12px}
+.stack{display:grid;gap:12px}
+.trilhas{display:grid;gap:12px;margin:20px 0 8px}
+.trilha{text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:16px 18px;cursor:pointer;font:inherit;color:inherit;display:flex;gap:14px;align-items:flex-start}
+.trilha:hover,.trilha:focus-visible{border-color:var(--gold);outline:none}
+.trilha .ico{font-size:26px;line-height:1}
+.trilha b{display:block;font-size:17px;color:var(--navy)}
+.trilha small{color:var(--muted);font-size:14px}
+.trilha .best{margin-left:auto;font-size:12px;color:var(--goldtxt);white-space:nowrap;font-weight:600}
+.progress{height:8px;background:var(--line);border-radius:999px;overflow:hidden;margin:6px 0 18px}
+.progress i{display:block;height:100%;background:var(--gold);width:0;transition:width .3s}
+.meta{display:flex;justify-content:space-between;font-size:14px;color:var(--muted)}
+.q{font-family:var(--serif);font-size:23px;color:var(--navy);margin:4px 0 18px;line-height:1.3}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;font:500 16px var(--sans);color:var(--ink);cursor:pointer;display:flex;gap:12px;align-items:flex-start}
+.opt:hover:not([disabled]){border-color:var(--gold)}
+.opt .l{flex:none;width:26px;height:26px;border-radius:50%;background:var(--sand);display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--navy)}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.ok .l{background:var(--ok);color:#fff}
+.opt.bad{background:var(--badbg);border-color:var(--bad)}
+.opt.bad .l{background:var(--bad);color:#fff}
+.opt[disabled]{cursor:default}
+.explain{margin-top:16px;border-left:4px solid var(--gold);background:var(--sand);border-radius:8px;padding:14px 16px;display:none}
+.explain.show{display:block;animation:fade .25s ease}
+.explain b{color:var(--navy)}
+.next{margin-top:18px}
+.streak{font-size:14px;color:var(--goldtxt);font-weight:600;min-height:20px}
+.score{font-family:var(--serif);font-size:64px;color:var(--navy);line-height:1;margin:6px 0}
+.badge{display:inline-block;background:var(--navy);color:var(--gold);border-radius:999px;padding:6px 14px;font-weight:600;font-size:14px;margin-bottom:14px}
+.review{margin-top:22px;border-top:1px solid var(--line);padding-top:18px}
+.review li{margin-bottom:10px}
+.small{font-size:13px}
+.center{text-align:center}
+.foot{margin-top:28px;font-size:12px;color:var(--muted);text-align:center}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (min-width:600px){.card{padding:36px 36px}.row{grid-template-columns:1fr 1fr}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top">
+  <a href="../"><img src="../img/favicon.png" alt=""> Ressignificar</a>
+  <a class="back" href="../">← Voltar ao site</a>
+</header>
+
+<main>
+  <!-- TELA INICIAL -->
+  <section id="tela-inicio" class="card">
+    <div class="eyebrow">Jogo · 2 minutos</div>
+    <h1>Desafio Ressignificar</h1>
+    <p class="muted">8 perguntas sobre o que trava a mente de quem lidera, a organização da empresa e a captação de clientes. A cada resposta você aprende o porquê. No final, vê o seu nível e o próximo passo.</p>
+    <div class="trilhas" id="trilhas"></div>
+    <p class="small muted">Sem cronômetro e sem cadastro para jogar. Seu recorde fica salvo só neste aparelho.</p>
+  </section>
+
+  <!-- PERGUNTA -->
+  <section id="tela-jogo" class="card" hidden>
+    <div class="meta"><span id="j-trilha"></span><span id="j-cont"></span></div>
+    <div class="progress"><i id="j-bar"></i></div>
+    <div class="streak" id="j-streak"></div>
+    <div class="q" id="j-q"></div>
+    <div class="opts" id="j-opts"></div>
+    <div class="explain" id="j-exp"></div>
+    <button class="btn btn-navy full next" id="j-next" hidden>Próxima pergunta</button>
+  </section>
+
+  <!-- RESULTADO -->
+  <section id="tela-fim" class="card center" hidden>
+    <div class="eyebrow">Seu resultado</div>
+    <div class="score" id="f-score"></div>
+    <div class="badge" id="f-nivel"></div>
+    <h2 id="f-titulo"></h2>
+    <p class="muted" id="f-texto"></p>
+    <div class="stack" style="margin-top:18px">
+      <a class="btn btn-wa full" id="f-wa" target="_blank" rel="noopener">Falar com o Mauricio no WhatsApp</a>
+      <a class="btn btn-gold full" id="f-cta2"></a>
+      <div class="row">
+        <button class="btn btn-ghost" id="f-share">Desafiar um amigo</button>
+        <button class="btn btn-ghost" id="f-again">Jogar outra trilha</button>
+      </div>
+    </div>
+    <div class="review" style="text-align:left">
+      <h3>O que vale revisar</h3>
+      <ul id="f-review" class="small"></ul>
+    </div>
+  </section>
+
+  <p class="foot">Conteúdo educativo de Mauricio Pinho · Ressignificar Terapias &amp; Consultorias. Não substitui acompanhamento médico, psicológico ou psiquiátrico. Em crise, ligue 188 (CVV).</p>
+</main>
+
+<script>
+/* ============ CONFIGURAÇÃO ============ */
+const WHATSAPP = "5581992531561";      // mesmo número do site
+const PERGUNTAS_POR_RODADA = 8;
+
+/* Trilhas. "cta" é o segundo botão do resultado. */
+const TRILHAS = {
+  mente:   {nome:"Mente de quem lidera", ico:"🧠", desc:"Cansaço, travas e decisões", cta:{txt:"Ver o acompanhamento de 3 meses", href:"../#como-funciona"}, assunto:"o lado emocional que trava minhas decisões"},
+  empresa: {nome:"Empresa organizada",   ico:"📊", desc:"DRE, caixa, POP e equipe",   cta:{txt:"Ver os 4 pilares da estruturação", href:"../#gestao"}, assunto:"organizar a minha empresa"},
+  captacao:{nome:"Captação e vendas",    ico:"🎯", desc:"Atrair, fechar e reter clientes", cta:{txt:"Conhecer a Mentoria 4ª Onda", href:"../#caminhos"}, assunto:"captar e fechar mais clientes"},
+  tudo:    {nome:"Desafio completo",     ico:"⭐", desc:"Um pouco de cada trilha",     cta:{txt:"Ver como funciona", href:"../#como-funciona"}, assunto:"o meu caso"}
+};
+
+/* Banco de perguntas. "c" = índice da correta. "e" = explicação (o que o Mauricio ensina). */
+const BANCO = [
+  // ---------- MENTE ----------
+  {t:"mente", q:"No fim do dia, a dona da loja sempre adia olhar o caixa. Qual a causa mais provável?",
+   o:["Preguiça","Fadiga de decisão: depois de centenas de escolhas, o cérebro foge do que exige esforço","Falta de uma planilha melhor","O contador não manda os números"], c:1,
+   e:"Depois de centenas de escolhas no dia, o cérebro busca alívio rápido e foge do que exige esforço, como olhar os números. Não é falta de caráter, é cansaço de quem decide."},
+  {t:"mente", q:"Você tirou férias e montou uma planilha nova, mas o problema voltou. Por quê?",
+   o:["Faltou tirar mais dias de férias","A planilha era ruim","Mudou só um lado: rotina, cabeça e gestão precisam mudar juntas","É assim mesmo, não tem jeito"], c:2,
+   e:"Descanso e planilha nova não resolvem sozinhos. Se a rotina, a cabeça e a gestão não mudam juntas, o padrão volta."},
+  {t:"mente", q:"Muita gente tem dificuldade de cobrar, vender ou se expor. De onde isso costuma vir?",
+   o:["Falta de talento para vendas","Crenças antigas sobre dinheiro e valor, que um dia protegeram e hoje atrapalham","Mercado ruim","Preço alto demais"], c:1,
+   e:"Crenças sobre dinheiro e valor costumam nascer para proteger. Hoje elas só atrapalham. Ressignificar é dar um novo significado a isso para que deixe de travar suas escolhas."},
+  {t:"mente", q:"Tudo na empresa passa por você e a equipe não anda sozinha. O que costuma estar por trás?",
+   o:["Equipe preguiçosa","Falta de processos claros e medo de errar","Você é o único competente","Salário baixo"], c:1,
+   e:"Sem rotina definida, controlar tudo vira a única forma de se sentir seguro. Processos claros tiram esse peso das suas costas."},
+  {t:"mente", q:"Qual é o primeiro passo de qualquer mudança, segundo o método?",
+   o:["Comprar um curso","Decisão: ninguém muda sem antes decidir mudar","Contratar mais gente","Fazer tráfego pago"], c:1,
+   e:"Por isso o processo começa com uma conversa sem compromisso, para você decidir com clareza."},
+  {t:"mente", q:"No acompanhamento de 3 meses, o que acontece no primeiro mês?",
+   o:["Já aplica tudo de uma vez","Entender antes de mudar: onde você está, os padrões que se repetem e o que eles protegem","Só conversa sobre a infância","Só olha os números"], c:1,
+   e:"Mês 1 é entender. Mês 2 é mudar o padrão. Mês 3 é a nova rotina, para a mudança ficar de pé sem depender de ninguém."},
+  {t:"mente", q:"Em casa e na empresa, o que melhora boa parte dos problemas?",
+   o:["Falar mais alto","Comunicação: quando as pessoas passam a se entender","Evitar conversas difíceis","Trocar todo mundo"], c:1,
+   e:"Por isso é possível trazer o sócio ou o cônjuge para a sessão. Decisões da empresa e da família costumam envolver os dois."},
+  {t:"mente", q:"Um caso precisa de acompanhamento psicológico ou médico. O que um bom terapeuta faz?",
+   o:["Atende assim mesmo","Orienta e encaminha para um psicólogo ou médico parceiro","Ignora","Promete a cura"], c:1,
+   e:"Neuropsicanálise, PNL e hipnoterapia são desenvolvimento emocional. Quando o caso pede outro profissional, o certo é encaminhar."},
+
+  // ---------- EMPRESA ----------
+  {t:"empresa", q:"O que é um POP?",
+   o:["Um tipo de anúncio","Procedimento Operacional Padrão: um manual curto de como fazer uma tarefa do começo ao fim","Um programa de computador","Uma reunião semanal"], c:1,
+   e:"Com POPs, funcionário novo aprende mais rápido, os erros diminuem e você deixa de ser a única pessoa que sabe como as coisas funcionam."},
+  {t:"empresa", q:"Para que serve a DRE?",
+   o:["Para pagar imposto","Para enxergar o resultado real da empresa, mês a mês","Só para empresas grandes","Para o banco aprovar empréstimo"], c:1,
+   e:"A DRE mostra onde o dinheiro entra e onde escapa. Os números mostram onde a empresa perde; o trabalho emocional mostra por que isso continua acontecendo."},
+  {t:"empresa", q:"Você paga as contas de casa com o dinheiro da empresa. Qual o primeiro ajuste?",
+   o:["Abrir outra empresa","Separar CPF e CNPJ e definir um pró-labore","Parar de pagar as contas de casa","Pegar empréstimo"], c:1,
+   e:"Desvinculação financeira: separar o dinheiro da empresa do seu e enxergar o resultado real, sem depender do quanto você atende."},
+  {t:"empresa", q:"Em muitos negócios, o dono gera perto de 70% do faturamento. Qual é o risco?",
+   o:["Nenhum, é sinal de sucesso","Uma doença, um problema na família ou um período de cansaço derruba o caixa junto","Pagar imposto demais","A equipe ficar com ciúmes"], c:1,
+   e:"A estruturação existe para a empresa continuar de pé mesmo quando você precisa se afastar."},
+  {t:"empresa", q:"O que torna a gestão independente da sua memória?",
+   o:["Anotar tudo no celular","Metas, indicadores e reuniões curtas acompanhadas toda semana","Trabalhar mais horas","Ter um sócio"], c:1,
+   e:"Profissionalizar a gestão é ter rotina: metas claras, indicadores e reuniões curtas, com líderes treinados para tocar o dia a dia."},
+  {t:"empresa", q:"Uma loja de moda foi de R$ 80 mil para R$ 140 mil por mês em 5 meses. O que fez diferença?",
+   o:["Só mais anúncios","Caixa separado entre pessoa física e empresa, inventário refeito, compras controladas e nova cultura de equipe","Baixar todos os preços","Mudar de endereço"], c:1,
+   e:"Resultado veio da gestão: caixa organizado, estoque sob controle e equipe alinhada."},
+  {t:"empresa", q:"Um terapeuta quer ganhar mais. Qual destes caminhos é um erro comum?",
+   o:["Organizar processos","Trabalhar mais horas e fazer mais formações achando que isso aumenta o faturamento","Ter uma DRE","Delegar tarefas"], c:1,
+   e:"Mais horas e mais formações levam ao esgotamento. O resultado financeiro precisa vir de gestão, processos e estrutura."},
+  {t:"empresa", q:"Como reduzir perdas numa operação grande de varejo?",
+   o:["Demitir todo mundo","Procedimentos padrão, controle de fraudes, DRE e treinamento das equipes","Colocar mais câmeras e só","Aceitar como custo normal"], c:1,
+   e:"Foi assim que uma operação reduziu perdas anuais de R$ 40 milhões para R$ 500 mil em 5 anos."},
+
+  // ---------- CAPTAÇÃO E VENDAS ----------
+  {t:"captacao", q:"Acabou de concluir uma formação. Qual o erro nº 1 na hora de vender?",
+   o:["Estudar mais","Oferecer o pacote de imediato, sem antes criar conexão","Cobrar pouco","Não ter Instagram"], c:1,
+   e:"Venda exige planejamento e conexão antes. Sem isso, a pessoa sente pressão e some."},
+  {t:"captacao", q:"Como deve ser a primeira mensagem para um possível cliente?",
+   o:["Um texto longo explicando toda a sua formação","Até 3 linhas, terminando com uma pergunta de duas opções","Só o preço","Um áudio de 5 minutos"], c:1,
+   e:"Curta e fácil de responder. Uma pergunta de duas opções (ex.: \"prefere terça ou quinta?\") convida a pessoa a agir."},
+  {t:"captacao", q:"Qual a diferença entre captação, fechamento e retenção?",
+   o:["São a mesma coisa","Captação atrai o contato, fechamento acontece na reunião, retenção mantém o cliente nas sessões","Captação é só tráfego pago","Retenção é dar desconto"], c:1,
+   e:"São três etapas diferentes. Muita gente capta bem e trava no fechamento, ou fecha e perde o cliente na retenção."},
+  {t:"captacao", q:"Na reunião de venda, qual é o primeiro passo?",
+   o:["Apresentar o preço logo","Ouvir a dor da pessoa sem interromper","Falar dos seus diplomas","Mostrar depoimentos"], c:1,
+   e:"Primeiro ouvir, depois achar o ponto que move a pessoa, só então mostrar o valor. Valor é diferente de preço."},
+  {t:"captacao", q:"Na hora de falar o investimento, o que funciona melhor?",
+   o:["Pedir desculpa pelo valor","Falar o valor parcelado primeiro e fazer silêncio","Dar desconto antes da pessoa pedir","Mandar o preço por mensagem e sumir"], c:1,
+   e:"O valor parcelado aproxima o número da realidade da pessoa. E o silêncio deixa ela pensar, sem você se justificar."},
+  {t:"captacao", q:"O cliente achou caro. Uma boa saída é:",
+   o:["Baixar o preço do mesmo pacote na hora","Oferecer outro formato, como menos sessões ou um plano menor","Desistir do cliente","Insistir até ele aceitar"], c:1,
+   e:"Mude o formato, não o seu valor. E se não fechar agora, faça follow-up com mensagens curtas e que agreguem valor."},
+  {t:"captacao", q:"Por que clientes cancelam a terapia no meio do caminho?",
+   o:["Porque são indecisos","Porque não enxergam a própria evolução: falta evidência visual do progresso","Porque a sessão é longa","Porque o terapeuta é ruim"], c:1,
+   e:"Sem mostrar a evolução, o acompanhamento vira opinião. Mapas e gráficos deixam o progresso claro e seguram o cliente."},
+  {t:"captacao", q:"Você paga agência e tráfego, mas não sabe o que vira venda. O que falta?",
+   o:["Investir mais","Metas e indicadores combinados: custo por contato, conversão e venda","Trocar de agência todo mês","Parar de anunciar"], c:1,
+   e:"Sem indicadores, não dá para saber se o problema está no anúncio, no atendimento ou no preço."},
+  {t:"captacao", q:"Pouco dinheiro para anúncio. Qual isca costuma trazer contatos qualificados?",
+   o:["Post pedindo para seguirem","Um teste gratuito (como um mapa) que pede nome e WhatsApp logo no começo","Sorteio de brinde","Comprar seguidores"], c:1,
+   e:"A pessoa vê onde dói, e quem para no meio já virou contato para follow-up. Com pouco investimento dá para gerar reuniões."},
+  {t:"captacao", q:"Qual é o erro de quem tem vergonha de dizer que é terapeuta no dia a dia?",
+   o:["Nenhum, é discrição","Fica invisível: falta posicionamento diário (na padaria, no Uber, com cartão de visita)","Perde seguidores","Paga mais imposto"], c:1,
+   e:"Muitos clientes surgem em conversas do dia a dia. Quem se apresenta como profissional muda a própria mentalidade."},
+  {t:"captacao", q:"Cobrar pela terapia atrapalha o cuidado?",
+   o:["Sim, quem cuida não deveria cobrar","Não: a cobrança faz parte do compromisso e aumenta a dedicação ao tratamento","Só se for caro","Depende do cliente"], c:1,
+   e:"Achar que dinheiro e cuidado são opostos é o erro nº 2. O cliente que investe se compromete mais."},
+  {t:"captacao", q:"Qual a ordem do caminho completo do método?",
+   o:["Preço → Post → Venda","Captação (mapa) → conexão (mensagem) → fechamento (reunião) → retenção (evolução) → DRE organizada","Formação → Mais formação → Venda","Anúncio → Desconto → Venda"], c:1,
+   e:"Cinco pilares em sequência. Com CRM e automação, boa parte do follow-up e do agendamento roda sem você."}
+];
+
+/* Níveis pelo % de acerto */
+const NIVEIS = [
+  {min:0,  nivel:"Nível 1 · Semente",   titulo:"Você está no começo, e isso é bom", texto:"Agora você sabe onde olhar. A maioria dos donos de negócio trava exatamente nesses pontos. Numa conversa de 50 minutos dá para mapear o seu caso."},
+  {min:50, nivel:"Nível 2 · Raiz",      titulo:"Você já entende o caminho",        texto:"Você conhece boa parte dos conceitos. O desafio agora é aplicar no seu dia a dia, sem depender só do seu esforço."},
+  {min:75, nivel:"Nível 3 · Tronco",    titulo:"Base forte",                       texto:"Você domina a teoria. O próximo passo é ter alguém do seu lado acompanhando números, rotina e decisões."},
+  {min:100,nivel:"Nível 4 · Ressignificado", titulo:"Gabaritou!",                 texto:"Você conhece o método de ponta a ponta. Que tal transformar isso em resultado no seu negócio?"}
+];
+
+/* ============ LÓGICA ============ */
+const $ = id => document.getElementById(id);
+let rodada = [], idx = 0, acertos = 0, seq = 0, trilhaAtual = "tudo", erros = [];
+
+function embaralhar(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function recorde(t){return +localStorage.getItem("ressig_jogo_"+t)||0}
+function track(evento, dados){ // Pixel / GA, se existirem na página
+  try{ if(window.fbq) fbq("trackCustom", evento, dados); if(window.gtag) gtag("event", evento, dados); }catch(e){}
+}
+
+function telaInicio(){
+  const box = $("trilhas"); box.innerHTML = "";
+  Object.entries(TRILHAS).forEach(([k,t])=>{
+    const b = document.createElement("button");
+    b.className = "trilha";
+    const r = recorde(k);
+    b.innerHTML = `<span class="ico">${t.ico}</span><span><b>${t.nome}</b><small>${t.desc}</small></span>${r?`<span class="best">Recorde ${r}/${PERGUNTAS_POR_RODADA}</span>`:""}`;
+    b.onclick = ()=>comecar(k);
+    box.appendChild(b);
+  });
+  mostrar("tela-inicio");
+}
+
+function comecar(t){
+  trilhaAtual = t;
+  const pool = t==="tudo" ? BANCO : BANCO.filter(p=>p.t===t);
+  rodada = embaralhar(pool).slice(0, PERGUNTAS_POR_RODADA).map(p=>{
+    // embaralha alternativas mantendo a correta
+    const ordem = embaralhar(p.o.map((txt,i)=>({txt,ok:i===p.c})));
+    return {...p, ordem};
+  });
+  idx = 0; acertos = 0; seq = 0; erros = [];
+  $("j-trilha").textContent = TRILHAS[t].ico+" "+TRILHAS[t].nome;
+  track("jogo_inicio",{trilha:t});
+  mostrar("tela-jogo"); pergunta();
+}
+
+function pergunta(){
+  const p = rodada[idx];
+  $("j-cont").textContent = `${idx+1} de ${rodada.length}`;
+  $("j-bar").style.width = (idx/rodada.length*100)+"%";
+  $("j-q").textContent = p.q;
+  $("j-exp").className = "explain"; $("j-exp").innerHTML = "";
+  $("j-next").hidden = true;
+  const box = $("j-opts"); box.innerHTML = "";
+  p.ordem.forEach((op,i)=>{
+    const b = document.createElement("button");
+    b.className = "opt";
+    b.innerHTML = `<span class="l">${"ABCD"[i]}</span><span>${op.txt}</span>`;
+    b.onclick = ()=>responder(b, op.ok);
+    box.appendChild(b);
+  });
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function responder(btn, ok){
+  const p = rodada[idx];
+  [...$("j-opts").children].forEach((b,i)=>{ b.disabled = true; if(p.ordem[i].ok) b.classList.add("ok"); });
+  if(ok){ acertos++; seq++; } else { btn.classList.add("bad"); seq = 0; erros.push(p); }
+  $("j-streak").textContent = seq>=3 ? `🔥 ${seq} acertos seguidos` : "";
+  $("j-exp").innerHTML = `<b>${ok?"Isso mesmo!":"Quase."}</b> ${p.e}`;
+  $("j-exp").className = "explain show";
+  $("j-next").textContent = idx===rodada.length-1 ? "Ver meu resultado" : "Próxima pergunta";
+  $("j-next").hidden = false; $("j-next").focus({preventScroll:true});
+}
+$("j-next").onclick = ()=>{ idx++; idx<rodada.length ? pergunta() : fim(); };
+
+function fim(){
+  const total = rodada.length, pct = Math.round(acertos/total*100);
+  const n = NIVEIS.filter(n=>pct>=n.min).pop();
+  const t = TRILHAS[trilhaAtual];
+  if(acertos > recorde(trilhaAtual)) localStorage.setItem("ressig_jogo_"+trilhaAtual, acertos);
+  $("f-score").textContent = `${acertos}/${total}`;
+  $("f-nivel").textContent = n.nivel;
+  $("f-titulo").textContent = n.titulo;
+  $("f-texto").textContent = n.texto;
+  const msg = `Olá, Mauricio! Joguei o Desafio Ressignificar (trilha ${t.nome}) e fiz ${acertos}/${total}. Quero conversar sobre ${t.assunto}.`;
+  $("f-wa").href = "https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(msg);
+  $("f-wa").onclick = ()=>track("jogo_whatsapp",{trilha:trilhaAtual,acertos});
+  $("f-cta2").textContent = t.cta.txt; $("f-cta2").href = t.cta.href;
+  const ul = $("f-review"); ul.innerHTML = "";
+  if(!erros.length){ ul.innerHTML = "<li>Nada! Você acertou tudo.</li>"; }
+  erros.forEach(p=>{ const li=document.createElement("li"); li.innerHTML=`<b>${p.q}</b><br>${p.e}`; ul.appendChild(li); });
+  track("jogo_fim",{trilha:trilhaAtual,acertos});
+  mostrar("tela-fim");
+}
+
+$("f-again").onclick = telaInicio;
+$("f-share").onclick = async ()=>{
+  const txt = `Fiz ${$("f-score").textContent} no Desafio Ressignificar. Duvido você bater!`;
+  const url = location.href.split("#")[0];
+  if(navigator.share){ try{ await navigator.share({title:"Desafio Ressignificar", text:txt, url}); }catch(e){} }
+  else { window.open("https://wa.me/?text="+encodeURIComponent(txt+" "+url), "_blank"); }
+  track("jogo_compartilhar",{trilha:trilhaAtual});
+};
+
+function mostrar(id){ ["tela-inicio","tela-jogo","tela-fim"].forEach(s=>$(s).hidden = s!==id); window.scrollTo({top:0}); }
+
+telaInicio();
+</script>
+</body>
+</html>
