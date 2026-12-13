@@ -608,81 +608,75 @@ function compartilhar(){
 }
 
 /* ================= MÚSICA =================
-   Instrumental leve gerada no próprio navegador (sem arquivo e sem direito autoral):
-   acordes suaves + um dedilhado calmo. Começa no primeiro toque, volume baixo,
-   e o botão "Música" liga e desliga (a escolha fica guardada no aparelho). */
+   Instrumental leve criada no próprio navegador (sem arquivo e sem direito autoral).
+   É montada uma vez ao abrir a página (24 s que se repetem sem emenda) e toca como
+   áudio comum: assim funciona no iPhone mesmo com a chave no silencioso e no Android.
+   Começa no primeiro toque; o botão "Música" liga e desliga (fica guardado no aparelho). */
 var Musica = (function(){
-  var ctx=null, mestre=null, eco=null, timer=null, prox=0, passo=0, ligada=true;
+  var audio=null, pronta=false, querTocar=false, ligada=true;
   try{ ligada = localStorage.getItem("jogo_musica")!=="0"; }catch(e){}
-  var BPM=80, OITAVO=60/BPM/2, VOLUME=0.11;
+  var TAXA=22050, BPM=80, OITAVO=60/BPM/2, PASSOS=64, LOOP=PASSOS*OITAVO, CAUDA=3;
+  var PICO=0.42;                                 // volume final (baixo, mas audível no alto-falante do celular)
   function hz(m){return 440*Math.pow(2,(m-69)/12)}
-  /* Dó maj7 · Lá m7 · Fá maj7 · Sol 6 — 2 compassos cada */
-  var ACORDES=[[48,52,55,59],[45,48,52,55],[41,45,48,52],[43,47,50,52]];
-  var ARPEJO=[0,2,1,3,2,1,3,2];
-  function nota(freq,t,dur,tipo,vol,destino){
-    var o=ctx.createOscillator(), g=ctx.createGain();
-    o.type=tipo; o.frequency.value=freq;
-    g.gain.setValueAtTime(0.0001,t);
-    g.gain.exponentialRampToValueAtTime(vol,t+Math.min(0.9,dur*0.3));
-    g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
-    o.connect(g); g.connect(destino||mestre); o.start(t); o.stop(t+dur+0.05);
+  var ACORDES=[[60,64,67,71],[57,60,64,67],[53,57,60,64],[55,59,62,64]];  /* Dó maj7 · Lá m7 · Fá maj7 · Sol 6 */
+  var ARPEJO=[0,2,1,3,2,1,3,2], PAUSAS=[5,13,22,27,38,45,54,61];
+  function wav(dados){
+    var n=dados.length, buf=new ArrayBuffer(44+n*2), v=new DataView(buf), i;
+    function txt(o,s){for(var k=0;k<s.length;k++)v.setUint8(o+k,s.charCodeAt(k))}
+    txt(0,"RIFF");v.setUint32(4,36+n*2,true);txt(8,"WAVE");txt(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+    v.setUint32(24,TAXA,true);v.setUint32(28,TAXA*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);txt(36,"data");v.setUint32(40,n*2,true);
+    for(i=0;i<n;i++){var s=Math.max(-1,Math.min(1,dados[i]));v.setInt16(44+i*2,s*32767,true)}
+    return new Blob([buf],{type:"audio/wav"});
   }
-  function plim(freq,t){
-    var o=ctx.createOscillator(), g=ctx.createGain();
-    o.type="sine"; o.frequency.value=freq;
-    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.22,t+0.015); g.gain.exponentialRampToValueAtTime(0.0001,t+1.1);
-    o.connect(g); g.connect(mestre); g.connect(eco); o.start(t); o.stop(t+1.2);
-  }
-  function agenda(){
-    while(prox < ctx.currentTime+0.35){
-      var ac=ACORDES[Math.floor(passo/16)%ACORDES.length], noCompasso=passo%16;
-      if(noCompasso===0){
-        ac.forEach(function(m){ nota(hz(m),prox,OITAVO*16+0.6,"triangle",0.07,filtro) });
-        nota(hz(ac[0]-12),prox,OITAVO*8,"sine",0.16);
-      }
-      if(noCompasso===8) nota(hz(ac[0]-12),prox,OITAVO*8,"sine",0.12);
-      if(Math.random()>0.22) plim(hz(ac[ARPEJO[passo%8]]+12),prox);
-      prox+=OITAVO; passo++;
-    }
-  }
-  var filtro=null;
   function montar(){
-    var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return false;
-    ctx=new AC();
-    mestre=ctx.createGain(); mestre.gain.value=0.0001; mestre.connect(ctx.destination);
-    filtro=ctx.createBiquadFilter(); filtro.type="lowpass"; filtro.frequency.value=900; filtro.connect(mestre);
-    eco=ctx.createDelay(1); eco.delayTime.value=OITAVO*3;
-    var volta=ctx.createGain(); volta.gain.value=0.28; var saida=ctx.createGain(); saida.gain.value=0.35;
+    var OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext; if(!OAC) return;
+    var dur=LOOP+CAUDA, ctx=new OAC(1,Math.ceil(dur*TAXA),TAXA);
+    var mestre=ctx.createGain(); mestre.gain.value=1; mestre.connect(ctx.destination);
+    var filtro=ctx.createBiquadFilter(); filtro.type="lowpass"; filtro.frequency.value=1400; filtro.connect(mestre);
+    var eco=ctx.createDelay(1); eco.delayTime.value=OITAVO*3;
+    var volta=ctx.createGain(); volta.gain.value=0.3; var saida=ctx.createGain(); saida.gain.value=0.35;
     eco.connect(volta); volta.connect(eco); eco.connect(saida); saida.connect(mestre);
-    return true;
+    function nota(freq,t,d,tipo,vol,dest,ataque){
+      var o=ctx.createOscillator(), g=ctx.createGain(); o.type=tipo; o.frequency.value=freq;
+      g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(vol,t+ataque); g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+      o.connect(g); g.connect(dest); if(dest===mestre&&tipo==="triangle") g.connect(eco); o.start(t); o.stop(t+d+0.05);
+    }
+    for(var p=0;p<PASSOS;p++){
+      var t=p*OITAVO, ac=ACORDES[Math.floor(p/16)], c=p%16;
+      if(c===0){ ac.forEach(function(m){ nota(hz(m),t,OITAVO*16+0.8,"triangle",0.05,filtro,0.9) });
+                 nota(hz(ac[0]-12),t,OITAVO*7,"triangle",0.09,filtro,0.04); }
+      if(c===8) nota(hz(ac[0]-12),t,OITAVO*7,"triangle",0.07,filtro,0.04);
+      if(PAUSAS.indexOf(p)<0) nota(hz(ac[ARPEJO[p%8]]+12),t,1.0,"triangle",0.11,mestre,0.012);
+    }
+    var r=ctx.startRendering(); if(r&&r.then) r.then(pronto); else ctx.oncomplete=function(e){pronto(e.renderedBuffer)};
+  }
+  function pronto(b){
+    var d=b.getChannelData(0), n=Math.round(LOOP*TAXA), out=new Float32Array(n), i, pico=0;
+    for(i=0;i<n;i++) out[i]=d[i];
+    for(i=n;i<d.length;i++) out[i-n]+=d[i];             // a cauda volta para o começo: repete sem emenda
+    for(i=0;i<n;i++) pico=Math.max(pico,Math.abs(out[i]));
+    for(i=0;i<n;i++) out[i]=out[i]/(pico||1)*PICO;
+    audio=new Audio(URL.createObjectURL(wav(out))); audio.loop=true; audio.preload="auto";
+    audio.setAttribute("playsinline",""); pronta=true;
+    if(querTocar) tocar();
   }
   function tocar(){
-    if(!ctx && !montar()) return;
-    if(ctx.state==="suspended") ctx.resume();
-    if(timer) return;
-    prox=ctx.currentTime+0.1;
-    mestre.gain.cancelScheduledValues(ctx.currentTime);
-    mestre.gain.setValueAtTime(Math.max(mestre.gain.value,0.0001),ctx.currentTime);
-    mestre.gain.exponentialRampToValueAtTime(VOLUME,ctx.currentTime+2.5);
-    timer=setInterval(agenda,90); agenda();
+    querTocar=true;
+    if(!pronta) return;
+    var x=audio.play(); if(x&&x.catch) x.catch(function(){});
   }
-  function parar(){
-    if(!ctx||!timer) return;
-    clearInterval(timer); timer=null;
-    mestre.gain.cancelScheduledValues(ctx.currentTime);
-    mestre.gain.setValueAtTime(Math.max(mestre.gain.value,0.0001),ctx.currentTime);
-    mestre.gain.exponentialRampToValueAtTime(0.0001,ctx.currentTime+0.6);
-    setTimeout(function(){ if(!timer&&ctx) ctx.suspend(); },700);
-  }
+  function parar(){ querTocar=false; if(audio) audio.pause(); }
   function botao(){ var b=$("musica"); b.setAttribute("aria-pressed",ligada?"true":"false"); b.lastChild.textContent=ligada?"Música":"Sem música"; }
-  function iniciarNoToque(){ if(ligada) tocar(); }
-  ["click","touchend","keydown"].forEach(function(ev){ document.addEventListener(ev,iniciarNoToque,{passive:true}); });
-  document.addEventListener("visibilitychange",function(){ if(document.hidden) parar(); else if(ligada&&ctx) tocar(); });
-  $("musica").addEventListener("click",function(){
+  function iniciarNoToque(){ if(ligada && (!audio || audio.paused)) tocar(); }
+  ["pointerdown","touchend","click","keydown"].forEach(function(ev){ document.addEventListener(ev,iniciarNoToque,{passive:true}); });
+  document.addEventListener("visibilitychange",function(){ if(document.hidden){ if(audio) audio.pause(); } else if(ligada && querTocar) tocar(); });
+  $("musica").addEventListener("click",function(ev){
+    ev.stopPropagation();
     ligada=!ligada; try{ localStorage.setItem("jogo_musica",ligada?"1":"0"); }catch(e){}
     botao(); if(ligada) tocar(); else parar();
   });
   botao();
+  try{ montar(); }catch(e){}
   return {tocar:tocar,parar:parar};
 })();
 
