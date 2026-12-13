@@ -191,8 +191,8 @@ window.JOGO_PERGUNTAS = [
    o:["Um sorteio de brinde para quem seguir o perfil",
       "Um post pedindo indicação aos seguidores",
       "Um desconto para quem fechar na mesma semana",
-      "Um teste gratuito que mostra onde a pessoa trava e pede o WhatsApp no começo"], c:3,
-   e:"A pessoa enxerga onde dói, e quem para no meio já deixou o contato para você retomar a conversa."},
+      "Um teste gratuito que mostra onde a pessoa trava"], c:3,
+   e:"Quando a pessoa enxerga onde dói, ela chega na conversa já sabendo por que precisa de ajuda."},
 
   /* ---------------- INVESTIR MAIS (8) ---------------- */
   {t:"investir", f:"site, Vendas e marketing sob supervisão",

@@ -59,39 +59,51 @@ h2{font-size:clamp(32px,9vw,44px)}
 .btn svg{width:22px;height:22px;flex:none}
 .link{background:none;border:0;color:var(--creme2);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:10px;font-size:15px;display:block;margin:6px auto 0}
 
-/* boneco guia */
+/* boneco guia: imagem oficial em 2 camadas (corpo + cabeça) */
 .guia-linha{display:flex;align-items:flex-end;gap:12px;margin:8px 0 14px}
-.guia{flex:none;width:92px;height:172px;filter:drop-shadow(0 10px 18px rgba(0,0,0,.35))}
-.guia.grande{width:116px;height:216px}
+.guia{position:relative;flex:none;width:92px;aspect-ratio:300/535;filter:drop-shadow(0 10px 16px rgba(0,0,0,.4))}
+.guia.grande{width:120px}
+.guia .fig{position:absolute;inset:0;transform-origin:50% 100%;transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.guia img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none}
+.guia .cab{transform-origin:50% 41.5%;transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.guia .brilho{position:absolute;width:10px;height:10px;opacity:0;pointer-events:none;color:var(--creme)}
+.guia .brilho svg{width:100%;height:100%}
+.guia .brilho:nth-of-type(1){left:-6%;top:8%}.guia .brilho:nth-of-type(2){right:-8%;top:2%}.guia .brilho:nth-of-type(3){right:-14%;top:26%}.guia .brilho:nth-of-type(4){left:-14%;top:30%}
+.guia .seta{position:absolute;left:96%;bottom:4%;width:46px;height:46px;color:var(--creme);opacity:0;pointer-events:none}
+/* acerto: pula, balança a cabeça e solta brilhos */
+.guia.feliz .fig{animation:pula .75s ease 1}
+.guia.feliz .cab{animation:balanca .75s ease 1}
+.guia.feliz .brilho{animation:brilha .8s ease .1s 1}
+/* erro: "eu sei como é" — inclina a cabeça e o corpo de leve */
+.guia.empatia .cab{transform:rotate(-5deg)}
+.guia.empatia .fig{transform:rotate(-5deg)}
+/* resultado: inclina na direção do botão e aponta */
+.guia.aponta .fig{transform:rotate(5deg)}
+.guia.aponta .cab{transform:rotate(4deg)}
+.guia.aponta .seta{opacity:1;animation:seta 1.2s ease-in-out infinite}
+/* entrada: aceno leve */
+.guia.acena .fig{animation:acena 1.3s ease .3s 1}
 .balao{position:relative;background:var(--creme);color:#0f172a;border-radius:16px 16px 16px 4px;padding:12px 14px;font-weight:600;font-size:15.5px;line-height:1.35;margin-bottom:26px;max-width:290px}
 .balao::before{content:"";position:absolute;left:-7px;bottom:0;border:8px solid transparent;border-right-color:var(--creme);border-bottom-color:var(--creme)}
 .balao.pulsa{animation:pop .3s ease}
-
-/* SVG do boneco: expressões */
-.guia .bc-feliz,.guia .bc-empatia,.guia .ol-feliz{display:none}
-.guia.feliz .bc-neutra,.guia.empatia .bc-neutra{display:none}
-.guia.feliz .bc-feliz,.guia.feliz .ol-feliz{display:inline}
-.guia.feliz .ol-neutro{display:none}
-.guia.empatia .bc-empatia{display:inline}
-.guia .braco,.guia .cabeca,.guia .corpo{transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
-.guia .braco-e{transform-origin:46px 122px}
-.guia .braco-d{transform-origin:114px 122px}
-.guia .cabeca{transform-origin:80px 104px}
-.guia.feliz .braco-e{transform:rotate(140deg)}
-.guia.feliz .braco-d{transform:rotate(-140deg)}
-.guia.feliz .corpo{animation:pula .7s ease 1}
-.guia.empatia .cabeca{transform:rotate(-7deg)}
-.guia.empatia .sob-e{transform:translateY(-2px) rotate(-8deg);transform-origin:70px 54px}
-.guia.empatia .sob-d{transform:translateY(-2px) rotate(8deg);transform-origin:90px 54px}
-.guia.aponta .braco-d{transform:rotate(-38deg)}
-.guia.aponta .dedo{display:inline}
-.guia .dedo{display:none}
-.guia .sob-e,.guia .sob-d{transition:transform .3s}
-.guia.acena .braco-d{animation:acena 1.4s ease .4s 1}
-@keyframes pula{0%,100%{transform:translateY(0)}35%{transform:translateY(-10px)}65%{transform:translateY(0)}80%{transform:translateY(-4px)}}
-@keyframes acena{0%,100%{transform:rotate(0)}20%,60%{transform:rotate(-150deg)}40%,80%{transform:rotate(-125deg)}}
+@keyframes pula{0%,100%{transform:translateY(0) scale(1)}20%{transform:translateY(0) scale(1.04,.95)}45%{transform:translateY(-12%) scale(.98,1.03)}70%{transform:translateY(0) scale(1.03,.97)}85%{transform:translateY(-3%)}}
+@keyframes balanca{0%,100%{transform:rotate(0)}30%{transform:rotate(-5deg)}60%{transform:rotate(4deg)}}
+@keyframes brilha{0%{opacity:0;transform:scale(.3)}40%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:scale(.6) translateY(-12px)}}
+@keyframes acena{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg)}50%{transform:rotate(3deg)}75%{transform:rotate(-2deg)}}
+@keyframes seta{0%,100%{transform:translate(0,0)}50%{transform:translate(5px,6px)}}
 @keyframes pop{from{transform:scale(.94);opacity:.4}to{transform:none;opacity:1}}
 @keyframes entra{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* escolha do guia */
+.escolha-tit{font-family:var(--tit);font-weight:800;text-transform:uppercase;font-size:26px;line-height:1;margin:0 0 12px}
+.escolha{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 10px}
+.escolher{display:flex;flex-direction:column;align-items:center;gap:6px;background:rgba(26,41,66,.9);border:1.5px solid var(--linha);border-radius:18px;padding:14px 10px 14px;cursor:pointer;transition:border-color .2s,transform .12s;-webkit-tap-highlight-color:transparent}
+.escolher:hover,.escolher:focus-visible{border-color:rgba(245,241,232,.55);outline:none}
+.escolher:active{transform:scale(.98)}
+.escolher .guia{width:104px;filter:drop-shadow(0 8px 12px rgba(0,0,0,.4))}
+.escolher b{font-family:var(--tit);font-size:22px;text-transform:uppercase;line-height:1}
+.escolher span{font-size:13.5px;color:var(--creme2)}
+.cartas-tit{font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--creme2);margin:22px 0 10px}
 
 /* trilhas como cartas */
 .cartas{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 22px}
@@ -148,14 +160,15 @@ h2{font-size:clamp(32px,9vw,44px)}
 .revisao li b{color:var(--creme)}
 .rodape{margin-top:28px;font-size:12px;color:rgba(245,241,232,.55);text-align:center;line-height:1.5}
 #t-fim h2{margin-top:14px}
-@media(max-height:720px) and (max-width:640px){.guia{width:66px;height:124px}.guia-linha{margin:4px 0 8px}.balao{margin-bottom:14px;font-size:14.5px}}
+@media(max-height:720px) and (max-width:640px){#t-jogo .guia{width:62px}.guia-linha{margin:4px 0 8px}.balao{margin-bottom:14px;font-size:14.5px}}
 [hidden]{display:none!important}
 .tela{animation:entra .35s ease}
 
 @media(min-width:641px){
   .app{padding-top:10px}
-  .guia{width:104px;height:194px}
-  .guia.grande{width:132px;height:246px}
+  .guia{width:104px}
+  .guia.grande{width:132px}
+  .escolher .guia{width:130px}
   .cartas{grid-template-columns:repeat(4,1fr)}
   .carta b{font-size:19px}
 }
@@ -174,72 +187,17 @@ h2{font-size:clamp(32px,9vw,44px)}
   <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.1 5.1 0 0 0 1.1 2.7 11.7 11.7 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></symbol>
 </svg>
 
-<!-- Boneco guia: Mauricio empresário (ilustração vetorial leve).
-     Para trocar pelo avatar oficial, substitua este <template> por uma <img>. -->
+<!-- Boneco guia: imagens oficiais em camadas (jogo/img). {b} = boneco ou boneca -->
 <template id="tpl-guia">
-<svg viewBox="0 0 160 300" role="img" aria-label="Mauricio, o seu guia no jogo">
-  <g class="corpo">
-    <!-- sombra -->
-    <ellipse cx="80" cy="292" rx="44" ry="5" fill="rgba(0,0,0,.35)"/>
-    <!-- pernas e sapatos -->
-    <path d="M53 196h26l-2 88H57z" fill="#15274a"/>
-    <path d="M81 196h26l-4 88H83z" fill="#15274a"/>
-    <path d="M44 287c0-6 6-9 14-9h18v9z" fill="#22150f"/>
-    <path d="M116 287c0-6-6-9-14-9H84v9z" fill="#22150f"/>
-    <path d="M50 281h10" stroke="#5a3a2a" stroke-width="1.6" stroke-linecap="round"/>
-    <path d="M110 281h-10" stroke="#5a3a2a" stroke-width="1.6" stroke-linecap="round"/>
-    <!-- braço esquerdo (do boneco, à direita de quem vê fica o direito) -->
-    <g class="braco braco-e">
-      <path d="M46 122 39 186" stroke="#1d3a6b" stroke-width="18" stroke-linecap="round" fill="none"/>
-      <path d="M39 184l-1 6" stroke="#f5f1e8" stroke-width="15" stroke-linecap="round"/>
-      <circle cx="38" cy="196" r="7.5" fill="#d9a079"/>
-    </g>
-    <!-- tronco: paletó azul, camisa branca aberta -->
-    <path d="M44 120c2-9 16-14 28-16h16c12 2 26 7 28 16l4 80H40z" fill="#1d3a6b"/>
-    <path d="M70 104l10 42 10-42z" fill="#f5f1e8"/>
-    <path d="M76 104l4 10 4-10z" fill="#d9a079"/>
-    <path d="M70 103 60 120l9 3-6 8 17 34-2-56z" fill="#16305c"/>
-    <path d="M90 103l10 17-9 3 6 8-17 34 2-56z" fill="#16305c"/>
-    <path d="M98 150h11" stroke="#f5f1e8" stroke-width="2.4" stroke-linecap="round"/>
-    <circle cx="80" cy="172" r="2.3" fill="#0f1f3d"/>
-    <circle cx="80" cy="186" r="2.3" fill="#0f1f3d"/>
-    <path d="M40 196h80" stroke="#15274a" stroke-width="2"/>
-    <!-- braço direito: o que comemora e aponta -->
-    <g class="braco braco-d">
-      <path d="M114 122l7 64" stroke="#1d3a6b" stroke-width="18" stroke-linecap="round" fill="none"/>
-      <path d="M121 184l1 6" stroke="#f5f1e8" stroke-width="15" stroke-linecap="round"/>
-      <circle cx="122" cy="196" r="7.5" fill="#d9a079"/>
-      <path class="dedo" d="M122 199v11" stroke="#d9a079" stroke-width="5" stroke-linecap="round"/>
-    </g>
-    <!-- cabeça -->
-    <g class="cabeca">
-      <rect x="72" y="88" width="16" height="18" rx="4" fill="#c98f6a"/>
-      <ellipse cx="54.5" cy="64" rx="4.5" ry="7" fill="#d29a74"/>
-      <ellipse cx="105.5" cy="64" rx="4.5" ry="7" fill="#d29a74"/>
-      <ellipse cx="80" cy="62" rx="25" ry="30" fill="#d9a079"/>
-      <!-- cabelo volumoso penteado para trás -->
-      <path d="M53 64c-4-22 4-40 20-45 14-5 31-1 36 12 4 9 3 22 0 33-1-12-5-21-12-25-10-6-26-5-35 2-6 5-8 13-9 23z" fill="#1c140f"/>
-      <path d="M60 36c8-9 22-12 34-7" stroke="#3b2a1f" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-      <path d="M66 30c9-5 21-5 30 1" stroke="#3b2a1f" stroke-width="2" fill="none" stroke-linecap="round"/>
-      <!-- barba cheia -->
-      <path d="M55.5 63c0 22 10 37 24.5 37s24.5-15 24.5-37c-3 10-8 17-14 19-6 1-15 1-21 0-6-2-11-9-14-19z" fill="#1c140f"/>
-      <path d="M69 78c4-3 8-3 11-1 3-2 7-2 11 1-3 2-7 3-11 2-4 1-8 0-11-2z" fill="#1c140f"/>
-      <!-- sobrancelhas -->
-      <path class="sob-e" d="M63 53c4-2.5 8-3 12-2" stroke="#1c140f" stroke-width="3.2" fill="none" stroke-linecap="round"/>
-      <path class="sob-d" d="M85 51c4-1 8-.5 12 2" stroke="#1c140f" stroke-width="3.2" fill="none" stroke-linecap="round"/>
-      <!-- olhos -->
-      <g class="ol-neutro" fill="#1c140f"><circle cx="70" cy="62" r="2.7"/><circle cx="90" cy="62" r="2.7"/></g>
-      <g class="ol-feliz" stroke="#1c140f" stroke-width="2.6" fill="none" stroke-linecap="round"><path d="M66 63q4-5 8 0"/><path d="M86 63q4-5 8 0"/></g>
-      <!-- nariz -->
-      <path d="M80 62v9c0 1.5-1.5 2-3 2" stroke="#b97f5c" stroke-width="2" fill="none" stroke-linecap="round"/>
-      <!-- bocas -->
-      <path class="bc-neutra" d="M73 84q7 4 14 0" stroke="#7a3d2e" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-      <path class="bc-feliz" d="M71 82q9 11 18 0z" fill="#7a3d2e"/>
-      <path class="bc-feliz" d="M73 83h14" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
-      <path class="bc-empatia" d="M74 85q6 2.4 12 0" stroke="#7a3d2e" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-    </g>
-  </g>
-</svg>
+  <div class="fig">
+    <img class="corpo" src="img/{b}-corpo.webp" alt="" width="300" height="535" decoding="async">
+    <img class="cab" src="img/{b}-cabeca.webp" alt="" width="300" height="535" decoding="async">
+    <span class="brilho"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg></span>
+    <span class="brilho"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg></span>
+    <span class="brilho"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg></span>
+    <span class="brilho"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z"/></svg></span>
+  </div>
+  <svg class="seta" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 6c4 18 14 28 30 32" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M28 42l11-3-4-11" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
 </template>
 
 <div class="app">
@@ -250,24 +208,29 @@ h2{font-size:clamp(32px,9vw,44px)}
 
   <!-- 1. INÍCIO -->
   <section id="t-inicio" class="tela">
-    <div class="guia-linha">
-      <div class="guia grande acena" data-guia></div>
-      <div class="balao">Oi! Eu sou o Mauricio. Bora ver como está a sua empresa?</div>
-    </div>
     <h1>Jogo do Empreendedor</h1>
     <p class="sobre">Ressignificando sua empresa</p>
     <p class="gancho">Veja como está sua empresa através de um jogo.</p>
     <p class="sub">8 perguntas, 2 minutos, e você descobre onde está travando: mente, empresa, captação ou investimento.</p>
-    <div class="cartas" id="cartas"></div>
-    <button class="btn btn-ouro" id="b-comecar">Começar o jogo</button>
+    <p class="escolha-tit">Quem vai te acompanhar?</p>
+    <div class="escolha">
+      <button class="escolher" type="button" data-boneco="boneco" aria-label="Jogar com o empresário">
+        <div class="guia acena" data-guia="boneco"></div><b>O empresário</b><span>Toque para começar</span>
+      </button>
+      <button class="escolher" type="button" data-boneco="boneca" aria-label="Jogar com a empresária">
+        <div class="guia acena" data-guia="boneca"></div><b>A empresária</b><span>Toque para começar</span>
+      </button>
+    </div>
     <p class="nota">Sem cadastro para jogar. Sem cronômetro.</p>
+    <p class="cartas-tit">O que o jogo olha na sua empresa</p>
+    <div class="cartas" id="cartas"></div>
   </section>
 
   <!-- 2. PERGUNTA -->
   <section id="t-jogo" class="tela" hidden>
     <div class="progresso"><span id="p-cont">1 de 8</span><div class="barra"><i id="p-barra"></i></div></div>
     <div class="guia-linha">
-      <div class="guia" data-guia></div>
+      <div class="guia" data-guia="jogo"></div>
       <div class="balao" id="p-balao"></div>
     </div>
     <div class="chip" id="p-chip"></div>
@@ -284,8 +247,8 @@ h2{font-size:clamp(32px,9vw,44px)}
     <div class="mapa" id="f-mapa"><div class="titulo">Onde você está</div><div id="f-areas"></div></div>
     <p class="alerta" id="f-alerta"></p>
     <div class="fim-guia">
-      <div class="guia grande aponta" data-guia></div>
-      <div class="balao">A sessão estratégica é gratuita. Me manda o seu mapa!</div>
+      <div class="guia grande" data-guia="jogo"></div>
+      <div class="balao">A sessão estratégica com o Mauricio é gratuita. Manda o seu mapa!</div>
     </div>
     <div class="acoes">
       <a class="btn btn-wa" id="f-wa" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-wa"/></svg>Mandar meu resultado no WhatsApp</a>
@@ -309,7 +272,8 @@ h2{font-size:clamp(32px,9vw,44px)}
 var WHATSAPP = "5581992531561";            // mesmo número do site
 var POR_TRILHA = 2;                        // 2 perguntas de cada trilha = 8 por rodada
 /* Contador próprio (Supabase). Fica desligado até a tabela ser criada (ver jogo/medicao.sql). */
-var CONTADOR = {ativo:false, url:"https://gobjhepmnijoceirwgow.supabase.co/rest/v1/rpc/jogo_registrar",
+/* Só conta no site publicado: prévias e testes não entram nos números. */
+var CONTADOR = {ativo:/(^|\.)ressignificarterapiaseconsultorias\.com$/.test(location.hostname), url:"https://gobjhepmnijoceirwgow.supabase.co/rest/v1/rpc/jogo_registrar",
   chave:"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdvYmpoZXBtbmlqb2NlaXJ3Z293Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIyODgyMDQsImV4cCI6MjEwNzg2NDIwNH0.XPGLdSyG9rwg4VD0hlVAFFWdNeiJom86CSsqnMtMgx4"};
 
 var TRILHAS = [
@@ -325,19 +289,19 @@ var INTRO = {mente:"Essa é sobre a cabeça de quem decide.",empresa:"Agora, a o
 
 /* ================= ESTADO ================= */
 var $ = function(id){return document.getElementById(id)};
-var rodada=[], idx=0, porTrilha={}, erros=[], codigo="", origem="";
+var rodada=[], idx=0, porTrilha={}, erros=[], codigo="", origem="", boneco="";
 var nomeTrilha = {}; TRILHAS.forEach(function(t){nomeTrilha[t.id]=t.nome});
 
 /* ================= MEDIÇÃO ================= */
 function medir(evento, dados){
-  dados = dados || {}; dados.codigo = codigo; dados.origem = origem;
+  dados = dados || {}; dados.codigo = codigo; dados.origem = origem; if(boneco) dados.boneco = boneco;
   try{ window.dataLayer = window.dataLayer || []; var o={event:evento}; for(var k in dados)o[k]=dados[k]; window.dataLayer.push(o); }catch(e){}
   try{ if(window.fbq) fbq("trackCustom", evento, dados); }catch(e){}
   try{ if(window.gtag) gtag("event", evento, dados); }catch(e){}
   if(CONTADOR.ativo){
     try{
       fetch(CONTADOR.url,{method:"POST",keepalive:true,headers:{"Content-Type":"application/json",apikey:CONTADOR.chave,Authorization:"Bearer "+CONTADOR.chave},
-        body:JSON.stringify({p_evento:evento,p_codigo:codigo,p_origem:origem,p_acertos:dados.acertos==null?null:dados.acertos,p_mapa:dados.mapa||null})}).catch(function(){});
+        body:JSON.stringify({p_evento:evento,p_codigo:codigo,p_origem:origem,p_acertos:dados.acertos==null?null:dados.acertos,p_mapa:dados.mapa||null,p_boneco:boneco||null})}).catch(function(){});
     }catch(e){}
   }
 }
@@ -352,7 +316,10 @@ function lerOrigem(){
 /* ================= BONECO ================= */
 function montarGuias(){
   var tpl=$("tpl-guia").innerHTML;
-  document.querySelectorAll("[data-guia]").forEach(function(el){el.innerHTML=tpl});
+  document.querySelectorAll("[data-guia]").forEach(function(el){
+    var qual=el.getAttribute("data-guia"); if(qual==="jogo") qual=boneco||"boneco";
+    el.innerHTML=tpl.replace(/\{b\}/g,qual);
+  });
 }
 function humor(el, h){
   el.classList.remove("feliz","empatia","aponta","acena");
@@ -372,7 +339,8 @@ function inicio(){
   mostrar("t-inicio");
 }
 
-function comecar(){
+function comecar(qual){
+  if(qual){ boneco=qual; montarGuias(); }
   var banco = window.JOGO_PERGUNTAS || [];
   var grupos = TRILHAS.map(function(t){return embaralhar(banco.filter(function(p){return p.t===t.id})).slice(0,POR_TRILHA)});
   rodada=[];
@@ -502,7 +470,7 @@ function compartilhar(){
 }
 
 /* ================= LIGAÇÕES ================= */
-$("b-comecar").onclick=comecar;
+document.querySelectorAll("[data-boneco]").forEach(function(b){ b.onclick=function(){ comecar(b.getAttribute("data-boneco")); }; });
 $("p-seguir").onclick=function(){ idx++; idx<rodada.length?pergunta():resultado(); };
 $("f-denovo").onclick=function(){ comecar(); };
 $("f-compartilhar").onclick=compartilhar;
@@ -514,6 +482,7 @@ $("f-wa").addEventListener("click",function(){
 
 codigo=novoCodigo(); origem=lerOrigem();
 montarGuias(); inicio();
+["boneco","boneca"].forEach(function(b){["corpo","cabeca"].forEach(function(c){var i=new Image();i.src="img/"+b+"-"+c+".webp"})});
 medir("jogo_aberto");
 })();
 </script>
