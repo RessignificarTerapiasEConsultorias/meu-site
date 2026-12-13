@@ -142,12 +142,23 @@ h2{font-size:clamp(32px,9vw,44px)}
 .area+.area{margin-top:4px}
 .area svg{width:24px;height:24px}
 .area .nome{font-weight:700;font-size:15.5px;line-height:1.2}
-.area .st{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--creme2);text-align:right}
+.area .st{font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;text-align:center;padding:5px 10px;border-radius:999px;background:var(--cor);color:var(--cor-txt);white-space:nowrap}
 .area .pts{grid-column:2/4;display:flex;gap:5px}
-.area .pts i{flex:1;height:7px;border-radius:999px;background:var(--azul3)}
-.area .pts i.on{background:var(--creme)}
-.area.trava{border-color:var(--ouro);background:rgba(212,175,55,.07)}
-.area.trava .st{color:var(--ouro)}
+.area .pts i{flex:1;height:9px;border-radius:999px;background:rgba(255,255,255,.12)}
+.area .pts i.on{background:var(--cor)}
+.area svg{color:var(--cor)}
+.area{border-color:color-mix(in srgb,var(--cor) 55%,transparent);background:color-mix(in srgb,var(--cor) 11%,transparent);border-left-width:6px}
+.area.s0{--cor:#ef4444;--cor-txt:#fff}
+.area.s1{--cor:#facc15;--cor-txt:#1a1300}
+.area.s2{--cor:#22c55e;--cor-txt:#052e14}
+.legenda{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:12.5px;color:var(--creme2)}
+.legenda span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;background:var(--c)}
+/* botão verde: pulsa com calma, chamando para entrar */
+.btn-wa{position:relative;animation:chama 2.4s ease-in-out infinite}
+.btn-wa::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 0 rgba(37,211,102,.55);animation:anel 2.4s ease-out infinite;pointer-events:none}
+@keyframes chama{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+@keyframes anel{0%{box-shadow:0 0 0 0 rgba(37,211,102,.5)}70%,100%{box-shadow:0 0 0 16px rgba(37,211,102,0)}}
+@media(prefers-reduced-motion:reduce){.btn-wa,.btn-wa::after{animation:none}}
 .alerta{font-size:17px;line-height:1.5;margin:0 0 16px}
 .alerta strong{font-weight:700}
 .fim-guia{display:flex;align-items:flex-end;gap:6px;margin:0 0 -6px}
@@ -282,7 +293,7 @@ var TRILHAS = [
   {id:"captacao", nome:"Captação e vendas"},
   {id:"investir", nome:"Investir mais"}
 ];
-var STATUS = ["Trava aqui","Pede atenção","Firme"];
+var STATUS = ["Urgente","Pede atenção","Firme"], CORES=["#ef4444","#facc15","#22c55e"];
 var ACERTO = ["Isso! Mandou bem.","Exatamente isso!","Boa! É isso mesmo.","Acertou em cheio."];
 var ERRO = ["Eu sei como é. Muita gente pensa assim.","Normal pensar assim. Olha só:","Essa engana muita gente.","Calma, é aqui que a gente aprende."];
 var INTRO = {mente:"Essa é sobre a cabeça de quem decide.",empresa:"Agora, a organização da empresa.",captacao:"Vamos falar de trazer clientes.",investir:"Essa é sobre onde colocar o dinheiro."};
@@ -395,8 +406,8 @@ function resultado(){
   $("f-areas").innerHTML = TRILHAS.map(function(t){
     var n=porTrilha[t.id], trava=travas.indexOf(t)>=0, pts="";
     for(var i=0;i<POR_TRILHA;i++) pts+='<i class="'+(i<n?"on":"")+'"></i>';
-    return '<div class="area'+(trava?" trava":"")+'">'+icone(t.id)+'<span class="nome">'+t.nome+'</span><span class="st">'+(trava?"Trava aqui":STATUS[n])+'</span><span class="pts">'+pts+'</span></div>';
-  }).join("");
+    return '<div class="area s'+n+'">'+icone(t.id)+'<span class="nome">'+t.nome+'</span><span class="st">'+STATUS[n]+'</span><span class="pts">'+pts+'</span></div>';
+  }).join("")+'<div class="legenda"><span style="--c:#ef4444">Urgente</span><span style="--c:#facc15">Pede atenção</span><span style="--c:#22c55e">Firme</span></div>';
 
   var alerta;
   if(acertos<total){
@@ -438,12 +449,15 @@ function desenharCartao(){
   var y=620;
   TRILHAS.forEach(function(t){
     var n=r.mapa[t.id], trava=r.travas.indexOf(t)>=0;
-    c.fillStyle= trava?"rgba(212,175,55,.10)":"rgba(26,41,66,.95)"; rr(c,70,y,W-140,140,24); c.fill();
-    if(trava){c.strokeStyle="#d4af37";c.lineWidth=4;rr(c,70,y,W-140,140,24);c.stroke()}
+    var cor=CORES[n], st=STATUS[n].toUpperCase();
+    c.fillStyle="rgba(26,41,66,.95)"; rr(c,70,y,W-140,140,24); c.fill();
+    c.globalAlpha=.13; c.fillStyle=cor; rr(c,70,y,W-140,140,24); c.fill(); c.globalAlpha=1;
+    c.strokeStyle=cor; c.lineWidth=4; rr(c,70,y,W-140,140,24); c.stroke();
     c.fillStyle="#f5f1e8"; c.font="700 40px Figtree, sans-serif"; c.fillText(t.nome,110,y+60);
-    c.fillStyle= trava?"#d4af37":"rgba(245,241,232,.72)"; c.font="700 28px Figtree, sans-serif"; c.textAlign="right";
-    c.fillText((trava?"TRAVA AQUI":STATUS[n].toUpperCase()),W-110,y+58); c.textAlign="left";
-    for(var i=0;i<POR_TRILHA;i++){ c.fillStyle= i<n?"#f5f1e8":"#24365a"; rr(c,110+i*((W-230)/POR_TRILHA+10),y+88,(W-230)/POR_TRILHA-10,18,9); c.fill() }
+    c.font="800 26px Figtree, sans-serif"; var tw=c.measureText(st).width+44;
+    c.fillStyle=cor; rr(c,W-110-tw,y+24,tw,50,25); c.fill();
+    c.fillStyle= n===1?"#1a1300":n===2?"#052e14":"#fff"; c.textAlign="center"; c.fillText(st,W-110-tw/2,y+58); c.textAlign="left";
+    for(var i=0;i<POR_TRILHA;i++){ c.fillStyle= i<n?cor:"#24365a"; rr(c,110+i*((W-230)/POR_TRILHA+10),y+88,(W-230)/POR_TRILHA-10,18,9); c.fill() }
     y+=160;
   });
   c.fillStyle="rgba(245,241,232,.8)"; c.font="600 32px Figtree, sans-serif";
