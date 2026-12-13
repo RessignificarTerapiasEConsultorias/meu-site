@@ -1,0 +1,18 @@
+# Agenda de publicação — 14 a 18/12/2026 (America/Recife)
+
+Aprovado pelo Muse em 13/12. **Cada post só sai com OK explícito do Mauricio na conversa do agente de postagem** (até 30 min antes; sem OK, não publica e avisa).
+
+Base: `https://raw.githubusercontent.com/RessignificarTerapiasEConsultorias/meu-site/claude/wonderful-shannon-5myzk3/instagram/publicar/`
+Workflow: `gh api -X POST repos/RessignificarTerapiasEConsultorias/meu-site/actions/workflows/instagram-publish.yml/dispatches -f ref=claude/wonderful-shannon-5myzk3 -f 'inputs[type]=...' -f 'inputs[media_urls]=...' -f 'inputs[caption]=...' -f 'inputs[dry_run]=false'`
+Um run por vez, conferir `PUBLICADO` no log; falhou → para, sem nova tentativa.
+
+| Dia | 12h15 | 18h30 |
+|---|---|---|
+| Seg 14 | Reel "Agenda cheia" = teste de 13/12 liberado pelo Mauricio no app (nada a publicar pela API). Se não segurou: segurar e perguntar. | 2026-12-14/story-01..05 (story-01 "Novo reel" só se o reel foi liberado) |
+| Ter 15 | carousel 2026-12-15/tela-01..07, legenda 2026-12-15/legenda.txt | 2026-12-15/story-01..05 |
+| Qua 16 | reel 2026-12-16/reel-16dez-dono-doente.mp4, legenda 2026-12-16/legenda.txt | 2026-12-16/story-01..05 |
+| Qui 17 | carousel 2026-12-17/tela-01..08, legenda 2026-12-17/legenda.txt | 2026-12-17/story-01..05 |
+| Sex 18 | reel 2026-12-18/reel-18dez-natal.mp4, legenda 2026-12-18/legenda.txt | 2026-12-18/story-01..05 |
+
+Simulações OK em 13/12: carrossel 15/12 e reel 16/12.
+Depois de cada publicação: registrar em instagram/REGISTRO.md e no Doc 1Zg09KThPo0pz6WfXokMTF1jGqpKdsZrUXXOeJRDEVQ4 (o que saiu, onde, horário). Story de apoio às 18h30 de cada post.
