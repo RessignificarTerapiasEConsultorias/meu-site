@@ -169,9 +169,7 @@ h2{font-size:clamp(32px,9vw,44px)}
 .seguir{margin-top:14px}
 
 /* resultado */
-.placar{display:flex;align-items:baseline;gap:10px;margin:2px 0 14px}
-.placar b{font-family:var(--tit);font-size:64px;line-height:1}
-.placar span{color:var(--creme2);font-weight:600}
+.acertos{font-size:14px;color:var(--creme2);margin:10px 0 0}
 .mapa{background:rgba(26,41,66,.94);border:1px solid var(--linha);border-radius:18px;padding:16px;margin:0 0 18px}
 .mapa .titulo{font-size:22px;margin-bottom:12px}
 .area{display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:6px 10px;padding:11px 10px;border-radius:12px;border:1.5px solid transparent}
@@ -284,8 +282,8 @@ h2{font-size:clamp(32px,9vw,44px)}
       <div class="balao">Para eu te mandar o seu mapa no WhatsApp, me diz seu nome e seu número?</div>
     </div>
     <form id="c-form" novalidate>
-      <label class="campo"><span>Nome e sobrenome</span><input id="c-nome" name="nome" autocomplete="name" autocapitalize="words" maxlength="80" placeholder="Ex.: Ana Souza"></label>
-      <label class="campo"><span>WhatsApp com DDD</span><input id="c-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="22" placeholder="(81) 99999-0000"></label>
+      <label class="campo"><span>Seu nome</span><input id="c-nome" name="nome" autocomplete="name" autocapitalize="words" maxlength="80" placeholder="Ex.: Ana"></label>
+      <label class="campo"><span>WhatsApp com DDI e DDD</span><input id="c-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="+55 81 99999-0000"></label>
       <input class="isca" id="c-isca" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
       <p class="erro" id="c-erro" role="alert" hidden></p>
       <button class="btn btn-ouro" id="c-ir" type="submit">Começar o jogo</button>
@@ -311,9 +309,8 @@ h2{font-size:clamp(32px,9vw,44px)}
   <!-- 3. RESULTADO -->
   <section id="t-fim" class="tela" hidden>
     <h2>O mapa da sua empresa</h2>
-    <div class="placar"><b id="f-pontos">0</b><span id="f-de">de 8 respostas certas</span></div>
     <div class="mapa" id="f-mapa"><div class="titulo">Onde você está</div><div id="f-areas"></div></div>
-    <div class="porque" id="f-porque"><h3>O que o seu mapa quer dizer</h3><p class="regra">Cada trilha teve 2 perguntas de decisão. As 2 na melhor escolha: verde. Uma: amarelo. Nenhuma: vermelho.</p><div id="f-porque-l"></div></div>
+    <div class="porque" id="f-porque"><h3>O que o seu mapa quer dizer</h3><p class="regra">Cada trilha teve 2 perguntas de decisão. As 2 na melhor escolha: verde. Uma: amarelo. Nenhuma: vermelho.</p><div id="f-porque-l"></div><p class="acertos" id="f-acertos"></p></div>
     <p class="alerta" id="f-alerta"></p>
     <div class="fim-guia">
       <div class="guia grande" data-guia="jogo"></div>
@@ -455,9 +452,15 @@ function rpc(nome,corpo){
 function enviarCadastro(ev){
   ev.preventDefault();
   var nome=$("c-nome").value.replace(/\s+/g," ").trim(), tel=$("c-tel").value.trim(), dig=tel.replace(/\D/g,"");
-  if(nome.split(" ").length<2 || /[0-9<>]/.test(nome) || nome.length<3) return erroCad("c-nome","Escreva o seu nome e sobrenome.");
-  var ok = /^\+/.test(tel) ? dig.length>=10 && dig.length<=15 : (dig.length===10||dig.length===11||((dig.length===12||dig.length===13)&&dig.indexOf("55")===0));
-  if(!ok) return erroCad("c-tel","Confira o seu WhatsApp com DDD. Exemplo: (81) 99999-0000.");
+  /* nome: o primeiro nome sozinho já basta */
+  if(nome.length<2 || !/[A-Za-zÀ-ÿ]/.test(nome) || /[0-9<>]/.test(nome)) return erroCad("c-nome","Escreva o seu nome.");
+  /* WhatsApp com DDI: +55 81 99999-9999, 5581999999999, +1…, +351…, +46… (00 vale como +) */
+  var comMais=/^(\+|00)/.test(tel); if(/^00/.test(tel)) dig=dig.replace(/^00/,"");
+  if(!comMais && dig.length>=10 && dig.length<=11) return erroCad("c-tel","Coloque o DDI do seu país, por exemplo +55 para o Brasil.");
+  var br = dig.indexOf("55")===0;
+  var ok = br ? (dig.length===12||dig.length===13) : (comMais ? dig.length>=8&&dig.length<=15 : dig.length>=12&&dig.length<=15);
+  if(!ok) return erroCad("c-tel", comMais||dig.length>11 ? "Confira o número: DDI, DDD e número. Exemplo: +55 81 99999-0000." : "Coloque o DDI do seu país, por exemplo +55 para o Brasil.");
+  tel="+"+dig;                                   // vai para o CRM só com dígitos e DDI
   erroCad(null,"");
   var btn=$("c-ir"); btn.disabled=true; btn.textContent="Um instante…";
   function seguir(){ cadastrado=true; btn.disabled=false; btn.textContent="Começar o jogo"; medir("jogo_cadastro"); comecar(); }
@@ -512,7 +515,7 @@ function resultado(){
   var travas = TRILHAS.filter(function(t){return porTrilha[t.id]===0});
   if(!travas.length){ travas = TRILHAS.filter(function(t){return porTrilha[t.id]<POR_TRILHA}); if(travas.length>2) travas=[]; }
   function juntar(l){return l.length<2?l.join(""):l.slice(0,-1).join(", ")+" e "+l[l.length-1]}
-  $("f-pontos").textContent=acertos; $("f-de").textContent="de "+total+" respostas certas";
+  $("f-acertos").textContent = acertos ? "Você escolheu a melhor decisão em "+acertos+" das "+total+" perguntas." : "Desta vez, as "+total+" perguntas pediam outro caminho. O mapa acima mostra por onde começar.";
   $("f-areas").innerHTML = TRILHAS.map(function(t){
     var n=porTrilha[t.id], trava=travas.indexOf(t)>=0, pts="";
     for(var i=0;i<POR_TRILHA;i++) pts+='<i class="'+(i<n?"on":"")+'"></i>';
@@ -521,7 +524,7 @@ function resultado(){
 
   var alerta;
   if(acertos<total){
-    alerta='Isso foi só um jogo. Mas, se fosse a sua empresa de verdade, esse mapa mostra onde você precisaria melhorar — e muito'+
+    alerta='Isso foi só um jogo. Mas, se fosse a sua empresa de verdade, esse mapa mostra por onde começar'+
       (travas.length?', principalmente em <strong>'+juntar(travas.map(function(t){return t.nome.toLowerCase()}))+'</strong>':'')+
       '. Quer olhar o seu caso comigo? A sessão estratégica gratuita está a um toque.';
   } else {
@@ -569,8 +572,7 @@ function desenharCartao(){
   c.fillStyle="#f5f1e8"; c.textBaseline="alphabetic";
   c.font="800 112px 'Barlow Condensed', Arial Narrow, sans-serif"; c.fillText("JOGO DO",80,200); c.fillText("EMPREENDEDOR",80,312);
   c.font="700 34px Figtree, sans-serif"; c.fillStyle="rgba(245,241,232,.72)"; c.fillText("O MAPA DA MINHA EMPRESA",80,374);
-  c.fillStyle="#f5f1e8"; c.font="800 150px 'Barlow Condensed', sans-serif"; c.fillText(r.acertos+"/"+r.total,80,540);
-  var y=620;
+  var y=470;
   TRILHAS.forEach(function(t){
     var n=r.mapa[t.id], trava=r.travas.indexOf(t)>=0;
     var cor=CORES[n], st=STATUS[n].toUpperCase();
@@ -591,7 +593,7 @@ function desenharCartao(){
 }
 function compartilhar(){
   var r=window.__resultado, url="https://ressignificarterapiaseconsultorias.com/jogo/?origem=compartilhado";
-  var texto="Fiz "+r.acertos+" de "+r.total+" no Jogo do Empreendedor e vi o mapa da minha empresa. Faz o seu:";
+  var texto="Joguei o Jogo do Empreendedor e vi o mapa da minha empresa. Faz o seu:";
   medir("jogo_compartilhar",{acertos:r.acertos});
   (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){
     desenharCartao().toBlob(function(blob){

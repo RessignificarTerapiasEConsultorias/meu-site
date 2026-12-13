@@ -1,0 +1,11 @@
+-- Jogo do Empreendedor · cadastro, versão 2 (aplicada como migração jogo_lead_ddi_e_nome)
+-- O que mudou em relação a cadastro.sql:
+--   1. Nome: o primeiro nome sozinho já basta (sobrenome é bem-vindo, não obrigatório).
+--   2. Telefone com + ou 00: sempre lido como DDI + número. +55 passa pela regra do celular
+--      brasileiro; outros países (+1, +351, +46…) ficam só com dígitos e DDI (8 a 15 dígitos).
+--      Antes, um número estrangeiro de 11 dígitos podia ser lido como brasileiro
+--      (ex.: +46 70… virava DDD 46; +1 919… virava DDD 19).
+--   3. Sem +: continua aceitando o Brasil com ou sem 55 (a versão publicada do jogo manda assim).
+-- O resto (limites, isca, tempo mínimo, etiqueta "Jogo", notas e alerta) é igual.
+-- A tela do jogo já pede o DDI e manda o número como + e dígitos.
+-- A definição completa está no banco: select pg_get_functiondef('public.jogo_lead_registrar'::regproc);
