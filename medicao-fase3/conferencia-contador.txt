@@ -1,0 +1,86 @@
+CONFERÊNCIA DO CONTADOR NO SITE AO VIVO — 14/12/2026, depois de entrar no ar às 17:30:03 (Brasília)
+Nada gravado de verdade: banco, WhatsApp e Pixel simulados.
+
+=== Parte 1: cliques e o que o contador registraria ===
+   triagem aberta, 2ª pergunta: Sessão estratégica gratuita
+   jogo abriu em: /jogo/?origem=site
+A) celular vindo do Instagram: visita, Ver a trilha, chegada na trilha, Agendar sessão, 1ª resposta da triagem, card do jogo
+   site_registrar pagina_vista pag=home orig=instagram ref= cel=true v=c933
+   site_registrar clique_trilha pag=home orig=instagram ref=topo-celular cel=true v=c933
+   site_registrar trilha_vista pag=home orig=instagram ref= cel=true v=c933
+   site_registrar quiz_aberto pag=home orig=instagram ref=topo cel=true v=c933
+   site_registrar quiz_iniciado pag=home orig=instagram ref=quiz-topo cel=true v=c933
+   site_registrar clique_jogo pag=home orig=instagram ref=card cel=true v=c933
+   jogo_registrar jogo_aberto pag= orig=site ref= cel=undefined
+   WhatsApp abriu em nova aba: https://wa.me/558192864351?text=Olá, Mauricio! Vim pelo site e quero agendar a Sessão Estr
+B) computador com ?origem=stories, menu Para terapeutas, recarregar a página, botão do WhatsApp
+   site_registrar pagina_vista pag=home orig=stories ref= cel=false v=dr6d
+   site_registrar clique_trilha pag=home orig=stories ref=menu cel=false v=dr6d
+   site_registrar trilha_vista pag=home orig=stories ref= cel=false v=dr6d
+   site_registrar pagina_vista pag=home orig=stories ref= cel=false v=dr6d
+   site_registrar clique_whatsapp pag=home orig=stories ref=flutuante cel=false v=dr6d
+C) teste do Mauricio: ?origem=teste, depois /terapia e WhatsApp direto
+   site_registrar pagina_vista pag=home orig=teste ref= cel=true v=e0d4
+   site_registrar pagina_vista pag=terapia orig=teste ref= cel=true v=e0d4
+   site_registrar clique_whatsapp pag=terapia orig=teste ref=terapia-direto cel=true v=e0d4
+
+=== Parte 2: fluxos completos (triagem, formulário final, /terapia) ===
+1. trilha no celular: {"hash":"#terapeutas","topo":77,"titulo":"É terapeuta? O seu consultório também é uma empresa."}
+2. Lia/Bob antes do clique: {"src":null,"tocando":false,"dur":"2min28"} | depois: {"src":"midia/lia-e-bob.mp4","mudo":false}
+   Ceissa sem tocar sozinho: {"src":null,"capa":"midia/depoimento-ceissa.jpg","dur":"59s"}
+   texto da Lia: A Lia atende os meus clientes pelo WhatsApp, de dia e de noite, faz o follow-up e agenda, e pode atender os seus. O Bob revisa os pontos sensíveis das conversas da Lia: preço, garantia, reclamação e fechamento. / Os dois rodam primeiro no meu próprio negócio. / Quero que a Lia me chame / Gratuito e sem compromisso.
+   faixa de clientes com foto de rosto: Mônica Damião=iniciais, Ceïssa Viana=iniciais, Lidi Melato=iniciais, Bárbara Vieira=logo, Suzeli Tatiane=iniciais, Neidmar Amaral=logo, Graciana Rocha=iniciais, Consultório Online Valoriza=logo, Existe Vida Após o Luto=logo, Clínica Viver Bem Catende=logo, SQUAAD=logo, BPE · Bahia Potência Empresarial=logo, Social Growers Company=iniciais, Vitória Queen=logo, Spasso 7=logo, Bruna Capelli=iniciais, Pegue e Monte Luana=logo, Feijoada do Vovô=logo, Mente Serena=logo, Bia Barros=logo, UNEPPE=logo
+   depoimento da Bárbara com prévia sem som: true
+3. Lia/Bob abre a triagem: {"aberta":true,"pergunta":"O que você quer resolver primeiro?"}
+4. perfis do formulário final: ["Empresário(a) ou gestor(a)","Profissional liberal ou autônomo(a)","Terapeuta ou prestador(a) de serviço"]
+   nota da última etapa: A Lia, assistente do Mauricio, recebe as suas respostas e te chama no WhatsApp para marcar o melhor horário. Ao enviar, você autoriza esse contato. Sigilo no atendimento.
+   tela final: Pronto, Teste!A Lia já recebeu as suas respostas. Abrimos o WhatsApp com a mensa
+   link para a terapia pessoal no fim: Abrir o WhatsApp de novo -> https://wa.me/558192864351?text=Ol%C3%A1!%20Vim%20pelo%20site%20e%20quero%20a%20Sess%C3%A3o%20Estrat%C3%A9gica%20gratuita%20com%20o%20Mauricio.%0ANome%3A%20Teste%20Pr%C3%A9via%0APerfil%3A%20Empres%C3%A1rio(a)%20ou%20gestor(a)%0AQuero%20resolver%3A%20Gest%C3%A3o%2C%20caixa%20e%20n%C3%BAmeros%20da%20empresa%0AFaturamento%20mensal%3A%20De%20R%24%2020%20mil%20a%20R%24%2050%20mil%0AQuando%20quero%20come%C3%A7ar%3A%20Nas%20pr%C3%B3ximas%20semanas%0APer%C3%ADodo%20preferido%3A%20Tarde%0ADia%20preferido%3A%20Quarta-feira | Chamar no WhatsApp -> https://wa.me/558192864351?text=Ol%C3%A1%2C%20Mauricio!%20Vim%20pelo%20site%20e%20quero%20agendar%20a%20Sess%C3%A3o%20Estrat%C3%A9gica%20gratuita. | Veja o caminho da terapia pessoal -> terapia/
+5. terapia pessoal, tela final: Pronto, Teste!A Lia já recebeu o seu contato. Abrimos o WhatsApp com a
+ENVIOS (simulados, nada gravado):
+   /rest/v1/rpc/site_registrar {"p_evento":"pagina_vista","p_pagina":"home","p_origem":"direto","p_ref":"","p_visita":"p3c8scwu9sbn","p_celular":true}
+   /rest/v1/rpc/site_registrar {"p_evento":"clique_trilha","p_pagina":"home","p_origem":"direto","p_ref":"topo-celular","p_visita":"p3c8scwu9sbn","p_celular":true}
+   /rest/v1/rpc/site_registrar {"p_evento":"trilha_vista","p_pagina":"home","p_origem":"direto","p_ref":"","p_visita":"p3c8scwu9sbn","p_celular":true}
+   /rest/v1/rpc/site_registrar {"p_evento":"quiz_aberto","p_pagina":"home","p_origem":"direto","p_ref":"lia-bob","p_visita":"p3c8scwu9sbn","p_celular":true}
+   /rest/v1/rpc/site_registrar {"p_evento":"quiz_iniciado","p_pagina":"home","p_origem":"direto","p_ref":"formulario-final","p_visita":"p3c8scwu9sbn","p_celular":true}
+   /functions/v1/site-lead {"nome":"Teste Prévia","telefone":"(81) 99999-0000","origem":"formulario-final","aceite":true,"site":"","ms":20196,"respostas":{"perfil":"Empresário(a) ou gestor(a)","desafio":"Gestão, caixa e números da empresa","faturamento":"De R$ 20 mil a R$ 50 mil","quando":"Nas próximas semanas","periodo":"Tarde","dia":"Quarta-feira","cidade":"","socio":false,"observacao":""}}
+   /rest/v1/rpc/site_registrar {"p_evento":"formulario_enviado","p_pagina":"home","p_origem":"direto","p_ref":"formulario-final","p_visita":"p3c8scwu9sbn","p_celular":true}
+   /rest/v1/rpc/site_registrar {"p_evento":"pagina_vista","p_pagina":"terapia","p_origem":"direto","p_ref":"","p_visita":"mhc182qxa96r","p_celular":true}
+   /functions/v1/site-lead {"nome":"Teste Prévia","telefone":"(81) 99999-0000","origem":"terapia","aceite":true,"site":"","ms":3615,"respostas":{"perfil":"Quero cuidar de mim","desafio":"","faturamento":"","quando":"","periodo":"","dia":"","cidade":"Recife","socio":false,"observacao":""}}
+   /rest/v1/rpc/site_registrar {"p_evento":"formulario_enviado","p_pagina":"terapia","p_origem":"direto","p_ref":"terapia","p_visita":"mhc182qxa96r","p_celular":true}
+WHATSAPP (simulado):
+   https://wa.me/558192864351?text=Olá! Vim pelo site e quero a Sessão Estratégica gratuita com o Mauricio. / Nome: Teste Prévia / Perfil: Empresário(a) ou gestor(a) / Quero resolver: Gestão, caixa e números da empresa / Faturamento mensal: De R$ 20 mil a R$ 50 mil / Quando quero começar: Nas próximas 
+   https://wa.me/558192864351?text=Olá! Vim pelo site e quero cuidar de mim (terapia pessoal). / Nome: Teste Prévia / Cidade/país: Recife
+
+=== Parte 3: verificação geral (links, WhatsApp, jogo, trilha) ===
+OK:
+  computador: página principal abre (200)
+  computador: card do jogo aponta para jogo/?origem=site (jogo/?origem=site)
+  computador: "Agendar minha sessão gratuita" abre a triagem
+  computador /: links internos ok (6)
+  computador /: links de WhatsApp ok (4, todos no número da Lia)
+  computador: card abre o jogo na tela inicial
+  computador: contador do jogo tenta registrar a abertura com origem site
+  computador: /terapia abre (200)
+  computador /terapia: links internos ok (3)
+  computador /terapia: links de WhatsApp ok (1, todos no número da Lia)
+  celular: página principal abre (200)
+  celular: card do jogo aponta para jogo/?origem=site (jogo/?origem=site)
+  celular: "Agendar minha sessão gratuita" abre a triagem
+  celular: "É terapeuta? Ver a trilha" leva até a seção
+  celular /: links internos ok (6)
+  celular /: links de WhatsApp ok (4, todos no número da Lia)
+  celular: card abre o jogo na tela inicial
+  celular: contador do jogo tenta registrar a abertura com origem site
+  celular: /terapia abre (200)
+  celular /terapia: links internos ok (3)
+  celular /terapia: links de WhatsApp ok (1, todos no número da Lia)
+  banco responde ao contador do jogo (200)
+ERROS: nenhum
+Envios simulados (nada gravado): 12
+
+=== Parte 4: nada além do contador mudou ===
+Página principal ao vivo x antes (fase 2): só 1 linha nova -> <script src="contador.js" defer></script>
+/terapia ao vivo x antes: só 1 linha nova -> <script src="../contador.js" defer></script>
+Arquivos mudados desde a fase 2: contador.js (novo), site-medicao.sql (novo), index.html (+1 linha), terapia/index.html (+1 linha). jogo/: sem mudança.
+Banco: tabela site_eventos com 0 linhas depois da conferência (nenhum teste gravou).
