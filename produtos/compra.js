@@ -99,7 +99,8 @@
     else if (plano === "mensal") { rotuloBotao = "Assinar o mensal · " + brl(pi.mensal.preco) + "/mês"; if (resumoEl) resumoEl.textContent = brl(pi.mensal.preco) + "/mês"; }
     else { rotuloBotao = rotuloAnual; if (resumoEl) resumoEl.innerHTML = resumoAnual; }
     var seguro = document.querySelector("#comprar .seguro");
-    if (seguro) seguro.textContent = plano === "mensal" && !pi.mapas ? "🔒 Assinatura mensal pela InfinitePay · débito automático no cartão" : "🔒 Pagamento seguro pela InfinitePay · Pix ou cartão";
+    if (seguro) seguro.textContent = plano === "mensal" && pi.mapas && pi.mensal.cartao ? "🔒 Assinatura mensal pela InfinitePay · só cartão de crédito, cobrança automática"
+      : plano === "mensal" && !pi.mapas ? "🔒 Assinatura mensal pela InfinitePay · débito automático no cartão" : "🔒 Pagamento seguro pela InfinitePay · Pix ou cartão";
     if ($("cNotaMensal")) $("cNotaMensal").hidden = plano !== "mensal";
     if ($("cNotaVit")) $("cNotaVit").hidden = plano !== "vitalicio";
     if ($("cNotaUp")) $("cNotaUp").hidden = plano !== "upgrade" || !!sessao;
@@ -134,10 +135,15 @@
     if (quemUpgrade) ajustarUpgrade();
   }
   function montarPlanosMapas(pl) {
+    /* [14/12] mensal só no cartão: quando o produto tem o plano criado no app da InfinitePay (pl.mensal.cartao), o mensal é assinatura no cartão, sem Pix */
+    var cartao = !!pl.mensal.cartao;
     var h = '<div class="planos" id="cPlanos" role="radiogroup" aria-label="Escolha o plano">' +
       '<label class="plano"><input type="radio" name="cPlano" value="anual"><span><b>Anual</b><small>' + brl(pl.anual) + ' por ano · Pix ou cartão em até 12x</small></span></label>' +
-      '<label class="plano"><input type="radio" name="cPlano" value="mensal"><span><b>Mensal</b><small>' + brl(pl.mensal.preco) + ' por mês · o 1º mês agora; depois, um link de pagamento por mês. Não é débito automático.</small></span></label>' +
-      '</div><p class="dica nota-mensal" id="cNotaMensal" hidden>No mensal não tem cobrança automática no cartão: você paga o primeiro mês agora e, nos meses seguintes, recebe por e-mail o link de pagamento da mensalidade (Pix ou cartão). Se uma mensalidade ficar em atraso, o acesso é pausado até o pagamento.</p>';
+      (cartao
+        ? '<label class="plano"><input type="radio" name="cPlano" value="mensal"><span><b>Mensal no cartão</b><small>' + brl(pl.mensal.preco) + ' por mês · cobrança automática no cartão de crédito (não aceita Pix)</small></span></label>' +
+          '</div><p class="dica nota-mensal" id="cNotaMensal" hidden>No mensal, a assinatura é feita no cartão de crédito, na InfinitePay, e a mensalidade é cobrada sozinha todo mês. Assim que a assinatura aparecer para mim, eu libero o seu acesso e te aviso pelo WhatsApp.</p>'
+        : '<label class="plano"><input type="radio" name="cPlano" value="mensal"><span><b>Mensal</b><small>' + brl(pl.mensal.preco) + ' por mês · o 1º mês agora; depois, um link de pagamento por mês. Não é débito automático.</small></span></label>' +
+          '</div><p class="dica nota-mensal" id="cNotaMensal" hidden>No mensal não tem cobrança automática no cartão: você paga o primeiro mês agora e, nos meses seguintes, recebe por e-mail o link de pagamento da mensalidade (Pix ou cartão). Se uma mensalidade ficar em atraso, o acesso é pausado até o pagamento.</p>');
     resumoEl.parentNode.insertAdjacentHTML("afterend", h);
     document.querySelectorAll("#cPlanos input").forEach(function (i) { i.addEventListener("change", function () { aplicarPlano(i.value); }); });
     aplicarPlano(planoUrl);
