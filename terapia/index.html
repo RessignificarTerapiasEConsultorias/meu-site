@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<script src="../px.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Terapia para você | Ressignificar Terapias &amp; Consultorias</title>
+<meta name="description" content="Terapia pessoal com Mauricio Pinho: neuropsicanálise, PNL e hipnoterapia, online ou presencial, com sigilo no atendimento. A primeira conversa é gratuita.">
+<meta name="theme-color" content="#06142A">
+<link rel="icon" type="image/png" href="../img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --deep:#06142A; --navy:#0B1F3A; --navy2:#13294B;
+  --gold:#C9A24A; --gold2:#E3C477; --goldtxt:#8A6A22;
+  --paper:#FFFDF8; --ink:#16203A; --muted:#4C5670; --line:#E3DCCD;
+  --sans:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --serif:"Newsreader",Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{font:400 17px/1.6 var(--sans);color:var(--ink);background:var(--paper)}
+img{max-width:100%;height:auto;display:block}
+a{color:inherit}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.15;color:var(--navy)}
+.w{max-width:1040px;margin:0 auto;padding:0 20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:14px 24px;border-radius:14px;border:0;background:var(--gold);color:var(--deep);font:700 17px/1.2 var(--sans);text-decoration:none;cursor:pointer;box-shadow:0 10px 24px rgba(201,162,74,.28)}
+.btn:hover{background:var(--gold2)}
+.btn svg{width:22px;height:22px}
+
+/* topo */
+.topo{background:var(--deep);color:#fff;border-bottom:1px solid rgba(201,162,74,.35)}
+.topo .w{display:flex;align-items:center;justify-content:space-between;gap:12px;height:62px}
+.marca{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff}
+.marca img{width:36px;height:36px;border-radius:50%}
+.marca b{font:600 19px/1 var(--serif)}
+.voltar{font-size:14px;font-weight:600;color:var(--gold2);text-decoration:none;white-space:nowrap}
+
+/* abertura */
+.abre{background:radial-gradient(900px 460px at 85% -10%,rgba(201,162,74,.18),transparent 60%),var(--deep);color:#fff;padding:46px 0 52px}
+.kicker{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--gold2);margin-bottom:12px}
+.abre h1{color:#fff;font-size:clamp(36px,8vw,58px);margin-bottom:14px}
+.abre p{color:#D5DCEA;font-size:18px;max-width:620px}
+.abre .btn{margin-top:26px;width:100%}
+.abre .prova{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:18px;font-size:14.5px;color:#D5DCEA}
+.estrelas{color:var(--gold2);letter-spacing:1px}
+@media(min-width:641px){.abre{padding:70px 0 76px}.abre .btn{width:auto}}
+
+section{padding:56px 0}
+section h2{font-size:clamp(26px,5.4vw,36px);margin-bottom:14px}
+.lead{color:var(--muted);font-size:17.5px;max-width:640px;margin-bottom:26px}
+
+/* como é */
+.lista{list-style:none;display:grid;gap:12px}
+.lista li{position:relative;padding:16px 18px 16px 46px;border-radius:14px;background:#fff;border:1px solid var(--line);font-size:16.5px}
+.lista li::before{content:"";position:absolute;left:19px;top:24px;width:9px;height:9px;border-radius:2px;background:var(--gold);transform:rotate(45deg)}
+.lista b{color:var(--navy)}
+@media(min-width:761px){.lista{grid-template-columns:1fr 1fr}}
+
+.blocos{display:grid;gap:16px;margin-top:34px}
+.bloco{padding:22px;border-radius:16px;background:var(--navy);color:#fff}
+.bloco h3{color:#fff;font-size:21px;margin-bottom:8px}
+.bloco p{color:#D5DCEA;font-size:16px}
+.bloco a{color:var(--gold2);font-weight:700}
+@media(min-width:761px){.blocos{grid-template-columns:1fr 1fr}}
+.honesto{margin-top:22px;font-size:15px;color:var(--muted);max-width:760px}
+
+/* avaliações */
+.avals{display:grid;gap:14px}
+.av{padding:20px;border-radius:16px;background:#fff;border:1px solid var(--line)}
+.av b{display:block;color:var(--navy);margin-bottom:2px}
+.av p{font-size:15.5px;color:#2A3A55;margin-top:8px}
+.av-link{display:inline-block;margin-top:16px;font-weight:700;color:var(--goldtxt);text-underline-offset:3px}
+.fonte{font-size:13.5px;color:var(--muted);margin-top:8px}
+@media(min-width:761px){.avals{grid-template-columns:repeat(3,1fr)}}
+
+/* formulário */
+.form-sec{background:var(--deep);color:#fff}
+.form-sec h2{color:#fff}
+.form-sec .lead{color:#C7D0E2}
+.cartao{max-width:560px;padding:22px;border-radius:18px;background:#fff;color:var(--ink);box-shadow:0 24px 50px rgba(0,0,0,.35)}
+.cartao label{display:grid;gap:6px;font-size:15px;font-weight:600;color:var(--navy);margin-bottom:14px}
+.cartao input,.cartao textarea{width:100%;font:400 16px/1.4 var(--sans);color:var(--ink);padding:13px 14px;border-radius:12px;border:1.5px solid #CFC6B3;background:#fff}
+.cartao input:focus,.cartao textarea:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:var(--gold)}
+.opc{font-weight:500;color:var(--muted)}
+.isca{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.erro{color:#A3261B;font-size:14.5px;margin:-4px 0 12px}
+.cartao .btn{width:100%;background:#1E7E4F;color:#fff;box-shadow:none}
+.cartao .btn:hover{background:#17663F}
+.nota{font-size:13.5px;color:var(--muted);margin-top:12px}
+.ok{text-align:center}
+.ok h3{font-size:26px;margin-bottom:8px}
+.ok p{color:var(--muted);margin-bottom:14px}
+.direto{margin-top:16px;font-size:15px;color:#C7D0E2}
+.direto a{color:var(--gold2);font-weight:700}
+
+footer{background:var(--deep);color:#C7D0E2;padding:30px 0 40px;font-size:14.5px;border-top:1px solid rgba(255,255,255,.08)}
+footer p+p{margin-top:8px}
+footer a{color:var(--gold2)}
+.disc{font-size:13.5px;opacity:.85;line-height:1.55}
+</style>
+</head>
+<body>
+
+<header class="topo">
+  <div class="w">
+    <a class="marca" href="../"><img src="../img/logo.png" alt="" width="36" height="36"><b>Ressignificar</b></a>
+    <a class="voltar" href="../">Voltar ao site</a>
+  </div>
+</header>
+
+<main>
+<section class="abre">
+  <div class="w">
+    <span class="kicker">Terapia pessoal</span>
+    <h1>Terapia para você</h1>
+    <p>Um acompanhamento para recuperar clareza, rotina e capacidade de decidir, e para a mudança se manter de pé.</p>
+    <a class="btn" href="#conversar">Quero conversar sobre terapia</a>
+    <div class="prova">
+      <span><span class="estrelas" aria-hidden="true">★★★★★</span> 4,9 no Google, 17 avaliações</span>
+      <span>Sigilo no atendimento</span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="w">
+    <h2>Como funciona</h2>
+    <p class="lead">Você não precisa decidir nada antes de conversar. O primeiro passo é entender o seu caso.</p>
+    <ul class="lista">
+      <li><b>Neuropsicanálise, PNL e hipnoterapia</b>, para trabalhar a ansiedade do dia a dia, a procrastinação e os padrões que se repetem</li>
+      <li><b>1 ano, com um encontro de 1 hora por semana.</b> Mais de um encontro na semana, se o caso pedir</li>
+      <li><b>Online ou presencial:</b> online no Brasil e no exterior, e presencialmente no meu consultório em Pernambuco</li>
+      <li><b>Sigilo no atendimento:</b> tudo o que você compartilha nas sessões e no WhatsApp é tratado com sigilo</li>
+      <li>Você pode falar comigo pelo WhatsApp entre os encontros</li>
+      <li>Individual ou acompanhado do seu cônjuge, quando fizer sentido</li>
+    </ul>
+
+    <div class="blocos">
+      <div class="bloco">
+        <h3>Procurando ajuda para alguém da família?</h3>
+        <p>É comum um marido procurar ajuda para a esposa, ou os pais para um filho. Converso primeiro com quem me procurou e depois com a pessoa, porque o processo só funciona quando ela também decide querer.</p>
+      </div>
+      <div class="bloco">
+        <h3>Rede de profissionais parceiros</h3>
+        <p>Indico psicólogos, online ou presencial conforme a sua cidade e a especialidade que o caso pede, e neuropsicólogos para avaliação. Nós não emitimos laudos; quando o caso precisa, encaminho para quem faz. Os terapeutas parceiros também atendem em planos mensais, com valor acessível.</p>
+      </div>
+    </div>
+    <p class="honesto"><b>Observação importante:</b> não sou psicólogo nem médico. Atuo com neuropsicanálise, PNL e hipnoterapia. Quando um caso precisa de acompanhamento psicológico ou médico, eu oriento a procurar.</p>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="w">
+    <h2>O que dizem no Google</h2>
+    <div class="avals">
+      <article class="av"><b>Lidiane Melato</b><span class="estrelas" aria-label="5 estrelas">★★★★★</span><p>“Clínica com profissionais excelentes, atendimento acolhedor e muito humano, transmite confiança desde o primeiro contato. Recomendo muito pelo cuidado e atenção com cada pessoa.”</p></article>
+      <article class="av"><b>Beatriz Barros</b><span class="estrelas" aria-label="5 estrelas">★★★★★</span><p>“Experiência incrível!! Consegui me curar de alguns traumas que eu tinha, e hoje me encontro muito bem graças a equipe da ressignificar! Sou muito grata por tudo!! Indico demais, profissionais de excelente qualidade.”</p></article>
+      <article class="av"><b>Cinara Delfino</b><span class="estrelas" aria-label="5 estrelas">★★★★★</span><p>“Trabalho de altíssima qualidade, trazendo uma abordagem humana diferenciada, com foco na resolução de situações críticas, seja de caráter financeiro, profissional, emocional, sentimental ou outros. Super recomendo.”</p></article>
+    </div>
+    <p class="fonte">Textos copiados das avaliações públicas no Google, sem edição.</p>
+    <a class="av-link" href="https://share.google/9r6NkjV0CTtKJt7k8" target="_blank" rel="noopener">Ver todas as avaliações no Google</a>
+  </div>
+</section>
+
+<section class="form-sec" id="conversar">
+  <div class="w">
+    <h2>Vamos conversar?</h2>
+    <p class="lead">Deixe o seu nome e o seu WhatsApp. A Lia, assistente do Mauricio, recebe e te chama para marcar a sua sessão gratuita.</p>
+    <div class="cartao" id="cartao">
+      <form id="form" novalidate>
+        <label>Seu nome<input name="nome" autocomplete="name" maxlength="60" required></label>
+        <label>Seu WhatsApp com DDD<input name="whats" type="tel" inputmode="tel" autocomplete="tel" maxlength="22" required placeholder="(81) 99999-9999"></label>
+        <input name="site" class="isca" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label><span>Cidade ou país <span class="opc">(opcional)</span></span><input name="cidade" autocomplete="address-level2" maxlength="60" placeholder="Ex.: Recife ou Lisboa"></label>
+        <label><span>Quer adiantar algo? <span class="opc">(opcional)</span></span><textarea name="observacao" maxlength="300" rows="2" placeholder="Algo que você queira contar antes da conversa"></textarea></label>
+        <p class="erro" role="alert" hidden></p>
+        <button class="btn" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.5-.3Z"/></svg>Enviar para a Lia</button>
+        <p class="nota">Ao enviar, você autoriza esse contato. Sigilo no atendimento.</p>
+      </form>
+    </div>
+    <p class="direto">Prefere falar direto? <a id="waDireto" href="#" target="_blank" rel="noopener">Chamar no WhatsApp</a></p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="w">
+    <p><b>Ressignificar Terapias &amp; Consultorias</b>, conduzida por Mauricio Pinho. <a href="../">Voltar ao site</a> · <a href="../politica-de-privacidade.html">Política de Privacidade</a></p>
+    <p class="disc">Os atendimentos de neuropsicanálise, PNL e hipnoterapia são de desenvolvimento emocional e não substituem acompanhamento médico, psicológico ou psiquiátrico. Em situação de crise, ligue 188 (CVV, 24 horas) ou procure o serviço de saúde mais próximo. Resultados variam de pessoa para pessoa e dependem do comprometimento de cada um.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var WHATS = "558192864351";
+  var params = new URLSearchParams(location.search);
+  var campanha = params.get("utm_campaign") || params.get("ref") || "";
+  var t0 = Date.now();
+  var MSG_DIRETO = "Olá, Mauricio! Vim pelo site e quero cuidar de mim (terapia pessoal).";
+  function waLink(msg){ return "https://wa.me/" + WHATS + "?text=" + encodeURIComponent(msg); }
+  function rastrear(evento, dados){ window.dataLayer = window.dataLayer || []; var o = {event: evento}; for (var k in dados) o[k] = dados[k]; window.dataLayer.push(o); }
+  function esc(t){ return String(t).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+  /* mesmo critério do formulário da página principal (o servidor confere de novo) */
+  function whatsValido(t){
+    var v = String(t || "").trim(), d = v.replace(/\D/g, "").replace(/^0+/, "");
+    if (/^(\+|00)/.test(v) && !/^55/.test(d.replace(/^00/, ""))) return /^[1-9]\d{9,14}$/.test(d.replace(/^00/, ""));
+    if (d.length > 11 && d.indexOf("55") === 0) d = d.slice(2);
+    return /^[1-9][1-9](9\d{8}|[6-9]\d{7})$/.test(d);
+  }
+  var direto = document.getElementById("waDireto");
+  direto.href = waLink(MSG_DIRETO);
+  direto.addEventListener("click", function(){ rastrear("clique_whatsapp", {origem: "terapia-direto"}); });
+
+  var form = document.getElementById("form"), erro = form.querySelector(".erro");
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    var nome = form.nome.value.trim(), whats = form.whats.value.trim();
+    if (!nome){ erro.textContent = "Escreva o seu nome para a Lia saber com quem está falando."; erro.hidden = false; form.nome.focus(); return; }
+    if (!whatsValido(whats)){ erro.textContent = "Confira o seu WhatsApp com DDD, como (81) 99999-9999. De fora do Brasil, comece com + e o código do país."; erro.hidden = false; form.whats.focus(); return; }
+    var cidade = form.cidade.value.trim(), obs = form.observacao.value.trim();
+    /* grava no CRM da Lia, igual ao formulário da página principal, com o perfil "Quero cuidar de mim" */
+    var corpo = JSON.stringify({ nome: nome, telefone: whats, origem: "terapia" + (campanha ? "/" + campanha : ""), aceite: true, site: form.site.value || "", ms: Date.now() - t0,
+      respostas: { perfil: "Quero cuidar de mim", desafio: "", faturamento: "", quando: "", periodo: "", dia: "", cidade: cidade, socio: false, observacao: obs } });
+    try { fetch("https://gobjhepmnijoceirwgow.supabase.co/functions/v1/site-lead", { method: "POST", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: corpo, keepalive: true }).catch(function(){}); } catch(err){}
+    var linhas = ["Olá! Vim pelo site e quero cuidar de mim (terapia pessoal).", "Nome: " + nome];
+    if (cidade) linhas.push("Cidade/país: " + cidade);
+    if (obs) linhas.push("Observação: " + obs);
+    var url = waLink(linhas.join("\n"));
+    var w = window.open(url, "_blank"); if (w) { try { w.opener = null; } catch(err){} } else { location.href = url; }
+    rastrear("formulario_enviado", {origem: "terapia", perfil: "Quero cuidar de mim"});
+    if (window.pxLead) window.pxLead("terapia-" + whats.replace(/\D/g, ""));
+    document.getElementById("cartao").innerHTML = '<div class="ok"><h3>Pronto, ' + esc(nome.split(" ")[0]) + '!</h3>' +
+      '<p><b>A Lia já recebeu o seu contato.</b> Abrimos o WhatsApp com a mensagem pronta: toque em enviar e ela te responde para marcar a sua sessão.</p>' +
+      '<p>Se não enviar agora, tudo bem: a Lia te chama no número que você informou.</p>' +
+      '<a class="btn" style="background:#1E7E4F;color:#fff" href="' + url + '" target="_blank" rel="noopener">Abrir o WhatsApp de novo</a></div>';
+  });
+})();
+</script>
+</body>
+</html>
