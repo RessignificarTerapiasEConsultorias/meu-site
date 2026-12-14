@@ -792,7 +792,7 @@ window.CV_EXTRA = Object.assign(window.CV_EXTRA || {}, { ansiedade:{
   objetivo:'Mostrar como a ansiedade está aparecendo na sua vida hoje (na intensidade, no corpo, na mente, no sono, na rotina e nos seus recursos emocionais) e acompanhar, a cada 15 dias, como ela vai perdendo força.',
   como:['A maioria termina em cerca de 7 minutos', 'Uma escala validada (GAD-7) e perguntas de 1 a 10', 'A cada 15 dias você refaz pelo mesmo link e vê a sua evolução'],
   resultado:q => 'O seu nível de ansiedade, o mapa das 6 áreas, o que cada uma mostra e a sua evolução a cada aplicação. Depois, a conversa com ' + q + '.',
-  mapaTitulo:'As 6 áreas que o teste acompanha',
+  mapaTitulo:'As 6 áreas que o mapa acompanha',
   itens:AN.AREAS.map(a => ({ nome:a.nome, desc:a.txt.alto })),
   pergunta:'Como está a sua ansiedade?',
   texto:'Um retrato da sua ansiedade em 6 áreas, com uma escala validada, e o acompanhamento da sua evolução a cada 15 dias, em números.',
