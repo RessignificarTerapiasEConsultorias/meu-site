@@ -16,7 +16,7 @@
 <link rel="preload" as="image" href="midia/topo-desktop.jpg" media="(min-width:641px)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Figtree:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
 /* ================= BASE ================= */
 :root{
@@ -26,6 +26,7 @@
   --wa:#1FA855;
   --serif:"Newsreader",Georgia,"Times New Roman",serif;
   --sans:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --cond:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
   --barra:0px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -82,7 +83,10 @@ section{padding:68px 0}
 @media(min-width:961px){.membros-faixa{display:none}}
 @media(max-width:340px){.topo .marca span{display:none}}
 .menu .btn{min-height:42px;padding:10px 16px;font-size:14.5px;box-shadow:none;white-space:nowrap}
-@media(max-width:380px){.marca b{font-size:17px}.marca img{width:36px;height:36px}.menu .btn{padding:9px 12px;font-size:14px}}
+.menu .btn.contorno{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.62)}
+.menu .btn.contorno:hover{background:rgba(255,255,255,.1);border-color:#fff}
+@media(max-width:420px){.topo .w{gap:10px}.marca{gap:8px}.marca b{font-size:17px}.marca img{width:36px;height:36px}.menu .btn{min-height:40px;padding:8px 12px;font-size:14px}}
+@media(max-width:360px){.menu .btn{padding:8px 10px;font-size:13.5px}}
 @media(min-width:961px){.topo .w{height:72px}.marca img{width:44px;height:44px}.marca b{font-size:21px}.marca small{display:block}.menu .link{display:inline}}
 
 /* ================= HERO (vídeo de fundo) ================= */
@@ -94,10 +98,10 @@ section{padding:68px 0}
 .hero-media::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,20,42,.55) 0%,rgba(6,20,42,0) 20%,rgba(6,20,42,0) 48%,rgba(6,20,42,.82) 78%,var(--deep) 100%)}
 .hero .w{position:relative;z-index:2}
 .tags{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
-.tag{font-size:12.5px;font-weight:600;line-height:1.3;padding:5px 11px;border-radius:999px;background:rgba(6,20,42,.6);border:1px solid rgba(227,196,119,.5);color:var(--gold2)}
-.tag.metodo{background:var(--gold);color:var(--deep);border-color:var(--gold)}
+.tag{font-size:12.5px;font-weight:600;line-height:1.3;padding:5px 11px;border-radius:999px;background:rgba(6,20,42,.5);border:1px solid rgba(255,255,255,.26);color:#E8EDF6}
+.tag.metodo{color:#fff;border-color:rgba(255,255,255,.42);font-weight:700}
 .tag.so-desk,.sub .so-desk{display:none}
-.hero h1{font-size:clamp(30px,8vw,64px);margin-bottom:12px;text-wrap:balance}
+.hero h1{font-family:var(--cond);font-weight:700;font-size:clamp(40px,11.2vw,80px);line-height:1;letter-spacing:.002em;margin-bottom:12px;text-wrap:balance}
 .hero .sub{font-size:16.5px;color:#E1E7F2;margin-bottom:20px;max-width:580px}
 .cta-row{display:flex;flex-direction:column;gap:10px}
 .cta-row .btn{width:100%}
@@ -107,6 +111,22 @@ section{padding:68px 0}
 .jogo-chamada:hover{border-color:rgba(255,255,255,.45);background:rgba(6,20,42,.75)}
 .jogo-chamada .jc-btn{font-weight:700;color:#fff;white-space:nowrap}
 @media(min-width:641px){.jogo-chamada{display:inline-flex;max-width:560px}}
+/* celular: título, subtítulo, sessão gratuita, trilha e jogo cabem na primeira tela; a apresentação vem logo depois */
+@media(max-width:640px){
+  .hero{padding-top:calc(min(100vw,50vh) - 108px)}
+  .hero-media img{object-position:center 0%}
+  .hero-copy{display:flex;flex-direction:column}
+  .hero .h1-dois{margin-bottom:16px}
+  .cta-row .btn.ghost{min-height:50px;padding-top:12px;padding-bottom:12px}
+  .jogo-chamada{gap:2px 10px;padding:9px 14px;font-size:14px}
+  .hero .sub{order:1;margin:20px 0 0}
+  .prova-linha{order:2}
+}
+@media(max-width:380px){
+  .hero{padding-top:calc(min(100vw,50vh) - 120px)}
+  .tags{gap:6px}
+  .tag{font-size:12px;padding:5px 9px}
+}
 .prova-linha span{display:inline-flex;align-items:center;gap:6px}
 .estrelas{color:var(--gold2);letter-spacing:1px}
 @media(min-width:641px){
@@ -159,19 +179,17 @@ a.cli:hover img{transform:translateY(-2px)}
 /* ================= NÚMEROS (contador + brilho) ================= */
 .nums{background:var(--deep);color:#fff;border-top:1px solid rgba(227,196,119,.3)}
 .nums .w{display:grid;grid-template-columns:1fr 1fr;padding:0}
-.num{position:relative;isolation:isolate;padding:26px 18px;border-top:1px solid rgba(255,255,255,.08)}
-.num:nth-child(1){border-right:1px solid rgba(255,255,255,.08)}
-.num:nth-child(n+3){grid-column:span 2}
-.num:nth-child(n+3) b{white-space:nowrap}
-.num b{position:relative;display:inline-block;font:600 clamp(21px,5.6vw,31px)/1.15 var(--serif);color:var(--gold2);margin-bottom:6px;font-variant-numeric:tabular-nums}
-.num span{display:block;font-size:14px;color:#C7D0E2;line-height:1.45}
+.num{position:relative;isolation:isolate;padding:22px 16px;border-top:1px solid rgba(255,255,255,.08);min-width:0}
+.num:nth-child(odd){border-right:1px solid rgba(255,255,255,.08)}
+.num b{position:relative;display:block;font:700 clamp(21px,5.9vw,30px)/1.08 var(--cond);color:#fff;margin-bottom:5px;font-variant-numeric:tabular-nums;overflow-wrap:break-word}
+.num:nth-child(-n+2) b{font-size:clamp(27px,8vw,40px)}
+.num span{display:block;font-size:14.5px;color:#C7D0E2;line-height:1.4}
 @media(min-width:961px){
   .nums .w{grid-template-columns:.8fr .8fr 1.2fr 1.2fr;padding:0 20px}
-  .num b{font-size:clamp(22px,2.1vw,29px)}
+  .num b{font-size:clamp(24px,2.3vw,31px)}
+  .num:nth-child(-n+2) b{font-size:clamp(34px,3.2vw,44px)}
   .num{padding:34px 22px;border-top:0;border-right:0;border-left:1px solid rgba(255,255,255,.1)}
-  .num:nth-child(1){border-right:0}
-  .num:nth-child(n+3){grid-column:auto}
-  .num b{white-space:nowrap}
+  .num:nth-child(odd){border-right:0}
   .num:first-child{border-left:0}
   .num span{font-size:15px}
 }
@@ -449,7 +467,7 @@ a.cli:hover img{transform:translateY(-2px)}
 
 
 /* ================= V2: TOPO, TRÊS FRENTES E TRILHA PARA TERAPEUTAS ================= */
-.hero .h1-dois{font:500 italic clamp(19px,4.6vw,30px)/1.25 var(--serif);color:var(--gold2);margin:-2px 0 14px;max-width:640px;text-wrap:balance}
+.hero .h1-dois{font:600 clamp(18.5px,4.9vw,27px)/1.3 var(--sans);color:#F4F6FB;margin:0 0 14px;max-width:620px;text-wrap:balance}
 .kicker{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--goldtxt);margin-bottom:10px}
 .frentes{position:relative;background:radial-gradient(1100px 520px at 85% -10%,rgba(201,162,74,.16),transparent 60%),var(--deep);color:#fff;overflow:hidden}
 .frentes .kicker{color:var(--gold2)}
@@ -641,7 +659,7 @@ footer a.membros-rodape svg{width:18px;height:18px}
       <a class="link" href="#como-funciona">Como funciona</a>
       <a class="link" href="#resultados">Resultados</a>
             <a class="membros-topo" href="areademembros/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/></svg>Área de Membros</a>
-      <button class="btn" type="button" data-quiz data-ref="menu">Agendar sessão gratuita</button>
+      <button class="btn contorno" type="button" data-quiz data-ref="menu">Agendar sessão gratuita</button>
     </nav>
   </div>
 </header>
@@ -652,27 +670,10 @@ footer a.membros-rodape svg{width:18px;height:18px}
 <section class="hero" id="inicio">
   <div class="hero-media" aria-hidden="true">
     <picture>
-      <source media="(max-width:640px)" srcset="midia/topo-celular.jpg">
-      <img src="midia/topo-desktop.jpg" alt="" fetchpriority="high">
+      <source media="(max-width:640px)" srcset="midia/topo-celular-olhar.jpg">
+      <img src="midia/topo-desktop-olhar.jpg" alt="" fetchpriority="high">
     </picture>
-    <video id="heroVideo" muted loop playsinline autoplay preload="auto"
-           data-desk="midia/topo-desktop.mp4" data-mob="midia/topo-celular.mp4"></video>
   </div>
-  <script>
-  (function(){
-    var v=document.getElementById("heroVideo");
-    /* toca sempre: não depende da configuração de animações do Windows/celular */
-    v.muted=true;
-    v.src=window.matchMedia("(max-width:640px)").matches?v.dataset.mob:v.dataset.desk;
-    v.addEventListener("playing",function(){v.classList.add("rodando");});
-    v.addEventListener("error",function(){if(v.parentNode)v.parentNode.removeChild(v);});
-    var tenta=function(){var p=v.play();if(p&&p.catch)p.catch(function(){});};
-    v.addEventListener("canplay",tenta);tenta();
-    ["touchstart","pointerdown","scroll"].forEach(function(ev){
-      document.addEventListener(ev,function f(){tenta();document.removeEventListener(ev,f);},{passive:true});
-    });
-  })();
-  </script>
   <div class="w">
     <div class="hero-copy">
       <div class="tags">
@@ -682,7 +683,7 @@ footer a.membros-rodape svg{width:18px;height:18px}
       </div>
       <h1>A sua empresa cresce até onde a sua cabeça aguenta.</h1>
       <p class="h1-dois">Eu cuido dos três: os números, a mente de quem decide e a tecnologia.</p>
-      <p class="sub"><span class="so-desk">Sou Mauricio Pinho. Organizo a gestão (DRE, caixa, processos, equipe e vendas), trabalho o lado emocional que trava as decisões e implanto tecnologia com IA para tirar o operacional das suas costas. Para empresas de qualquer ramo.</span><span class="so-cel">Sou Mauricio Pinho. Organizo a gestão, cuido de quem decide e implanto tecnologia com IA. Para empresas de qualquer ramo.</span></p>
+      <p class="sub"><span class="so-desk">Sou Mauricio Pinho. Organizo a gestão (DRE, caixa, processos, equipe e vendas), trabalho o lado emocional que pesa nas decisões e implanto tecnologia com IA para tirar o operacional das suas costas. Para empresas de qualquer ramo.</span><span class="so-cel">Sou Mauricio Pinho. Organizo a gestão, cuido de quem decide e implanto tecnologia com IA. Para empresas de qualquer ramo.</span></p>
       <div class="cta-row">
         <button class="btn" type="button" data-quiz data-ref="topo" id="heroCta">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V9h14v11zM7 11h5v5H7z"/></svg>
@@ -691,12 +692,12 @@ footer a.membros-rodape svg{width:18px;height:18px}
         <a class="btn ghost" href="#terapeutas">Sou terapeuta: ver a trilha</a>
       </div>
       <a class="jogo-chamada" href="jogo/?origem=site">
-        <span class="jc-txt">Veja como está sua empresa através de um jogo</span>
-        <span class="jc-btn">Jogar agora — é grátis <span aria-hidden="true">→</span></span>
+        <span class="jc-txt">Veja como está a sua empresa através de um jogo</span>
+        <span class="jc-btn">Jogar agora, é grátis <span aria-hidden="true">→</span></span>
       </a>
       <div class="prova-linha">
         <span><span class="estrelas" aria-hidden="true">★★★★★</span> 4,9 no Google, 17 avaliações</span>
-        <span>Sigilo total</span>
+        <span>Sigilo no atendimento</span>
       </div>
     </div>
   </div>
@@ -705,10 +706,10 @@ footer a.membros-rodape svg{width:18px;height:18px}
 <!-- 2. NÚMEROS -->
 <div class="nums" aria-label="Números">
   <div class="w">
-    <div class="num"><b>+10 anos</b><span>como gestor nacional em grandes redes de varejo</span></div>
-    <div class="num"><b>+100 líderes</b><span>formados e promovidos ao longo da carreira</span></div>
-    <div class="num"><b>R$ 40 mi → R$ 500 mil</b><span>perdas anuais de uma operação, reduzidas em 5 anos</span></div>
-    <div class="num"><b>R$ 80 mil → R$ 150 mil</b><span>faturamento mensal de uma loja de moda em 5 meses</span></div>
+    <div class="num"><b>+10 anos</b><span>de experiência</span></div>
+    <div class="num"><b>+100 líderes</b><span>acompanhados</span></div>
+    <div class="num"><b>Perdas de R$ 40 mi para R$ 500 mil</b><span>ao ano, em 5 anos</span></div>
+    <div class="num"><b>Loja de R$ 80 mil para R$ 150 mil</b><span>por mês, em 5 meses</span></div>
   </div>
 </div>
 
