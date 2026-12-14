@@ -16,7 +16,7 @@
 <link rel="preload" as="image" href="midia/topo-desktop.jpg" media="(min-width:641px)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600;6..72,700&family=Figtree:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
 /* ================= BASE ================= */
 :root{
@@ -26,6 +26,7 @@
   --wa:#1FA855;
   --serif:"Newsreader",Georgia,"Times New Roman",serif;
   --sans:"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --cond:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
   --barra:0px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -82,7 +83,10 @@ section{padding:68px 0}
 @media(min-width:961px){.membros-faixa{display:none}}
 @media(max-width:340px){.topo .marca span{display:none}}
 .menu .btn{min-height:42px;padding:10px 16px;font-size:14.5px;box-shadow:none;white-space:nowrap}
-@media(max-width:380px){.marca b{font-size:17px}.marca img{width:36px;height:36px}.menu .btn{padding:9px 12px;font-size:14px}}
+.menu .btn.contorno{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.62)}
+.menu .btn.contorno:hover{background:rgba(255,255,255,.1);border-color:#fff}
+@media(max-width:420px){.topo .w{gap:10px}.marca{gap:8px}.marca b{font-size:17px}.marca img{width:36px;height:36px}.menu .btn{min-height:40px;padding:8px 12px;font-size:14px}}
+@media(max-width:360px){.menu .btn{padding:8px 10px;font-size:13.5px}}
 @media(min-width:961px){.topo .w{height:72px}.marca img{width:44px;height:44px}.marca b{font-size:21px}.marca small{display:block}.menu .link{display:inline}}
 
 /* ================= HERO (vídeo de fundo) ================= */
@@ -94,19 +98,42 @@ section{padding:68px 0}
 .hero-media::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,20,42,.55) 0%,rgba(6,20,42,0) 20%,rgba(6,20,42,0) 48%,rgba(6,20,42,.82) 78%,var(--deep) 100%)}
 .hero .w{position:relative;z-index:2}
 .tags{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
-.tag{font-size:12.5px;font-weight:600;line-height:1.3;padding:5px 11px;border-radius:999px;background:rgba(6,20,42,.6);border:1px solid rgba(227,196,119,.5);color:var(--gold2)}
-.tag.metodo{background:var(--gold);color:var(--deep);border-color:var(--gold)}
+.tag{font-size:12.5px;font-weight:600;line-height:1.3;padding:5px 11px;border-radius:999px;background:rgba(6,20,42,.5);border:1px solid rgba(255,255,255,.26);color:#E8EDF6}
+.tag.metodo{color:#fff;border-color:rgba(255,255,255,.42);font-weight:700}
 .tag.so-desk,.sub .so-desk{display:none}
-.hero h1{font-size:clamp(30px,8vw,64px);margin-bottom:12px;text-wrap:balance}
+.hero h1{font-family:var(--cond);font-weight:700;font-size:clamp(40px,11.2vw,80px);line-height:1;letter-spacing:.002em;margin-bottom:12px;text-wrap:balance}
 .hero .sub{font-size:16.5px;color:#E1E7F2;margin-bottom:20px;max-width:580px}
 .cta-row{display:flex;flex-direction:column;gap:10px}
 .cta-row .btn{width:100%}
 .prova-linha{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:18px;font-size:14px;color:#D5DCEA}
-/* chamada do Jogo do Empreendedor: discreta, abaixo do botão principal */
-.jogo-chamada{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding:11px 14px;border-radius:12px;background:rgba(6,20,42,.55);border:1px solid rgba(255,255,255,.18);color:#E1E7F2;text-decoration:none;font-size:14.5px;line-height:1.3;transition:border-color .2s,background .2s}
-.jogo-chamada:hover{border-color:rgba(255,255,255,.45);background:rgba(6,20,42,.75)}
-.jogo-chamada .jc-btn{font-weight:700;color:#fff;white-space:nowrap}
-@media(min-width:641px){.jogo-chamada{display:inline-flex;max-width:560px}}
+/* card do Jogo do Empreendedor: abaixo do botão principal; dourado só na borda fina e no contorno do botão */
+.jogo-card{display:flex;align-items:center;gap:14px;margin-top:14px;padding:14px 16px 14px 12px;border-radius:16px;background:linear-gradient(180deg,#0F2748 0%,#0B1F3A 100%);border:1px solid rgba(227,196,119,.55);box-shadow:0 12px 30px rgba(3,10,22,.35),inset 0 1px 0 rgba(255,255,255,.05);color:#fff;text-decoration:none;transition:border-color .2s,transform .2s,box-shadow .2s;-webkit-tap-highlight-color:transparent}
+.jogo-card:hover{border-color:var(--gold2);transform:translateY(-2px);box-shadow:0 16px 36px rgba(3,10,22,.45)}
+.jogo-card:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+.jc-boneco{flex:0 0 auto;width:52px;height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+.jc-corpo{display:flex;flex-direction:column;gap:4px;min-width:0}
+.jc-tit{font:700 18px/1.22 var(--sans);color:#fff;text-wrap:balance}
+.jc-apoio{font-size:15px;line-height:1.4;color:#DCE3F1}
+.jc-acao{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:8px}
+.jc-btn{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:8px 16px;border-radius:999px;border:1.5px solid rgba(227,196,119,.75);color:var(--gold2);font-weight:700;font-size:15px;white-space:nowrap;transition:background .2s}
+.jogo-card:hover .jc-btn{background:rgba(227,196,119,.1)}
+.jc-micro{font-size:13.5px;line-height:1.35;color:#BFC9DB}
+@media(max-width:640px){.jogo-card{margin-top:12px;padding:12px 14px 12px 10px;gap:12px}.jc-boneco{width:46px}.jc-apoio{font-size:14.5px;line-height:1.38}.jc-acao{margin-top:6px}}
+@media(min-width:641px){.jogo-card{max-width:660px;padding:16px 22px 16px 14px;gap:18px}.jc-boneco{width:64px}.jc-tit{font-size:20px}}
+/* celular: título, subtítulo, sessão gratuita e card do jogo logo na primeira tela; a apresentação vem logo depois */
+@media(max-width:640px){
+  .hero{padding-top:calc(min(100vw,50vh) - 108px)}
+  .hero-media img{object-position:center 0%}
+  .hero-copy{display:flex;flex-direction:column}
+  .hero .h1-dois{margin-bottom:16px}
+  .hero .sub{order:1;margin:20px 0 0}
+  .prova-linha{order:2}
+}
+@media(max-width:380px){
+  .hero{padding-top:calc(min(100vw,50vh) - 120px)}
+  .tags{gap:6px}
+  .tag{font-size:12px;padding:5px 9px}
+}
 .prova-linha span{display:inline-flex;align-items:center;gap:6px}
 .estrelas{color:var(--gold2);letter-spacing:1px}
 @media(min-width:641px){
@@ -156,25 +183,30 @@ a.cli:hover img{transform:translateY(-2px)}
 .cli-grade li:last-child:nth-child(3n+1){grid-column:2}
 @media(min-width:620px){.cli-grade{grid-template-columns:repeat(6,minmax(0,1fr));gap:28px 16px}.cli img{width:100px;height:100px}.cli-grade li:last-child:nth-child(3n+1){grid-column:auto}}
 .cli-nota{max-width:560px;margin:26px auto 0;text-align:center;font-size:13px;line-height:1.5;color:var(--muted);padding-top:18px;border-top:1px solid var(--line)}
-/* ================= NÚMEROS (contador + brilho) ================= */
-.nums{background:var(--deep);color:#fff;border-top:1px solid rgba(227,196,119,.3)}
-.nums .w{display:grid;grid-template-columns:1fr 1fr;padding:0}
-.num{position:relative;isolation:isolate;padding:26px 18px;border-top:1px solid rgba(255,255,255,.08)}
-.num:nth-child(1){border-right:1px solid rgba(255,255,255,.08)}
-.num:nth-child(n+3){grid-column:span 2}
-.num:nth-child(n+3) b{white-space:nowrap}
-.num b{position:relative;display:inline-block;font:600 clamp(21px,5.6vw,31px)/1.15 var(--serif);color:var(--gold2);margin-bottom:6px;font-variant-numeric:tabular-nums}
-.num span{display:block;font-size:14px;color:#C7D0E2;line-height:1.45}
+/* ================= NÚMEROS (dourado, brilho leve, linhas finas) ================= */
+.nums{position:relative;isolation:isolate;color:#fff;background:radial-gradient(70% 120% at 50% 0%,rgba(227,196,119,.11) 0%,rgba(227,196,119,0) 60%),linear-gradient(180deg,#0F2748 0%,#0B1F3A 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.05),inset 0 -1px 0 rgba(227,196,119,.18),0 -14px 34px rgba(3,10,22,.45)}
+.nums::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,rgba(227,196,119,0) 0%,rgba(227,196,119,.75) 50%,rgba(227,196,119,0) 100%)}
+.nums .w{display:grid;grid-template-columns:1fr 1fr;padding:0 6px}
+.num{position:relative;min-width:0;padding:26px 8px 24px;text-align:center}
+.num::before,.num::after{content:"";position:absolute;pointer-events:none}
+.num:nth-child(even)::before{left:0;top:18%;bottom:18%;width:1px;background:linear-gradient(180deg,rgba(227,196,119,0),rgba(227,196,119,.5),rgba(227,196,119,0))}
+.num:nth-child(-n+2)::after{left:12%;right:12%;bottom:0;height:1px;background:linear-gradient(90deg,rgba(227,196,119,0),rgba(227,196,119,.5),rgba(227,196,119,0))}
+.num b{display:block;font:700 clamp(29px,8.4vw,36px)/1.02 var(--cond);color:var(--gold2);letter-spacing:.005em;font-variant-numeric:tabular-nums;text-shadow:0 0 22px rgba(227,196,119,.22)}
+.num b .nw{white-space:nowrap}
+.num b .seta{font-weight:500;font-size:.72em;color:#CDB06A;margin:0 .06em;position:relative;top:-.06em}
+.num b small{font-size:.6em;font-weight:600;color:#D9BC70;margin-left:.04em}
+.num:nth-child(n+3) b{font-size:clamp(26px,7.7vw,32px)}
+.num span.rot{display:block;margin-top:8px;font-size:14.5px;line-height:1.35;color:#DCE3F1;text-wrap:balance}
+@media(min-width:761px) and (max-width:960px){.num{padding:34px 14px 32px}}
 @media(min-width:961px){
-  .nums .w{grid-template-columns:.8fr .8fr 1.2fr 1.2fr;padding:0 20px}
-  .num b{font-size:clamp(22px,2.1vw,29px)}
-  .num{padding:34px 22px;border-top:0;border-right:0;border-left:1px solid rgba(255,255,255,.1)}
-  .num:nth-child(1){border-right:0}
-  .num:nth-child(n+3){grid-column:auto}
-  .num b{white-space:nowrap}
-  .num:first-child{border-left:0}
-  .num span{font-size:15px}
+  .nums .w{display:flex;justify-content:center;padding:0 20px;max-width:1320px}
+  .num{flex:1 1 auto;padding:42px 22px 40px}
+  .num::before{left:0;top:22%;bottom:22%;width:1px;background:linear-gradient(180deg,rgba(227,196,119,0),rgba(227,196,119,.5),rgba(227,196,119,0))}
+  .num:first-child::before,.num:nth-child(-n+2)::after{display:none}
+  .num b,.num:nth-child(n+3) b{font-size:clamp(28px,2.65vw,40px);white-space:nowrap}
+  .num span.rot{font-size:15.5px;margin-top:10px}
 }
+
 
 /* ================= DOR E CAUSA (spotlight) ================= */
 .pares{display:grid;gap:12px}
@@ -449,7 +481,7 @@ a.cli:hover img{transform:translateY(-2px)}
 
 
 /* ================= V2: TOPO, TRÊS FRENTES E TRILHA PARA TERAPEUTAS ================= */
-.hero .h1-dois{font:500 italic clamp(19px,4.6vw,30px)/1.25 var(--serif);color:var(--gold2);margin:-2px 0 14px;max-width:640px;text-wrap:balance}
+.hero .h1-dois{font:600 clamp(18.5px,4.9vw,27px)/1.3 var(--sans);color:#F4F6FB;margin:0 0 14px;max-width:620px;text-wrap:balance}
 .kicker{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--goldtxt);margin-bottom:10px}
 .frentes{position:relative;background:radial-gradient(1100px 520px at 85% -10%,rgba(201,162,74,.16),transparent 60%),var(--deep);color:#fff;overflow:hidden}
 .frentes .kicker{color:var(--gold2)}
@@ -641,7 +673,7 @@ footer a.membros-rodape svg{width:18px;height:18px}
       <a class="link" href="#como-funciona">Como funciona</a>
       <a class="link" href="#resultados">Resultados</a>
             <a class="membros-topo" href="areademembros/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="8" r="4"/></svg>Área de Membros</a>
-      <button class="btn" type="button" data-quiz data-ref="menu">Agendar sessão gratuita</button>
+      <button class="btn contorno" type="button" data-quiz data-ref="menu">Agendar sessão gratuita</button>
     </nav>
   </div>
 </header>
@@ -652,27 +684,10 @@ footer a.membros-rodape svg{width:18px;height:18px}
 <section class="hero" id="inicio">
   <div class="hero-media" aria-hidden="true">
     <picture>
-      <source media="(max-width:640px)" srcset="midia/topo-celular.jpg">
-      <img src="midia/topo-desktop.jpg" alt="" fetchpriority="high">
+      <source media="(max-width:640px)" srcset="midia/topo-celular-olhar.jpg">
+      <img src="midia/topo-desktop-olhar.jpg" alt="" fetchpriority="high">
     </picture>
-    <video id="heroVideo" muted loop playsinline autoplay preload="auto"
-           data-desk="midia/topo-desktop.mp4" data-mob="midia/topo-celular.mp4"></video>
   </div>
-  <script>
-  (function(){
-    var v=document.getElementById("heroVideo");
-    /* toca sempre: não depende da configuração de animações do Windows/celular */
-    v.muted=true;
-    v.src=window.matchMedia("(max-width:640px)").matches?v.dataset.mob:v.dataset.desk;
-    v.addEventListener("playing",function(){v.classList.add("rodando");});
-    v.addEventListener("error",function(){if(v.parentNode)v.parentNode.removeChild(v);});
-    var tenta=function(){var p=v.play();if(p&&p.catch)p.catch(function(){});};
-    v.addEventListener("canplay",tenta);tenta();
-    ["touchstart","pointerdown","scroll"].forEach(function(ev){
-      document.addEventListener(ev,function f(){tenta();document.removeEventListener(ev,f);},{passive:true});
-    });
-  })();
-  </script>
   <div class="w">
     <div class="hero-copy">
       <div class="tags">
@@ -682,21 +697,24 @@ footer a.membros-rodape svg{width:18px;height:18px}
       </div>
       <h1>A sua empresa cresce até onde a sua cabeça aguenta.</h1>
       <p class="h1-dois">Eu cuido dos três: os números, a mente de quem decide e a tecnologia.</p>
-      <p class="sub"><span class="so-desk">Sou Mauricio Pinho. Organizo a gestão (DRE, caixa, processos, equipe e vendas), trabalho o lado emocional que trava as decisões e implanto tecnologia com IA para tirar o operacional das suas costas. Para empresas de qualquer ramo.</span><span class="so-cel">Sou Mauricio Pinho. Organizo a gestão, cuido de quem decide e implanto tecnologia com IA. Para empresas de qualquer ramo.</span></p>
+      <p class="sub"><span class="so-desk">Sou Mauricio Pinho. Organizo a gestão (DRE, caixa, processos, equipe e vendas), trabalho o lado emocional que pesa nas decisões e implanto tecnologia com IA para tirar o operacional das suas costas. Para empresas de qualquer ramo.</span><span class="so-cel">Sou Mauricio Pinho. Organizo a gestão, cuido de quem decide e implanto tecnologia com IA. Para empresas de qualquer ramo.</span></p>
       <div class="cta-row">
         <button class="btn" type="button" data-quiz data-ref="topo" id="heroCta">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V9h14v11zM7 11h5v5H7z"/></svg>
           Agendar minha sessão gratuita
         </button>
-        <a class="btn ghost" href="#terapeutas">Sou terapeuta: ver a trilha</a>
       </div>
-      <a class="jogo-chamada" href="jogo/?origem=site">
-        <span class="jc-txt">Veja como está sua empresa através de um jogo</span>
-        <span class="jc-btn">Jogar agora — é grátis <span aria-hidden="true">→</span></span>
+      <a class="jogo-card" href="jogo/?origem=site">
+        <img class="jc-boneco" src="jogo/img/boneco.webp" alt="" width="300" height="535" decoding="async">
+        <span class="jc-corpo">
+          <b class="jc-tit">Sua empresa está bem ou só parece?</b>
+          <span class="jc-apoio">8 perguntas, 2 minutos. Você recebe o mapa de onde ela mais pede atenção.</span>
+          <span class="jc-acao"><span class="jc-btn">Jogar e ver meu mapa <span aria-hidden="true">→</span></span><small class="jc-micro">Grátis. O mapa chega no seu WhatsApp.</small></span>
+        </span>
       </a>
       <div class="prova-linha">
         <span><span class="estrelas" aria-hidden="true">★★★★★</span> 4,9 no Google, 17 avaliações</span>
-        <span>Sigilo total</span>
+        <span>Sigilo no atendimento</span>
       </div>
     </div>
   </div>
@@ -705,10 +723,10 @@ footer a.membros-rodape svg{width:18px;height:18px}
 <!-- 2. NÚMEROS -->
 <div class="nums" aria-label="Números">
   <div class="w">
-    <div class="num"><b>+10 anos</b><span>como gestor nacional em grandes redes de varejo</span></div>
-    <div class="num"><b>+100 líderes</b><span>formados e promovidos ao longo da carreira</span></div>
-    <div class="num"><b>R$ 40 mi → R$ 500 mil</b><span>perdas anuais de uma operação, reduzidas em 5 anos</span></div>
-    <div class="num"><b>R$ 80 mil → R$ 150 mil</b><span>faturamento mensal de uma loja de moda em 5 meses</span></div>
+    <div class="num"><b>+10 anos</b><span class="rot">de experiência</span></div>
+    <div class="num"><b>+100 líderes</b><span class="rot">acompanhados</span></div>
+    <div class="num"><b><span class="nw">R$ 40 mi <span class="seta">→</span></span> <span class="nw">R$ 500 mil</span></b><span class="rot">perdas ao ano, em 5 anos</span></div>
+    <div class="num"><b><span class="nw">R$ 80 mil <span class="seta">→</span></span> <span class="nw">R$ 150 mil<small>/mês</small></span></b><span class="rot">loja de moda, em 5 meses</span></div>
   </div>
 </div>
 
@@ -792,7 +810,7 @@ footer a.membros-rodape svg{width:18px;height:18px}
         <small>Tecnologia e IA</small>
         <h3>O operacional sai das suas costas</h3>
         <p>Ferramentas que eu uso no meu próprio negócio antes de levar para o seu.</p>
-        <ul><li>WhatsApp oficial organizado, com funil e follow-up</li><li>Lia, assistente com IA que responde e agenda</li><li>Bob, gerente de estratégia sênior em IA: revisa cada resposta da Lia, corrige e acompanha o trabalho dela</li><li>DRE online que se monta com os lançamentos</li><li>Supervisão da agência e do tráfego pago</li></ul>
+        <ul><li>WhatsApp oficial organizado, com funil e follow-up</li><li>Lia, assistente com IA que responde e agenda</li><li>Bob, gerente de estratégia sênior em IA: revisa os pontos sensíveis das conversas da Lia (preço, garantia, reclamação e fechamento), corrige e acompanha o trabalho dela</li><li>DRE online que se monta com os lançamentos</li><li>Supervisão da agência e do tráfego pago</li></ul>
       </article>
     </div>
     </div>
@@ -805,7 +823,7 @@ footer a.membros-rodape svg{width:18px;height:18px}
         </div>
       </figure>
       <div class="lb-txt">
-        <p>A <b>Lia</b> atende o seu cliente de dia e de noite, agenda, cobra e lança tudo no seu DRE. O <b>Bob</b> revisa cada resposta dela e mostra o que fazer primeiro. Nada sai sem a sua aprovação.</p>
+        <p>A <b>Lia</b> atende o seu cliente de dia e de noite, agenda, cobra e lança tudo no seu DRE. O <b>Bob</b> revisa os pontos sensíveis das conversas da Lia: preço, garantia, reclamação e fechamento. E mostra o que fazer primeiro.</p>
         <div class="lb-gancho">
           <b>Quer ver a Lia funcionando na sua empresa?</b>
           <ol class="lb-passos">
@@ -956,7 +974,7 @@ footer a.membros-rodape svg{width:18px;height:18px}
 <section class="pilares orb-sec" id="gestao">
   <div class="w">
     <h2>Na empresa: como eu tiro o negócio das suas costas</h2>
-    <p class="lead">Na maioria dos negócios que acompanho, o dono gera boa parte do faturamento, muitas vezes perto de 70%. Funciona enquanto ele aguenta. Basta uma doença, um problema na família ou um período de cansaço para o caixa cair junto. A estruturação existe para a empresa continuar de pé mesmo quando você precisa se afastar.</p>
+    <p class="lead">Na maioria dos negócios que acompanho, o faturamento passa pelo dono: é ele quem vende, decide e resolve. Funciona enquanto ele aguenta. Basta uma doença, um problema na família ou um período de cansaço para o caixa cair junto. A estruturação existe para a empresa continuar de pé mesmo quando você precisa se afastar.</p>
     <div class="fr-palco inverso">
       <div class="fr3d">
         <div class="orbita quatro" tabindex="0" role="group" aria-roledescription="carrossel" aria-label="Os quatro pilares girando em volta da empresa. Use as setas para girar.">
@@ -1075,13 +1093,13 @@ footer a.membros-rodape svg{width:18px;height:18px}
 
 
 
-<!-- TRILHA PARA TERAPEUTAS (Método Gestão Ressignificar Terapeuta 10x) -->
+<!-- TRILHA PARA TERAPEUTAS (Método Gestão Ressignificar Terapeuta) -->
 <section class="terapeutas" id="terapeutas">
   <div class="w ter-grid">
     <div class="ter-txt">
       <span class="kicker">Trilha para terapeutas</span>
       <h2>É terapeuta? O seu consultório também é uma empresa.</h2>
-      <p class="lead">No Método Gestão Ressignificar Terapeuta 10x você recebe o sistema que roda no meu próprio consultório: captar, atender, encantar e enxergar o lucro.</p>
+      <p class="lead">No Método Gestão Ressignificar Terapeuta você recebe o sistema que roda no meu próprio consultório: captar, atender, encantar e enxergar o lucro.</p>
       <ol class="pecas">
         <li><b>CRM com WhatsApp oficial + Lia</b><span>A assistente com IA responde, faz o follow-up e agenda. Você entra para fechar.</span></li>
         <li><b>10 Mapas Ressignificar</b><span>Com o seu nome, cada mapa mostra ao cliente o próximo passo.</span></li>
@@ -1100,7 +1118,7 @@ footer a.membros-rodape svg{width:18px;height:18px}
         <div class="tel t2"><img src="produtos/img/dre-painel-celular.jpg" alt="" loading="lazy" width="600" height="1022"><span>DRE · Painel do mês</span></div>
       </div>
       <figure class="prova-ter">
-        <figcaption><b>Prova real:</b> a Mary Jane fechou um pacote de R$ 3.000 com uma pessoa na Suécia. A Lia fez o follow-up e agendou.</figcaption>
+        <figcaption><b>Mary Jane, psicóloga:</b> conta como a Lia tem ajudado a captar clientes e agradece ao Mauricio pela cliente brasileira que atende na Suécia.</figcaption>
       </figure>
     </div>
   </div>
@@ -1110,10 +1128,10 @@ footer a.membros-rodape svg{width:18px;height:18px}
       <div class="ter-depos-col deitados">
         <figure class="vcard ter-depo deitado" data-nome="mary-jane">
           <div class="vbox">
-            <video playsinline muted preload="none" poster="midia/depoimento-mary-jane.jpg" data-src="midia/depoimento-mary-jane.mp4"></video>
+            <video playsinline muted preload="none" poster="midia/depoimento-mary-jane-v2.jpg" data-src="midia/depoimento-mary-jane-v2.mp4"></video>
             <button class="som" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Assistir com som</span></button>
           </div>
-          <figcaption class="cap"><b>Mary Jane, psicóloga</b><span>Conta na aula do Método como fechou um pacote de R$ 3.000 com uma pessoa na Suécia, com a Lia fazendo o follow-up e agendando</span></figcaption>
+          <figcaption class="cap"><b>Mary Jane, psicóloga</b><span>Conta como a Lia tem ajudado a captar clientes e agradece ao Mauricio pela cliente brasileira que atende na Suécia</span></figcaption>
         </figure>
         <figure class="vcard ter-depo deitado d169" data-nome="meire">
           <div class="vbox">
@@ -1697,7 +1715,8 @@ var CONFIG = {
     var obN = new IntersectionObserver(function(es){
       es.forEach(function(e){ if (e.isIntersecting){ contar(e.target, e.target.closest(".num")); obN.unobserve(e.target); } });
     }, {threshold: .7});
-    document.querySelectorAll(".num b, .case b").forEach(function(el){ obN.observe(el); });
+    /* faixa de números da primeira tela: valor final direto, sem contagem (só os casos contam) */
+    document.querySelectorAll(".case b").forEach(function(el){ obN.observe(el); });
   }
 
   /* spotlight nos cards de dor: segue o mouse no computador, acende no centro da tela no celular */

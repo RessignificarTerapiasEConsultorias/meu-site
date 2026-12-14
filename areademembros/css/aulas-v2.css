@@ -7,6 +7,7 @@
 .av .t-item em.ok{background:#6FD79A;color:#0B1A31}
 .av .t-item.fechado{opacity:.55}
 .av .t-marca .av-10x{display:flex;width:34px;height:34px;border-radius:50%;align-items:center;justify-content:center;font:700 13px var(--t-sans);color:#1A1405;background:linear-gradient(180deg,#F3DC9C,#B88E35);box-shadow:0 0 0 2px rgba(243,220,156,.35)}
+.av .t-marca .av-10x img{width:100%;height:100%;border-radius:50%;display:block}
 .av .av-rodape{margin-top:18px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12);display:grid;gap:8px}
 .av .av-rodape .t-tema{justify-self:start;margin-left:8px}
 .av .k-sobre{display:block;font:700 11.5px var(--t-sans);letter-spacing:.14em;text-transform:uppercase;color:var(--t-ouro);margin-bottom:4px}
