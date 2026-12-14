@@ -57,3 +57,24 @@ grant execute on function public.jogo_registrar(text,text,text,int,jsonb,text) t
 -- select boneco, count(*) from public.jogo_eventos where evento='jogo_inicio' group by 1;
 --
 -- Agendamentos: no CRM, contatos com a etiqueta "Jogo" que foram agendados.
+
+-- ── Triagem da Lia (WhatsApp) · ligada no CRM em 13/12/2026 22:17 (Recife) ──
+-- Quem toca no botão verde e manda o resultado ("Código do jogo: J-XXXXX") passa por 3 perguntas
+-- antes de qualquer horário. A conta vive no banco (gatilhos private.jogo_triagem_*), não no site.
+-- Eventos novos em jogo_eventos (só gravam com travas_config.jogo_triagem_contar = 'sim';
+-- fica 'nao' até o Mauricio publicar o jogo, para os testes dele não contarem):
+--   jogo_triagem_inicio        a Lia começou as 3 perguntas
+--   jogo_triagem_aprovada      dono, sócio ou terapeuta: recebeu 2 horários (sessão de 50 min)
+--   jogo_triagem_nao_aprovada  recebeu o Mapa da Vida grátis + dica da área + convite aberto
+--   jogo_agendamento           reservou um horário depois de aprovado
+-- Chaves: travas_config.jogo_triagem ('ligada'/'desligada') e jogo_triagem_contar ('sim'/'nao').
+-- Detalhe por pessoa (com quem é, tamanho e resposta): private.jogo_triagens.
+--
+-- Funil da conversa:
+-- select date_trunc('day', criado_em) as dia,
+--        count(*) filter (where evento='jogo_whatsapp')             as clicaram_whatsapp,
+--        count(*) filter (where evento='jogo_triagem_inicio')       as triagem_comecou,
+--        count(*) filter (where evento='jogo_triagem_aprovada')     as aprovados,
+--        count(*) filter (where evento='jogo_triagem_nao_aprovada') as mapa_gratis,
+--        count(*) filter (where evento='jogo_agendamento')          as agendaram
+-- from public.jogo_eventos group by 1 order by 1 desc;
