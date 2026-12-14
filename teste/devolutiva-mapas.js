@@ -452,8 +452,22 @@ function maTelaEspera(){
     <div class="ma-proxima">Volte por este mesmo link no dia ${maData(st.proxima_em)}. Se você autorizou, também recebe um lembrete por e-mail.</div>
     <a class="btn btn-zap ma-zap" href="${maZapTer(msg)}" target="_blank" rel="noopener"><span class="duas">Falar com ${maEsc(maAp())}<small>pelo WhatsApp</small></span></a>`);
 }
+/* [13/12] WhatsApp com DDI, igual ao Jogo: só na página do Mauricio (as páginas dos outros terapeutas seguem como estão).
+   Aceita +55, +1, +351, +46… com espaço, traço ou só números. Sem DDI: aviso na tela, sem apagar o que a pessoa escreveu.
+   Vai salvo como "+" e só os números (ex.: +5581999990000), que o resto do sistema já lê como número com o código do país. */
+const maDdiObrig = () => typeof T_SLUG !== 'undefined' ? T_SLUG === 'mauricio' : window.T_SLUG === 'mauricio';
+const MA_SEM_DDI = 'Coloque o DDI do seu país, por exemplo +55 para o Brasil.';
+function maZapDdi(texto){
+  const t = String(texto || '').trim(), comMais = /^(\+|00)/.test(t);
+  let dig = t.replace(/\D/g, ''); if(/^00/.test(t)) dig = dig.replace(/^00/, '');
+  if(!dig) return { erro:'Escreva o seu WhatsApp com DDI e DDD. Exemplo: +55 81 99999-0000.' };
+  if(!comMais && dig.length >= 10 && dig.length <= 11) return { erro:MA_SEM_DDI };
+  const ok = dig.indexOf('55') === 0 ? (dig.length === 12 || dig.length === 13) : (comMais ? dig.length >= 8 && dig.length <= 15 : dig.length >= 12 && dig.length <= 15);
+  if(!ok) return { erro:comMais || dig.length > 11 ? 'Confira o número: DDI, DDD e número. Exemplo: +55 81 99999-0000.' : MA_SEM_DDI };
+  return { numero:'+' + dig };
+}
 function maTelaCadastro(nomeSugerido){
-  const c = ma.cfg, salvo = ler(maChaveCad(ma.teste, ma.codigo), null) || {}, volta = (ma.status && ma.status.aplicacoes) || 0;
+  const c = ma.cfg, salvo = ler(maChaveCad(ma.teste, ma.codigo), null) || {}, volta = (ma.status && ma.status.aplicacoes) || 0, ddi = maDdiObrig();
   maMostrar(`
     <span class="selo ma-selo">${maEsc(c.NOME)}</span>
     <h1 class="tc-h1">${volta ? 'Que bom ter você de volta' : 'Antes de começar'}</h1>
@@ -466,7 +480,8 @@ function maTelaCadastro(nomeSugerido){
     <div class="cartao">
       <div class="campo"><label for="mk-nome">Nome completo</label><input id="mk-nome" type="text" autocomplete="name" value="${maEsc(salvo.nome || nomeSugerido || '')}" placeholder="Nome e sobrenome"></div>
       <div class="campo"><label for="mk-email">E-mail</label><input id="mk-email" type="email" inputmode="email" autocomplete="email" value="${maEsc(salvo.email || '')}" placeholder="voce@email.com"></div>
-      <div class="campo"><label for="mk-tel">WhatsApp (com DDD)</label><input id="mk-tel" type="tel" inputmode="tel" autocomplete="tel" value="${maEsc(salvo.whatsapp || '')}" placeholder="(00) 00000-0000"></div>
+      ${ddi ? `<div class="campo"><label for="mk-tel">WhatsApp com DDI e DDD</label><input id="mk-tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" data-sem-ddi value="${maEsc(salvo.whatsapp || '')}" placeholder="+55 81 99999-0000"></div>`
+        : `<div class="campo"><label for="mk-tel">WhatsApp (com DDD)</label><input id="mk-tel" type="tel" inputmode="tel" autocomplete="tel" value="${maEsc(salvo.whatsapp || '')}" placeholder="(00) 00000-0000"></div>`}
       <div class="campo"><label for="mk-idade">Idade</label><input id="mk-idade" type="number" inputmode="numeric" min="10" max="110" value="${maEsc(salvo.idade || '')}" placeholder="Ex.: 34"></div>
       <div class="campo campo-check"><label class="check" for="mk-lgpd"><input id="mk-lgpd" type="checkbox">
         <span>Li e concordo com os <a href="/politica-de-privacidade.html" target="_blank" rel="noopener">termos de utilização e privacidade</a>. Concordo que as minhas respostas sejam usadas para gerar o meu resultado e enviadas para ${maEsc(maAp())}, que vai mantê-las em sigilo.</span></label></div>
@@ -475,12 +490,13 @@ function maTelaCadastro(nomeSugerido){
       <div class="aviso" id="mk-aviso"></div>
       <button class="btn btn-primario" id="mk-ir">Começar</button>
     </div>`);
-  if(typeof mascaraTelefone === 'function') mascaraTelefone(document.getElementById('mk-tel'));
+  if(!ddi && typeof mascaraTelefone === 'function') mascaraTelefone(document.getElementById('mk-tel'));
   document.getElementById('mk-ir').addEventListener('click', () => {
     const v = id => document.getElementById(id).value.trim().replace(/\s+/g, ' ');
-    const n = v('mk-nome'), em = v('mk-email'), t = document.getElementById('mk-tel').value, idade = v('mk-idade');
+    const n = v('mk-nome'), em = v('mk-email'), idade = v('mk-idade'), zd = ddi ? maZapDdi(document.getElementById('mk-tel').value) : null;
+    const t = zd ? (zd.numero || '') : document.getElementById('mk-tel').value;
     const erro = n.split(' ').length < 2 || n.length < 5 ? 'Escreva o seu nome completo (nome e sobrenome).'
-      : !maEmail(em) ? 'Escreva um e-mail válido.' : maDig(t).length < 10 ? 'Escreva o seu WhatsApp com DDD.'
+      : !maEmail(em) ? 'Escreva um e-mail válido.' : zd && zd.erro ? zd.erro : maDig(t).length < 10 ? 'Escreva o seu WhatsApp com DDD.'
       : !(+idade >= 10 && +idade <= 110) ? 'Escreva a sua idade.'
       : !document.getElementById('mk-lgpd').checked ? 'Para continuar, marque que você leu e concorda com os termos de utilização e privacidade.' : '';
     if(erro) return avisar('#mk-aviso', erro);
