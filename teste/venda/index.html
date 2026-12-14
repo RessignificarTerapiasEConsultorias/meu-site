@@ -4,7 +4,7 @@
 <script src="../../px.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Vender meus testes · Ressignificar</title>
+<title>Vender meus mapas · Ressignificar</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0B1F3A">
 <link rel="icon" href="../../img/favicon.png">
@@ -77,7 +77,7 @@
   <div class="w">
     <a class="marca" href="../../" aria-label="Ressignificar, ir para o site">
       <img src="../../img/logo.png" alt="" width="36" height="36">
-      <span><b>Ressignificar</b><small>Vender meus testes</small></span>
+      <span><b>Ressignificar</b><small>Vender meus mapas</small></span>
     </a>
   </div>
 </header>
@@ -89,7 +89,7 @@
       <div id="eCarregando" class="passo-estado" role="status"><div class="girar" aria-hidden="true"></div><p id="carregandoTxt">Carregando…</p></div>
 
       <form id="eLogin" hidden novalidate>
-        <h2>Vender meus testes</h2>
+        <h2>Vender meus mapas</h2>
         <p class="lead" style="margin-bottom:20px">Entre com o mesmo e-mail e senha da sua Área do teste.</p>
         <div class="campo"><label for="lEmail">E-mail</label><input type="email" id="lEmail" autocomplete="email" required></div>
         <div class="campo"><label for="lSenha">Senha</label><input type="password" id="lSenha" autocomplete="current-password" required></div>
@@ -99,8 +99,8 @@
       </form>
 
       <div id="eArea" hidden>
-        <h2>Vender meus testes</h2>
-        <p class="lead" style="margin-bottom:18px">Ligue a compra dos testes na sua página. A pessoa escolhe o teste, paga por Pix ou cartão e recebe o código na hora, sem você precisar fazer nada. O dinheiro cai na sua conta.</p>
+        <h2>Vender meus mapas</h2>
+        <p class="lead" style="margin-bottom:18px">Ligue a compra dos mapas na sua página. A pessoa escolhe o mapa, paga por Pix ou cartão e recebe o código na hora, sem você precisar fazer nada. O dinheiro cai na sua conta.</p>
 
         <div class="campo" id="campoPagina" hidden>
           <label for="fPagina">Página <span class="opc">(você é da Ressignificar: escolha a terapeuta)</span></label>
@@ -115,11 +115,11 @@
           <div class="passo-corpo" id="p1corpo">
             <p>Com a venda liberada, você pode:</p>
             <ul class="lista-ok">
-              <li>vender os seus testes na sua página, pelo preço que você escolher;</li>
+              <li>vender os seus mapas na sua página, pelo preço que você escolher;</li>
               <li>criar links pagos da estratégia, com um valor para cada campanha <span style="color:var(--muted)">(chega nos próximos dias)</span>;</li>
               <li>receber direto na sua conta, sem mensalidade.</li>
             </ul>
-            <p class="dica" style="margin:0 0 14px" id="p1taxa">A cada venda, a Ressignificar fica com 15,5% do valor do teste.</p>
+            <p class="dica" style="margin:0 0 14px" id="p1taxa">A cada venda, a Ressignificar fica com 15,5% do valor do mapa.</p>
             <div class="aviso" id="avisoP1" role="alert"></div>
             <button class="btn" type="button" id="btnPagar">Pagar R$ 97 e liberar</button>
             <p class="dica" style="text-align:center;margin-top:8px">Pix ou cartão, pelo Stripe. Você paga uma vez só.</p>
@@ -130,12 +130,12 @@
 
         <!-- 2. preços -->
         <form class="passo" id="p3" novalidate>
-          <div class="passo-cab"><span class="num" id="p3n">2</span><div><h3>Preços e testes</h3><p class="sub">O que aparece na sua página</p></div><span class="selo-st falta" id="p3st">A fazer</span></div>
+          <div class="passo-cab"><span class="num" id="p3n">2</span><div><h3>Preços e mapas</h3><p class="sub">O que aparece na sua página</p></div><span class="selo-st falta" id="p3st">A fazer</span></div>
           <div class="passo-corpo">
-            <label class="chk grande"><input type="checkbox" id="fQuer"><span>Quero vender os testes pela minha página<small>Se você desmarcar, os botões de compra somem da página.</small></span></label>
+            <label class="chk grande"><input type="checkbox" id="fQuer"><span>Quero vender os mapas pela minha página<small>Se você desmarcar, os botões de compra somem da página.</small></span></label>
 
             <div class="campo" style="margin-top:14px">
-              <label for="fPreco">Por quanto você quer vender cada teste?</label>
+              <label for="fPreco">Por quanto você quer vender cada mapa?</label>
               <div class="moeda"><span>R$</span><input id="fPreco" inputmode="decimal" autocomplete="off" placeholder="29"></div>
               <div class="dica">É o valor do botão de compra na sua página. Sugestão: R$ 29.</div>
             </div>
@@ -143,8 +143,8 @@
             <div class="conta" id="conta"></div>
 
             <div class="campo" id="campoTestes">
-              <span class="rotulo">Quais testes ficam à venda?</span>
-              <label class="chk" id="todosBox"><input type="checkbox" id="fTodos"><span>Vender todos os meus testes<small>Os testes que entrarem na sua página depois também ficam à venda sozinhos, sem você voltar aqui.</small></span></label>
+              <span class="rotulo">Quais mapas ficam à venda?</span>
+              <label class="chk" id="todosBox"><input type="checkbox" id="fTodos"><span>Vender todos os meus mapas<small>Os mapas que entrarem na sua página depois também ficam à venda sozinhos, sem você voltar aqui.</small></span></label>
               <div id="listaTestes" class="testes"></div>
             </div>
 
@@ -157,7 +157,7 @@
               <label class="chk"><input type="checkbox" id="fDv"><span>Oferecer uma devolutiva em sessão junto <span style="font-weight:400">(opcional)</span><small>Na compra, a pessoa pode incluir uma sessão com você para explicar o resultado.</small></span></label>
               <div id="dvCampos" hidden style="margin-top:10px">
                 <div class="campo"><label for="fDvNome">Nome da devolutiva</label><input class="txt" type="text" id="fDvNome" maxlength="70"></div>
-                <div class="campo"><label for="fDvPreco">Valor da devolutiva <span class="opc">(somado ao teste)</span></label><div class="moeda"><span>R$</span><input id="fDvPreco" inputmode="decimal" autocomplete="off" placeholder="45"></div></div>
+                <div class="campo"><label for="fDvPreco">Valor da devolutiva <span class="opc">(somado ao mapa)</span></label><div class="moeda"><span>R$</span><input id="fDvPreco" inputmode="decimal" autocomplete="off" placeholder="45"></div></div>
               </div>
             </div>
 
@@ -261,7 +261,7 @@
     el.innerHTML = "<b>Numa venda de " + rs(P) + ":</b><ul>"
       + "<li>no <b>Pix</b>, a pessoa paga " + rs2(p.pix.paga) + " e você recebe <b>" + rs2(p.pix.recebe) + "</b>;</li>"
       + "<li>no <b>cartão</b>, a pessoa paga " + rs2(p.cartao.paga) + " (com a taxa do cartão) e você recebe <b>" + rs2(p.cartao.recebe) + "</b>.</li></ul>"
-      + '<span style="font-size:13.5px;color:var(--muted)">A Ressignificar fica com ' + pct(D.taxas.nossa_pct) + "% do valor do teste. No Pix, a taxa do Stripe (" + pct(D.taxas.pix_pct) + "%) sai do valor que você recebe.</span>";
+      + '<span style="font-size:13.5px;color:var(--muted)">A Ressignificar fica com ' + pct(D.taxas.nossa_pct) + "% do valor do mapa. No Pix, a taxa do Stripe (" + pct(D.taxas.pix_pct) + "%) sai do valor que você recebe.</span>";
   }
 
   function selo(id, cls, txt) { var e = $(id); e.className = "selo-st " + cls; e.textContent = txt; }
@@ -279,7 +279,7 @@
     var preco = L.preco_centavos || 9700;
     $("#p1sub").textContent = rs(preco) + " · pagamento único";
     $("#btnPagar").textContent = "Pagar " + rs(preco) + " e liberar";
-    $("#p1taxa").textContent = "A cada venda, a Ressignificar fica com " + pct(D.taxas.nossa_pct) + "% do valor do teste.";
+    $("#p1taxa").textContent = "A cada venda, a Ressignificar fica com " + pct(D.taxas.nossa_pct) + "% do valor do mapa.";
     $("#p1").classList.toggle("feito", liberada); $("#p1n").textContent = liberada ? "✓" : "1";
     $("#p1corpo").hidden = liberada; $("#p1ok").hidden = !liberada;
     if (liberada) {
@@ -322,7 +322,7 @@
     var marcados = V.testes && V.testes.length ? V.testes : D.disponiveis.map(function (t) { return t.id; });
     $("#listaTestes").innerHTML = D.disponiveis.map(function (t) {
       return '<label class="chk"><input type="checkbox" name="teste" value="' + esc(t.id) + '"' + (marcados.indexOf(t.id) >= 0 ? " checked" : "") + "><span>" + esc(t.nome) + "</span></label>";
-    }).join("") || '<p class="dica">A sua página ainda não tem testes para vender. Fale com a Ressignificar.</p>';
+    }).join("") || '<p class="dica">A sua página ainda não tem mapas para vender. Fale com a Ressignificar.</p>';
     $("#todosBox").hidden = !D.disponiveis.length;
     $("#fTodos").checked = !!V.todos && D.disponiveis.length > 0;
     aplicarTodos();
@@ -412,8 +412,8 @@
     var testes = Array.prototype.map.call(document.querySelectorAll('input[name="teste"]:checked'), function (i) { return i.value; });
     var preco = centavos($("#fPreco").value), casal = centavos($("#fCasal").value), dv = $("#fDv").checked, dvPreco = centavos($("#fDvPreco").value);
     var av = $("#avisoP3");
-    if (!preco || preco < 1000 || preco > 200000) return aviso(av, "Coloque o preço de cada teste, entre R$ 10 e R$ 2.000.");
-    if (quer && !testes.length) return aviso(av, "Escolha pelo menos um teste para vender.");
+    if (!preco || preco < 1000 || preco > 200000) return aviso(av, "Coloque o preço de cada mapa, entre R$ 10 e R$ 2.000.");
+    if (quer && !testes.length) return aviso(av, "Escolha pelo menos um mapa para vender.");
     if (!$("#campoCasal").hidden && (!casal || casal < 1000)) return aviso(av, "Coloque o preço do Traços em casal (a partir de R$ 10).");
     if (dv && (!dvPreco || dvPreco < 1000)) return aviso(av, "Coloque o valor da devolutiva (a partir de R$ 10), ou desmarque essa opção.");
     var b = $("#btnSalvar"); b.disabled = true; b.textContent = "Salvando…";

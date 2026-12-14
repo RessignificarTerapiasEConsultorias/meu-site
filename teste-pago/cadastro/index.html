@@ -8,7 +8,7 @@
 <header class="topo"><div class="w"><a class="marca" href="../../"><img src="../../img/logo.png" alt="" width="36" height="36"><span><b>Ressignificar</b><small>Terapias &amp; Consultorias</small></span></a></div></header>
 <main style="max-width:560px;margin:0 auto;padding:40px 16px;text-align:center">
   <h1 id="tit">Cadastro enviado!</h1>
-  <p class="lead" id="txt" style="margin:12px auto">Obrigado! O Stripe vai conferir os seus dados. Assim que a conta estiver aprovada, as vendas do teste pela sua página passam a cair direto na sua conta. Se faltar alguma informação, o próprio Stripe te avisa por e-mail.</p>
+  <p class="lead" id="txt" style="margin:12px auto">Obrigado! O Stripe vai conferir os seus dados. Assim que a conta estiver aprovada, as vendas dos mapas pela sua página passam a cair direto na sua conta. Se faltar alguma informação, o próprio Stripe te avisa por e-mail.</p>
   <p id="continuar" hidden style="margin:18px auto"><a class="btn" id="btn-continuar" href="#">Continuar o cadastro no Stripe</a></p>
   <p class="lead" style="margin:12px auto">Qualquer dúvida, fale com o Mauricio pelo WhatsApp.</p>
 </main>
@@ -31,12 +31,12 @@
     de("O link de cadastro expirou", "Por segurança, o link do Stripe vale por pouco tempo. Peça um novo link ao Mauricio pelo WhatsApp e continue de onde parou.");
     return;
   }
-  de("Abrindo o seu cadastro no Stripe…", "Só um instante. Você vai preencher os seus dados no site do Stripe, com segurança. É lá que fica a conta onde as vendas dos testes vão cair.");
+  de("Abrindo o seu cadastro no Stripe…", "Só um instante. Você vai preencher os seus dados no site do Stripe, com segurança. É lá que fica a conta onde as vendas dos mapas vão cair.");
   fetch(FUNCAO, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ acao: "cadastro", slug: t, k: k }) })
     .then(function (r) { return r.json(); })
     .then(function (j) {
       if (j && j.url) { location.replace(j.url); return; }
-      if (j && j.pronto) { de("A sua conta já está pronta", "O Stripe já aprovou o seu cadastro. As vendas dos testes pela sua página caem direto na sua conta."); return; }
+      if (j && j.pronto) { de("A sua conta já está pronta", "O Stripe já aprovou o seu cadastro. As vendas dos mapas pela sua página caem direto na sua conta."); return; }
       de("Não foi possível abrir o cadastro", (j && j.erro) || "Tente de novo em alguns minutos.");
       document.getElementById("btn-continuar").href = link; document.getElementById("btn-continuar").textContent = "Tentar de novo"; document.getElementById("continuar").hidden = false;
     })

@@ -311,7 +311,7 @@
         texto: function () {
           var b = $('#btn-comprar-teste'), rs = ((b && b.textContent) || '').split('·').pop().trim();
           return 'Se ' + nomeA() + ' já te enviou um <b>código</b>, pule este passo e digite ele logo acima.<br><br>'
-            + 'Se você ainda não tem código, toque em <b>Fazer o teste agora</b>' + (rs ? ' (' + rs + ')' : '') + '. Na próxima tela você escolhe <b>qual teste</b> quer fazer, se vai fazer <b>sozinho ou em casal</b> (quando houver essa opção) e se quer incluir a <b>devolutiva</b>. Depois é só pagar no <b>Pix ou no cartão</b>: o código chega na hora, na tela e no seu e-mail.';
+            + 'Se você ainda não tem código, toque em <b>Fazer o mapa agora</b>' + (rs ? ' (' + rs + ')' : '') + '. Na próxima tela você escolhe <b>qual mapa</b> quer fazer, se vai fazer <b>sozinho ou em casal</b> (quando houver essa opção) e se quer incluir a <b>devolutiva</b>. Depois é só pagar no <b>Pix ou no cartão</b>: o código chega na hora, na tela e no seu e-mail.';
         } },
       { id: 'p-codigo', feito: depois(0),
         alvo: function () { var b = $('#btn-entrar'); return b && !b.disabled ? '#btn-entrar' : '#campo-codigo'; },

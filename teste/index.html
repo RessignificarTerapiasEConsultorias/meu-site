@@ -606,7 +606,7 @@ html.t-erro .t-girar{display:none}
 <link rel="stylesheet" href="roteiro.css?v=20261201b">
 <script src="roteiro-nucleo.js?v=20261201b"></script>
 <link rel="stylesheet" href="devolutiva-carater.css?v=20261208c">
-<script src="devolutiva-carater.js?v=20261212c"></script>
+<script src="devolutiva-carater.js?v=20261214m"></script>
 <link rel="stylesheet" href="codigo-opcoes.css?v=20261202a">
 <script src="codigo-opcoes.js?v=20261202a"></script>
 <link rel="stylesheet" href="devolutiva-mpcc.css">
@@ -624,7 +624,7 @@ html.t-erro .t-girar{display:none}
 <script src="painel-3d.js"></script>
 <script src="links-testes.js"></script>
 <script src="senha-olho.js" defer></script>
-<script src="guia.js?v=20261201c" defer></script>
+<script src="guia.js?v=20261214m" defer></script>
 </head>
 <body>
 <div id="t-estado" role="status"><div class="t-girar" aria-hidden="true"></div><p>Carregando o teste…</p></div>
@@ -656,15 +656,15 @@ html.t-erro .t-girar{display:none}
         <div class="campo" style="margin-bottom:10px">
           <label for="campo-codigo">Digite o código que {{A}} te enviou</label>
           <input id="campo-codigo" class="codigo-input" type="text" inputmode="text" autocomplete="off" placeholder="AB-0000" maxlength="9">
-          <div class="dica" id="dica-codigo">Cada código abre o teste uma única vez.</div>
+          <div class="dica" id="dica-codigo">Cada código abre o mapa uma única vez.</div>
         </div>
         <div class="aviso" id="aviso-codigo"></div>
         <button class="btn btn-primario" id="btn-entrar" disabled>Digite o código</button>
       </div>
       <div class="cartao" id="compra-teste" hidden style="margin-top:14px;text-align:center">
         <p style="margin:0 0 10px;font-weight:600">Ainda não tem um código?</p>
-        <a class="btn btn-comprar" id="btn-comprar-teste" href="#">Fazer o teste agora</a>
-        <p class="dica" style="margin-top:8px">Pagamento único, no Pix ou no cartão. O teste abre logo depois, com o resultado na hora.</p>
+        <a class="btn btn-comprar" id="btn-comprar-teste" href="#">Fazer o mapa agora</a>
+        <p class="dica" style="margin-top:8px">Pagamento único, no Pix ou no cartão. O mapa abre logo depois, com o resultado na hora.</p>
       </div>
     </div>
   </div>
@@ -673,7 +673,7 @@ html.t-erro .t-girar{display:none}
     <a id="link-zap-rodape" href="#" target="_blank" rel="noopener">Falar no WhatsApp</a>
     &nbsp;·&nbsp;
     <a href="#" id="link-admin">Área {{DA}}</a>
-    <div style="margin-top:12px"><a href="/areademembros/entrar.html" id="link-cliente">Já fiz um teste: entrar na minha área</a></div>
+    <div style="margin-top:12px"><a href="/areademembros/entrar.html" id="link-cliente">Já fiz um mapa: entrar na minha área</a></div>
   </div>
 </section>
 
@@ -919,7 +919,7 @@ html.t-erro .t-girar{display:none}
         <div class="campo" style="margin-bottom:10px">
           <label for="tc-codigo">Digite o código que {{A}} te enviou</label>
           <input id="tc-codigo" class="codigo-input" type="text" inputmode="text" autocomplete="off" placeholder="AB-0000" maxlength="9">
-          <div class="dica" id="tc-dica">Cada código abre o teste uma única vez.</div>
+          <div class="dica" id="tc-dica">Cada código abre o mapa uma única vez.</div>
         </div>
         <div class="aviso" id="tc-aviso-codigo"></div>
         <button class="btn btn-primario" id="tc-entrar" disabled>Digite o código</button>
@@ -1049,7 +1049,7 @@ html.t-erro .t-girar{display:none}
             <label for="comp-qtd">Quantas pessoas podem usar o link?</label>
             <select id="comp-qtd"><option>1</option><option>3</option><option>5</option><option>10</option><option>20</option><option>30</option><option selected>50</option><option>100</option><option>200</option><option>500</option><option value="x">Outro número…</option></select>
             <input id="comp-qtd-outro" type="number" min="1" max="1000" placeholder="De 1 a 1000" style="display:none;margin-top:8px;max-width:180px">
-            <div class="dica">Cada pessoa que tocar em “Fazer o teste agora” ocupa uma vaga e tem <b>30 minutos</b> para responder, com cronômetro na tela. Quando as vagas acabam, o link para de aceitar novas pessoas.</div>
+            <div class="dica">Cada pessoa que tocar em “Fazer o mapa agora” ocupa uma vaga e tem <b>30 minutos</b> para responder, com cronômetro na tela. Quando as vagas acabam, o link para de aceitar novas pessoas.</div>
           </div>
           <div class="campo">
             <label for="comp-nome">Nome da campanha <span class="opc">(opcional)</span></label>
@@ -1133,7 +1133,7 @@ html.t-erro .t-girar{display:none}
     var d = T.dados, m = d.genero === "m";
     window.__T = T;
     window.T_SLUG = T.slug;
-    /* venda avulsa do teste na página da terapeuta (Stripe): botão "Fazer o teste agora" na capa */
+    /* venda avulsa do teste na página da terapeuta (Stripe): botão "Fazer o mapa agora" na capa */
     (function () {
       var v = d.venda, cx = document.getElementById("compra-teste"), bt = document.getElementById("btn-comprar-teste");
       if (!v || !v.ativo || !cx || !bt) return;
@@ -1146,7 +1146,7 @@ html.t-erro .t-girar{display:none}
       if (!(menor > 0)) return;
       var vr = menor / 100, rs = "R$ " + (vr % 1 ? vr.toFixed(2).replace(".", ",") : vr.toFixed(0));
       bt.href = "/teste-pago/?t=" + encodeURIComponent(T.slug);
-      bt.textContent = (precos.length > 1 ? "Fazer o teste agora · a partir de " : "Fazer o teste agora · ") + rs;
+      bt.textContent = (precos.length > 1 ? "Fazer o mapa agora · a partir de " : "Fazer o mapa agora · ") + rs;
       cx.hidden = false;
     })();
     window.T_NOME = d.nome;
@@ -1218,7 +1218,7 @@ html.t-erro .t-girar{display:none}
     if (!mods.length) ligar();
     else {
       var faltam = mods.length, foi = false, fim = function () { if (!foi && --faltam <= 0) { foi = true; ligar(); } };
-      mods.forEach(function (src) { var s = document.createElement("script"); s.src = src + "?v=20261213c"; s.async = false; s.onload = fim; s.onerror = fim; document.head.appendChild(s); });
+      mods.forEach(function (src) { var s = document.createElement("script"); s.src = src + "?v=20261214m"; s.async = false; s.onload = fim; s.onerror = fim; document.head.appendChild(s); });
       setTimeout(function () { if (!foi) { foi = true; ligar(); } }, 20000);
     }
   }).catch(function () { falha("Não foi possível abrir o teste agora. Verifique a internet e tente de novo."); });
@@ -1660,7 +1660,7 @@ $('#campo-codigo').addEventListener('input', e => {
   avisar('#aviso-codigo','');
   const b = $('#btn-entrar');
   b.disabled = e.target.value.length < 5;
-  b.textContent = b.disabled ? 'Digite o código' : 'Fazer o teste agora';
+  b.textContent = b.disabled ? 'Digite o código' : 'Fazer o mapa agora';
 });
 $('#campo-codigo').addEventListener('keydown', e => { if(e.key==='Enter' && !$('#btn-entrar').disabled) $('#btn-entrar').click(); });
 
@@ -1669,13 +1669,13 @@ $('#btn-entrar').addEventListener('click', async () => {
   const codigo = $('#campo-codigo').value.trim().toUpperCase();
   b.disabled = true; b.textContent = 'Verificando o código...';
   const r = await validarCodigo(codigo);
-  if(!r.ok){ b.disabled=false; b.textContent='Fazer o teste agora'; avisar('#aviso-codigo', r.msg); return; }
-  if(r.teste === 'tracos'){ b.disabled = false; b.textContent = 'Fazer o teste agora'; return tcEntrar(codigo, r); }
-  if(r.teste === 'mpcc' && typeof mpEntrar === 'function'){ b.disabled = false; b.textContent = 'Fazer o teste agora'; return mpEntrar(codigo, r); }
-  if(r.teste === 'disc' && typeof dcEntrar === 'function'){ b.disabled = false; b.textContent = 'Fazer o teste agora'; return dcEntrar(codigo, r); }
-  if(r.teste === 'ansiedade' && typeof anEntrar === 'function'){ b.disabled = false; b.textContent = 'Fazer o teste agora'; return anEntrar(codigo, r); }
-  if(typeof maEh === 'function' && maEh(r.teste)){ b.disabled = false; b.textContent = 'Fazer o teste agora'; return maEntrar(codigo, r); }
-  if(typeof miLista === 'function' && miLista().indexOf(r.teste) > -1){ b.disabled = false; b.textContent = 'Fazer o teste agora'; return miEntrar(codigo, r); }
+  if(!r.ok){ b.disabled=false; b.textContent='Fazer o mapa agora'; avisar('#aviso-codigo', r.msg); return; }
+  if(r.teste === 'tracos'){ b.disabled = false; b.textContent = 'Fazer o mapa agora'; return tcEntrar(codigo, r); }
+  if(r.teste === 'mpcc' && typeof mpEntrar === 'function'){ b.disabled = false; b.textContent = 'Fazer o mapa agora'; return mpEntrar(codigo, r); }
+  if(r.teste === 'disc' && typeof dcEntrar === 'function'){ b.disabled = false; b.textContent = 'Fazer o mapa agora'; return dcEntrar(codigo, r); }
+  if(r.teste === 'ansiedade' && typeof anEntrar === 'function'){ b.disabled = false; b.textContent = 'Fazer o mapa agora'; return anEntrar(codigo, r); }
+  if(typeof maEh === 'function' && maEh(r.teste)){ b.disabled = false; b.textContent = 'Fazer o mapa agora'; return maEntrar(codigo, r); }
+  if(typeof miLista === 'function' && miLista().indexOf(r.teste) > -1){ b.disabled = false; b.textContent = 'Fazer o mapa agora'; return miEntrar(codigo, r); }
   estado.codigo = codigo;
   estado.mostrarResultado = r.mostrar !== false;
   estado.urgencia = r.urgencia !== false;
@@ -1683,9 +1683,9 @@ $('#btn-entrar').addEventListener('click', async () => {
   estado.acesso = null;
   if(r.compartilhado){
     const ac = await compIniciar(codigo);
-    if(!ac.ok){ b.disabled = false; b.textContent = 'Fazer o teste agora'; avisar('#aviso-codigo', ac.msg); return; }
+    if(!ac.ok){ b.disabled = false; b.textContent = 'Fazer o mapa agora'; avisar('#aviso-codigo', ac.msg); return; }
   }
-  b.textContent = 'Fazer o teste agora';
+  b.textContent = 'Fazer o mapa agora';
   if(r.cliente && !$('#campo-nome').value.trim()){ $('#campo-nome').value = r.cliente; $('#campo-nome').dispatchEvent(new Event('input')); }
   prepararOrientacao();
   mostrarTela('#tela-orientacao');
@@ -1702,7 +1702,7 @@ $('#voltar-dados1').addEventListener('click', ()=> mostrarTela('#tela-dados1'));
     const campo = $('#campo-codigo');
     campo.value = c;
     campo.dispatchEvent(new Event('input'));
-    $('#dica-codigo').innerHTML = '<span class="ok-pre" aria-hidden="true">✔</span> Código já preenchido. É só tocar em <b>“Fazer o teste agora”</b>.'; $('#dica-codigo').classList.add('pronto');
+    $('#dica-codigo').innerHTML = '<span class="ok-pre" aria-hidden="true">✔</span> Código já preenchido. É só tocar em <b>“Fazer o mapa agora”</b>.'; $('#dica-codigo').classList.add('pronto');
   }catch(e){}
 })();
 /* ============================================================================
@@ -1803,7 +1803,7 @@ function compLocalValido(c){
     const c = bruto.toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,9);
     if(!c) return;
     const r = await validarCodigo(c);
-    if(r.ok && r.compartilhado) { $('#dica-codigo').innerHTML = '<span class="ok-pre" aria-hidden="true">✔</span> Código já preenchido. Ao tocar em <b>“Fazer o teste agora”</b>, você terá ' + (r.duracao || 30) + ' minutos para responder, com cronômetro na tela (a maioria termina em cerca de 7 minutos). Não feche a página depois de entrar.'; $('#dica-codigo').classList.add('pronto'); }
+    if(r.ok && r.compartilhado) { $('#dica-codigo').innerHTML = '<span class="ok-pre" aria-hidden="true">✔</span> Código já preenchido. Ao tocar em <b>“Fazer o mapa agora”</b>, você terá ' + (r.duracao || 30) + ' minutos para responder, com cronômetro na tela (a maioria termina em cerca de 7 minutos). Não feche a página depois de entrar.'; $('#dica-codigo').classList.add('pronto'); }
     else if(!r.ok) avisar('#aviso-codigo', r.msg);
   }catch(e){}
 })();
@@ -2520,7 +2520,7 @@ function mensagemConvite(primeiro, codigo, mostrar){
     '',
     'Separei um presente de cuidado para você: o Teste de Travas Mentais. Em poucos minutos ele mostra o que pode estar segurando o seu avanço hoje.',
     '',
-    'É só tocar no link abaixo. Ao abrir, o seu código já vai preenchido: é só tocar em “Fazer o teste agora”:',
+    'É só tocar no link abaixo. Ao abrir, o seu código já vai preenchido: é só tocar em “Fazer o mapa agora”:',
     linkDoTeste(codigo),
     '',
     'Se o link não abrir direto, o seu código é: *' + codigo + '*',
@@ -3261,18 +3261,18 @@ function tcAbrirCapa(codigo){
   const f = $('#tela-capa .moldura img'), tf = $('#tc-foto'); if(f && f.src) tf.src = f.src; else { const ini = $('#tela-capa .moldura .t-ini'); if(ini && tf) tf.replaceWith(ini.cloneNode(true)); }
   const ta = $('#tc-assinatura'), oa = $('#t-assinatura'); if(ta && oa) ta.innerHTML = oa.innerHTML;
   const tcc = $('#tc-codigo'); if(tcc && window.__T && __T.prefixo) tcc.placeholder = __T.prefixo + '-0000';
-  if(codigo){ $('#tc-codigo').value = codigo; $('#tc-dica').innerHTML = '<span class="ok-pre" aria-hidden="true">✔</span> Código já preenchido. É só tocar em <b>“Fazer o teste agora”</b>.'; }
+  if(codigo){ $('#tc-codigo').value = codigo; $('#tc-dica').innerHTML = '<span class="ok-pre" aria-hidden="true">✔</span> Código já preenchido. É só tocar em <b>“Fazer o mapa agora”</b>.'; }
   tcCampoCodigo();
   mostrarTela('#tela-tc-capa');
 }
-function tcCampoCodigo(){ const v = $('#tc-codigo').value, b = $('#tc-entrar'); b.disabled = v.length < 5; b.textContent = b.disabled ? 'Digite o código' : 'Fazer o teste agora'; }
+function tcCampoCodigo(){ const v = $('#tc-codigo').value, b = $('#tc-entrar'); b.disabled = v.length < 5; b.textContent = b.disabled ? 'Digite o código' : 'Fazer o mapa agora'; }
 $('#tc-codigo').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, ''); avisar('#tc-aviso-codigo', ''); tcCampoCodigo(); });
 $('#tc-codigo').addEventListener('keydown', e => { if(e.key === 'Enter' && !$('#tc-entrar').disabled) $('#tc-entrar').click(); });
 $('#tc-entrar').addEventListener('click', async () => {
   const b = $('#tc-entrar'), codigo = $('#tc-codigo').value.trim().toUpperCase();
   b.disabled = true; b.textContent = 'Verificando o código...';
   const r = await validarCodigo(codigo);
-  b.disabled = false; b.textContent = 'Fazer o teste agora';
+  b.disabled = false; b.textContent = 'Fazer o mapa agora';
   if(!r.ok) return avisar('#tc-aviso-codigo', r.msg);
   if(r.teste === 'mpcc' && typeof mpEntrar === 'function'){ mpEntrar(codigo, r); return; }
   if(r.teste === 'disc' && typeof dcEntrar === 'function'){ dcEntrar(codigo, r); return; }
@@ -3674,7 +3674,7 @@ function tcConvite(primeiro, codigo, tipo, mostrar){
   return [(primeiro ? 'Oi, ' + primeiro + '!' : 'Oi!') + ' Aqui é ' + T_A + '.', '',
     casal ? 'Separei para vocês dois o ' + TC_NOME + '. Ele mostra como o corpo e a história de cada um moldaram o jeito de ser, de sentir e de se relacionar.'
           : 'Separei para você o ' + TC_NOME + '. Ele mostra como o seu corpo e a sua história moldaram o seu jeito de ser, de sentir e de se relacionar.', '',
-    'É só tocar no link abaixo. Ao abrir, o código já vai preenchido: é só tocar em “Fazer o teste agora”:', tcLink(codigo), '',
+    'É só tocar no link abaixo. Ao abrir, o código já vai preenchido: é só tocar em “Fazer o mapa agora”:', tcLink(codigo), '',
     'Se o link não abrir direto, o código é: *' + codigo + '*', '',
     casal ? 'Quem abrir primeiro informa o próprio nome e o do(a) parceiro(a) e escolhe se vocês vão responder juntos, no mesmo aparelho, ou cada um no seu. Cada parte leva cerca de 7 minutos. Respondam com sinceridade, cada um por si.'
           : 'A maioria termina em cerca de 7 minutos. Responda com sinceridade, pensando em como você é no seu dia a dia.',

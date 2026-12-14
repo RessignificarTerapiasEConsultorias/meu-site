@@ -82,7 +82,7 @@ def pagina(titulo, desc, img, url):
 <meta name="theme-color" content="#121317">
 <style>html,body{{margin:0;height:100%;background:#121317;color:#F4ECDD;font-family:system-ui,sans-serif;display:grid;place-items:center;text-align:center}}a{{color:#E8CB7E}}</style>
 <script>{REDIRECIONA}</script>
-</head><body><p>Abrindo o teste… <a href="/teste/?t={e(url.split('/')[3])}">toque aqui se não abrir</a>.</p></body></html>
+</head><body><p>Abrindo o mapa… <a href="/teste/?t={e(url.split('/')[3])}">toque aqui se não abrir</a>.</p></body></html>
 '''
 
 
@@ -170,8 +170,8 @@ def main():
                 shutil.rmtree(os.path.join(raiz, slug, d))
         T0 = TESTES["travas" if "travas" in testes else testes[0]]
         url = f"{SITE}/{slug}/"
-        desc = "Testes de autoconhecimento pelo celular, com " + nome.split()[0] + ": " + ", ".join((((ov.get("textos") or {}).get(t) or {}).get("titulo") or TESTES[t]["nome"]) for t in testes) + "."
-        open(os.path.join(raiz, slug, "index.html"), "w", encoding="utf-8").write(pagina(f"Testes com {nome}", desc, f"{SITE}/{slug}/{pastas_prin['travas' if 'travas' in testes else testes[0]]}/og.jpg", url).replace("<!doctype html>", "<!doctype html>\n" + MARCA, 1))
+        desc = "Mapas de autoconhecimento pelo celular, com " + nome.split()[0] + ": " + ", ".join((((ov.get("textos") or {}).get(t) or {}).get("titulo") or TESTES[t]["nome"]) for t in testes) + "."
+        open(os.path.join(raiz, slug, "index.html"), "w", encoding="utf-8").write(pagina(f"Mapas com {nome}", desc, f"{SITE}/{slug}/{pastas_prin['travas' if 'travas' in testes else testes[0]]}/og.jpg", url).replace("<!doctype html>", "<!doctype html>\n" + MARCA, 1))
         novo_man[slug] = "pagina"
     open(os.path.join(raiz, "404.html"), "w", encoding="utf-8").write(PAGINA_404.replace("__CHAVE__", chave).replace("__CHAVES__", CHAVES_JS).replace("__REDIRECIONA__", REDIRECIONA))
     json.dump(novo_man, open(man_arq, "w", encoding="utf-8"), ensure_ascii=False, indent=0, sort_keys=True)

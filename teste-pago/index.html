@@ -4,7 +4,7 @@
 <script src="../px.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Fazer o teste · Ressignificar</title>
+<title>Fazer o mapa · Ressignificar</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0B1F3A">
 <link rel="icon" href="../img/favicon.png">
@@ -61,7 +61,7 @@ body.tema-terapeuta .tp-lista li::before{color:var(--navy)}
     <h1 id="cTitTeste">Teste de Travas Mentais</h1>
     <p class="lead" style="margin:0">Responda pelo celular, no seu tempo. Assim que terminar, o seu resultado aparece na hora e também chega para <span id="cPrim1"></span>, para vocês conversarem a partir dele.</p>
     <fieldset class="tp-formas" id="cTestes" hidden>
-      <legend class="rotulo">Qual teste você quer fazer?</legend>
+      <legend class="rotulo">Qual mapa você quer fazer?</legend>
     </fieldset>
     <fieldset class="tp-formas" id="cModos" hidden>
       <legend class="rotulo">Você vai fazer sozinho ou em casal?</legend>
@@ -82,11 +82,11 @@ body.tema-terapeuta .tp-lista li::before{color:var(--navy)}
     <ul class="tp-lista">
       <li>A maioria termina em cerca de 7 minutos</li>
       <li>Resultado na hora, assim que você terminar</li>
-      <li>O teste abre logo depois do pagamento</li>
+      <li>O mapa abre logo depois do pagamento</li>
     </ul>
     <form id="fCompra" novalidate>
       <div class="campo"><label for="cNome">Nome completo</label><input type="text" id="cNome" autocomplete="name" maxlength="80" required></div>
-      <div class="campo"><label for="cEmail">E-mail</label><input type="email" id="cEmail" autocomplete="email" inputmode="email" maxlength="120" required><div class="dica">O link do teste também chega por aqui.</div></div>
+      <div class="campo"><label for="cEmail">E-mail</label><input type="email" id="cEmail" autocomplete="email" inputmode="email" maxlength="120" required><div class="dica">O link do mapa também chega por aqui.</div></div>
       <div class="campo"><label for="cZap">WhatsApp com DDD</label><input type="tel" id="cZap" autocomplete="tel" inputmode="tel" placeholder="(81) 99999-9999" maxlength="20" required></div>
       <label class="aceite"><input type="checkbox" id="cAceite"><span>Li e aceito a <a href="../politica-de-privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
       <div class="tp-aviso" id="cAviso" role="alert"></div>
@@ -105,9 +105,9 @@ body.tema-terapeuta .tp-lista li::before{color:var(--navy)}
   <!-- liberado -->
   <section class="tp-card tp-centro" id="eOk" hidden>
     <h1 style="font-size:28px">Pagamento confirmado, <span id="oNome"></span>! 🎉</h1>
-    <p class="lead" style="margin:0 auto">O seu teste está liberado. Responda com calma: no final, o seu resultado aparece na hora.</p>
+    <p class="lead" style="margin:0 auto">O seu mapa está liberado. Responda com calma: no final, o seu resultado aparece na hora.</p>
     <div class="tp-codigo" id="oCodigo"></div>
-    <a class="btn" id="oAbrir" href="#">Fazer o meu teste agora</a>
+    <a class="btn" id="oAbrir" href="#">Fazer o meu mapa agora</a>
     <p class="tp-seguro">Também mandamos o link para o seu e-mail (<span id="oEmail"></span>). O código vale para uma vez.</p>
     <div id="oConta" style="margin-top:22px;padding-top:18px;border-top:1.4px solid var(--borda,#e5ddd0);text-align:left">
       <h2 style="font-size:19px;margin:0 0 6px;text-align:center">Quer rever o resultado quando quiser?</h2>
@@ -131,7 +131,7 @@ body.tema-terapeuta .tp-lista li::before{color:var(--navy)}
 
   <section class="tp-card tp-centro" id="eIndisp" hidden>
     <h1 style="font-size:26px">Compra indisponível</h1>
-    <p class="lead" style="margin:0 auto">A compra do teste ainda não está aberta nesta página. Fale com quem te enviou o link.</p>
+    <p class="lead" style="margin:0 auto">A compra do mapa ainda não está aberta nesta página. Fale com quem te enviou o link.</p>
   </section>
 </main>
 
@@ -180,7 +180,7 @@ body.tema-terapeuta .tp-lista li::before{color:var(--navy)}
     var f = pr[formaAtual()] || pr.pix;
     $("cPreco").textContent = reais(f.total_centavos);
     $("cPrecoSub").textContent = formaAtual() === "pix" ? "pagamento único · no Pix" : "pagamento único · no cartão";
-    if (f.taxa_centavos > 0) { $("cDetalhe").textContent = "Teste " + reais(PRECO) + " + taxa do cartão " + reais(f.taxa_centavos) + "."; $("cDetalhe").hidden = false; }
+    if (f.taxa_centavos > 0) { $("cDetalhe").textContent = "Mapa " + reais(PRECO) + " + taxa do cartão " + reais(f.taxa_centavos) + "."; $("cDetalhe").hidden = false; }
     else $("cDetalhe").hidden = true;
     var b = $("cPagar"); if (!b.disabled) b.textContent = "Ir para o pagamento · " + reais(f.total_centavos);
   }
@@ -202,7 +202,7 @@ body.tema-terapeuta .tp-lista li::before{color:var(--navy)}
           if (x.j && x.j.ok) {
             $("fConta").style.display = "none";
             $("cPronto").style.display = "block";
-            $("cPronto").innerHTML = "Pronto! Depois de fazer o teste, entre quando quiser em <a href=\"/areademembros/entrar.html?t=" + encodeURIComponent(SLUG_OK) + "\">a sua área</a> com o e-mail e a senha que você criou.";
+            $("cPronto").innerHTML = "Pronto! Depois de fazer o mapa, entre quando quiser em <a href=\"/areademembros/entrar.html?t=" + encodeURIComponent(SLUG_OK) + "\">a sua área</a> com o e-mail e a senha que você criou.";
           } else { av.textContent = (x.j && x.j.erro) || "Não consegui salvar agora. Tente de novo."; }
         }).catch(function () { bt.disabled = false; bt.textContent = "Criar a minha senha"; av.textContent = "Não consegui salvar agora. Tente de novo."; });
     };
@@ -214,14 +214,14 @@ body.tema-terapeuta .tp-lista li::before{color:var(--navy)}
     var conferir = function () {
       mostrar("eConf");
       chamar({ acao: "confirmar", token: token }).then(function (j) {
-        if (!j || !j.ok) { $("eTit").textContent = "Pedido não encontrado"; $("eTxt").textContent = "Confira o link ou fale com quem te enviou o teste."; mostrar("eEspera"); return; }
+        if (!j || !j.ok) { $("eTit").textContent = "Pedido não encontrado"; $("eTxt").textContent = "Confira o link ou fale com quem te enviou o mapa."; mostrar("eEspera"); return; }
         if (j.status === "liberado" && j.link) {
           $("oNome").textContent = j.nome || ""; $("oCodigo").textContent = j.codigo;
           if (j.nome_teste) $("oAbrir").textContent = "Fazer o meu " + j.nome_teste; $("oAbrir").href = j.link; $("oEmail").textContent = j.email || ""; $("oEmail2").textContent = j.email || "";
           SLUG_OK = j.slug || slug;
           mostrar("eOk"); return;
         }
-        if (j.status === "cancelado") { $("eTit").textContent = "Este pagamento não foi concluído"; $("eTxt").textContent = "Você pode começar de novo pela página do teste."; mostrar("eEspera"); return; }
+        if (j.status === "cancelado") { $("eTit").textContent = "Este pagamento não foi concluído"; $("eTxt").textContent = "Você pode começar de novo pela página do mapa."; mostrar("eEspera"); return; }
         tentativas++;
         if (tentativas < 20) { setTimeout(conferir, 3000); return; }
         if (j.checkout_url) { $("eVoltarPag").href = j.checkout_url; $("eVoltarPag").hidden = false; }
@@ -262,12 +262,12 @@ body.tema-terapeuta .tp-lista li::before{color:var(--navy)}
       $("cDevol").hidden = false;
     }
     if (INFO.testes.length === 1) $("cTitTeste").textContent = INFO.testes[0].nome;
-    else $("cTitTeste").textContent = "Testes de autoconhecimento";
+    else $("cTitTeste").textContent = "Mapas de autoconhecimento";
     /* veio da página da terapeuta com o teste (e o casal) já escolhidos */
     if (preTeste) { var rt = document.querySelector('input[name=teste][value="' + preTeste + '"]'); if (rt) rt.checked = true; }
     if (preCasal) { var ta = testeAtual(); if (ta && ta.casal) { var rc = document.querySelector('input[name=modo][value="casal"]'); if (rc) rc.checked = true; } }
     atualizarForma();
-    document.title = "Fazer o teste · " + (t.nome || "Ressignificar");
+    document.title = "Fazer o mapa · " + (t.nome || "Ressignificar");
 
     if (q.get("cancelou")) { $("cAviso").textContent = "O pagamento não foi concluído. Se quiser, tente de novo."; $("cAviso").classList.add("on"); }
     mostrar("eCompra");
