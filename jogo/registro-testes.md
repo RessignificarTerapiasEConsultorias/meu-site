@@ -23,5 +23,7 @@ Feito pelo Mauricio na prévia escondida (`/teste-jogo-f05e94/`), tocando de ver
 
 | Data e hora | Número de quem testou | 1. Abriu no número certo | 2. Etiqueta "Jogo" automática | 3. Lia leu "O que mais pede atenção" e ofereceu 2 horários |
 |---|---|---|---|---|
-| (pendente) | | | | |
-| (pendente, número de outro país) | | | | |
+| 13/12/2026, 22h03 (Brasília) | brasileiro (+55 81, do Mauricio) | ✅ a mensagem chegou ao número da Lia (+55 81 9286-4351) | ✅ etiquetas "Jogo" e "jogo-terminou" no contato | ✅ leu "O que mais pede atenção: Investir mais", citou a área sem "trava" e ofereceu segunda 14/12 às 9h ou às 15h (o Bob trocou um horário que não estava na agenda); o Mauricio escolheu 15h e ficou pré-agendado |
+| (não feito) | outro país | | | Pelo banco: +1, +351, +46 e +44 são gravados só com dígitos e DDI e recebem a etiqueta (teste em transação desfeita, 13/12). Falta o teste de verdade no celular com um número de fora. |
+
+**Resultado:** aprovado pelo Mauricio em 14/12/2026 para publicar.
