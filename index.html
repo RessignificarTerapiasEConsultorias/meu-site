@@ -106,19 +106,26 @@ section{padding:68px 0}
 .cta-row{display:flex;flex-direction:column;gap:10px}
 .cta-row .btn{width:100%}
 .prova-linha{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:18px;font-size:14px;color:#D5DCEA}
-/* chamada do Jogo do Empreendedor: discreta, abaixo do botão principal */
-.jogo-chamada{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:12px;padding:11px 14px;border-radius:12px;background:rgba(6,20,42,.55);border:1px solid rgba(255,255,255,.18);color:#E1E7F2;text-decoration:none;font-size:14.5px;line-height:1.3;transition:border-color .2s,background .2s}
-.jogo-chamada:hover{border-color:rgba(255,255,255,.45);background:rgba(6,20,42,.75)}
-.jogo-chamada .jc-btn{font-weight:700;color:#fff;white-space:nowrap}
-@media(min-width:641px){.jogo-chamada{display:inline-flex;max-width:560px}}
-/* celular: título, subtítulo, sessão gratuita, trilha e jogo cabem na primeira tela; a apresentação vem logo depois */
+/* card do Jogo do Empreendedor: abaixo do botão principal; dourado só na borda fina e no contorno do botão */
+.jogo-card{display:flex;align-items:center;gap:14px;margin-top:14px;padding:14px 16px 14px 12px;border-radius:16px;background:linear-gradient(180deg,#0F2748 0%,#0B1F3A 100%);border:1px solid rgba(227,196,119,.55);box-shadow:0 12px 30px rgba(3,10,22,.35),inset 0 1px 0 rgba(255,255,255,.05);color:#fff;text-decoration:none;transition:border-color .2s,transform .2s,box-shadow .2s;-webkit-tap-highlight-color:transparent}
+.jogo-card:hover{border-color:var(--gold2);transform:translateY(-2px);box-shadow:0 16px 36px rgba(3,10,22,.45)}
+.jogo-card:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+.jc-boneco{flex:0 0 auto;width:52px;height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))}
+.jc-corpo{display:flex;flex-direction:column;gap:4px;min-width:0}
+.jc-tit{font:700 18px/1.22 var(--sans);color:#fff;text-wrap:balance}
+.jc-apoio{font-size:15px;line-height:1.4;color:#DCE3F1}
+.jc-acao{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:8px}
+.jc-btn{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:8px 16px;border-radius:999px;border:1.5px solid rgba(227,196,119,.75);color:var(--gold2);font-weight:700;font-size:15px;white-space:nowrap;transition:background .2s}
+.jogo-card:hover .jc-btn{background:rgba(227,196,119,.1)}
+.jc-micro{font-size:13.5px;line-height:1.35;color:#BFC9DB}
+@media(max-width:640px){.jogo-card{margin-top:12px;padding:12px 14px 12px 10px;gap:12px}.jc-boneco{width:46px}.jc-apoio{font-size:14.5px;line-height:1.38}.jc-acao{margin-top:6px}}
+@media(min-width:641px){.jogo-card{max-width:660px;padding:16px 22px 16px 14px;gap:18px}.jc-boneco{width:64px}.jc-tit{font-size:20px}}
+/* celular: título, subtítulo, sessão gratuita e card do jogo logo na primeira tela; a apresentação vem logo depois */
 @media(max-width:640px){
   .hero{padding-top:calc(min(100vw,50vh) - 108px)}
   .hero-media img{object-position:center 0%}
   .hero-copy{display:flex;flex-direction:column}
   .hero .h1-dois{margin-bottom:16px}
-  .cta-row .btn.ghost{min-height:50px;padding-top:12px;padding-bottom:12px}
-  .jogo-chamada{gap:2px 10px;padding:9px 14px;font-size:14px}
   .hero .sub{order:1;margin:20px 0 0}
   .prova-linha{order:2}
 }
@@ -696,11 +703,14 @@ footer a.membros-rodape svg{width:18px;height:18px}
           <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V9h14v11zM7 11h5v5H7z"/></svg>
           Agendar minha sessão gratuita
         </button>
-        <a class="btn ghost" href="#terapeutas">Sou terapeuta: ver a trilha</a>
       </div>
-      <a class="jogo-chamada" href="jogo/?origem=site">
-        <span class="jc-txt">Veja como está a sua empresa através de um jogo</span>
-        <span class="jc-btn">Jogar agora, é grátis <span aria-hidden="true">→</span></span>
+      <a class="jogo-card" href="jogo/?origem=site">
+        <img class="jc-boneco" src="jogo/img/boneco.webp" alt="" width="300" height="535" decoding="async">
+        <span class="jc-corpo">
+          <b class="jc-tit">Sua empresa está bem ou só parece?</b>
+          <span class="jc-apoio">8 perguntas, 2 minutos. Você recebe o mapa de onde ela mais pede atenção.</span>
+          <span class="jc-acao"><span class="jc-btn">Jogar e ver meu mapa <span aria-hidden="true">→</span></span><small class="jc-micro">Grátis. O mapa chega no seu WhatsApp.</small></span>
+        </span>
       </a>
       <div class="prova-linha">
         <span><span class="estrelas" aria-hidden="true">★★★★★</span> 4,9 no Google, 17 avaliações</span>
@@ -800,7 +810,7 @@ footer a.membros-rodape svg{width:18px;height:18px}
         <small>Tecnologia e IA</small>
         <h3>O operacional sai das suas costas</h3>
         <p>Ferramentas que eu uso no meu próprio negócio antes de levar para o seu.</p>
-        <ul><li>WhatsApp oficial organizado, com funil e follow-up</li><li>Lia, assistente com IA que responde e agenda</li><li>Bob, gerente de estratégia sênior em IA: revisa cada resposta da Lia, corrige e acompanha o trabalho dela</li><li>DRE online que se monta com os lançamentos</li><li>Supervisão da agência e do tráfego pago</li></ul>
+        <ul><li>WhatsApp oficial organizado, com funil e follow-up</li><li>Lia, assistente com IA que responde e agenda</li><li>Bob, gerente de estratégia sênior em IA: revisa os pontos sensíveis das conversas da Lia (preço, garantia, reclamação e fechamento), corrige e acompanha o trabalho dela</li><li>DRE online que se monta com os lançamentos</li><li>Supervisão da agência e do tráfego pago</li></ul>
       </article>
     </div>
     </div>
@@ -813,7 +823,7 @@ footer a.membros-rodape svg{width:18px;height:18px}
         </div>
       </figure>
       <div class="lb-txt">
-        <p>A <b>Lia</b> atende o seu cliente de dia e de noite, agenda, cobra e lança tudo no seu DRE. O <b>Bob</b> revisa cada resposta dela e mostra o que fazer primeiro. Nada sai sem a sua aprovação.</p>
+        <p>A <b>Lia</b> atende o seu cliente de dia e de noite, agenda, cobra e lança tudo no seu DRE. O <b>Bob</b> revisa os pontos sensíveis das conversas da Lia: preço, garantia, reclamação e fechamento. E mostra o que fazer primeiro.</p>
         <div class="lb-gancho">
           <b>Quer ver a Lia funcionando na sua empresa?</b>
           <ol class="lb-passos">
@@ -964,7 +974,7 @@ footer a.membros-rodape svg{width:18px;height:18px}
 <section class="pilares orb-sec" id="gestao">
   <div class="w">
     <h2>Na empresa: como eu tiro o negócio das suas costas</h2>
-    <p class="lead">Na maioria dos negócios que acompanho, o dono gera boa parte do faturamento, muitas vezes perto de 70%. Funciona enquanto ele aguenta. Basta uma doença, um problema na família ou um período de cansaço para o caixa cair junto. A estruturação existe para a empresa continuar de pé mesmo quando você precisa se afastar.</p>
+    <p class="lead">Na maioria dos negócios que acompanho, o faturamento passa pelo dono: é ele quem vende, decide e resolve. Funciona enquanto ele aguenta. Basta uma doença, um problema na família ou um período de cansaço para o caixa cair junto. A estruturação existe para a empresa continuar de pé mesmo quando você precisa se afastar.</p>
     <div class="fr-palco inverso">
       <div class="fr3d">
         <div class="orbita quatro" tabindex="0" role="group" aria-roledescription="carrossel" aria-label="Os quatro pilares girando em volta da empresa. Use as setas para girar.">
@@ -1083,13 +1093,13 @@ footer a.membros-rodape svg{width:18px;height:18px}
 
 
 
-<!-- TRILHA PARA TERAPEUTAS (Método Gestão Ressignificar Terapeuta 10x) -->
+<!-- TRILHA PARA TERAPEUTAS (Método Gestão Ressignificar Terapeuta) -->
 <section class="terapeutas" id="terapeutas">
   <div class="w ter-grid">
     <div class="ter-txt">
       <span class="kicker">Trilha para terapeutas</span>
       <h2>É terapeuta? O seu consultório também é uma empresa.</h2>
-      <p class="lead">No Método Gestão Ressignificar Terapeuta 10x você recebe o sistema que roda no meu próprio consultório: captar, atender, encantar e enxergar o lucro.</p>
+      <p class="lead">No Método Gestão Ressignificar Terapeuta você recebe o sistema que roda no meu próprio consultório: captar, atender, encantar e enxergar o lucro.</p>
       <ol class="pecas">
         <li><b>CRM com WhatsApp oficial + Lia</b><span>A assistente com IA responde, faz o follow-up e agenda. Você entra para fechar.</span></li>
         <li><b>10 Mapas Ressignificar</b><span>Com o seu nome, cada mapa mostra ao cliente o próximo passo.</span></li>
@@ -1108,7 +1118,7 @@ footer a.membros-rodape svg{width:18px;height:18px}
         <div class="tel t2"><img src="produtos/img/dre-painel-celular.jpg" alt="" loading="lazy" width="600" height="1022"><span>DRE · Painel do mês</span></div>
       </div>
       <figure class="prova-ter">
-        <figcaption><b>Prova real:</b> a Mary Jane fechou um pacote de R$ 3.000 com uma pessoa na Suécia. A Lia fez o follow-up e agendou.</figcaption>
+        <figcaption><b>Mary Jane, psicóloga:</b> conta como a Lia tem ajudado a captar clientes e agradece ao Mauricio pela cliente brasileira que atende na Suécia.</figcaption>
       </figure>
     </div>
   </div>
@@ -1118,10 +1128,10 @@ footer a.membros-rodape svg{width:18px;height:18px}
       <div class="ter-depos-col deitados">
         <figure class="vcard ter-depo deitado" data-nome="mary-jane">
           <div class="vbox">
-            <video playsinline muted preload="none" poster="midia/depoimento-mary-jane.jpg" data-src="midia/depoimento-mary-jane.mp4"></video>
+            <video playsinline muted preload="none" poster="midia/depoimento-mary-jane-v2.jpg" data-src="midia/depoimento-mary-jane-v2.mp4"></video>
             <button class="som" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Assistir com som</span></button>
           </div>
-          <figcaption class="cap"><b>Mary Jane, psicóloga</b><span>Conta na aula do Método como fechou um pacote de R$ 3.000 com uma pessoa na Suécia, com a Lia fazendo o follow-up e agendando</span></figcaption>
+          <figcaption class="cap"><b>Mary Jane, psicóloga</b><span>Conta como a Lia tem ajudado a captar clientes e agradece ao Mauricio pela cliente brasileira que atende na Suécia</span></figcaption>
         </figure>
         <figure class="vcard ter-depo deitado d169" data-nome="meire">
           <div class="vbox">
@@ -1705,7 +1715,8 @@ var CONFIG = {
     var obN = new IntersectionObserver(function(es){
       es.forEach(function(e){ if (e.isIntersecting){ contar(e.target, e.target.closest(".num")); obN.unobserve(e.target); } });
     }, {threshold: .7});
-    document.querySelectorAll(".num b, .case b").forEach(function(el){ obN.observe(el); });
+    /* faixa de números da primeira tela: valor final direto, sem contagem (só os casos contam) */
+    document.querySelectorAll(".case b").forEach(function(el){ obN.observe(el); });
   }
 
   /* spotlight nos cards de dor: segue o mouse no computador, acende no centro da tela no celular */

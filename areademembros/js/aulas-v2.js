@@ -185,7 +185,7 @@
   function pendentes() { return tarefasTurma.filter(function (t) { return !t.resposta; }).length; }
 
   function menuHtml(at) {
-    var c = progressoCurso(), h = '<div class="t-marca"><span class="av-10x">10x</span>Minhas aulas</div>';
+    var c = progressoCurso(), h = '<div class="t-marca"><span class="av-10x"><img src="img/logo.png" alt=""></span>Minhas aulas</div>';
     h += '<a class="t-item' + (at === "inicio" ? " at" : "") + '" href="#inicio"><span class="i">' + ic("inicio") + "</span><span>Início</span>" + (c.total ? '<em class="o">' + Math.round(c.p * 100) + "%</em>" : "") + "</a>";
     h += '<div class="t-grupo">Módulos</div>';
     numerados().forEach(function (m) {
@@ -263,7 +263,7 @@
     var modsFeitos = ns.filter(function (m) { var l = aulasDe(m.id); return l.length && l.every(feita); }).length;
     var comTarefa = ns.filter(function (m) { return m.tarefa && liberado(m); }), entregues = comTarefa.filter(function (m) { return tarefas[m.id]; }).length;
     var h = avisoProva();
-    h += '<header class="av-cab"><div><span class="k-sobre">Método 10x · Turma fundadora</span><h1>Olá' + (primeiroNome() ? ", " + esc(primeiroNome()) : "") + "</h1><p>" +
+    h += '<header class="av-cab"><div><span class="k-sobre">Método Gestão Ressignificar Terapeuta · Turma fundadora</span><h1>Olá' + (primeiroNome() ? ", " + esc(primeiroNome()) : "") + "</h1><p>" +
       (c.total ? "Você concluiu <b>" + c.feitas + " de " + c.total + "</b> aulas. " + frase(c.p) : "As aulas aparecem aqui assim que forem publicadas.") + "</p></div>" +
       '<div class="av-anel-g">' + anel(c.p, 118, 11, "var(--t-linha)") + "<div><b>" + Math.round(c.p * 100) + "%</b><small>do curso</small></div></div></header>";
     if (prox) h += continuarHtml(prox);
@@ -284,7 +284,7 @@
   }
   function telaModulos() {
     topo("Módulos");
-    corpo('<header class="av-cab"><div><span class="k-sobre">Método 10x</span><h1>Módulos</h1><p>' + plural(numerados().length, "módulo", "módulos") + ", na ordem do método.</p></div></header>" +
+    corpo('<header class="av-cab"><div><span class="k-sobre">Método Gestão Ressignificar Terapeuta</span><h1>Módulos</h1><p>' + plural(numerados().length, "módulo", "módulos") + ", na ordem do método.</p></div></header>" +
       '<div class="av-posters mods">' + numerados().map(posterModulo).join("") + "</div>");
   }
   function tarefaHtml(m) {
@@ -328,7 +328,7 @@
   }
   function telaMateriais() {
     topo("Materiais");
-    var h = '<header class="av-cab"><div><span class="k-sobre">Método 10x</span><h1>Materiais</h1><p>Todos os PDFs de apoio, por módulo.</p></div></header>', algum = false;
+    var h = '<header class="av-cab"><div><span class="k-sobre">Método Gestão Ressignificar Terapeuta</span><h1>Materiais</h1><p>Todos os PDFs de apoio, por módulo.</p></div></header>', algum = false;
     modulos.filter(liberado).forEach(function (m) {
       var l = aulasDe(m.id).filter(function (a) { return a.pdf_caminho; }); if (!l.length) return; algum = true;
       h += '<section class="t-cartao" style="margin-bottom:14px"><h3>' + esc(rotMod(m)) + "</h3>" + materiaisHtml(l) + "</section>";
@@ -678,12 +678,12 @@
     if (!turma.length) h += '<p class="av-vazio">Ninguém com acesso ainda.</p>';
     else h += '<div class="av-tabw"><table class="av-tab"><thead><tr><th>Pessoa</th><th>Progresso</th><th>Última vez</th><th>Tarefas</th><th></th></tr></thead><tbody>' + turma.map(function (t) {
       var p = t.total ? t.concluidas / t.total : 0, d = diasDesde(t.ultima_vez || t.desde), tel = zap(t.telefone), nome = String(t.nome || "").split(" ")[0];
-      var msg = "Oi, " + nome + "! Aqui é o Mauricio. Vi que faz alguns dias que você não entra nas aulas do Método 10x. Quer ajuda para continuar de onde parou?";
+      var msg = "Oi, " + nome + "! Aqui é o Mauricio. Vi que faz alguns dias que você não entra nas aulas do Método Gestão Ressignificar Terapeuta. Quer ajuda para continuar de onde parou?";
       return "<tr><td><b>" + esc(t.nome) + '</b></td><td><div class="k-prog"><i style="width:' + Math.round(p * 100) + '%"></i></div><span class="av-apoio">' + t.concluidas + " de " + t.total + "</span></td>" +
         "<td>" + (t.ultima_vez ? (d === 0 ? "hoje" : d === 1 ? "ontem" : "há " + d + " dias") : '<span class="av-apoio">ainda não entrou</span>') + "</td><td>" + t.tarefas + "</td>" +
         "<td>" + (d >= 7 && tel ? '<a class="t-btn zap mini" target="_blank" rel="noopener" href="https://wa.me/' + tel + "?text=" + encodeURIComponent(msg) + '">WhatsApp</a>' : "") + "</td></tr>";
     }).join("") + "</tbody></table></div>";
-    h += '<h3 style="margin:22px 0 4px">Quem recebe as aulas</h3><p class="av-apoio" style="margin:0 0 10px">Quem compra o Método 10x recebe sozinho. Aqui você inclui à mão quem pagou por fora.</p>' +
+    h += '<h3 style="margin:22px 0 4px">Quem recebe as aulas</h3><p class="av-apoio" style="margin:0 0 10px">Quem compra o Método Gestão Ressignificar Terapeuta recebe sozinho. Aqui você inclui à mão quem pagou por fora.</p>' +
       '<div class="t-campo"><input id="acBusca2" type="search" placeholder="Buscar por nome" aria-label="Buscar por nome"></div><div id="acLista2"></div>';
     $("avGer").innerHTML = h;
     function desenhar() {
