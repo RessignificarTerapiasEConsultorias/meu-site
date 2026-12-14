@@ -56,13 +56,13 @@ window.JOGO_PERGUNTAS = [
       "Decidir: ninguém muda sem antes decidir mudar"], c:3,
    e:"Por isso tudo começa com uma conversa sem compromisso, para você decidir com clareza se é o momento."},
 
-  {t:"mente", f:"site, acompanhamento de 3 meses",
-   q:"No acompanhamento de 3 meses, o que se faz no primeiro mês?",
+  {t:"mente", f:"site, acompanhamento de 1 ano",
+   q:"No acompanhamento de 1 ano, por onde se começa?",
    o:["Entender: onde você está, o que se repete e o que esse padrão protege",
       "Aplicar todas as técnicas de uma vez para ganhar tempo",
       "Organizar só a parte financeira da empresa",
       "Montar a nova rotina do dia a dia"], c:0,
-   e:"Mês 1 é entender. Mês 2 é mudar o padrão. Mês 3 é deixar a nova rotina de pé, sem depender de ninguém."},
+   e:"Primeiro, entender o que se repete. Junto disso, mudar o padrão e deixar a nova rotina de pé, sem depender de ninguém."},
 
   {t:"mente", f:"site, seção Como funciona e Perguntas",
    q:"Na empresa e em casa, o que costuma melhorar boa parte dos problemas?",
