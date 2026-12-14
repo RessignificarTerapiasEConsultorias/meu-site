@@ -34,6 +34,13 @@
   .lista-quem{list-style:none;display:grid;gap:10px;margin-top:18px}
   @media(min-width:760px){.lista-quem{grid-template-columns:1fr 1fr}}
   .lista-quem li{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px 12px 42px;position:relative;font-size:16px}
+  .video-curto{max-width:300px;width:100%;margin:0 auto 22px}
+  .vc-caixa{position:relative}
+  .video-curto video{display:block;width:100%;aspect-ratio:9/16;border-radius:18px;background:#0B1F3A;box-shadow:0 30px 60px rgba(0,0,0,.3)}
+  .vc-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;border:2px solid #fff;background:rgba(11,31,58,.72);color:#fff;font-size:28px;line-height:1;padding-left:6px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .vc-play:hover,.vc-play:focus-visible{background:rgba(11,31,58,.9)}
+  .vc-play[hidden]{display:none}
+  .video-curto figcaption{text-align:center;color:#C9D2E4;font-size:14.5px;margin-top:10px}
   .lista-quem li::before{content:"✓";position:absolute;left:16px;top:12px;color:var(--goldtxt);font-weight:700}
 </style>
 </head>
@@ -62,7 +69,16 @@
       <a class="g7-topo" href="#assinar"><span class="g7-selo" aria-hidden="true"><b>7</b><span>dias</span></span><span class="g7-topo-txt"><b>Garantia de 7 dias</b>Não é para o seu consultório? Devolvemos o valor pago.</span></a>
       <div class="garantias"><span>Todos os Mapas na mesma página</span><span>Ferramentas de autoconhecimento</span></div>
     </div>
+    <div>
+      <figure class="video-curto">
+        <div class="vc-caixa">
+          <video id="videoCurto" controls preload="none" playsinline poster="../../midia/mapas-curto-capa.jpg" src="https://gobjhepmnijoceirwgow.supabase.co/storage/v1/object/public/wa-midia/depoimentos/mapas-curto-20s.mp4" aria-label="Vídeo: o Mapa na prática, em 20 segundos"></video>
+          <button type="button" class="vc-play" id="videoCurtoPlay" aria-label="Assistir ao vídeo de 20 segundos">▶</button>
+        </div>
+        <figcaption>O Mapa na prática, em 20 segundos</figcaption>
+      </figure>
     <div class="mapa-card"><h2>O que está incluído</h2><ul><li>Mapa da Vida</li><li>Mapa da Procrastinação</li><li>Mapa Profissional</li><li>Energia no trabalho</li><li>Mapa da Autoestima</li><li>Mapa do Dinheiro</li><li>Teste de Ansiedade · Acompanhamento</li><li>Mapa do Caráter</li><li>DISC · Análise Comportamental</li><li>Raízes em Família</li></ul><p>Energia no trabalho faz parte do Mapa Profissional.</p></div>
+    </div>
   </div>
 </section>
 
@@ -176,7 +192,7 @@
     <details><summary>Como funciona o acompanhamento?</summary><p>Você gera um código para cada pessoa e escolhe o intervalo entre as aplicações (15, 30, 60 ou 90 dias; o padrão é 30). O mesmo link libera uma nova aplicação no dia certo, e o resultado mostra o antes e o agora.</p></details>
     <details><summary>A pessoa vê o resultado?</summary><p>Você escolhe ao gerar cada código: a pessoa vê o resultado na hora, ou só você vê e entrega a devolutiva na sessão.</p></details>
     <details><summary>E a privacidade dos dados?</summary><p>Antes de começar, a pessoa lê e aceita os termos de privacidade. As respostas ficam só na sua área.</p></details>
-    <details><summary>Posso cancelar?</summary><p>Pode. Como não tem cobrança automática, é só não pagar a próxima mensalidade ou renovação; se quiser, avise o Mauricio pelo WhatsApp. E nos primeiros 7 dias vale a garantia: devolvemos o valor pago.</p></details>
+    <details><summary>Posso cancelar?</summary><p>Pode, a qualquer momento. Não tem débito automático: para cancelar, é só não pagar a próxima mensalidade ou a renovação (se quiser, avise o Mauricio pelo WhatsApp). O seu acesso continua até o fim do período já pago; sem o pagamento, ele fica suspenso 5 dias depois do vencimento e volta sozinho se você pagar. Nos primeiros 7 dias vale a garantia: devolvemos o valor pago.</p></details>
     <p class="centro" style="margin-top:22px"><a class="btn wa" href="#" data-wa="Olá, Mauricio! Tenho uma dúvida sobre os Mapas Ressignificar (pacote completo)." style="width:auto">Tirar dúvida no WhatsApp</a></p>
   </div>
 </section>
@@ -195,5 +211,10 @@
 <script src="../../areademembros/js/auth.js"></script>
 <script src="../compra.js?v=20261213c"></script>
 <script src="/senha-olho.js" defer></script>
+<script>
+(function(){var v=document.getElementById("videoCurto"),b=document.getElementById("videoCurtoPlay");if(!v||!b)return;
+b.addEventListener("click",function(){var p=v.play();if(p&&p.catch)p.catch(function(){});});
+v.addEventListener("play",function(){b.hidden=true;});v.addEventListener("ended",function(){b.hidden=false;});})();
+</script>
 </body>
 </html>
