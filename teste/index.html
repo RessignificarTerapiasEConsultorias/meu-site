@@ -4089,6 +4089,8 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--f-cor);outline-o
 .preco .peq{font-size:15px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
 .preco .vl{font-family:'Fraunces',serif;font-size:50px;font-weight:600;line-height:1.05}
 .preco p{margin:6px 0 0;font-size:19px}
+.preco p.ou{font-size:24px;margin-top:8px}
+.preco .vl.vl-parc{font-size:42px}
 .cond.cd{padding:12px 22px}.cond .l1{font-size:19px;margin:0}.cond h3{margin-bottom:0;font-size:24px}
 .cond .peq{margin-bottom:2px;font-size:14px}.cond .nota-p{margin:1px 0 0;font-size:16px;line-height:1.3}
 .g2>.cond .grande,.g3>.cond .grande{font-size:34px!important;margin:0 0 2px}
@@ -4762,19 +4764,24 @@ function montarSlides(d){
     }
     const pagCards = (p) => {
       const c = [];
-      if(d.pag.pix) c.push(`<div class="cd"><div class="peq">Pix à vista</div><p><b>${brl(p.final)}</b></p></div>`);
-      if(d.pag.cartao) d.pag.parc.forEach(nn=>{ const x = parcelas(p, nn, d.pag.taxas[nn] ?? 20); c.push(`<div class="cd"><div class="peq">Cartão em ${nn}x</div><p><b>${nn}x de ${brl(x.parcela)}</b><br><span class="nota-p">Total de ${brl(x.total)}, ${pct(x.taxa)}% a mais que à vista.</span></p></div>`); });
+      if(d.pag.cartao) [...d.pag.parc].sort((a,b)=>b-a).forEach(nn=>{ const x = parcelas(p, nn, d.pag.taxas[nn] ?? 20); c.push(`<div class="cd"><div class="peq">Cartão em ${nn}x</div><p><b>${nn}x de ${brl(x.parcela)}</b><br><span class="nota-p">Total de ${brl(x.total)}, ${pct(x.taxa)}% a mais que à vista.</span></p></div>`); });
       if(d.pag.pixp){ const v = Math.round(p.final/d.pag.pixpn*100)/100; c.push(`<div class="cd"><div class="peq">Pix parcelado</div><p><b>${d.pag.pixpn}x de ${brl(v)}</b><br><span class="nota-p">Sem juros.</span></p></div>`); }
+      if(d.pag.pix) c.push(`<div class="cd"><div class="peq">Pix à vista</div><p><b>${brl(p.final)}</b></p></div>`);
       if(d.pag.boleto) c.push(`<div class="cd"><div class="peq">Boleto</div><p><b>${brl(p.final)}</b></p></div>`);
       if(d.pag.outro) c.push(`<div class="cd"><div class="peq">Outra forma</div><p>${esc(d.pag.outro)}</p></div>`);
       return c;
     };
     const val = d.validade ? new Date(d.validade+'T12:00:00').toLocaleDateString('pt-BR') : '';
     { const p = pac, r = referencia(d, p), cards = pagCards(p);
-      const titulo = r.ok ? `De ${brl(r.total)} por ${brl(p.final)} à vista` : `${brl(p.final)} à vista`;
+      /* com cartão parcelado: primeiro a parcela (o valor maior, em destaque), depois o à vista, o valor por sessão e por dia */
+      const nP = (d.pag.cartao && d.pag.parc.length) ? Math.max(...d.pag.parc) : 0, xP = nP ? parcelas(p, nP, d.pag.taxas[nP] ?? 20) : null;
+      const titulo = xP ? (r.ok ? `De ${brl(r.total)} por ${nP}x de ${brl(xP.parcela)}` : `${nP}x de ${brl(xP.parcela)}`) : (r.ok ? `De ${brl(r.total)} por ${brl(p.final)} à vista` : `${brl(p.final)} à vista`);
+      const cartaoPreco = xP ? `<div class="preco"><div class="peq">${esc(p.nome)}</div><div class="vl vl-parc">${nP}x de ${brl(xP.parcela)}</div>
+            <p class="ou">ou <b>${brl(p.final)} à vista</b></p>${p.sess ? `<p>Equivale a ${brl(p.final/p.sess)} por sessão.</p>` : ''}<p>Cerca de ${brl(xP.parcela/30)} por dia.</p>${r.ok ? `<p>Você economiza ${brl(r.total-p.final)} no valor à vista.</p>` : ''}</div>`
+        : `<div class="preco"><div class="peq">${esc(p.nome)}</div><div class="vl">${brl(p.final)}</div><p>${r.ok ? `Você economiza ${brl(r.total-p.final)}.` : `${p.sess} sessões`}</p><p>${p.sess ? `Equivale a ${brl(p.final/p.sess)} por sessão.` : ''}</p></div>`;
       slide('', `${ey('Seu investimento')}<h2>${esc(titulo)}</h2>
-        <div style="display:grid;grid-template-columns:340px 1fr;gap:22px;align-items:start">
-          <div class="preco"><div class="peq">${esc(p.nome)}</div><div class="vl">${brl(p.final)}</div><p>${r.ok ? `Você economiza ${brl(r.total-p.final)}.` : `${p.sess} sessões`}</p><p>${p.sess ? `Equivale a ${brl(p.final/p.sess)} por sessão.` : ''}</p></div>
+        <div style="display:grid;grid-template-columns:${xP ? '430px' : '340px'} 1fr;gap:22px;align-items:start">
+          ${cartaoPreco}
           <div class="g3 fit pagto" style="max-height:380px;align-content:start">${cards.slice(0,6).join('')}</div></div>
         ${val ? `<div class="nota-p" style="margin-top:18px">Condição válida até ${val}.</div>` : ''}`);
     }
@@ -4783,10 +4790,9 @@ function montarSlides(d){
       const nmax = (d.pag.cartao && d.pag.parc.length) ? Math.max(...d.pag.parc) : 0;
       const card = c => { const r = referencia(d, c), x = nmax ? parcelas(c, nmax, d.pag.taxas[nmax] ?? 20) : null;
         return `<div class="cd cond ${c.principal?'dest':''}"><div class="peq">${c.principal ? 'Opção principal' : 'Outra condição'}</div><h3>${esc(c.nome)}</h3>
-          <div class="grande">${brl(c.final)}</div><p class="l1">à vista · ${c.sess} sessões</p>
+          <div class="grande">${x ? `${nmax}x de ${brl(x.parcela)}` : brl(c.final)}</div><p class="l1">${x ? `ou ${brl(c.final)} à vista` : 'à vista'} · ${c.sess} sessões</p>
           <p class="nota-p">${brl(c.final/c.sess)} por sessão</p>
-          ${r.ok ? `<p class="nota-p">Economia de ${brl(r.total-c.final)}</p>` : ''}
-          ${x ? `<p class="nota-p">ou ${nmax}x de ${brl(x.parcela)}</p>` : ''}</div>`; };
+          ${r.ok ? `<p class="nota-p">Economia de ${brl(r.total-c.final)}</p>` : ''}</div>`; };
       slide('', `${ey('Outras condições')}<h2>Outras formas de começar</h2>
         <div class="${todos.length===3?'g3':'g2'} fit" style="max-height:440px">${todos.map(card).join('')}</div>
         <div class="nota-p" style="margin-top:8px">${val ? `Condições válidas até ${val}. ` : ''}${d.conds.some(c=>!c.mesmos) ? 'Condições sem o selo de "mesmos itens" comparam só as sessões avulsas.' : ''}</div>`);
