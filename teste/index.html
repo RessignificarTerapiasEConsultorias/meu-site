@@ -868,6 +868,7 @@ html.t-erro .t-girar{display:none}
     <span class="duas">Enviar o meu resultado para {{A}}<small id="zap-sub">pelo WhatsApp</small></span>
   </a>
   <button class="btn btn-contorno" id="btn-copiar">Copiar o meu resultado</button>
+  <button class="btn btn-contorno" id="btn-pdf-resultado" type="button"><span class="duas">Baixar em PDF<small>o seu mapa, as dez travas e o que cada uma está fazendo</small></span></button>
   <p class="nota-rodape" id="nota-envio"></p>
 
   <div class="rodape">
@@ -1218,7 +1219,7 @@ html.t-erro .t-girar{display:none}
     if (!mods.length) ligar();
     else {
       var faltam = mods.length, foi = false, fim = function () { if (!foi && --faltam <= 0) { foi = true; ligar(); } };
-      mods.forEach(function (src) { var s = document.createElement("script"); s.src = src + "?v=20261215a"; s.async = false; s.onload = fim; s.onerror = fim; document.head.appendChild(s); });
+      mods.forEach(function (src) { var s = document.createElement("script"); s.src = src + "?v=20261215b"; s.async = false; s.onload = fim; s.onerror = fim; document.head.appendChild(s); });
       setTimeout(function () { if (!foi) { foi = true; ligar(); } }, 20000);
     }
   }).catch(function () { falha("Não foi possível abrir o teste agora. Verifique a internet e tente de novo."); });
@@ -2376,6 +2377,36 @@ $('#btn-copiar').addEventListener('click', async () => {
   catch(e){ b.textContent='Não consegui copiar'; }
   setTimeout(()=>{ b.textContent='Copiar o meu resultado'; }, 2200);
 });
+/* PDF da pessoa (pdf-baixar.js): capa, o mapa em números, a teia, as dez travas e o que cada uma está fazendo,
+   e no fim o próximo passo com o WhatsApp de quem atende (no PDF o botão não abre). Arquivo: "Teste de Travas - <nome>.pdf" */
+function travasPdfCliente(botao){
+  const tela = $('#tela-resultado'); if(!tela || !estado.resultado || typeof pdfBaixar !== 'function') return;
+  const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+  const caixa = document.createElement('div'); caixa.className = 'tr-rel';
+  caixa.innerHTML = `<section class="ma-capa-pdf" style="display:flex;align-items:center;justify-content:center;text-align:center"><div>
+    <p style="letter-spacing:.12em;font-weight:700">AUTOCONHECIMENTO</p><h1>Teste de Travas Mentais</h1>
+    <p style="font-size:20px;margin-top:18px"><b>${esc(estado.nome)}</b></p><p>${esc(new Date().toLocaleDateString('pt-BR'))}</p>
+    <p style="margin-top:26px">${esc((window.T_NOME || '') + (window.T_NOME ? ' · ' : '') + 'Ressignificar')}</p></div></section>`;
+  const corpo = document.createElement('section'); corpo.style.breakBefore = 'page';
+  Array.from(tela.children).forEach(el => { if(!el.matches('.btn, #nota-envio, .rodape, .nao-imprimir')) corpo.appendChild(el.cloneNode(true)); });
+  const cv = $('#teia'), copia = corpo.querySelector('canvas');
+  if(copia){ try{ const img = new Image(); img.src = cv.toDataURL('image/png'); img.alt = ''; img.style.cssText = 'display:block;width:100%;max-width:520px;height:auto;margin:0 auto'; copia.replaceWith(img); }catch(e){ copia.remove(); } }
+  corpo.querySelectorAll('[id]').forEach(x => x.removeAttribute('id'));
+  /* a etiqueta "Prioridade" das barras vem do visual premium da tela; no PDF ela ganha o próprio estilo */
+  corpo.querySelectorAll('.topo .tp-prio').forEach(x => { x.style.cssText = 'display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:#B23A2F;color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;vertical-align:1px'; });
+  /* no PDF não há botão: o convite aponta para o próximo passo, no fim */
+  const tw = document.createTreeWalker(corpo, NodeFilter.SHOW_TEXT); let tn;
+  while((tn = tw.nextNode())) if(tn.nodeValue.indexOf('toque no botão verde mais abaixo') > -1) tn.nodeValue = tn.nodeValue.replace(/toque no botão verde mais abaixo/g, 'veja o próximo passo no fim deste PDF');
+  /* o título de cada grupo de travas fica na mesma página do primeiro cartão */
+  corpo.querySelectorAll('h3.grupo-titulo').forEach(h => { const sub = h.nextElementSibling, card = sub && sub.nextElementSibling;
+    if(sub && card && sub.matches('.grupo-sub')){ const w = document.createElement('div'); w.style.breakInside = 'avoid'; h.before(w); w.append(h, sub, card); } });
+  const zap = CONFIG.whatsappVisivel || '';
+  corpo.insertAdjacentHTML('beforeend', `<h2 class="secao-titulo">Próximo passo</h2><div class="insight"><p style="margin:0 0 6px">Este mapa mostra como você está hoje. Na conversa, ${esc(T_A)} olha com você o que está por trás deste resultado e qual o melhor caminho para começar.</p>
+    ${zap ? `<p style="margin:0"><b>Fale com ${esc(window.T_NOME || T_A)} pelo WhatsApp:</b> ${esc(zap)}</p>` : ''}</div>`);
+  caixa.appendChild(corpo);
+  pdfBaixar({ nome:pdfNomeArquivo('Teste de Travas', estado.nome), id:'tr-impressao', classe:'tr-imprimindo', no:caixa, botao });
+}
+$('#btn-pdf-resultado').addEventListener('click', e => travasPdfCliente(e.currentTarget));
 
 async function enviarResultado(r){
   estado.acaoPronta = new Promise(res => { estado.acaoRes = res; });
