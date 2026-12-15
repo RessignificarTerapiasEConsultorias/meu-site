@@ -101,6 +101,30 @@ body.lk-premium .tp-voltar{color:#E8CB7E}
 .lk-nota{color:#A7B0C3;font-size:14.5px;text-align:center;margin:12px 0 0;line-height:1.5}
 .lk-form{margin-top:18px;padding:22px 18px;border-radius:18px;background:var(--lk-v);border:1px solid rgba(201,162,74,.24)}
 .lk-form h2{font:600 22px/1.25 var(--serif);color:#F6EFE2;margin:0 0 14px;text-align:center}
+.lk-mapas{margin-top:26px}
+.lk-mapas>h2{font:600 24px/1.2 var(--serif);color:#F6EFE2;text-align:center;margin:0 0 6px}
+.lk-mapas>p{color:#A7B0C3;font-size:15.5px;text-align:center;margin:0 0 16px;line-height:1.5}
+.lk-mapa{border-radius:18px;background:var(--lk-v);border:1px solid rgba(201,162,74,.22);margin:0 0 12px;overflow:hidden}
+.lk-mapa-cab{padding:18px 18px 4px}
+.lk-mapa-cab h3{font:600 20px/1.25 var(--serif);color:#F6EFE2;margin:0 0 6px}
+.lk-mapa-cab p{color:#C9D0DC;font-size:15.5px;line-height:1.5;margin:0}
+.lk-mapa summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:14px 18px 16px;padding:13px 16px;border-radius:12px;border:1px solid rgba(232,203,126,.55);color:#E8CB7E;font:700 15.5px/1.3 var(--sans);cursor:pointer}
+.lk-mapa summary::-webkit-details-marker{display:none}
+.lk-mapa summary::after{content:"+";font-size:22px;line-height:1;font-weight:400}
+.lk-mapa-det[open] summary::after{content:"−"}
+.lk-mapa-det[open] summary{background:rgba(232,203,126,.1)}
+.lk-mapa-corpo{padding:0 18px 18px;color:#D9DEE8;font-size:15.5px;line-height:1.6}
+.lk-mapa-corpo h4{font:700 13px/1.3 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:#E8CB7E;margin:16px 0 6px}
+.lk-mapa-corpo h4:first-child{margin-top:2px}
+.lk-mapa-corpo p{margin:0 0 6px}
+.lk-mapa-corpo ul{margin:0;padding:0 0 0 2px;list-style:none;display:grid;gap:6px}
+.lk-mapa-corpo li{display:flex;gap:8px;align-items:baseline}
+.lk-mapa-corpo li::before{content:"✓";color:#62CC8E;font-weight:700;flex:none}
+.lk-mapa-corpo .lk-mapa-nota{color:#A7B0C3;font-size:14px;margin-top:12px}
+.lk-video{margin:14px 0 4px}
+.lk-video video{display:block;width:100%;height:auto;max-height:75vh;border-radius:14px;background:#000}
+.lk-video figcaption{color:#A7B0C3;font-size:14px;margin-top:8px;text-align:center}
+.lk-mapa .lk-btn{margin-top:16px;min-height:54px;font-size:17px}
 .lk-caixa{margin-top:22px;padding:18px 20px;border-radius:18px;background:var(--lk-v);border:1px solid rgba(201,162,74,.18)}
 .lk-caixa ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;color:#D9DEE8;font-size:15.5px;line-height:1.45}
 </style>
@@ -131,6 +155,11 @@ body.lk-premium .tp-voltar{color:#E8CB7E}
       <button class="lk-btn" type="submit" id="kSeguir">Continuar e escolher o meu mapa</button>
       <p class="lk-nota">🔒 Os seus dados ficam só com <span id="kPrim2"></span> e a Ressignificar.</p>
     </form>
+    <section class="lk-mapas" id="kMapas" hidden aria-labelledby="kMapasTit">
+      <h2 id="kMapasTit">Conheça os mapas</h2>
+      <p>Toque em “Saber mais” para ver o que cada mapa mostra.</p>
+      <div id="kMapasLista"></div>
+    </section>
     <div class="lk-caixa"><ul>
       <li>✔ Perguntas rápidas, uma por vez: é só tocar na resposta.</li>
       <li>✔ Não existe resposta certa ou errada.</li>
@@ -424,6 +453,93 @@ body.lk-premium .tp-voltar{color:#E8CB7E}
     var m = document.querySelector("meta[name=theme-color]"); if (m) m.content = cores["--lk-n0"];
   }
   var CORES = null;
+  /* "Saber mais" de cada mapa na primeira tela do link pago. Vídeo: só onde já existe (Travas e Caráter);
+     para um mapa novo ganhar vídeo, é só colocar { mp4, poster } aqui. */
+  var VID = "https://ressignificarterapiaseconsultorias.com/teste/video/";
+  var MAPA_INFO = {
+    ansiedade: { oque: "Um retrato da sua ansiedade hoje, em 6 áreas: intensidade, corpo, mente, sono, rotina e recursos emocionais. Junto vem uma escala validada, usada no mundo todo para medir a ansiedade.",
+      mostra: ["O seu nível de ansiedade hoje", "Em quais das 6 áreas ela mais pesa, em gráfico", "O que cada área está mostrando sobre você", "O resultado completo em PDF, para guardar"],
+      como: "Cerca de 7 minutos, pelo celular. Uma afirmação por vez, no seu tempo.",
+      quem: "Para quem anda com a cabeça acelerada, o peito apertado, o sono ruim ou a sensação de estar sempre em alerta, e quer entender de onde isso vem." },
+    procrastinacao: { oque: "Um mapa em 9 áreas do que faz você adiar: sintomas, pensamentos, gatilhos emocionais, ambiente, rotina, decisões e distrações.",
+      mostra: ["Em quais das 9 áreas a procrastinação mais pesa, em barras", "O seu perfil: por que você adia (perfeccionismo, medo, sobrecarga, desorganização, falta de direção ou distração)", "O quanto ela atrapalha a sua vida hoje, de 0 a 10", "O resultado em PDF, para guardar"],
+      como: "Cerca de 8 minutos, pelo celular. Uma pergunta por vez, sem resposta certa ou errada.",
+      quem: "Para quem sabe o que precisa fazer, mas não consegue começar, ou começa e não termina." },
+    dinheiro: { oque: "Um mapa em 6 áreas da sua relação emocional com o dinheiro: as crenças, cobrar e receber, as emoções, a organização, os impulsos e a história da sua família com o dinheiro.",
+      mostra: ["As 6 áreas em barras, da que mais pesa para a que menos pesa", "O que cada área está mostrando sobre você", "O primeiro passo para cada área", "O quanto essa relação atrapalha a sua vida hoje, de 0 a 10"],
+      como: "Cerca de 6 minutos, pelo celular. Uma afirmação por vez, sem resposta certa ou errada.",
+      quem: "Para quem sente culpa ao gastar, tem dificuldade de cobrar, evita olhar as contas ou sente que o dinheiro some.",
+      nota: "Não é consultoria financeira: o mapa olha a sua relação emocional com o dinheiro." },
+    autoestima: { oque: "Um mapa em 6 áreas da sua relação com você mesmo(a): o seu valor, a autocrítica, a comparação, a necessidade de aprovação, o medo de se expor e o merecimento.",
+      mostra: ["As 6 áreas em barras, da que mais pesa para a que menos pesa", "O que cada área está mostrando sobre você", "Por onde vale começar", "O quanto isso atrapalha a sua vida hoje, de 0 a 10"],
+      como: "Cerca de 6 minutos, pelo celular. Uma afirmação por vez, sem resposta certa ou errada.",
+      quem: "Para quem se cobra demais, se compara o tempo todo, tem dificuldade de dizer não ou sente que não é suficiente." },
+    vida: { oque: "Um check-up rápido das 12 áreas da sua vida: emoções, autoestima, amor, família, carreira, energia, foco, dinheiro, saúde, relações, sentido e perdas.",
+      mostra: ["A sua roda da vida, com as 12 áreas", "Quais áreas pesam mais hoje", "A área que você mais quer resolver agora e o quanto ela atrapalha"],
+      como: "Cerca de 5 minutos, pelo celular. Uma afirmação por vez, sem resposta certa ou errada.",
+      quem: "Para quem sente que algo não vai bem, mas ainda não sabe por onde começar." },
+    profissional: { oque: "Um mapa dos seus interesses profissionais, do seu jeito de decidir e de trabalhar, dos seus talentos e de como está a sua energia no trabalho. Inspirado em teorias públicas, como o modelo de interesses de John Holland.",
+      mostra: ["Os 3 tipos de interesse que mais combinam com você e as áreas que costumam combinar", "O seu estilo de decisão e de trabalho", "As suas forças", "A sua energia no trabalho e um plano de 3 passos"],
+      como: "Cerca de 10 minutos, pelo celular. Notas de 0 a 10 e perguntas de escolher uma opção.",
+      quem: "Para quem está em dúvida sobre a carreira, pensa em mudar de área ou sente o trabalho pesar." },
+    travas: { oque: "Um mapa das 10 travas mentais que mais seguram você hoje: padrões como o medo de errar, a cobrança e a dificuldade de dizer não, que a gente carrega há tanto tempo que já parecem parte de nós.",
+      mostra: ["As suas 10 travas em números, da mais forte para a mais leve", "O gráfico com as 10 travas", "O que cada trava está fazendo com você", "Os seus pontos fortes"],
+      como: "Cerca de 7 minutos, pelo celular. Uma pergunta por vez, no seu tempo.",
+      quem: "Para quem sente que repete os mesmos padrões e quer entender o que está travando a vida.",
+      video: { mp4: VID + "travas-cliente.mp4", poster: VID + "travas-cliente.jpg", legenda: "O que são as travas mentais e como responder." } },
+    tracos: { oque: "Desde a gestação até os primeiros anos de vida, o corpo e a mente aprendem a se proteger. Esses jeitos de se proteger viram traços que aparecem até hoje nas suas relações e decisões. O mapa identifica os 5 traços de caráter (Esquizoide, Oral, Psicopata, Masoquista e Rígido), do estudo do caráter de Reich e Lowen.",
+      mostra: ["Os 5 traços em porcentagem", "Quais predominam em você e o que isso mostra", "A raiz dos padrões que se repetem"],
+      como: "Cerca de 7 minutos, pelo celular. Você responde de “Nunca” a “Sempre”, no seu tempo.",
+      quem: "Para quem quer entender a origem dos próprios padrões nas relações, no trabalho e nas decisões.",
+      nota: "Os nomes dos traços vêm do estudo do caráter e não têm relação com diagnóstico.",
+      video: { mp4: VID + "tracos-cliente.mp4", poster: VID + "tracos-cliente.jpg", legenda: "Como funciona o mapa, como responder e o que você recebe no final." } },
+    mpcc: { oque: "O MPCC (Mapa de Perfil Comportamental e Competências) mostra as suas características de comportamento, o seu jeito de se relacionar, decidir e se comunicar, e as competências que podem ser desenvolvidas.",
+      mostra: ["O seu mapa em 8 dimensões, com gráfico", "O seu perfil de comportamento", "As competências com mais espaço para crescer", "O relatório em PDF"],
+      como: "40 afirmações, pelo celular, no seu tempo. Não existem respostas certas ou erradas.",
+      quem: "Para quem quer se conhecer melhor no trabalho e nas relações e saber o que desenvolver." },
+    disc: { oque: "Uma avaliação do seu jeito de agir no trabalho, pelo modelo DISC: como você decide, se comunica, lida com ritmo e mudanças e com regras e detalhes.",
+      mostra: ["O seu perfil DISC em três leituras", "Os gráficos do seu perfil", "Um laudo com os seus pontos fortes e o que desenvolver"],
+      como: "Pelo celular, no seu tempo, sem resposta certa ou errada.",
+      quem: "Para quem quer entender o próprio jeito de trabalhar e de se relacionar com a equipe." }
+  };
+  var PREF = "";   // mapa escolhido no "Quero fazer este mapa": já vem marcado na escolha
+  function desenharMapas() {
+    var lista = (INFO && INFO.testes) || [], prim = $("kPrim").textContent || "a terapeuta";
+    if (!lista.length) return;
+    var esc = function (t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+    $("kMapasTit").textContent = lista.length > 1 ? "Conheça os " + lista.length + " mapas" : "Conheça o mapa";
+    $("kMapasLista").innerHTML = lista.map(function (t) {
+      var I = MAPA_INFO[t.id] || {};
+      var v = I.video ? '<figure class="lk-video"><video controls preload="none" playsinline webkit-playsinline poster="' + esc(I.video.poster) + '" controlslist="nodownload"><source src="' + esc(I.video.mp4) + '" type="video/mp4"></video><figcaption>' + esc(I.video.legenda || "") + "</figcaption></figure>" : "";
+      return '<div class="lk-mapa" data-mapa="' + esc(t.id) + '"><div class="lk-mapa-cab"><h3>' + esc(t.nome) + "</h3>" + (t.resumo ? "<p>" + esc(t.resumo) + "</p>" : "") + "</div>" +
+        '<details class="lk-mapa-det"><summary>Saber mais sobre o ' + esc(t.nome) + "</summary>" +
+        '<div class="lk-mapa-corpo">' +
+          (I.oque ? "<h4>O que é o " + esc(t.nome) + "</h4><p>" + esc(I.oque) + "</p>" : "") + v +
+          (I.mostra ? "<h4>O que você vê no resultado</h4><ul>" + I.mostra.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "") +
+          (I.como ? "<h4>Como funciona</h4><p>" + esc(I.como) + " Assim que você terminar, o resultado aparece na hora e chega também para " + esc(prim) + ".</p>" : "") +
+          (I.quem ? "<h4>Para quem é</h4><p>" + esc(I.quem) + "</p>" : "") +
+          '<p class="lk-mapa-nota">' + (I.nota ? esc(I.nota) + " " : "") + "É um mapa de autoconhecimento: não é diagnóstico.</p>" +
+          '<button type="button" class="lk-btn" data-quero="' + esc(t.id) + '">Quero fazer este mapa</button>' +
+        "</div></details></div>";
+    }).join("");
+    /* fechou o "Saber mais": o vídeo para */
+    Array.prototype.forEach.call($("kMapasLista").querySelectorAll(".lk-mapa-det"), function (d) {
+      d.addEventListener("toggle", function () { var vd = d.querySelector("video"); if (vd && !d.open) try { vd.pause(); } catch (x) {} });
+    });
+    $("kMapas").hidden = false;
+  }
+  $("kMapasLista").addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-quero]"); if (!b) return;
+    PREF = b.getAttribute("data-quero");
+    Array.prototype.forEach.call(document.querySelectorAll("#kMapasLista video"), function (v) { try { v.pause(); } catch (x) {} });
+    if (CAD) { irParaCompra(false); return; }
+    $("kComecar").click();
+  });
+  function marcarPreferido() {
+    if (!PREF) return;
+    var r = document.querySelector('input[name=teste][value="' + PREF + '"]');
+    if (r && !r.checked) { r.checked = true; r.dispatchEvent(new Event("change", { bubbles: true })); }
+  }
   function iniciarLink(j) {
     document.body.classList.add("modo-link");
     var t = j.terapeuta || {}, prim = t.primeiro || "a terapeuta";
@@ -437,6 +553,7 @@ body.lk-premium .tp-voltar{color:#E8CB7E}
     if (INFO.testes.length > 1) $("cTestes").querySelector("legend").textContent = "Escolha o seu mapa";
     $("cEmail").closest(".campo").querySelector(".dica").textContent = "O link do mapa chega por aqui, depois do pagamento.";
     pixelDaTerapeuta(j.pixel_meta);
+    desenharMapas();
     var u = new URLSearchParams(location.search);
     passo("chegou", { origem: (u.get("utm_source") || u.get("origem") || "").slice(0, 40), referencia: (u.get("utm_campaign") || u.get("utm_content") || "").slice(0, 80),
       aparelho: window.matchMedia("(max-width:640px)").matches ? "celular" : "computador" });
@@ -452,7 +569,7 @@ body.lk-premium .tp-voltar{color:#E8CB7E}
       if (entrada) history.replaceState({ lk: "cad" }, "", location.href);
       history.pushState({ lk: "compra" }, "", location.href);
     } catch (e) {}
-    mostrar("eCompra");
+    mostrar("eCompra"); marcarPreferido();
   }
   function voltarParaCadastro() {
     if (CAD) { $("kNome").value = CAD.nome; $("kZap").value = CAD.zap; $("kAceite").checked = true; }
