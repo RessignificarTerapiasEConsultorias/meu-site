@@ -182,9 +182,8 @@ section{padding:68px 0}
 a.cli:hover img{transform:translateY(-2px)}
 .cli b{font-size:13.5px;line-height:1.25;font-weight:700}
 .cli small{font-size:12px;line-height:1.3;color:var(--muted)}
-/* primeiro as 2 fileiras de empresas autorizadas; o resto abre em "Ver todos" */
+/* primeiro as 9 empresas autorizadas (2 fileiras no computador, 3 no celular); o resto abre em "Ver todos" */
 .cli-grade:not(.todos) .cli-mais{display:none}
-@media(max-width:619px){.cli-grade:not(.todos) .cli-cel-mais{display:none}}
 .cli-ver-caixa{text-align:center;margin-top:22px}
 .cli-ver{width:100%}
 @media(min-width:620px){.cli-grade{gap:28px 16px}.cli-grade li{width:calc((100% - 64px)/5)}.cli img{width:100px;height:100px}.cli-ver{width:auto;min-width:240px}}
@@ -346,6 +345,7 @@ a.cli:hover img{transform:translateY(-2px)}
 .path .btn{margin-top:6px;width:100%}
 .path.destaque{background:var(--navy);color:#fff;border-color:var(--navy)}
 .path.destaque p,.path.destaque li{color:#D5DCEA}
+.path.destaque li b{color:#fff}
 .path.destaque .para{color:var(--gold2)}
 .mini-link{font-size:15px;font-weight:700;color:var(--goldtxt);text-decoration:underline;text-underline-offset:3px}
 .rede{display:grid;gap:16px;margin-top:22px;padding:22px;border-radius:18px;background:var(--paper);border:1px dashed #CDBF9E}
@@ -927,9 +927,9 @@ footer a.membros-rodape svg{width:18px;height:18px}
       <li><a href="https://instagram.com/peguemonteluana" target="_blank" rel="noopener" aria-label="Pegue e Monte Luana no Instagram" class="cli"><img src="img/clientes/pegueemonte.jpg" alt="Logomarca de Pegue e Monte Luana" width="120" height="120" loading="lazy" decoding="async"><b>Pegue e Monte Luana</b><small>Decoração de festas</small></a></li>
       <li><a href="https://instagram.com/bahiapotenciaempresarial" target="_blank" rel="noopener" aria-label="BPE · Bahia Potência Empresarial no Instagram" class="cli"><img src="img/clientes/bpe.jpg?v=20261117" alt="Logomarca de BPE · Bahia Potência Empresarial" width="120" height="120" loading="lazy" decoding="async"><b>BPE · Bahia Potência Empresarial</b><small>Movimento empresarial</small></a></li>
       <li><a href="https://instagram.com/squaad.ia" target="_blank" rel="noopener" aria-label="SQUAAD no Instagram" class="cli"><img src="img/clientes/squaad.jpg" alt="Logomarca de SQUAAD" width="120" height="120" loading="lazy" decoding="async"><b>SQUAAD</b><small>Soluções empresariais com IA</small></a></li>
-      <li class="cli-cel-mais"><a href="https://instagram.com/clinicaviverbemcatende" target="_blank" rel="noopener" aria-label="Clínica Viver Bem Catende no Instagram" class="cli"><img src="img/clientes/catende.jpg" alt="Logomarca de Clínica Viver Bem Catende" width="120" height="120" loading="lazy" decoding="async"><b>Clínica Viver Bem Catende</b><small>Saúde emocional</small></a></li>
-      <li class="cli-cel-mais"><div class="cli"><img src="img/clientes/bia.jpg" alt="Logomarca de Bia Barros" width="120" height="120" loading="lazy" decoding="async"><b>Bia Barros</b><small>Pedagoga e neuropsicopedagoga</small></div></li>
-      <li class="cli-cel-mais"><a href="https://instagram.com/socialgrowers.company" target="_blank" rel="noopener" aria-label="Social Growers Company no Instagram" class="cli"><span class="cli-ini" aria-hidden="true">SG</span><b>Social Growers Company</b><small>Prospecção e redes sociais</small></a></li>
+      <li><a href="https://instagram.com/clinicaviverbemcatende" target="_blank" rel="noopener" aria-label="Clínica Viver Bem Catende no Instagram" class="cli"><img src="img/clientes/catende.jpg" alt="Logomarca de Clínica Viver Bem Catende" width="120" height="120" loading="lazy" decoding="async"><b>Clínica Viver Bem Catende</b><small>Saúde emocional</small></a></li>
+      <li><div class="cli"><img src="img/clientes/bia.jpg" alt="Logomarca de Bia Barros" width="120" height="120" loading="lazy" decoding="async"><b>Bia Barros</b><small>Pedagoga e neuropsicopedagoga</small></div></li>
+      <li><a href="https://instagram.com/socialgrowers.company" target="_blank" rel="noopener" aria-label="Social Growers Company no Instagram" class="cli"><span class="cli-ini" aria-hidden="true">SG</span><b>Social Growers Company</b><small>Prospecção e redes sociais</small></a></li>
       <li class="cli-mais"><a href="https://instagram.com/barbarabaviterapeuta" target="_blank" rel="noopener" aria-label="Bárbara Vieira no Instagram" class="cli"><img src="img/clientes/barbara.jpg?v=20261114" alt="Logomarca de Bárbara Vieira" width="120" height="120" loading="lazy" decoding="async"><b>Bárbara Vieira</b><small>Terapeuta emocional</small></a></li>
       <li class="cli-mais"><a href="https://instagram.com/neidmaramaral" target="_blank" rel="noopener" aria-label="Neidmar Amaral no Instagram" class="cli"><img src="img/clientes/neidmar.jpg?v=20261114" alt="Logomarca de Neidmar Amaral" width="120" height="120" loading="lazy" decoding="async"><b>Neidmar Amaral</b><small>Terapeuta cristã</small></a></li>
       <li class="cli-mais"><div class="cli"><img src="img/clientes/valoriza.jpg" alt="Logomarca de Consultório Online Valoriza" width="120" height="120" loading="lazy" decoding="async"><b>Consultório Online Valoriza</b><small>Mary Jane Pacheco</small></div></li>
@@ -1236,11 +1236,11 @@ footer a.membros-rodape svg{width:18px;height:18px}
 
     <div class="paths dois" id="p-ter" role="tabpanel" aria-labelledby="s-ter" hidden>
       <article class="path destaque">
-        <span class="para">Mentoria de 6 meses</span>
-        <h3>Mentoria 4ª Onda</h3>
+        <span class="para">Ciclo anual (1 ano)</span>
+        <h3>Método Gestão Ressignificar Terapeuta</h3>
         <p>Para terapeutas, mentores e prestadores de serviço que querem sair das horas avulsas e montar um negócio previsível.</p>
-        <ul><li>Mês 1: posicionamento, cliente ideal e serviço principal</li><li>Mês 2: atração com redes, Google, tráfego e WhatsApp</li><li>Mês 3: atendimento e conversão</li><li>Mês 4: retenção, indicações e novos produtos</li><li>Mês 5: finanças, processos e delegação</li><li>Mês 6: parcerias e expansão</li><li>Plataforma online com as aulas gravadas</li><li>Encontros ao vivo toda semana e individuais a cada 15 dias</li><li>Suporte pelo WhatsApp</li></ul>
-        <button class="btn" type="button" data-quiz data-ref="mentoria" data-perfil="Terapeuta ou prestador(a) de serviço" data-desafio="Montar meu negócio de terapia (Mentoria 4ª Onda)">Quero saber sobre a mentoria</button>
+        <ul><li><b>Fase 1, base:</b> posicionamento, cliente ideal e serviço principal</li><li><b>Fase 2, atração e conversão:</b> redes, Google, tráfego, WhatsApp e atendimento que vira cliente</li><li><b>Fase 3, retenção:</b> indicações e novos produtos</li><li><b>Fase 4, gestão e expansão:</b> finanças, processos, delegação e parcerias</li><li>Ferramentas da trilha: CRM com WhatsApp oficial + Lia, Mapas, Consultório e DRE</li><li>Formação e Plantões do Método: aulas gravadas, encontros ao vivo e suporte pelo WhatsApp</li></ul>
+        <button class="btn" type="button" data-quiz data-ref="mentoria" data-perfil="Terapeuta ou prestador(a) de serviço" data-desafio="Montar meu negócio de terapia (Mentoria 4ª Onda)">Quero conhecer o Método</button>
       </article>
       <article class="path">
         <span class="para">Para quem já atende</span>
@@ -1297,21 +1297,21 @@ footer a.membros-rodape svg{width:18px;height:18px}
           <video playsinline muted preload="none" poster="midia/trilha-barbara.jpg" data-src="midia/trilha-barbara.mp4"></video>
           <button class="som" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Assistir com som</span></button>
         </div>
-        <figcaption class="cap"><b>Bárbara Vieira, terapeuta</b><span>Superou a dificuldade com planilha e automação e passou a fechar contratos maiores com os Mapas da Ressignificar</span></figcaption>
+        <figcaption class="cap"><b>Bárbara Vieira, terapeuta</b><span>Superou a dificuldade com planilha e automação e passou a fechar contratos maiores com os Mapas da Ressignificar.</span></figcaption>
       </figure>
       <figure class="vcard ter-depo vertical" data-nome="tatiana">
         <div class="vbox">
           <video playsinline muted preload="none" poster="midia/trilha-tatiana.jpg" data-src="midia/trilha-tatiana.mp4"></video>
           <button class="som" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Assistir com som</span></button>
         </div>
-        <figcaption class="cap"><b>Tatiana Barbosa, terapeuta</b><span>Atende há mais de 2 anos em São Paulo e usa os Mapas da Ressignificar nos atendimentos</span></figcaption>
+        <figcaption class="cap"><b>Tatiana Barbosa, terapeuta</b><span>Atende há mais de 2 anos em São Paulo e usa os Mapas da Ressignificar nos atendimentos.</span></figcaption>
       </figure>
       <figure class="vcard ter-depo vertical" data-nome="meire">
         <div class="vbox">
           <video playsinline muted preload="none" poster="midia/trilha-meire.jpg" data-src="midia/trilha-meire.mp4"></video>
           <button class="som" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Assistir com som</span></button>
         </div>
-        <figcaption class="cap"><b>Meire Almeida, terapeuta</b><span>Conta como os Mapas da Ressignificar ajudaram a fechar mais pacotes terapêuticos</span></figcaption>
+        <figcaption class="cap"><b>Meire Almeida, terapeuta</b><span>Conta como os Mapas da Ressignificar ajudaram a fechar mais pacotes terapêuticos.</span></figcaption>
       </figure>
       <figure class="vcard ter-depo vertical" data-nome="mary-jane">
         <div class="vbox">
