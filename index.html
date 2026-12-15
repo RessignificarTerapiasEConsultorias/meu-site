@@ -175,14 +175,18 @@ section{padding:68px 0}
 .clientes{padding:52px 0 46px;background:var(--paper);border-bottom:1px solid var(--line)}
 .cli-olho{display:block;text-align:center;font-size:13px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#8A6A22;margin-bottom:8px}
 .clientes h2{text-align:center;font-size:clamp(24px,5.4vw,34px);max-width:720px;margin:0 auto 28px}
-.cli-grade{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 10px}
+.cli-grade{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:22px 10px}
+.cli-grade li{width:calc((100% - 20px)/3)}
 .cli{display:flex;flex-direction:column;align-items:center;text-align:center;text-decoration:none;color:var(--ink);gap:3px}
 .cli img{width:84px;height:84px;border-radius:50%;object-fit:cover;background:#fff;border:1px solid var(--line);box-shadow:0 6px 18px -10px rgba(11,31,58,.35);margin-bottom:6px;transition:transform .2s}
 a.cli:hover img{transform:translateY(-2px)}
 .cli b{font-size:13.5px;line-height:1.25;font-weight:700}
 .cli small{font-size:12px;line-height:1.3;color:var(--muted)}
-.cli-grade li:last-child:nth-child(3n+1){grid-column:2}
-@media(min-width:620px){.cli-grade{grid-template-columns:repeat(6,minmax(0,1fr));gap:28px 16px}.cli img{width:100px;height:100px}.cli-grade li:last-child:nth-child(3n+1){grid-column:auto}}
+/* primeiro as 9 empresas autorizadas (2 fileiras no computador, 3 no celular); o resto abre em "Ver todos" */
+.cli-grade:not(.todos) .cli-mais{display:none}
+.cli-ver-caixa{text-align:center;margin-top:22px}
+.cli-ver{width:100%}
+@media(min-width:620px){.cli-grade{gap:28px 16px}.cli-grade li{width:calc((100% - 64px)/5)}.cli img{width:100px;height:100px}.cli-ver{width:auto;min-width:240px}}
 .cli-ini{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;background:var(--navy);border:1px solid rgba(201,162,74,.55);color:var(--gold2);font:600 26px/1 var(--serif);letter-spacing:.02em;margin-bottom:6px}
 @media(min-width:620px){.cli-ini{width:100px;height:100px;font-size:30px}}
 .cli-nota{max-width:560px;margin:26px auto 0;text-align:center;font-size:13px;line-height:1.5;color:var(--muted);padding-top:18px;border-top:1px solid var(--line)}
@@ -341,6 +345,7 @@ a.cli:hover img{transform:translateY(-2px)}
 .path .btn{margin-top:6px;width:100%}
 .path.destaque{background:var(--navy);color:#fff;border-color:var(--navy)}
 .path.destaque p,.path.destaque li{color:#D5DCEA}
+.path.destaque li b{color:#fff}
 .path.destaque .para{color:var(--gold2)}
 .mini-link{font-size:15px;font-weight:700;color:var(--goldtxt);text-decoration:underline;text-underline-offset:3px}
 .rede{display:grid;gap:16px;margin-top:22px;padding:22px;border-radius:18px;background:var(--paper);border:1px dashed #CDBF9E}
@@ -401,11 +406,10 @@ a.cli:hover img{transform:translateY(-2px)}
   .midias{grid-template-columns:2.2fr 1fr;gap:18px;align-items:start}
   .vcard.chamada .vbox{aspect-ratio:1280/396}
   .audio{padding:22px 24px}.audio audio{flex:1;width:auto;min-width:260px}
-  .avals{display:block;columns:2;column-gap:16px}
-  .av{break-inside:avoid;margin-bottom:16px}
+  .avals{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
   .ver-mais{width:auto}
 }
-@media(min-width:1000px){.avals{columns:3}}
+@media(min-width:1000px){.avals{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
 /* ================= FAQ ================= */
 .faq{background:var(--navy);color:#fff}
@@ -512,7 +516,8 @@ a.cli:hover img{transform:translateY(-2px)}
 @media(min-width:761px){.frente{padding:30px 28px}.frente-fecho{grid-template-columns:1fr auto;align-items:center;padding:24px 30px}.frente-fecho .btn{width:auto}}
 /* Lia e Bob: vídeo + gancho para o formulário */
 .lb{display:grid;gap:22px;margin-top:26px;padding:20px;border-radius:20px;background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid rgba(227,196,119,.38)}
-.lb-video{width:100%;max-width:290px;justify-self:center;box-shadow:0 18px 44px rgba(0,0,0,.45)}
+.lb-video{width:100%;max-width:290px;box-shadow:0 18px 44px rgba(0,0,0,.45)}
+.lb-video[hidden]{display:none}
 .lb-video .vbox{aspect-ratio:9/16}
 .lb-tag{display:inline-block;font:700 12.5px/1.2 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--gold2)}
 .lb-cab h3{font:600 clamp(28px,4.2vw,40px)/1.1 var(--serif);margin:8px 0 0;color:#fff}
@@ -526,7 +531,7 @@ a.cli:hover img{transform:translateY(-2px)}
 .lb-passos li b{color:var(--navy)}
 .lb-gancho .btn{width:100%}
 .lb-nota{font-size:13.5px;color:#5B6478;margin-top:10px;text-align:center}
-@media(min-width:861px){.lb{grid-template-columns:330px 1fr;grid-template-areas:"v c" "v t";column-gap:40px;row-gap:14px;padding:32px 36px}.lb-cab{grid-area:c;align-self:end}.lb-video{grid-area:v;max-width:none;align-self:center}.lb-txt{grid-area:t;align-self:start}}
+@media(min-width:861px){.lb{grid-template-columns:330px 1fr;grid-template-areas:"v c" "v t";column-gap:40px;row-gap:14px;padding:32px 36px}.lb-cab{grid-area:c;align-self:end}.lb-tela{grid-area:v;max-width:none;align-self:center}.lb-txt{grid-area:t;align-self:start}}
 @media(min-width:961px){.frente-grid{grid-template-columns:repeat(3,1fr);gap:20px}}
 /* ---------- Três frentes em órbita 3D (só com JS; sem JS ficam os 3 cartões) ---------- */
 .fr3d{display:none}
@@ -607,17 +612,16 @@ a.cli:hover img{transform:translateY(-2px)}
 .prova-ter figcaption b{color:var(--gold2)}
 .ter-depos{margin-top:48px}
 .ter-depos h3{font:600 24px/1.2 var(--serif);color:#fff;text-align:center;margin-bottom:18px}
-.ter-depos-grade{display:grid;gap:22px;justify-items:center}
-.ter-depos-col{display:grid;gap:22px;width:100%;justify-items:center}
-.vcard.ter-depo{border:1px solid rgba(227,196,119,.35);box-shadow:0 24px 50px rgba(0,0,0,.4)}
-.vcard.ter-depo.vertical{width:100%;max-width:340px}
+/* depoimentos da trilha: 4 vídeos verticais; no celular, fila que desliza para o lado */
+.ter-depos-dica{text-align:center;font-size:13.5px;color:#B9C4D8;margin:-8px 0 12px}
+.ter-depos-dica::after{content:" →";color:var(--gold2)}
+.ter-depos-fila{display:grid;grid-auto-flow:column;grid-auto-columns:76%;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;margin:0 -20px;padding:4px 20px 14px;scrollbar-width:thin;scrollbar-color:rgba(227,196,119,.5) transparent}
+.vcard.ter-depo{border:1px solid rgba(227,196,119,.35);box-shadow:0 18px 40px rgba(0,0,0,.4);scroll-snap-align:start}
+.vcard.ter-depo.vertical{width:100%}
 .vcard.ter-depo.vertical .vbox{aspect-ratio:9/16}
-.vcard.ter-depo.vertical .vbox video{object-fit:contain}
-.vcard.ter-depo.deitado{width:100%;max-width:640px}
-.vcard.ter-depo.deitado .vbox{aspect-ratio:1280/664}
-.vcard.ter-depo.deitado .vbox video{object-fit:contain}
-.vcard.ter-depo.deitado.d169 .vbox{aspect-ratio:16/9}
-@media(min-width:961px){.ter-depos-grade{grid-template-columns:1fr 290px;align-items:center;justify-items:stretch}.vcard.ter-depo.deitado,.vcard.ter-depo.vertical{max-width:none}}
+.vcard.ter-depo.vertical .vbox video{object-fit:cover}
+.vcard.ter-depo .cap span{display:block;font-size:14px;line-height:1.45;margin-top:4px}
+@media(min-width:761px){.ter-depos-dica{display:none}.ter-depos-fila{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-columns:auto;gap:18px;overflow:visible;margin:0;padding:0}}
 @media(min-width:641px){.ter-cta .btn{width:auto}}
 @media(min-width:961px){.ter-grid{grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}.teles{gap:20px}.ter-depos{margin-top:64px}}
 
@@ -684,6 +688,34 @@ footer a.membros-rodape svg{width:18px;height:18px}
 .lb-prova{margin-top:10px;color:#E3C477;font-weight:600;font-size:15.5px}
 .lb-txt .btn{margin-top:18px;width:100%}
 .lb-sec .lb-nota{color:#C7D0E2}
+/* Lia e Bob: a tela da conversa em destaque, com o selo do Bob; o vídeo abre num botão */
+.lb-tela{justify-self:center;width:100%;max-width:330px;margin:0}
+.lb-cel{border-radius:28px;padding:8px;background:linear-gradient(160deg,#2A3A57,#0E1A30);border:1px solid rgba(227,196,119,.4);box-shadow:0 24px 50px rgba(0,0,0,.45)}
+.lb-topo{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:21px 21px 0 0;background:#0B1F3A;color:#fff}
+.lb-av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;background:var(--gold2);color:var(--navy);font:700 15px/1 var(--sans)}
+.lb-topo b{display:block;font-size:15px;line-height:1.2}
+.lb-topo small{display:block;font-size:12px;line-height:1.3;color:#B9C4D8}
+.lb-chat{display:flex;flex-direction:column;gap:7px;padding:12px 10px 14px;background:#F3EDE1}
+.lb-dia{align-self:center;font-size:11.5px;color:#5B6478;background:#fff;padding:2px 10px;border-radius:999px}
+.lb-m{max-width:86%;padding:8px 10px 6px;border-radius:12px;font-size:13.5px;line-height:1.4;color:#1E2A40;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.lb-m i{display:block;text-align:right;font-style:normal;font-size:10.5px;color:#7A8296;margin-top:2px}
+.lb-m.ele{align-self:flex-start;background:#fff;border-top-left-radius:4px}
+.lb-m.lia{align-self:flex-end;background:#F6E7BF;border-top-right-radius:4px}
+.lb-ag{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:12px;background:#fff;border:1px solid #E3D3A8;font-size:12.5px;line-height:1.35;color:#1E2A40}
+.lb-ag svg{width:20px;height:20px;flex-shrink:0;fill:none;stroke:#8A6A22;stroke-width:2;stroke-linecap:round}
+.lb-ag b{display:block;font-size:13px}
+.lb-selo{margin-left:auto;flex-shrink:0;font-style:normal;font-size:10.5px;font-weight:700;color:#1F6B45;background:#E6F3EA;border:1px solid #BFDCC9;padding:2px 7px;border-radius:999px}
+.lb-bob{display:flex;align-items:flex-start;gap:9px;padding:10px 12px 12px;border-radius:0 0 21px 21px;background:#0B1F3A;color:#C7D0E2;font-size:12px;line-height:1.45}
+.lb-bob svg{width:18px;height:18px;flex-shrink:0;fill:none;stroke:var(--gold2);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}
+.lb-bob b{color:var(--gold2)}
+.lb-tela figcaption{text-align:center;font-size:12.5px;color:#9AA6BE;margin-top:10px}
+.lb-ver{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:16px;padding:11px 16px 11px 12px;border-radius:999px;background:transparent;border:1px solid rgba(227,196,119,.5);color:#fff;font-size:15px;font-weight:600;line-height:1.3;cursor:pointer}
+.lb-ver svg{width:22px;height:22px;flex-shrink:0;fill:var(--gold2)}
+.lb-ver span{color:#C7D0E2;font-weight:500;font-size:13.5px}
+.lb-ver:hover{border-color:var(--gold2);background:rgba(227,196,119,.08)}
+.lb-ver:focus-visible{outline:2px solid var(--gold2);outline-offset:3px}
+.lb-txt .lb-video{margin:14px auto 0}
+@media(min-width:861px){.lb-ver{display:inline-flex;width:auto}.lb-txt .lb-video{margin-left:0}}
 @media(min-width:861px){.lb-txt .btn{width:auto}.lb-sec .lb-nota{text-align:left}}
 /* card do jogo no celular: título numa linha só, boneco ao lado do texto e do botão, tudo na primeira tela */
 @media(max-width:640px){
@@ -888,29 +920,30 @@ footer a.membros-rodape svg{width:18px;height:18px}
     <div class="clientes cli-dentro" id="clientes" aria-labelledby="clientesTit">
     <span class="cli-olho">Quem já trabalha comigo</span>
     <h3 id="clientesTit">Empresas e profissionais que confiam no processo</h3>
-    <ul class="cli-grade">
-      <li><a href="https://instagram.com/eumonicadamiao" target="_blank" rel="noopener" aria-label="Mônica Damião no Instagram" class="cli"><span class="cli-ini" aria-hidden="true">MD</span><b>Mônica Damião</b><small>Terapeuta · O Novo Eu Corp</small></a></li>
-      <li><a href="https://instagram.com/ceissaviana" target="_blank" rel="noopener" aria-label="Ceïssa Viana no Instagram" class="cli"><span class="cli-ini" aria-hidden="true">CV</span><b>Ceïssa Viana</b><small>Mentora de mulheres</small></a></li>
-      <li><a href="https://instagram.com/lidi_me.terapeuta" target="_blank" rel="noopener" aria-label="Lidi Melato no Instagram" class="cli"><span class="cli-ini" aria-hidden="true">LM</span><b>Lidi Melato</b><small>Terapeuta emocional</small></a></li>
-      <li><a href="https://instagram.com/barbarabaviterapeuta" target="_blank" rel="noopener" aria-label="Bárbara Vieira no Instagram" class="cli"><img src="img/clientes/barbara.jpg?v=20261114" alt="Logomarca de Bárbara Vieira" width="120" height="120" loading="lazy" decoding="async"><b>Bárbara Vieira</b><small>Terapeuta emocional</small></a></li>
-      <li><a href="https://instagram.com/suzelitatiane_terapeuta" target="_blank" rel="noopener" aria-label="Suzeli Tatiane no Instagram" class="cli"><span class="cli-ini" aria-hidden="true">ST</span><b>Suzeli Tatiane</b><small>Terapeuta</small></a></li>
-      <li><a href="https://instagram.com/neidmaramaral" target="_blank" rel="noopener" aria-label="Neidmar Amaral no Instagram" class="cli"><img src="img/clientes/neidmar.jpg?v=20261114" alt="Logomarca de Neidmar Amaral" width="120" height="120" loading="lazy" decoding="async"><b>Neidmar Amaral</b><small>Terapeuta cristã</small></a></li>
-      <li><a href="https://instagram.com/grac_ianarocha" target="_blank" rel="noopener" aria-label="Graciana Rocha no Instagram" class="cli"><span class="cli-ini" aria-hidden="true">GR</span><b>Graciana Rocha</b><small>Psicoterapeuta</small></a></li>
-      <li><div class="cli"><img src="img/clientes/valoriza.jpg" alt="Logomarca de Consultório Online Valoriza" width="120" height="120" loading="lazy" decoding="async"><b>Consultório Online Valoriza</b><small>Mary Jane Pacheco</small></div></li>
-      <li><div class="cli"><img src="img/clientes/existevida.jpg" alt="Logomarca de Existe Vida Após o Luto" width="120" height="120" loading="lazy" decoding="async"><b>Existe Vida Após o Luto</b><small>Acolhimento no luto</small></div></li>
-      <li><a href="https://instagram.com/clinicaviverbemcatende" target="_blank" rel="noopener" aria-label="Clínica Viver Bem Catende no Instagram" class="cli"><img src="img/clientes/catende.jpg" alt="Logomarca de Clínica Viver Bem Catende" width="120" height="120" loading="lazy" decoding="async"><b>Clínica Viver Bem Catende</b><small>Saúde emocional</small></a></li>
-      <li><a href="https://instagram.com/squaad.ia" target="_blank" rel="noopener" aria-label="SQUAAD no Instagram" class="cli"><img src="img/clientes/squaad.jpg" alt="Logomarca de SQUAAD" width="120" height="120" loading="lazy" decoding="async"><b>SQUAAD</b><small>Soluções empresariais com IA</small></a></li>
-      <li><a href="https://instagram.com/bahiapotenciaempresarial" target="_blank" rel="noopener" aria-label="BPE · Bahia Potência Empresarial no Instagram" class="cli"><img src="img/clientes/bpe.jpg?v=20261117" alt="Logomarca de BPE · Bahia Potência Empresarial" width="120" height="120" loading="lazy" decoding="async"><b>BPE · Bahia Potência Empresarial</b><small>Movimento empresarial</small></a></li>
-      <li><a href="https://instagram.com/socialgrowers.company" target="_blank" rel="noopener" aria-label="Social Growers Company no Instagram" class="cli"><span class="cli-ini" aria-hidden="true">SG</span><b>Social Growers Company</b><small>Prospecção e redes sociais</small></a></li>
-      <li><a href="https://instagram.com/social.vitoria" target="_blank" rel="noopener" aria-label="Vitória Queen no Instagram" class="cli"><img src="img/clientes/vitoria.jpg" alt="Logomarca de Vitória Queen" width="120" height="120" loading="lazy" decoding="async"><b>Vitória Queen</b><small>Social media</small></a></li>
-      <li><a href="https://instagram.com/spassosete" target="_blank" rel="noopener" aria-label="Spasso 7 no Instagram" class="cli"><img src="img/clientes/spasso.jpg" alt="Logomarca de Spasso 7" width="120" height="120" loading="lazy" decoding="async"><b>Spasso 7</b><small>Moda feminina · MG</small></a></li>
-      <li><a href="https://instagram.com/bruna_capelli" target="_blank" rel="noopener" aria-label="Bruna Capelli no Instagram" class="cli"><span class="cli-ini" aria-hidden="true">BC</span><b>Bruna Capelli</b><small>Beleza para noivas</small></a></li>
-      <li><a href="https://instagram.com/peguemonteluana" target="_blank" rel="noopener" aria-label="Pegue e Monte Luana no Instagram" class="cli"><img src="img/clientes/pegueemonte.jpg" alt="Logomarca de Pegue e Monte Luana" width="120" height="120" loading="lazy" decoding="async"><b>Pegue e Monte Luana</b><small>Decoração de festas</small></a></li>
-      <li><a href="https://instagram.com/feijoadadovovomauricio" target="_blank" rel="noopener" aria-label="Feijoada do Vovô no Instagram" class="cli"><img src="img/clientes/feijoada.jpg" alt="Logomarca de Feijoada do Vovô" width="120" height="120" loading="lazy" decoding="async"><b>Feijoada do Vovô</b><small>Restaurante</small></a></li>
-      <li><a href="https://instagram.com/miralene.soutoterapeuta" target="_blank" rel="noopener" aria-label="Mente Serena, de Miralene Souto, no Instagram" class="cli"><img src="img/clientes/menteserena.jpg" alt="Logomarca de Mente Serena" width="120" height="120" loading="lazy" decoding="async"><b>Mente Serena</b><small>Miralene Souto · Terapeuta e Mentora Neurocomportamental</small></a></li>
-      <li><div class="cli"><img src="img/clientes/bia.jpg" alt="Logomarca de Bia Barros" width="120" height="120" loading="lazy" decoding="async"><b>Bia Barros</b><small>Pedagoga e neuropsicopedagoga</small></div></li>
+    <ul class="cli-grade" id="cliGrade">
       <li><a href="https://instagram.com/uneppeoficial" target="_blank" rel="noopener" aria-label="UNEPPE no Instagram" class="cli"><img src="img/clientes/uneppe.jpg" alt="Logomarca da UNEPPE" width="120" height="120" loading="lazy" decoding="async"><b>UNEPPE</b><small>União dos Escrivães de Polícia de Pernambuco</small></a></li>
+      <li><a href="https://instagram.com/spassosete" target="_blank" rel="noopener" aria-label="Spasso 7 no Instagram" class="cli"><img src="img/clientes/spasso.jpg" alt="Logomarca de Spasso 7" width="120" height="120" loading="lazy" decoding="async"><b>Spasso 7</b><small>Moda feminina · MG</small></a></li>
+      <li><a href="https://instagram.com/feijoadadovovomauricio" target="_blank" rel="noopener" aria-label="Feijoada do Vovô no Instagram" class="cli"><img src="img/clientes/feijoada.jpg" alt="Logomarca de Feijoada do Vovô" width="120" height="120" loading="lazy" decoding="async"><b>Feijoada do Vovô</b><small>Restaurante</small></a></li>
+      <li><a href="https://instagram.com/peguemonteluana" target="_blank" rel="noopener" aria-label="Pegue e Monte Luana no Instagram" class="cli"><img src="img/clientes/pegueemonte.jpg" alt="Logomarca de Pegue e Monte Luana" width="120" height="120" loading="lazy" decoding="async"><b>Pegue e Monte Luana</b><small>Decoração de festas</small></a></li>
+      <li><a href="https://instagram.com/bahiapotenciaempresarial" target="_blank" rel="noopener" aria-label="BPE · Bahia Potência Empresarial no Instagram" class="cli"><img src="img/clientes/bpe.jpg?v=20261117" alt="Logomarca de BPE · Bahia Potência Empresarial" width="120" height="120" loading="lazy" decoding="async"><b>BPE · Bahia Potência Empresarial</b><small>Movimento empresarial</small></a></li>
+      <li><a href="https://instagram.com/squaad.ia" target="_blank" rel="noopener" aria-label="SQUAAD no Instagram" class="cli"><img src="img/clientes/squaad.jpg" alt="Logomarca de SQUAAD" width="120" height="120" loading="lazy" decoding="async"><b>SQUAAD</b><small>Soluções empresariais com IA</small></a></li>
+      <li><a href="https://instagram.com/clinicaviverbemcatende" target="_blank" rel="noopener" aria-label="Clínica Viver Bem Catende no Instagram" class="cli"><img src="img/clientes/catende.jpg" alt="Logomarca de Clínica Viver Bem Catende" width="120" height="120" loading="lazy" decoding="async"><b>Clínica Viver Bem Catende</b><small>Saúde emocional</small></a></li>
+      <li><div class="cli"><img src="img/clientes/bia.jpg" alt="Logomarca de Bia Barros" width="120" height="120" loading="lazy" decoding="async"><b>Bia Barros</b><small>Pedagoga e neuropsicopedagoga</small></div></li>
+      <li><a href="https://instagram.com/socialgrowers.company" target="_blank" rel="noopener" aria-label="Social Growers Company no Instagram" class="cli"><span class="cli-ini" aria-hidden="true">SG</span><b>Social Growers Company</b><small>Prospecção e redes sociais</small></a></li>
+      <li class="cli-mais"><a href="https://instagram.com/barbarabaviterapeuta" target="_blank" rel="noopener" aria-label="Bárbara Vieira no Instagram" class="cli"><img src="img/clientes/barbara.jpg?v=20261114" alt="Logomarca de Bárbara Vieira" width="120" height="120" loading="lazy" decoding="async"><b>Bárbara Vieira</b><small>Terapeuta emocional</small></a></li>
+      <li class="cli-mais"><a href="https://instagram.com/neidmaramaral" target="_blank" rel="noopener" aria-label="Neidmar Amaral no Instagram" class="cli"><img src="img/clientes/neidmar.jpg?v=20261114" alt="Logomarca de Neidmar Amaral" width="120" height="120" loading="lazy" decoding="async"><b>Neidmar Amaral</b><small>Terapeuta cristã</small></a></li>
+      <li class="cli-mais"><div class="cli"><img src="img/clientes/valoriza.jpg" alt="Logomarca de Consultório Online Valoriza" width="120" height="120" loading="lazy" decoding="async"><b>Consultório Online Valoriza</b><small>Mary Jane Pacheco</small></div></li>
+      <li class="cli-mais"><div class="cli"><img src="img/clientes/existevida.jpg" alt="Logomarca de Existe Vida Após o Luto" width="120" height="120" loading="lazy" decoding="async"><b>Existe Vida Após o Luto</b><small>Acolhimento no luto</small></div></li>
+      <li class="cli-mais"><a href="https://instagram.com/social.vitoria" target="_blank" rel="noopener" aria-label="Vitória Queen no Instagram" class="cli"><img src="img/clientes/vitoria.jpg" alt="Logomarca de Vitória Queen" width="120" height="120" loading="lazy" decoding="async"><b>Vitória Queen</b><small>Social media</small></a></li>
+      <li class="cli-mais"><a href="https://instagram.com/miralene.soutoterapeuta" target="_blank" rel="noopener" aria-label="Mente Serena, de Miralene Souto, no Instagram" class="cli"><img src="img/clientes/menteserena.jpg" alt="Logomarca de Mente Serena" width="120" height="120" loading="lazy" decoding="async"><b>Mente Serena</b><small>Miralene Souto · Terapeuta e Mentora Neurocomportamental</small></a></li>
+      <li class="cli-mais"><a href="https://instagram.com/eumonicadamiao" target="_blank" rel="noopener" aria-label="Mônica Damião no Instagram" class="cli"><span class="cli-ini" aria-hidden="true">MD</span><b>Mônica Damião</b><small>Terapeuta · O Novo Eu Corp</small></a></li>
+      <li class="cli-mais"><a href="https://instagram.com/ceissaviana" target="_blank" rel="noopener" aria-label="Ceïssa Viana no Instagram" class="cli"><span class="cli-ini" aria-hidden="true">CV</span><b>Ceïssa Viana</b><small>Mentora de mulheres</small></a></li>
+      <li class="cli-mais"><a href="https://instagram.com/lidi_me.terapeuta" target="_blank" rel="noopener" aria-label="Lidi Melato no Instagram" class="cli"><span class="cli-ini" aria-hidden="true">LM</span><b>Lidi Melato</b><small>Terapeuta emocional</small></a></li>
+      <li class="cli-mais"><a href="https://instagram.com/suzelitatiane_terapeuta" target="_blank" rel="noopener" aria-label="Suzeli Tatiane no Instagram" class="cli"><span class="cli-ini" aria-hidden="true">ST</span><b>Suzeli Tatiane</b><small>Terapeuta</small></a></li>
+      <li class="cli-mais"><a href="https://instagram.com/grac_ianarocha" target="_blank" rel="noopener" aria-label="Graciana Rocha no Instagram" class="cli"><span class="cli-ini" aria-hidden="true">GR</span><b>Graciana Rocha</b><small>Psicoterapeuta</small></a></li>
+      <li class="cli-mais"><a href="https://instagram.com/bruna_capelli" target="_blank" rel="noopener" aria-label="Bruna Capelli no Instagram" class="cli"><span class="cli-ini" aria-hidden="true">BC</span><b>Bruna Capelli</b><small>Beleza para noivas</small></a></li>
     </ul>
+    <div class="cli-ver-caixa"><button class="btn line cli-ver" type="button" id="cliVer" aria-expanded="false" aria-controls="cliGrade">Ver todos</button></div>
     <p class="cli-nota"><span aria-hidden="true">🔒</span> Aqui aparecem só empresas e profissionais. Os clientes de terapia ficam de fora: por ética e sigilo, nunca divulgamos quem é atendido.</p>
     </div>
 
@@ -924,15 +957,15 @@ footer a.membros-rodape svg{width:18px;height:18px}
       <a class="btn line" id="googleLink" href="#" target="_blank" rel="noopener" hidden>Ver todas no Google</a>
     </div>
     <div class="avals" id="avals">
-      <article class="av"><header><span class="ini" style="background:#1F5FA8">R</span><div><b>Rodrigo Alves</b><span class="estrelas" aria-label="5 estrelas">★★★★★</span></div></header><p>“Eu quase que morria. Eu estava em um momento muito difícil na vida, se eu contar ninguém acredita. Quando ninguém mais olhava por mim, a equipe da ressignificar me acolheu, me deu a orientação que eu precisava e agora eu estou digitando isso e chorando, pois eu lembro oque eu passei e onde estou agora. Deus foi muito bom comigo por ter indicado essas pessoas!”</p></article>
-      <article class="av"><header><span class="ini" style="background:#8E5A7A">M</span><div><b>Maria Cëissa Psicoterapeuta</b><span class="estrelas" aria-label="5 estrelas">★★★★★</span></div></header><p>“Essa clinica é maravilhosa, foi um divisor de aguas na minha vida de vdd! A clínica me acolheu de uma forma única, transmitindo paz e confiança desde o primeiro contato. O ambiente é leve e transmite segurança, e o terapeuta demonstra uma sensibilidade rara, capaz de ouvir e compreender profundamente. Cada sessão é um momento de cuidado genuíno, que transforma e fortalece. É um espaço onde me sinto verdadeiramente valorizada e apoiada”</p></article>
       <article class="av"><header><span class="ini" style="background:#0F8C86">C</span><div><b>Cinara Delfino</b><span class="estrelas" aria-label="5 estrelas">★★★★★</span></div></header><p>“Trabalho de altíssima qualidade, trazendo uma abordagem humana diferenciada, com foco na resolução de situações críticas, seja de caráter financeiro, profissional, emocional, sentimental ou outros. Super recomendo.”</p></article>
-      <article class="av cel-extra"><header><span class="ini" style="background:#5B3E8F">B</span><div><b>Barbara Vieira</b><span class="estrelas" aria-label="5 estrelas">★★★★★</span></div></header><p>“O atendimento é acolhedor e o tratamento é conduzido de forma clara, objetiva e muito profissional. O programa terapêutico é de extrema qualidade, trazendo segurança e confiança durante todo o processo. Recomendo para quem busca um cuidado sério e humanizado.”</p></article>
+      <article class="av"><header><span class="ini" style="background:#5B3E8F">B</span><div><b>Barbara Vieira</b><span class="estrelas" aria-label="5 estrelas">★★★★★</span></div></header><p>“O atendimento é acolhedor e o tratamento é conduzido de forma clara, objetiva e muito profissional. O programa terapêutico é de extrema qualidade, trazendo segurança e confiança durante todo o processo. Recomendo para quem busca um cuidado sério e humanizado.”</p></article>
+      <article class="av"><header><span class="ini" style="background:#8A5A44">S</span><div><b>Suzeli Leite</b><span class="estrelas" aria-label="5 estrelas">★★★★★</span></div></header><p>“Experiência de muito acolhimento,e segurança,onde consegui saber as travas e bloqueios que tanto me indicam ao alcançar meus objetivos.”</p></article>
       <article class="av cel-extra"><header><span class="ini" style="background:#6B8E23">L</span><div><b>Lidiane Melato</b><span class="estrelas" aria-label="5 estrelas">★★★★★</span></div></header><p>“Clínica com profissionais excelentes, atendimento acolhedor e muito humano, transmite confiança desde o primeiro contato. Recomendo muito pelo cuidado e atenção com cada pessoa.”</p></article>
       <article class="av cel-extra"><header><span class="ini" style="background:#B24C6A">B</span><div><b>Beatriz Barros</b><span class="estrelas" aria-label="5 estrelas">★★★★★</span></div></header><p>“Experiência incrível!! Consegui me curar de alguns traumas que eu tinha, e hoje me encontro muito bem graças a equipe da ressignificar! Sou muito grata por tudo!! Indico demais, profissionais de excelente qualidade.”</p></article>
+      <article class="av cel-extra"><header><span class="ini" style="background:#8E5A7A">M</span><div><b>Maria Cëissa Psicoterapeuta</b><span class="estrelas" aria-label="5 estrelas">★★★★★</span></div></header><p>“Essa clinica é maravilhosa, foi um divisor de aguas na minha vida de vdd! A clínica me acolheu de uma forma única, transmitindo paz e confiança desde o primeiro contato. O ambiente é leve e transmite segurança, e o terapeuta demonstra uma sensibilidade rara, capaz de ouvir e compreender profundamente. Cada sessão é um momento de cuidado genuíno, que transforma e fortalece. É um espaço onde me sinto verdadeiramente valorizada e apoiada”</p></article>
+      <article class="av extra"><header><span class="ini" style="background:#1F5FA8">R</span><div><b>Rodrigo Alves</b><span class="estrelas" aria-label="5 estrelas">★★★★★</span></div></header><p>“Eu quase que morria. Eu estava em um momento muito difícil na vida, se eu contar ninguém acredita. Quando ninguém mais olhava por mim, a equipe da ressignificar me acolheu, me deu a orientação que eu precisava e agora eu estou digitando isso e chorando, pois eu lembro oque eu passei e onde estou agora. Deus foi muito bom comigo por ter indicado essas pessoas!”</p></article>
       <article class="av extra"><header><span class="ini" style="background:#5C6B7A">N</span><div><b>Neidmar Nascimento</b><span class="estrelas" aria-label="5 estrelas">★★★★★</span></div></header><p>“A clínica Ressignificar é ótima tem ajudado muitas pessoas a romper com ciclos danosos e ressignificar a própria história para ter uma vida melhor.”</p></article>
       <article class="av extra"><header><span class="ini" style="background:#6B7A3A">I</span><div><b>Ivanete Santos</b><span class="estrelas" aria-label="5 estrelas">★★★★★</span></div></header><p>“Não existe palavras que alcance o que é ser acolhido,com respeito, carinho e paciência.Ou seja amor pelo próximo”</p></article>
-      <article class="av extra"><header><span class="ini" style="background:#8A5A44">S</span><div><b>Suzeli Leite</b><span class="estrelas" aria-label="5 estrelas">★★★★★</span></div></header><p>“Experiência de muito acolhimento,e segurança,onde consegui saber as travas e bloqueios que tanto me indicam ao alcançar meus objetivos.”</p></article>
       <article class="av extra"><header><span class="ini" style="background:#C2185B">C</span><div><b>Camille Araujo</b><span class="estrelas" aria-label="5 estrelas">★★★★★</span></div></header><p>“Clínica maravilhosa , que nos ajuda a seguir com mais aceitação e compreensão!!”</p></article>
       <article class="av extra"><header><span class="ini" style="background:#2E7D32">M</span><div><b>Michele Gomes de Jesus</b><span class="estrelas" aria-label="5 estrelas">★★★★★</span></div></header><p>“Super recomendo.Atendimento personalizado.”</p></article>
       <article class="av extra"><header><span class="ini" style="background:#455A8C">C</span><div><b>Cassio Costa</b><span class="estrelas" aria-label="5 estrelas">★★★★★</span></div></header><p>“Profissionais muito competentes”</p></article>
@@ -962,7 +995,7 @@ footer a.membros-rodape svg{width:18px;height:18px}
       <ul class="papeis">
         <li class="papel"><b>Eu audito</b><p>Leio a DRE, o fluxo de caixa e os processos para achar onde o dinheiro escapa.</p></li>
         <li class="papel"><b>Eu cuido do emocional</b><p>Com neuropsicanálise, PNL e hipnoterapia, trabalho a ansiedade do dia a dia, a procrastinação e os padrões que levam a decidir mal.</p></li>
-        <li class="papel"><b>Eu formo pessoas</b><p>Formei mais de 100 líderes, muitos promovidos mais de quatro vezes. Hoje também formo terapeutas na Mentoria 4ª Onda e coordeno uma rede de terapeutas parceiros.</p></li>
+        <li class="papel"><b>Eu formo pessoas</b><p>Formei mais de 100 líderes, muitos promovidos mais de quatro vezes. Hoje também formo terapeutas no Método Gestão Ressignificar e coordeno uma rede de terapeutas parceiros.</p></li>
         <li class="papel"><b>Eu supervisiono e automatizo</b><p>Acompanho as vendas e a agência de marketing, e implanto a tecnologia: WhatsApp oficial organizado com assistente de IA, automações e painéis com os números. Tudo roda primeiro no meu próprio negócio.</p></li>
       </ul>
     </div>
@@ -1132,18 +1165,35 @@ footer a.membros-rodape svg{width:18px;height:18px}
   <div class="w">
     <div class="lb">
       <div class="lb-cab"><small class="lb-tag">Tecnologia e IA na prática</small><h2>Conheça a Lia e o Bob</h2></div>
-      <figure class="vcard lb-video" data-nome="lia-bob" data-sem-previa>
-        <div class="vbox">
-          <video playsinline muted preload="none" poster="midia/lia-e-bob.jpg" data-src="midia/lia-e-bob.mp4"></video>
-          <span class="v-dur">2min28</span>
-          <button class="som" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Assistir com som</span></button>
+      <figure class="lb-tela">
+        <div class="lb-cel" role="img" aria-label="Exemplo de conversa no WhatsApp: a Lia responde, entende o caso e pré-agenda a sessão. O Bob revisa os pontos sensíveis.">
+          <div class="lb-topo"><span class="lb-av" aria-hidden="true">L</span><div><b>Lia</b><small>assistente com IA · WhatsApp</small></div></div>
+          <div class="lb-chat" aria-hidden="true">
+            <span class="lb-dia">Hoje</span>
+            <p class="lb-m ele">Oi! Vi o site. Como funciona a sessão gratuita?<i>22:41</i></p>
+            <p class="lb-m lia">Oi! Que bom que você chegou 😊 É uma conversa de 50 minutos com o Mauricio, online ou presencial. Hoje, o que mais pesa: os números da empresa ou o cansaço?<i>22:41 · ✨ IA</i></p>
+            <p class="lb-m ele">Os números. Não sei quanto sobra no fim do mês.<i>22:43</i></p>
+            <p class="lb-m lia">Entendo, isso pesa mesmo. Tenho quinta às 10h ou às 15h. Qual fica melhor para você?<i>22:43 · ✨ IA</i></p>
+            <p class="lb-m ele">Quinta, 15h.<i>22:44</i></p>
+            <div class="lb-ag"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span><b>Sessão pré-agendada pela Lia</b>quinta, 15h · online</span><em class="lb-selo">Bob revisou</em></div>
+          </div>
+          <div class="lb-bob"><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5.5c0 4.3 3 8 7 9.5 4-1.5 7-5.2 7-9.5V6l-7-3Z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg><span><b>Auditoria do Bob</b> nos pontos sensíveis: preço, garantia, reclamação, lead quente e fechamento.</span></div>
         </div>
+        <figcaption>Conversa de demonstração, com dados fictícios.</figcaption>
       </figure>
       <div class="lb-txt">
-        <p>A <b>Lia</b> atende os meus clientes pelo WhatsApp, de dia e de noite, faz o follow-up e agenda, e pode atender os seus. O <b>Bob</b> revisa os pontos sensíveis das conversas da Lia: preço, garantia, reclamação e fechamento.</p>
+        <p>A <b>Lia</b> atende os meus clientes pelo WhatsApp, de dia e de noite, faz o follow-up e agenda, e pode atender os seus. O <b>Bob</b> revisa os pontos sensíveis das conversas da Lia: preço, garantia, reclamação, lead quente e fechamento.</p>
         <p class="lb-prova">Os dois rodam primeiro no meu próprio negócio.</p>
         <button class="btn" type="button" data-quiz data-ref="lia-bob" data-perfil="Empresário(a) ou gestor(a)">Quero que a Lia me chame</button>
         <p class="lb-nota">Gratuito e sem compromisso.</p>
+        <button class="lb-ver" type="button" id="lbVer" aria-expanded="false" aria-controls="lbVideo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>Assistir ao vídeo com som <span>2min28</span></button>
+        <figure class="vcard lb-video" id="lbVideo" data-nome="lia-bob" data-sem-previa hidden>
+          <div class="vbox">
+            <video playsinline muted preload="none" poster="midia/lia-e-bob.jpg" data-src="midia/lia-e-bob.mp4"></video>
+            <span class="v-dur">2min28</span>
+            <button class="som" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Assistir com som</span></button>
+          </div>
+        </figure>
       </div>
     </div>
   </div>
@@ -1186,11 +1236,11 @@ footer a.membros-rodape svg{width:18px;height:18px}
 
     <div class="paths dois" id="p-ter" role="tabpanel" aria-labelledby="s-ter" hidden>
       <article class="path destaque">
-        <span class="para">Mentoria de 6 meses</span>
-        <h3>Mentoria 4ª Onda</h3>
+        <span class="para">Ciclo anual (1 ano)</span>
+        <h3>Método Gestão Ressignificar Terapeuta</h3>
         <p>Para terapeutas, mentores e prestadores de serviço que querem sair das horas avulsas e montar um negócio previsível.</p>
-        <ul><li>Mês 1: posicionamento, cliente ideal e serviço principal</li><li>Mês 2: atração com redes, Google, tráfego e WhatsApp</li><li>Mês 3: atendimento e conversão</li><li>Mês 4: retenção, indicações e novos produtos</li><li>Mês 5: finanças, processos e delegação</li><li>Mês 6: parcerias e expansão</li><li>Plataforma online com as aulas gravadas</li><li>Encontros ao vivo toda semana e individuais a cada 15 dias</li><li>Suporte pelo WhatsApp</li></ul>
-        <button class="btn" type="button" data-quiz data-ref="mentoria" data-perfil="Terapeuta ou prestador(a) de serviço" data-desafio="Montar meu negócio de terapia (Mentoria 4ª Onda)">Quero saber sobre a mentoria</button>
+        <ul><li><b>Fase 1, base:</b> posicionamento, cliente ideal e serviço principal</li><li><b>Fase 2, atração e conversão:</b> redes, Google, tráfego, WhatsApp e atendimento que vira cliente</li><li><b>Fase 3, retenção:</b> indicações e novos produtos</li><li><b>Fase 4, gestão e expansão:</b> finanças, processos, delegação e parcerias</li><li>Ferramentas da trilha: CRM com WhatsApp oficial + Lia, Mapas, Consultório e DRE</li><li>Formação e Plantões do Método: aulas gravadas, encontros ao vivo e suporte pelo WhatsApp</li></ul>
+        <button class="btn" type="button" data-quiz data-ref="mentoria" data-perfil="Terapeuta ou prestador(a) de serviço" data-desafio="Montar meu negócio de terapia (Mentoria 4ª Onda)">Quero conhecer o Método</button>
       </article>
       <article class="path">
         <span class="para">Para quem já atende</span>
@@ -1221,7 +1271,7 @@ footer a.membros-rodape svg{width:18px;height:18px}
         <li><b>10 Mapas Ressignificar</b><span>Com o seu nome, cada mapa mostra ao cliente o próximo passo.</span></li>
         <li><b>Consultório</b><span>Clientes, sessões, pagamentos e anotações num lugar só.</span></li>
         <li><b>DRE Financeira</b><span>Entrada, saída e lucro do mês, com a meta.</span></li>
-        <li><b>Mentoria 4ª Onda</b><span>Aulas gravadas, encontros ao vivo e suporte pelo WhatsApp.</span></li>
+        <li><b>Formação e Plantões do Método</b><span>Aulas gravadas, encontros ao vivo e suporte pelo WhatsApp.</span></li>
       </ol>
       <div class="ter-cta">
         <button class="btn" type="button" data-quiz data-ref="terapeutas" data-perfil="Terapeuta ou prestador(a) de serviço" data-desafio="Organizar e fazer crescer o meu consultório">Quero conhecer a trilha</button>
@@ -1234,45 +1284,42 @@ footer a.membros-rodape svg{width:18px;height:18px}
         <div class="tel t2"><img src="produtos/img/dre-painel-celular.jpg" alt="" loading="lazy" width="600" height="1022"><span>DRE · Painel do mês</span></div>
       </div>
       <figure class="prova-ter">
-        <figcaption><b>Mary Jane, psicóloga:</b> conta como a Lia tem ajudado a captar clientes e agradece ao Mauricio pela cliente brasileira que atende na Suécia.</figcaption>
+        <figcaption><b>Mary Jane, psicóloga:</b> conta que usa a Lia na captação de clientes do consultório. Também agradece ao Mauricio pela cliente brasileira que atende na Suécia.</figcaption>
       </figure>
     </div>
   </div>
   <div class="w ter-depos">
     <h3>Quem já usa conta</h3>
-    <div class="ter-depos-grade">
-      <div class="ter-depos-col deitados">
-        <figure class="vcard ter-depo deitado" data-nome="mary-jane">
-          <div class="vbox">
-            <video playsinline muted preload="none" poster="midia/depoimento-mary-jane-v2.jpg" data-src="midia/depoimento-mary-jane-v2.mp4"></video>
-            <button class="som" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Assistir com som</span></button>
-          </div>
-          <figcaption class="cap"><b>Mary Jane, psicóloga</b><span>Conta como a Lia tem ajudado a captar clientes e agradece ao Mauricio pela cliente brasileira que atende na Suécia</span></figcaption>
-        </figure>
-        <figure class="vcard ter-depo deitado d169" data-nome="meire">
-          <div class="vbox">
-            <video playsinline muted preload="none" poster="midia/depoimento-meire.jpg" data-src="midia/depoimento-meire.mp4"></video>
-            <button class="som" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Assistir com som</span></button>
-          </div>
-          <figcaption class="cap"><b>Meire Almeida, terapeuta</b><span>Conta como os Mapas da Ressignificar ajudaram a fechar mais pacotes terapêuticos</span></figcaption>
-        </figure>
-      </div>
-      <div class="ter-depos-col em-pe">
-        <figure class="vcard ter-depo vertical" data-nome="barbara">
-          <div class="vbox">
-            <video playsinline muted preload="none" poster="midia/depoimento-barbara.jpg" data-src="midia/depoimento-barbara.mp4"></video>
-            <button class="som" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Assistir com som</span></button>
-          </div>
-          <figcaption class="cap"><b>Bárbara Vieira, terapeuta</b><span>Superou a dificuldade com planilha e automação e passou a fechar contratos maiores com os Mapas da Ressignificar</span></figcaption>
-        </figure>
-        <figure class="vcard ter-depo vertical" data-nome="tatiana">
-          <div class="vbox">
-            <video playsinline muted preload="none" poster="midia/depoimento-tatiana-legenda.jpg" data-src="midia/depoimento-tatiana-legenda.mp4"></video>
-            <button class="som" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Assistir com som</span></button>
-          </div>
-          <figcaption class="cap"><b>Tatiana Barbosa, terapeuta</b><span>Atende há mais de 2 anos em São Paulo e usa os Mapas da Ressignificar nos atendimentos</span></figcaption>
-        </figure>
-      </div>
+    <p class="ter-depos-dica" aria-hidden="true">Deslize para o lado para ver os 4 depoimentos</p>
+    <div class="ter-depos-fila">
+      <figure class="vcard ter-depo vertical" data-nome="barbara">
+        <div class="vbox">
+          <video playsinline muted preload="none" poster="midia/trilha-barbara.jpg" data-src="midia/trilha-barbara.mp4"></video>
+          <button class="som" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Assistir com som</span></button>
+        </div>
+        <figcaption class="cap"><b>Bárbara Vieira, terapeuta</b><span>Superou a dificuldade com planilha e automação e passou a fechar contratos maiores com os Mapas da Ressignificar.</span></figcaption>
+      </figure>
+      <figure class="vcard ter-depo vertical" data-nome="tatiana">
+        <div class="vbox">
+          <video playsinline muted preload="none" poster="midia/trilha-tatiana.jpg" data-src="midia/trilha-tatiana.mp4"></video>
+          <button class="som" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Assistir com som</span></button>
+        </div>
+        <figcaption class="cap"><b>Tatiana Barbosa, terapeuta</b><span>Atende há mais de 2 anos em São Paulo e usa os Mapas da Ressignificar nos atendimentos.</span></figcaption>
+      </figure>
+      <figure class="vcard ter-depo vertical" data-nome="meire">
+        <div class="vbox">
+          <video playsinline muted preload="none" poster="midia/trilha-meire.jpg" data-src="midia/trilha-meire.mp4"></video>
+          <button class="som" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Assistir com som</span></button>
+        </div>
+        <figcaption class="cap"><b>Meire Almeida, terapeuta</b><span>Conta como os Mapas da Ressignificar ajudaram a fechar mais pacotes terapêuticos.</span></figcaption>
+      </figure>
+      <figure class="vcard ter-depo vertical" data-nome="mary-jane">
+        <div class="vbox">
+          <video playsinline muted preload="none" poster="midia/trilha-mary-jane.jpg" data-src="midia/trilha-mary-jane.mp4"></video>
+          <button class="som" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Assistir com som</span></button>
+        </div>
+        <figcaption class="cap"><b>Mary Jane, psicóloga</b><span>Conta que usa a Lia na captação de clientes do consultório. Também agradece ao Mauricio pela cliente brasileira que atende na Suécia.</span></figcaption>
+      </figure>
     </div>
   </div>
 </section>
@@ -1281,12 +1328,12 @@ footer a.membros-rodape svg{width:18px;height:18px}
 <section class="faq" id="perguntas">
   <div class="w">
     <h2>Perguntas frequentes</h2>
-    <details><summary>Isso é terapia ou consultoria?</summary><p>Pode ser um, outro ou os dois. Na sessão estratégica vemos se o seu caso pede mais gestão, mais trabalho emocional ou a combinação, que é o que a maioria dos empresários precisa. Se você procura terapia só para você, sem ligação com empresa, <a href="terapia/">veja o caminho da terapia pessoal</a>.</p></details>
-    <details><summary>Você é psicólogo?</summary><p>Não. Sou neuropsicanalista, com formação em PNL e hipnoterapia, e consultor de gestão. Meu trabalho é de desenvolvimento emocional e não substitui acompanhamento psicológico ou psiquiátrico. Tenho uma rede de psicólogos e neuropsicólogos parceiros e, se o seu caso pedir, eu indico.</p></details>
-    <details><summary>Posso trazer meu sócio ou meu cônjuge?</summary><p>Pode, e é recomendado, porque decisões da empresa e da família costumam envolver os dois. Se a agenda não permitir, fazemos a primeira sessão só com você e depois uma segunda sessão gratuita com o sócio ou o cônjuge.</p></details>
-    <details><summary>Quanto custa?</summary><p>Depende do caminho: acompanhamento de 1 ano, plano mensal ou consultoria para a empresa. O investimento é apresentado depois da sessão estratégica, quando eu já entendi o seu caso. A sessão é gratuita.</p></details>
-    <details><summary>Tem garantia?</summary><p>Na consultoria para empresas, sim: o Raio-X Empresarial fica pronto na primeira semana e a DRE e o fluxo de caixa em até 30 dias. Se não ficarem prontos nesses prazos, você não paga os 2 meses seguintes e eu continuo com você até ficarem. Vale desde que você envie os extratos e as informações combinadas nos prazos.</p></details>
-    <details><summary>Quanto tempo leva?</summary><p>O acompanhamento tem 1 ano, com um encontro de 1 hora por semana. A cada 3 meses avaliamos juntos o que mudou e ajustamos o foco. Quando o caso pede, combinamos mais de um encontro na semana. A Mentoria 4ª Onda tem 6 meses. Consultorias de empresa variam conforme o diagnóstico.</p></details>
+    <details name="faq"><summary>Isso é terapia ou consultoria?</summary><p>Pode ser um, outro ou os dois. Na sessão estratégica vemos se o seu caso pede mais gestão, mais trabalho emocional ou a combinação, que é o que a maioria dos empresários precisa. Se você procura terapia só para você, sem ligação com empresa, <a href="terapia/">veja o caminho da terapia pessoal</a>.</p></details>
+    <details name="faq"><summary>Você é psicólogo?</summary><p>Não. Sou neuropsicanalista, com formação em PNL e hipnoterapia, e consultor de gestão. Meu trabalho é de desenvolvimento emocional e não substitui acompanhamento psicológico ou psiquiátrico. Tenho uma rede de psicólogos e neuropsicólogos parceiros e, se o seu caso pedir, eu indico.</p></details>
+    <details name="faq"><summary>Posso trazer meu sócio ou meu cônjuge?</summary><p>Pode, e é recomendado, porque decisões da empresa e da família costumam envolver os dois. Se a agenda não permitir, fazemos a primeira sessão só com você e depois uma segunda sessão gratuita com o sócio ou o cônjuge.</p></details>
+    <details name="faq"><summary>Quanto custa?</summary><p>Depende do caminho: acompanhamento de 1 ano, plano mensal ou consultoria para a empresa. O investimento é apresentado depois da sessão estratégica, quando eu já entendi o seu caso. A sessão é gratuita.</p></details>
+    <details name="faq"><summary>Tem garantia?</summary><p>Na consultoria para empresas, sim: o Raio-X Empresarial fica pronto na primeira semana e a DRE e o fluxo de caixa em até 30 dias. Se não ficarem prontos nesses prazos, você não paga os 2 meses seguintes e eu continuo com você até ficarem. Vale desde que você envie os extratos e as informações combinadas nos prazos.</p></details>
+    <details name="faq"><summary>Quanto tempo leva?</summary><p>O acompanhamento tem 1 ano, com um encontro de 1 hora por semana. A cada 3 meses avaliamos juntos o que mudou e ajustamos o foco. Quando o caso pede, combinamos mais de um encontro na semana. Para terapeutas, as ferramentas e a formação do Método funcionam em ciclo anual (1 ano). Consultorias de empresa variam conforme o diagnóstico.</p></details>
   </div>
 </section>
 
@@ -1721,6 +1768,33 @@ var CONFIG = {
     vm.setAttribute("aria-expanded", aberto);
     vm.textContent = aberto ? "Mostrar menos" : textoVerMais();
     if (!aberto) lista.scrollIntoView({block:"start"});
+  });
+
+  /* ---------- empresas: 2 fileiras abertas; "Ver todos" mostra o resto ---------- */
+  var cliVer = document.getElementById("cliVer"), cliGrade = document.getElementById("cliGrade");
+  if (cliVer && cliGrade) cliVer.addEventListener("click", function(){
+    var aberto = cliGrade.classList.toggle("todos");
+    cliVer.setAttribute("aria-expanded", aberto);
+    cliVer.textContent = aberto ? "Mostrar menos" : "Ver todos";
+    if (!aberto) cliGrade.scrollIntoView({block:"start"});
+  });
+
+  /* ---------- Lia e Bob: o vídeo abre no botão, já com som ---------- */
+  var lbVer = document.getElementById("lbVer"), lbVideo = document.getElementById("lbVideo");
+  if (lbVer && lbVideo) lbVer.addEventListener("click", function(){
+    var abrir = lbVideo.hidden;
+    lbVideo.hidden = !abrir;
+    lbVer.setAttribute("aria-expanded", abrir);
+    if (abrir){
+      var s = lbVideo.querySelector(".som"); if (s) s.click();
+      if (lbVideo.scrollIntoView) lbVideo.scrollIntoView({block:"nearest", behavior: reduz ? "auto" : "smooth"});
+    } else { var vv = lbVideo.querySelector("video"); if (vv) vv.pause(); }
+  });
+
+  /* ---------- perguntas frequentes: uma aberta por vez ---------- */
+  var faqs = Array.prototype.slice.call(document.querySelectorAll("#perguntas details"));
+  faqs.forEach(function(d){
+    d.addEventListener("toggle", function(){ if (d.open) faqs.forEach(function(o){ if (o !== d && o.open) o.open = false; }); });
   });
 
   /* ---------- barra fixa (celular) e botão flutuante (computador) ---------- */
