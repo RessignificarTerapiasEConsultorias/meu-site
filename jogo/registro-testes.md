@@ -27,3 +27,10 @@ Feito pelo Mauricio na prévia escondida (`/teste-jogo-f05e94/`), tocando de ver
 | (não feito) | outro país | | | Pelo banco: +1, +351, +46 e +44 são gravados só com dígitos e DDI e recebem a etiqueta (teste em transação desfeita, 13/12). Falta o teste de verdade no celular com um número de fora. |
 
 **Resultado:** aprovado pelo Mauricio em 14/12/2026 para publicar.
+
+## Banco de 100 perguntas (15/12/2026)
+
+- V2 das 70 perguntas novas aprovada pelo Muse (nota 10); corte de 9 aprovado pelo Mauricio.
+- Banco final: 100 perguntas, 25 por trilha (mente, empresa, captação, investir).
+- Prévia privada jogada de ponta a ponta: 8 perguntas, 2 por trilha, mapa antes do WhatsApp, botão verde para +55 81 9286-4351.
+- Mauricio deu o OK para publicar em 15/12/2026. O teste dos dois caminhos da triagem da Lia (dono/terapeuta com horários; quem não passa com o Mapa da Vida grátis) ainda não aparece no CRM; a triagem em si não mudou nesta etapa.
