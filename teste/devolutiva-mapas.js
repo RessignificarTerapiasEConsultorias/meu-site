@@ -86,6 +86,14 @@ const MA_TESTES = {
     ],
     impacto:'De 0 a 10, o quanto isso atrapalha a sua vida hoje?', impactoRot:'O quanto isso atrapalha a sua vida hoje',
     destaqueTit:'Onde vale começar', destaqueRot:'Uma palavra para você',
+    SIGNIFICA:{
+      autovalor:'Como você enxerga o seu próprio valor e as suas qualidades.',
+      autocritica:'O jeito como você fala consigo quando erra ou quando algo não sai como queria.',
+      comparacao:'O quanto se comparar com outras pessoas, inclusive nas redes, mexe com você.',
+      aprovacao:'O quanto você precisa que os outros aprovem as suas escolhas e o quanto custa dizer não.',
+      exposicao:'O receio de se mostrar, de ser avaliado(a) e de assumir as próprias conquistas.',
+      merecimento:'O quanto você se permite receber, cobrar o justo e colocar limites.'
+    },
     DESTAQUE:{
       autovalor:'O seu valor não depende do que você entrega. Começar a se olhar com mais gentileza já é um passo.',
       autocritica:'Você tem sido duro(a) com você. Aprender a falar consigo como falaria com alguém querido muda muita coisa.',
@@ -113,6 +121,14 @@ const MA_TESTES = {
     ],
     impacto:'De 0 a 10, o quanto a sua relação com o dinheiro atrapalha a sua vida hoje?', impactoRot:'O quanto a sua relação com o dinheiro atrapalha a sua vida hoje',
     destaqueTit:'O primeiro passo', destaqueRot:'Primeiro passo',
+    SIGNIFICA:{
+      crencas:'As frases sobre dinheiro que você aprendeu e que, sem perceber, ainda guiam as suas escolhas.',
+      cobrar:'A facilidade ou a dificuldade de dizer o seu preço, cobrar e receber o que é seu.',
+      emocoes:'A ansiedade, a culpa ou o medo que aparecem quando o assunto é dinheiro.',
+      organizacao:'O quanto você sabe o que entra e o que sai, separa as contas e tem reserva.',
+      impulsos:'As compras para aliviar emoções e o dinheiro que some sem você perceber.',
+      familia:'O quanto a história da sua família com o dinheiro ainda pesa nas suas escolhas.'
+    },
     DESTAQUE:{
       crencas:'Primeiro passo: anotar as frases sobre dinheiro que você ouviu na infância e perceber quais ainda guiam você.',
       cobrar:'Primeiro passo: escrever o seu preço e treinar dizê-lo em voz alta, sem se justificar.',
@@ -179,6 +195,12 @@ const maPrim = n => String(n || '').trim().split(/\s+/)[0] || '';
 const maEmail = v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(v || '').trim());
 const maDig = v => String(v || '').replace(/\D/g, '');
 const maAp = () => typeof T_A !== 'undefined' ? T_A : 'quem te atende';
+/* o que cada faixa quer dizer, na leitura das áreas uma por uma (Mapa da Autoestima e Mapa do Dinheiro) */
+const MA_LEITURA_FAIXA = {
+  prioridade:'esta área pesa bastante hoje e merece cuidado agora.',
+  atencao:'esta área pede atenção: ela já interfere em algumas das suas escolhas.',
+  leve:'esta área está mais tranquila hoje e pode ser um ponto de apoio para você.'
+};
 const maLink = (teste, codigo, extra) => typeof linkTeste === 'function' ? linkTeste(teste, codigo, extra) : location.origin + '/teste/?t=' + encodeURIComponent(window.T_SLUG || '') + '&' + MA_TESTES[teste].param + '=' + encodeURIComponent(codigo) + (extra ? '&' + extra : '');
 /* link do convite: quem entra por ele recebe a orientação guiada do paciente (guia.js), com "Não preciso" no primeiro cartão */
 const maLinkGuia = (teste, codigo) => maLink(teste, codigo, 'guia=paciente');
@@ -218,7 +240,7 @@ function maEvolTabela(cfg, hist){
 function maSecoes(cfg, calc, hist, terapeuta){
   const ant = hist && hist.length > 1 ? hist[hist.length - 2] : null, antes = ant ? maNotas(ant.areas) : null;
   const ordem = calc.areas.slice().sort((a, b) => b.nota - a.nota);
-  const cu = calc.cuidado || {}, out = {};
+  const cu = calc.cuidado || {}, out = { areas:'' };
   out.cuidado = '';
   if(cfg.id === 'vida'){
     if(cu.pensamentos) out.cuidado += `<div class="ma-apoio" role="note"><b>Você não está só.</b> ${maEsc(MA_CVV.replace(/^Você não está só\.\s*/, ''))}</div>`;
@@ -255,6 +277,12 @@ function maSecoes(cfg, calc, hist, terapeuta){
     out.terap = terapeuta ? `<h2>Para quem atende</h2><h3 class="ma-h3">Foco nas sessões, por área</h3>
       <ul class="ma-cuid">${ordem.map(a => `<li><span><b>${maEsc(a.nome)}</b> · ${maNum(a.nota)}<br><small>${maEsc(a.foco || '')}</small></span>${maChip(cfg, a.faixa)}</li>`).join('')}</ul>
       ${cfg.notaTerap ? `<p class="ma-nota-peq">${maEsc(cfg.notaTerap)}</p>` : ''}` : '';
+    /* as 6 áreas, uma por uma (da que mais pesa para a que menos pesa): o que a área olha, o que o resultado mostra e o primeiro passo */
+    const rot = cfg.destaqueRot || '', passo = t => !t ? '' : (rot && t.indexOf(rot) === 0 ? '<b>' + maEsc(rot) + ':</b>' + maEsc(t.slice(rot.length).replace(/^:/, '')) : (rot ? '<b>' + maEsc(rot) + ':</b> ' : '') + maEsc(t));
+    out.areas = cfg.SIGNIFICA ? `<h2>As 6 áreas, uma por uma</h2><p class="ma-nota-peq" style="margin:0 0 10px">Da área que mais pesa hoje para a que menos pesa.</p>
+      <div class="ma-perfis ma-areas">${ordem.map((a, i) => { const fx = maFaixaDe(cfg, a.nota); return `<div class="ma-perfil"><span class="ma-perfil-n">Área ${i + 1} · nota ${maNum(a.nota)}</span>
+        <h3>${maEsc(a.nome)} ${maChip(cfg, fx)}</h3><p>${maEsc(cfg.SIGNIFICA[a.id] || '')}</p><p><b>No seu resultado:</b> ${maEsc(MA_LEITURA_FAIXA[fx] || MA_LEITURA_FAIXA.leve)}</p>
+        ${cfg.DESTAQUE[a.id] ? `<p class="ma-perfil-foco">${passo(cfg.DESTAQUE[a.id])}</p>` : ''}</div>`; }).join('')}</div>` : '';
   } else if(cfg.id === 'profissional'){
     const ints = calc.interesses || [], t3 = calc.top3 && calc.top3.length ? calc.top3 : ints.slice().sort((a, b) => b.nota - a.nota).slice(0, 3);
     const dec = calc.decisao || {}, cont = dec.contagem || {};
@@ -314,6 +342,12 @@ function maResumoTexto(cfg, nome, calc, hist, apl, terapeuta){
 }
 /* PDF: modo "cliente" = o que a pessoa vê (sem "Para quem atende" e sem o roteiro); modo "terapeuta" = tudo, com a Jornada 12 Encontros.
    Arquivo: "<nome do Mapa> - <cliente>" */
+/* o fim do PDF da pessoa: o próximo passo é a conversa com quem atende (com o WhatsApp escrito, porque no PDF o botão não abre) */
+function maProximoPdf(){
+  const zap = typeof CONFIG !== 'undefined' && CONFIG.whatsappVisivel ? CONFIG.whatsappVisivel : '';
+  return `<h2>Próximo passo</h2><div class="ma-perfil"><p>Este mapa mostra como você está hoje. Na conversa, ${maEsc(maAp())} olha com você o que está por trás deste resultado e qual o melhor caminho para começar.</p>
+    ${zap ? `<p class="ma-perfil-foco"><b>Fale com ${maEsc(window.T_NOME || maAp())} pelo WhatsApp:</b> ${maEsc(zap)}</p>` : ''}</div>`;
+}
 function maImprimir(cfg, r, modo, botao){
   r = Object.assign({}, r, { terapeuta:modo === 'terapeuta' && !!r.terapeuta });
   const s = maSecoes(cfg, r.calc, r.hist, r.terapeuta);
@@ -323,8 +357,10 @@ function maImprimir(cfg, r, modo, botao){
     <section class="ma-pag ma-capa-pdf"><div><p style="letter-spacing:.12em;font-weight:700">AUTOCONHECIMENTO</p><h1>${maEsc(cfg.NOME)}</h1>
       <p style="font-size:20px;margin-top:18px"><b>${maEsc(r.nome)}</b></p><p>${maEsc(r.dataTxt || '')}${r.apl ? ' · ' + r.apl + 'ª aplicação' : ''}</p>
       <p style="margin-top:26px">${maEsc((window.T_NOME || '') + (window.T_NOME ? ' · ' : '') + 'Ressignificar')}</p></div></section>
-    <section class="ma-pag">${s.cuidado}${s.mapa}</section>
-    <section class="ma-pag">${s.foco}${s.terap || ''}${s.evol}<p class="ma-nota-peq">${MA_NAO_DIAG}</p></section>${trilha}</div>`;
+    <section class="ma-pag">${s.cuidado}${s.mapa}${s.leitura}</section>
+    <section class="ma-pag">${s.foco}${s.terap || ''}${s.evol}</section>
+    ${s.areas ? `<section class="ma-pag" style="break-before:page">${s.areas}</section>` : ''}
+    <section class="ma-pag">${r.terapeuta ? '' : maProximoPdf()}<p class="ma-nota-peq">${MA_NAO_DIAG}</p></section>${trilha}</div>`;
   pdfBaixar({ nome:pdfNomeArquivo(cfg.NOME, r.nome, r.terapeuta), id:'ma-impressao', classe:'ma-imprimindo', html, botao });
 }
 
@@ -624,12 +660,13 @@ function maResultadoPessoa(r){
     ${s.cuidado ? `<div class="ma-secao">${s.cuidado}</div>` : ''}
     <div class="ma-secao">${s.mapa}${s.leitura}</div>
     <div class="ma-secao">${s.foco}</div>
+    ${s.areas ? `<div class="ma-secao">${s.areas}</div>` : ''}
     ${s.evol ? `<div class="ma-secao">${s.evol}</div>` : ''}
     <div class="ma-secao"><h2>Próximo passo</h2><p>Na conversa, ${maEsc(maAp())} olha com você o que está por trás deste resultado e qual o melhor caminho para começar.</p>
       <a class="btn btn-zap ma-zap" href="${maZapTer(msg)}" target="_blank" rel="noopener"><span class="duas">Quero conversar sobre o meu resultado<small>conversa pelo WhatsApp com a mensagem pronta</small></span></a>
       ${r.proxima ? `<div class="ma-proxima" style="margin-top:12px">A sua próxima aplicação libera em <b>${maData(r.proxima)}</b>, por este mesmo link. É assim que você enxerga o que mudou.</div>` : ''}</div>
     <div class="ma-secao"><h2>Guardar o seu resultado</h2><div class="ma-acoes">
-      <button type="button" class="btn btn-argila" data-ma-pdf><span class="duas">Baixar em PDF<small>o seu mapa e o que você quer resolver</small></span></button>
+      <button type="button" class="btn btn-argila" data-ma-pdf><span class="duas">Baixar em PDF<small>${c.SIGNIFICA ? 'o seu mapa, as 6 áreas e o primeiro passo' : 'o seu mapa e o que você quer resolver'}</small></span></button>
       ${zapProprio ? `<a class="btn btn-contorno" href="https://wa.me/${zapProprio}?text=${encodeURIComponent(resumo + (r.proxima ? '\n\nPróxima aplicação: ' + maData(r.proxima) : '') + '\n' + link)}" target="_blank" rel="noopener"><span class="duas">Enviar para o meu WhatsApp<small>o resumo e o link da próxima aplicação</small></span></a>` : ''}
       ${maEmail(r.email) ? `<a class="btn btn-contorno" href="mailto:${maEsc(r.email)}?subject=${encodeURIComponent(c.NOME + ' · ' + r.nome)}&body=${encodeURIComponent(resumo + '\n\n' + link)}"><span class="duas">Enviar para o meu e-mail<small>${maEsc(r.email)}</small></span></a>` : ''}
     </div></div>
@@ -845,7 +882,7 @@ function maAbrirDetalhe(codigo, idApl){
       ${typeof plNovo === 'function' ? `<button type="button" class="btn btn-argila" data-ma-plano><span class="duas">Criar Plano de Ressignificação<small>já preenchido com este ${maEsc(cfg.NOME)}, com as 12 sessões</small></span></button>` : ''}
     </div>
     <p style="text-align:right;margin:0 0 8px"><button type="button" class="mini-btn" data-ma-excluir>Excluir esta aplicação (${x.aplicacao}ª)</button></p>
-    <div class="ma-rel-tela">${s.terap ? `<div class="ma-secao ma-terap">${s.terap}</div>` : ''}${s.cuidado ? `<div class="ma-secao">${s.cuidado}</div>` : ''}<div class="ma-secao">${s.mapa}${s.leitura}</div><div class="ma-secao">${s.foco}</div>${s.evol ? `<div class="ma-secao">${s.evol}</div>` : ''}</div>
+    <div class="ma-rel-tela">${s.terap ? `<div class="ma-secao ma-terap">${s.terap}</div>` : ''}${s.cuidado ? `<div class="ma-secao">${s.cuidado}</div>` : ''}<div class="ma-secao">${s.mapa}${s.leitura}</div><div class="ma-secao">${s.foco}</div>${s.areas ? `<div class="ma-secao">${s.areas}</div>` : ''}${s.evol ? `<div class="ma-secao">${s.evol}</div>` : ''}</div>
     ${typeof maTrilha === 'function' ? `<div class="ma-trilha-sec">${maTrilhaHTML(maTrilha(cfg.id, calc))}</div>` : ''}
     <p class="ma-nota-peq">${MA_NAO_DIAG}</p>
     <details class="ma-resp tc-respostas"><summary>As respostas desta aplicação</summary><table><thead><tr><th>Pergunta</th><th>Resposta</th></tr></thead><tbody>${respostas}</tbody></table>
