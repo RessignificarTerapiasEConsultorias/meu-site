@@ -47,13 +47,59 @@ body.tema-terapeuta .tp-lista li::before{color:var(--navy)}
 @keyframes tpg{to{transform:rotate(360deg)}}
 .tp-codigo{font:700 26px/1 var(--sans);letter-spacing:.08em;background:var(--sand);border:1px dashed var(--gold);border-radius:12px;padding:12px;margin:12px 0}
 [hidden]{display:none!important}
-/* link de estratégia pago (anúncio): primeiro o cadastro, depois a escolha do mapa e o pagamento */
-.tp-a-partir{color:var(--muted);font-size:15px;margin:10px 0 2px}
-.tp-a-partir b{font:600 24px/1 var(--serif);color:var(--navy)}
-.tp-eu{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--sand);border-radius:12px;padding:10px 14px;margin:4px 0 14px;font-size:15px;line-height:1.4}
+/* ===== link de estratégia pago (anúncio): o cliente vê o mesmo visual do link de estratégia (premium escuro, nas cores da terapeuta) ===== */
+html.lk-premium{--lk-n0:#050B17;--lk-n1:#0A1426;--lk-n2:#173262;--lk-v:rgba(17,31,56,.72);background:var(--lk-n0)}
+body.lk-premium{background:radial-gradient(120% 900px at 85% -10%,var(--lk-n2) 0%,transparent 62%),radial-gradient(90% 700px at -10% 100%,rgba(201,162,74,.14) 0%,transparent 55%),linear-gradient(180deg,var(--lk-n1) 0,var(--lk-n0) 900px,var(--lk-n0) 100%);
+  color:#F1E9DA;min-height:100vh}
+body.lk-premium .topo{display:none}
+body.lk-premium .tp-w{padding-top:22px}
+body.lk-premium .tp-card{background:var(--lk-v);border:1px solid rgba(201,162,74,.24);box-shadow:0 22px 50px -20px rgba(0,0,0,.75);color:#F1E9DA}
+body.lk-premium .tp-card h1,body.lk-premium .tp-ter b,body.lk-premium .tp-preco b,body.lk-premium .tp-forma b{color:#F6EFE2}
+body.lk-premium .lead,body.lk-premium .tp-ter small,body.lk-premium .tp-detalhe,body.lk-premium .tp-seguro,body.lk-premium .tp-preco span,body.lk-premium .dica,body.lk-premium .tp-forma small,body.lk-premium .aceite{color:#A7B0C3}
+body.lk-premium .rotulo,body.lk-premium .campo label{color:#E8CB7E}
+body.lk-premium .tp-ter img{border-color:#E8CB7E}
+body.lk-premium .tp-forma{background:rgba(255,255,255,.04);border-color:rgba(201,162,74,.24)}
+body.lk-premium .tp-forma em{color:#E8CB7E}
+body.lk-premium .tp-forma:has(input:checked){border-color:#E8CB7E;box-shadow:0 0 0 3px rgba(201,162,74,.2);background:rgba(201,162,74,.07)}
+body.lk-premium .campo input[type=text],body.lk-premium .campo input[type=email],body.lk-premium .campo input[type=tel]{background:rgba(255,255,255,.06);border-color:rgba(201,162,74,.3);color:#F6EFE2}
+body.lk-premium select,body.lk-premium .ddi-sel{background-color:rgba(255,255,255,.06)!important;border-color:rgba(201,162,74,.3)!important;color:#F6EFE2!important}
+body.lk-premium select option{background:#0E1A1B;color:#F6EFE2}
+body.lk-premium .campo input::placeholder{color:#7F8AA0}
+body.lk-premium .btn{background:linear-gradient(180deg,#F3DC9A,#C9A24A);color:#0B1426;box-shadow:0 14px 34px -12px rgba(201,162,74,.6)}
+body.lk-premium .tp-lista li::before{color:#E8CB7E}
+body.lk-premium .tp-eu{background:rgba(255,255,255,.06);color:#D9DEE8}
+body.lk-premium .tp-eu b{color:#F6EFE2}
+body.lk-premium .tp-eu button{color:#E8CB7E}
+body.lk-premium .tp-codigo{background:rgba(255,255,255,.06);color:#F6EFE2;border-color:#E8CB7E}
+body.lk-premium .tp-aviso{background:rgba(255,106,84,.14);color:#FFB3A6}
+body.lk-premium a{color:#E8CB7E}
+body.lk-premium .aceite input{accent-color:#C9A24A}
+body.lk-premium #oConta{border-top-color:rgba(201,162,74,.24)!important}
+body.lk-premium #oConta h2{color:#F6EFE2}
+body.lk-premium #oConta label{color:#E8CB7E}
+body.lk-premium #oConta b{color:#F6EFE2}
+body.lk-premium #cSenha{background:rgba(255,255,255,.06)!important;border-color:rgba(201,162,74,.3)!important;color:#F6EFE2}
+body.lk-premium #cPronto{color:#62CC8E!important}
+body.modo-link #fCompra .campo:not(.campo-email),body.modo-link #fCompra .aceite{display:none}
+.tp-eu{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--sand);border-radius:12px;padding:12px 14px;margin:4px 0 14px;font-size:15.5px;line-height:1.4}
 .tp-eu b{color:var(--navy)}
-.tp-eu button{background:none;border:0;color:#8A6A22;font:600 14.5px var(--sans);text-decoration:underline;cursor:pointer;flex-shrink:0}
-body.modo-link #fCompra .campo,body.modo-link #fCompra .aceite{display:none}
+.tp-eu button{background:none;border:0;padding:0;color:#8A6A22;font:600 14.5px var(--sans);text-decoration:underline;cursor:pointer;flex-shrink:0}
+/* 1ª tela do link */
+.lk-topo{text-align:center;padding:4px 2px 2px}
+.lk-foto{width:136px;height:136px;border-radius:50%;object-fit:cover;border:4px solid #F6EFE2;margin:6px auto 16px;display:block;box-shadow:0 18px 40px -14px rgba(0,0,0,.7);background:#223}
+.lk-selo{display:inline-block;font:700 12.5px/1.3 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:#E8CB7E;background:rgba(255,255,255,.06);border:1px solid rgba(201,162,74,.25);padding:9px 14px;border-radius:999px}
+.lk-h1{font:600 clamp(30px,8.4vw,42px)/1.1 var(--serif);color:#F6EFE2;margin:16px 0 12px;letter-spacing:-.01em}
+.lk-h1 em{display:block;font-style:normal;color:#E8CB7E}
+.lk-lead{color:#A7B0C3;font-size:17px;line-height:1.6;margin:0 auto 18px;max-width:460px}
+.lk-chips{list-style:none;display:flex;flex-direction:column;align-items:center;gap:10px;margin:0 0 22px;padding:0}
+.lk-chips li{display:inline-block;padding:10px 16px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(201,162,74,.28);font:600 15.5px var(--sans);color:#F1E9DA}
+.lk-chips li::before{content:"✓";color:#62CC8E;font-weight:700;margin-right:8px}
+.lk-btn{display:flex;width:100%;justify-content:center;align-items:center;min-height:60px;border:0;border-radius:16px;background:linear-gradient(180deg,#F3DC9A,#C9A24A);color:#0B1426;font:700 18.5px/1.2 var(--sans);cursor:pointer;box-shadow:0 14px 34px -12px rgba(201,162,74,.6);padding:14px 18px}
+.lk-nota{color:#A7B0C3;font-size:14.5px;text-align:center;margin:12px 0 0;line-height:1.5}
+.lk-form{margin-top:18px;padding:22px 18px;border-radius:18px;background:var(--lk-v);border:1px solid rgba(201,162,74,.24)}
+.lk-form h2{font:600 22px/1.25 var(--serif);color:#F6EFE2;margin:0 0 14px;text-align:center}
+.lk-caixa{margin-top:22px;padding:18px 20px;border-radius:18px;background:var(--lk-v);border:1px solid rgba(201,162,74,.18)}
+.lk-caixa ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;color:#D9DEE8;font-size:15.5px;line-height:1.45}
 </style>
 </head>
 <body>
@@ -62,26 +108,32 @@ body.modo-link #fCompra .campo,body.modo-link #fCompra .aceite{display:none}
 </div></header>
 
 <main class="tp-w">
-  <!-- link de estratégia pago: cadastro primeiro (nome, WhatsApp e e-mail) -->
-  <section class="tp-card" id="eCad" hidden>
-    <div class="tp-ter"><img id="kFoto" alt=""><div><small id="kTitulo">Terapeuta</small><b id="kNomeTer"></b></div></div>
-    <h1>Faça o seu mapa de autoconhecimento</h1>
-    <p class="lead" style="margin:0">Responda pelo celular, no seu tempo. Assim que terminar, o resultado aparece na hora e chega também para <span id="kPrim"></span>, para vocês conversarem a partir dele.</p>
-    <p class="tp-a-partir" id="kPreco" hidden>A partir de <b id="kValor"></b> · pagamento único</p>
-    <ul class="tp-lista">
-      <li>Você escolhe o mapa no próximo passo</li>
-      <li>Resultado na hora, assim que terminar</li>
-      <li>Pagamento seguro por Pix ou cartão</li>
-    </ul>
-    <form id="fCad" novalidate>
-      <div class="campo"><label for="kNome">Nome completo</label><input type="text" id="kNome" autocomplete="name" maxlength="80" required></div>
-      <div class="campo"><label for="kZap">WhatsApp com DDD</label><input type="tel" id="kZap" autocomplete="tel" inputmode="tel" placeholder="(81) 99999-9999" maxlength="20" required></div>
-      <div class="campo"><label for="kEmail">E-mail</label><input type="email" id="kEmail" autocomplete="email" inputmode="email" maxlength="120" required><div class="dica">O link do mapa chega por aqui depois do pagamento.</div></div>
+  <!-- link de estratégia pago: 1ª tela igual à do link de estratégia, com primeiro nome e WhatsApp antes da compra -->
+  <section id="eCad" hidden>
+    <div class="lk-topo">
+      <img class="lk-foto" id="kFoto" alt="">
+      <span class="lk-selo" id="kSelo">Mapas de autoconhecimento</span>
+      <h1 class="lk-h1">Escolha o seu mapa<em>e veja o seu resultado na hora.</em></h1>
+      <p class="lk-lead">Responda pelo celular, no seu tempo. Assim que terminar, o resultado aparece na hora e chega também para <span id="kPrim"></span>, para vocês conversarem a partir dele.</p>
+      <ul class="lk-chips"><li id="kPrecoChip" hidden></li><li>No celular, em poucos minutos</li><li>Só <span id="kPrim3"></span> vê as suas respostas</li><li>Você vê o seu resultado na hora</li></ul>
+      <button class="lk-btn" type="button" id="kComecar">Quero fazer o meu mapa</button>
+      <p class="lk-nota" id="kComecarNota">Você escolhe o mapa e paga no próximo passo.</p>
+    </div>
+    <form id="fCad" class="lk-form" novalidate hidden>
+      <h2>Para começar, como podemos te chamar?</h2>
+      <div class="campo"><label for="kNome">Seu primeiro nome</label><input type="text" id="kNome" autocomplete="given-name" maxlength="40" required></div>
+      <div class="campo"><label for="kZap">Seu WhatsApp com DDD</label><input type="tel" id="kZap" autocomplete="tel" inputmode="tel" placeholder="(81) 99999-9999" maxlength="20" required></div>
       <label class="aceite"><input type="checkbox" id="kAceite"><span>Li e aceito a <a href="../politica-de-privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
       <div class="tp-aviso" id="kAviso" role="alert"></div>
-      <button class="btn" type="submit" id="kSeguir">Continuar e escolher o meu mapa</button>
-      <p class="tp-seguro">🔒 Os seus dados ficam só com <span id="kPrim2"></span> e a Ressignificar.</p>
+      <button class="lk-btn" type="submit" id="kSeguir">Continuar e escolher o meu mapa</button>
+      <p class="lk-nota">🔒 Os seus dados ficam só com <span id="kPrim2"></span> e a Ressignificar.</p>
     </form>
+    <div class="lk-caixa"><ul>
+      <li>✔ Perguntas rápidas, uma por vez: é só tocar na resposta.</li>
+      <li>✔ Não existe resposta certa ou errada.</li>
+      <li>✔ Não é diagnóstico: é um retrato para você se conhecer melhor.</li>
+      <li>✔ Pagamento seguro por Pix ou cartão.</li>
+    </ul></div>
   </section>
 
   <!-- compra -->
@@ -114,9 +166,9 @@ body.modo-link #fCompra .campo,body.modo-link #fCompra .aceite{display:none}
       <li>O mapa abre logo depois do pagamento</li>
     </ul>
     <form id="fCompra" novalidate>
-      <div class="tp-eu" id="cEu" hidden><span>Comprando como <b id="cEuNome"></b></span><button type="button" id="cEuTrocar">Trocar</button></div>
+      <div class="tp-eu" id="cEu" hidden><span>Olá, <b id="cEuNome"></b>! Falta só o seu e-mail.</span><button type="button" id="cEuTrocar">Não é você?</button></div>
       <div class="campo"><label for="cNome">Nome completo</label><input type="text" id="cNome" autocomplete="name" maxlength="80" required></div>
-      <div class="campo"><label for="cEmail">E-mail</label><input type="email" id="cEmail" autocomplete="email" inputmode="email" maxlength="120" required><div class="dica">O link do mapa também chega por aqui.</div></div>
+      <div class="campo campo-email"><label for="cEmail">E-mail</label><input type="email" id="cEmail" autocomplete="email" inputmode="email" maxlength="120" required><div class="dica">O link do mapa também chega por aqui.</div></div>
       <div class="campo"><label for="cZap">WhatsApp com DDD</label><input type="tel" id="cZap" autocomplete="tel" inputmode="tel" placeholder="(81) 99999-9999" maxlength="20" required></div>
       <label class="aceite"><input type="checkbox" id="cAceite"><span>Li e aceito a <a href="../politica-de-privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>.</span></label>
       <div class="tp-aviso" id="cAviso" role="alert"></div>
@@ -264,6 +316,7 @@ body.modo-link #fCompra .campo,body.modo-link #fCompra .aceite{display:none}
   });
 
   if (token) {   // voltou do pagamento
+    var daCompra = ler("vl_compra_" + token); if (daCompra && daCompra.cores) aplicarCores(daCompra.cores);
     var tentativas = 0;
     var conferir = function () {
       mostrar("eConf");
@@ -334,31 +387,65 @@ body.modo-link #fCompra .campo,body.modo-link #fCompra .aceite{display:none}
     mostrar("eCompra");
   }).catch(function () { mostrar("eIndisp"); });
 
-  /* ---------- modo link: cadastro primeiro, depois a escolha do mapa ---------- */
+  /* ---------- modo link: 1ª tela (primeiro nome e WhatsApp), depois a escolha do mapa, o e-mail e o pagamento ---------- */
   var CAD = null;
   function usarCadastro(c) {
-    CAD = c; $("cNome").value = c.nome; $("cEmail").value = c.email; $("cZap").value = c.zap; $("cAceite").checked = true;
-    $("cEuNome").textContent = c.nome.split(" ")[0] + " · " + c.email; $("cEu").hidden = false;
+    CAD = c; $("cNome").value = c.nome; $("cZap").value = c.zap; $("cAceite").checked = true;
+    if (c.email && !$("cEmail").value) $("cEmail").value = c.email;
+    $("cEuNome").textContent = c.nome.split(" ")[0]; $("cEu").hidden = false;
+    $("cEu").querySelector("span").lastChild.textContent = c.email ? "! Confira o seu e-mail e escolha o seu mapa." : "! Falta só o seu e-mail.";
   }
+  /* as cores escuras do tema premium ganham o tom da cor principal da terapeuta (igual ao tema-premium.js da página dela) */
+  function hexRgb(h) { h = String(h || "").trim().replace("#", ""); if (h.length === 3) h = h.replace(/./g, "$&$&"); if (!/^[0-9a-f]{6}$/i.test(h)) return null; return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)]; }
+  function rgbHsl(r, g, b) { r /= 255; g /= 255; b /= 255; var M = Math.max(r, g, b), m = Math.min(r, g, b), l = (M + m) / 2, h = 0, s = 0;
+    if (M !== m) { var d = M - m; s = l > .5 ? d / (2 - M - m) : d / (M + m); h = M === r ? (g - b) / d + (g < b ? 6 : 0) : M === g ? (b - r) / d + 2 : (r - g) / d + 4; h /= 6; } return [h, s, l]; }
+  function hslRgb(h, s, l) { if (!s) { var v = Math.round(l * 255); return [v, v, v]; } var q = l < .5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+    var f = function (t) { if (t < 0) t += 1; if (t > 1) t -= 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; };
+    return [Math.round(f(h + 1 / 3) * 255), Math.round(f(h) * 255), Math.round(f(h - 1 / 3) * 255)]; }
+  function coresDoLink(t) {
+    var pal = t.paleta || {}, tingir = t.tema !== "premium" || t.tema_cor === "terapeuta";
+    var base = tingir ? (hexRgb(pal["--ardosia"]) || hexRgb(pal["--ardosia-escura"]) || hexRgb("#152D2E")) : null;
+    var luz = Math.max(0, Math.min(.2, +t.tema_luz || 0));
+    var tom = function (r, g, b, a) {
+      var c = [r, g, b];
+      if (base) { var alvo = rgbHsl(base[0], base[1], base[2]), S = Math.min(.62, Math.max(.18, alvo[1])), x = rgbHsl(r, g, b); c = hslRgb(alvo[0], Math.min(x[1], S), Math.min(.4, x[2] + luz)); }
+      return a == null ? "rgb(" + c.join(",") + ")" : "rgba(" + c.join(",") + "," + a + ")";
+    };
+    return { "--lk-n0": tom(5, 11, 23), "--lk-n1": tom(10, 20, 38), "--lk-n2": tom(23, 50, 98), "--lk-v": tom(17, 31, 56, .72) };
+  }
+  function aplicarCores(cores) {
+    if (!cores) return;
+    document.documentElement.classList.add("lk-premium"); document.body.classList.add("lk-premium");
+    for (var k in cores) document.documentElement.style.setProperty(k, cores[k]);
+    var m = document.querySelector("meta[name=theme-color]"); if (m) m.content = cores["--lk-n0"];
+  }
+  var CORES = null;
   function iniciarLink(j) {
     document.body.classList.add("modo-link");
-    var t = j.terapeuta || {};
+    var t = j.terapeuta || {}, prim = t.primeiro || "a terapeuta";
+    CORES = coresDoLink(t); aplicarCores(CORES);
     if (t.foto) $("kFoto").src = t.foto; else $("kFoto").hidden = true;
-    $("kNomeTer").textContent = t.nome || ""; $("kTitulo").textContent = t.titulo || "Terapeuta";
-    $("kPrim").textContent = t.primeiro || "a terapeuta"; $("kPrim2").textContent = t.primeiro || "a terapeuta";
+    $("kFoto").alt = t.nome || "";
+    $("kPrim").textContent = prim; $("kPrim2").textContent = prim; $("kPrim3").textContent = prim;
     var menor = Math.min.apply(null, (j.testes || []).map(function (x) { return x.individual.pix.total_centavos; }));
-    if (isFinite(menor)) { $("kValor").textContent = reais(menor); $("kPreco").hidden = false; }
+    if (isFinite(menor)) { $("kPrecoChip").textContent = (j.testes.length > 1 ? "A partir de " : "") + reais(menor); $("kPrecoChip").hidden = false; }
     $("cTitTeste").textContent = INFO.testes.length > 1 ? "Qual mapa você quer fazer?" : INFO.testes[0].nome;
     if (INFO.testes.length > 1) $("cTestes").querySelector("legend").textContent = "Escolha o seu mapa";
+    $("cEmail").closest(".campo").querySelector(".dica").textContent = "O link do mapa chega por aqui, depois do pagamento.";
     pixelDaTerapeuta(j.pixel_meta);
     var u = new URLSearchParams(location.search);
     passo("chegou", { origem: (u.get("utm_source") || u.get("origem") || "").slice(0, 40), referencia: (u.get("utm_campaign") || u.get("utm_content") || "").slice(0, 80),
       aparelho: window.matchMedia("(max-width:640px)").matches ? "celular" : "computador" });
     px("ViewContent", { content_name: "Mapas · " + (t.nome || ""), content_type: "product" });
     var salvo = ler("vl_cad_" + LINK);
-    if (salvo && salvo.nome && salvo.email && salvo.zap) { usarCadastro(salvo); mostrar("eCompra"); return; }
+    if (salvo && salvo.nome && salvo.zap) { usarCadastro(salvo); mostrar("eCompra"); return; }
     mostrar("eCad");
   }
+  $("kComecar").addEventListener("click", function () {
+    $("kComecar").hidden = true; $("kComecarNota").hidden = true; $("fCad").hidden = false;
+    $("fCad").scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(function () { try { $("kNome").focus({ preventScroll: true }); } catch (e) {} }, 350);
+  });
   $("kZap").addEventListener("input", function () {
     if (window.ddiEstrangeiro && window.ddiEstrangeiro(this)) return;
     var d = this.value.replace(/\D/g, "").slice(0, 11);
@@ -367,21 +454,22 @@ body.modo-link #fCompra .campo,body.modo-link #fCompra .aceite{display:none}
   $("fCad").addEventListener("submit", function (e) {
     e.preventDefault();
     var av = $("kAviso"); av.classList.remove("on");
-    var nome = $("kNome").value.trim().replace(/\s+/g, " "), email = $("kEmail").value.trim().toLowerCase(), zap = $("kZap").value.trim();
+    var nome = $("kNome").value.trim().replace(/\s+/g, " "), zap = $("kZap").value.trim();
     var erro = function (m, el) { av.textContent = m; av.classList.add("on"); if (el) el.focus(); };
-    if (nome.split(" ").length < 2) return erro("Escreva o seu nome e sobrenome.", $("kNome"));
+    if (nome.length < 2) return erro("Escreva o seu primeiro nome.", $("kNome"));
     if (zap.replace(/\D/g, "").length < 10) return erro("Confira o seu WhatsApp, com DDD.", $("kZap"));
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return erro("Confira o seu e-mail.", $("kEmail"));
     if (!$("kAceite").checked) return erro("Para continuar, aceite a Política de Privacidade.", $("kAceite"));
-    var c = { nome: nome, email: email, zap: zap };   /* de outro país, o campo já devolve o número com "+" e o código (ddi.js) */
+    var c = { nome: nome, zap: zap };   /* de outro país, o campo já devolve o número com "+" e o código (ddi.js) */
     guardar("vl_cad_" + LINK, c); usarCadastro(c);
-    passo("cadastro", { nome: nome, email: email, whatsapp: zap });
-    px("Lead", { content_name: "Mapas · " + ($("kNomeTer").textContent || "") });
+    passo("cadastro", { nome: nome, whatsapp: zap });
+    px("Lead", { content_name: "Mapas · " + ($("kPrim").textContent || "") });
     mostrar("eCompra");
+    setTimeout(function () { try { $("cEmail").focus({ preventScroll: true }); } catch (x) {} }, 300);
   });
   $("cEuTrocar").addEventListener("click", function () {
     guardar("vl_cad_" + LINK, null); $("cEu").hidden = true;
-    if (CAD) { $("kNome").value = CAD.nome; $("kEmail").value = CAD.email; $("kZap").value = CAD.zap; $("kAceite").checked = true; }
+    if (CAD) { $("kNome").value = CAD.nome; $("kZap").value = CAD.zap; $("kAceite").checked = true; }
+    $("kComecar").hidden = true; $("kComecarNota").hidden = true; $("fCad").hidden = false;
     mostrar("eCad");
   });
   $("cTestes").addEventListener("change", function () { if (LINK) passo("escolheu", { teste: (testeAtual() || {}).id || "" }); });
@@ -397,20 +485,23 @@ body.modo-link #fCompra .campo,body.modo-link #fCompra .aceite{display:none}
     var av = $("cAviso"); av.classList.remove("on");
     var nome = $("cNome").value.trim().replace(/\s+/g, " "), email = $("cEmail").value.trim().toLowerCase(), zap = $("cZap").value.trim();
     var erro = function (m, el) { av.textContent = m; av.classList.add("on"); if (el) el.focus(); };
-    if (nome.split(" ").length < 2) return erro("Escreva o seu nome e sobrenome.", $("cNome"));
+    if (LINK ? nome.length < 2 : nome.split(" ").length < 2) return erro(LINK ? "Escreva o seu nome." : "Escreva o seu nome e sobrenome.", $("cNome"));
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return erro("Confira o seu e-mail.", $("cEmail"));
     if (zap.replace(/\D/g, "").length < 10) return erro("Confira o seu WhatsApp, com DDD.", $("cZap"));
     if (!$("cAceite").checked) return erro("Para continuar, aceite a Política de Privacidade.", $("cAceite"));
     var b = $("cPagar"), txt = b.textContent; b.disabled = true; b.textContent = "Abrindo o pagamento…";
     var pedido = { acao: "criar", slug: slug, teste: (testeAtual() || {}).id || "travas", casal: casalAtual(), devolutiva: devolutivaAtual(), forma: formaAtual(), nome: nome, email: email, whatsapp: zap };
-    if (LINK) { pedido.link = LINK; pedido.sessao = SESSAO; passo("pagar", { teste: pedido.teste, forma: pedido.forma }); }
+    if (LINK) {
+      pedido.link = LINK; pedido.sessao = SESSAO; passo("pagar", { teste: pedido.teste, forma: pedido.forma, email: email });
+      if (CAD) { CAD.email = email; guardar("vl_cad_" + LINK, CAD); }
+    }
     chamar(pedido, LINK ? FUNCAO_LINK : FUNCAO).then(function (j) {
       if (!j || !j.url) throw new Error((j && j.erro) || "Não foi possível abrir o pagamento.");
       try { localStorage.setItem("teste_pago_token", j.token); } catch (x) {}
       if (LINK) {
         var valor = j.valor_centavos || 0, mapa = (testeAtual() || {}).nome || "Mapa";
         px("InitiateCheckout", { value: valor / 100, currency: "BRL", content_name: mapa, content_type: "product" });
-        guardar("vl_compra_" + j.token, { valor: valor, mapa: mapa, pixel: PX.id, link: LINK });
+        guardar("vl_compra_" + j.token, { valor: valor, mapa: mapa, pixel: PX.id, link: LINK, cores: CORES });
       }
       location.href = j.url;
     }).catch(function (x) { b.disabled = false; b.textContent = txt; erro(x.message || "Não foi possível abrir o pagamento. Tente de novo."); });
