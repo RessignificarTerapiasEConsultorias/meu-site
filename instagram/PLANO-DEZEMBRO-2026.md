@@ -122,7 +122,7 @@ Números usados: só os já confirmados.
 
 ### Semana 3
 
-**Seg 21/12 — 12h15 — Reel de voz: "Cansaço do fim de ano"**
+**Seg 21/12 — 12h15 — Reel de voz: "Cansaço do fim de ano"** — ⚠️ ANTECIPADO: publicado em 15/12 20h30 ("Líder exausto", v3). Não publicar de novo; dia livre para outra peça.
 - **Gancho:** "Chegou em dezembro no limite?"
 - **Roteiro:**
   1. O cansaço do líder vira decisão ruim.
@@ -144,7 +144,7 @@ Números usados: só os já confirmados.
 - **Pergunta:** "Qual desses 4 passos falta no seu negócio?"
 - **Stories 18h30:** a capa.
 
-**Qua 23/12 — 12h15 — Reel: "Estoque para depois do Natal"**
+**Qua 23/12 — 12h15 — Reel: "Estoque para depois do Natal"** — ⚠️ ANTECIPADO: vai em 17/12 20h30 (feed, v3). Não publicar de novo.
 - **Gancho:** "Janeiro chega e a loja está cheia do que não vendeu?"
 - **Roteiro:**
   1. Contar o estoque antes de comprar de novo.
@@ -173,7 +173,7 @@ Números usados: só os já confirmados.
 
 ### Semana 4
 
-**Seg 28/12 — 12h15 — Reel de voz: "Conheça a Lia e o Bob"**
+**Seg 28/12 — 12h15 — Reel de voz: "Conheça a Lia e o Bob"** — ⚠️ ANTECIPADO: vai em 16/12 20h30 como Reel de teste (v3). Não publicar de novo.
 - **Gancho:** "Quem responde seu WhatsApp às 23h?"
 - **Roteiro:**
   1. A Lia atende e agenda dentro do meu CRM.
@@ -190,7 +190,7 @@ Números usados: só os já confirmados.
 - **Pergunta:** "Qual desses números você não sabe de cabeça?"
 - **Stories 18h30:** a capa.
 
-**Qua 30/12 — 12h15 — Reel: "Meta de 2027 que cabe na rotina"**
+**Qua 30/12 — 12h15 — Reel: "Meta de 2027 que cabe na rotina"** — ⚠️ ANTECIPADO: vai em 18/12 20h30 como Reel de teste (v3). Não publicar de novo.
 - **Gancho:** "Meta de ano novo que morre em fevereiro?"
 - **Roteiro:**
   1. Uma meta financeira.
