@@ -27,6 +27,12 @@ Ele faz tudo abaixo. Teste com `--dados` (legenda e tempos) e `--teste t1 t2` (q
   - legenda palavra por palavra; quando tem 2 linhas, a 1ª entra pela esquerda e a 2ª pela direita;
   - etiqueta no topo, sem barra, caindo de cima.
 - **Card Clímax:** tela cheia com 4 blocos que chegam no ritmo da fala, um de cada direção (cima, baixo, esquerda, direita). Segura até a última palavra da frase. Volta para a câmera com zoom + whoosh, e a legenda de baixo não repete o texto do card.
+- **Pente-fino obrigatório antes de enviar cada prévia** (pedido em 15/12):
+  1. Transcreva o áudio final (`voz11.wav`) e compare com o roteiro. Não pode sobrar sílaba repetida ("O... o lucro", "e em 2027"), palavra comida no corte de tomada ("agen-da", "Mui-to") nem gaguejo. Ache o ponto exato pela energia da voz limpa, em janelas de 10–20 ms.
+  2. Zero imagem de apoio repetida no mesmo vídeo. Duas cenas parecidas, como duas araras de roupa ou duas sacolas de Natal, também contam como repetição.
+  3. Confira os acentos e a ortografia do card e da legenda num quadro parado ampliado. A cedilha do "Ç" pode descer e parecer acento na linha de baixo, por isso os blocos do card usam `line-height` 1,34.
+  4. A legenda bate palavra a palavra com a fala: pontuação certa e nada de artigo que ele não disse.
+  5. Confira se a bermuda e os pontinhos da parede somem em quadros de vários momentos do vídeo.
 - **Entrega:** prévia só para o Mauricio (`SendUserFile`). Nada publica nem sobe para `midia/` sem o OK dele.
 
 ## Fluxo de trabalho
