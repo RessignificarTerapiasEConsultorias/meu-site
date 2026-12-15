@@ -1,5 +1,5 @@
 /* ============================================================================
-   JOGO DO EMPREENDEDOR — 70 perguntas novas (de 30 para 100)
+   JOGO DO EMPREENDEDOR — 79 perguntas novas (de 30 para 109)
    ----------------------------------------------------------------------------
    AGUARDANDO A REVISÃO DO MUSE. Entram na prévia para teste; só vão para o
    jogo publicado depois da revisão. Pergunta genérica volta.
@@ -642,5 +642,91 @@ window.JOGO_PERGUNTAS_NOVAS = [
       "Deixar as mensagens principais prontas num POP",
       "Mandar áudio no lugar do texto"], c:2,
    e:"Mensagem que se repete pode virar POP, o passo a passo escrito. Com o texto pronto, a equipe envia igual e no tom certo, e só personaliza o que é de cada cliente, como o nome e o que a pessoa contou.",
-   d:"Tarefas repetidas podem estar sendo feitas do zero toda vez, tomando tempo que poderia ir para o cliente."}
+   d:"Tarefas repetidas podem estar sendo feitas do zero toda vez, tomando tempo que poderia ir para o cliente."},
+
+  /* ---------------- GESTÃO DE PESSOAS, NA VOZ DO MAURICIO ----------------
+     Fonte: áudio do Mauricio de 14/12/2026 (23h47), a parte em que ele ensina
+     a contratar, promover, liderar e treinar. Sem nomes e sem o caso exato. */
+
+  {t:"empresa", f:"Áudio do Mauricio (14/12/2026): contratar com calma; contratação na pressa vira um ano de dor de cabeça e rescisão",
+   q:"A recepcionista de um salão pediu as contas, e a dona quer alguém no lugar já na segunda-feira. Qual é a melhor decisão?",
+   o:["Contratar a primeira pessoa que aparecer, para não ficar sem ninguém",
+      "Cobrir a vaga por alguns dias e fazer a seleção com calma",
+      "Chamar de volta quem saiu, oferecendo um aumento",
+      "Dividir a recepção entre as cabeleireiras de vez"], c:1,
+   e:"Contratação feita na pressa costuma sair errada, e o erro cobra depois: meses de dor de cabeça, retrabalho e uma rescisão para calcular. Cobrir a vaga por uns dias custa bem menos do que um ano com a pessoa errada.",
+   d:"Contratações podem estar sendo feitas na urgência, e o erro só aparece meses depois."},
+
+  {t:"empresa", f:"Áudio do Mauricio (14/12/2026): de vinte candidatos, escolher um; se o canal não deu certo, mudar a estratégia",
+   q:"Uma loja anuncia as vagas só no próprio Instagram. Aparecem poucos candidatos, e quase nenhum tem o perfil. O que vem primeiro?",
+   o:["Contratar o melhor entre os poucos que apareceram",
+      "Desistir da vaga e dividir a tarefa entre a equipe",
+      "Esperar mais um mês no mesmo canal",
+      "Mudar a forma de divulgar até ter muitos candidatos para escolher"], c:3,
+   e:"Para acertar é preciso ter de onde escolher: muitas vezes, de vinte candidatos, um é o certo. Se o canal não trouxe gente suficiente, a estratégia muda, seja com site de vagas, indicação com critério ou uma agência de recrutamento.",
+   d:"A empresa pode estar escolhendo entre poucos candidatos, e a contratação vira aposta."},
+
+  {t:"empresa", f:"Áudio do Mauricio (14/12/2026): seleção em várias etapas, com prova e desafio; quem passa entra motivado",
+   q:"Uma clínica contrata depois de uma conversa rápida de 15 minutos. Muita gente entra e não se empenha. Qual estratégia muda isso?",
+   o:["Fazer a seleção em etapas, com uma prova prática ligada à função",
+      "Aumentar o salário de entrada",
+      "Contratar só quem já trabalhou em clínica",
+      "Deixar a equipe escolher por votação"], c:0,
+   e:"Com etapas e uma prova prática, você vê a pessoa fazendo, e não só falando. E quem passa por um processo exigente sabe que foi escolhido entre vários: entra valorizando a vaga e motivado.",
+   d:"A seleção pode estar curta demais para mostrar quem de fato combina com a vaga."},
+
+  {t:"empresa", f:"Áudio do Mauricio (14/12/2026): na entrevista, falar de meta, regras e plano de carreira; contratar quem quer trabalhar",
+   q:"Na entrevista, o dono de uma distribuidora fala só do salário e do horário. Depois de contratados, os funcionários se surpreendem com as metas e as regras. Qual é a melhor decisão?",
+   o:["Diminuir as metas para não assustar quem chega",
+      "Explicar as metas só depois do período de experiência",
+      "Contar já na entrevista as metas, as regras e o plano de carreira",
+      "Deixar que os mais antigos expliquem aos novos"], c:2,
+   e:"Quem sabe desde a entrevista que ali tem meta, regras e um caminho para crescer escolhe a vaga sabendo o que vem. Entra quem quer trabalhar desse jeito, e a surpresa não vira frustração.",
+   d:"Quem chega pode estar descobrindo as regras da empresa só depois de contratado."},
+
+  {t:"investir", f:"Áudio do Mauricio (14/12/2026): plano de carreira precificado, com níveis (Líder 1, Líder 2) e o resultado que cada nível exige",
+   q:"Numa loja, os aumentos saem quando o dono acha que a pessoa merece. A equipe não sabe o que fazer para crescer. Qual investimento resolve na raiz?",
+   o:["Dar o mesmo aumento para todos, para ninguém reclamar",
+      "Pagar mais a quem está há mais tempo na loja",
+      "Montar um plano de carreira com níveis, salários e o resultado que cada nível exige",
+      "Dar um bônus no fim do ano a quem se destacou"], c:2,
+   e:"No plano de carreira, cada nível tem um valor e uma entrega: para passar de Líder 1 para Líder 2, a pessoa sabe que resultado precisa dar. O crescimento deixa de depender da opinião do dono e vira um caminho que todos enxergam.",
+   d:"Os aumentos podem estar saindo sem critério claro, e a equipe não sabe como crescer."},
+
+  {t:"mente", f:"Áudio do Mauricio (14/12/2026): não promover só porque é boazinha e faz tudo; isso prejudica a pessoa",
+   q:"A funcionária mais prestativa de uma padaria ajuda todo mundo e nunca diz não. O dono quer promovê-la a líder por isso. Qual é a melhor decisão?",
+   o:["Promover agora, porque gentileza é o que mais conta",
+      "Promover e deixar que ela aprenda sozinha no cargo",
+      "Não promover, porque gente gentil não sabe cobrar",
+      "Mostrar a ela o que o cargo exige e promover quando ela entregar isso"], c:3,
+   e:"Promover só porque a pessoa é boazinha e faz tudo prejudica a própria pessoa: ela chega ao cargo sem saber o que se espera dela. Mostrar o que o cargo pede e prepará-la para isso é o que a ajuda a crescer de verdade.",
+   d:"Promoções podem estar sendo decididas pelo carinho, sem um critério de resultado."},
+
+  {t:"mente", f:"Áudio do Mauricio (14/12/2026): promover quem é esforçado e quer crescer, avisar a equipe para ajudar a nova líder, dar liberdade e orientar",
+   q:"Uma clínica promoveu uma funcionária esforçada, que queria crescer, a líder da equipe. Mas as colegas continuam levando tudo direto ao dono. Qual é a melhor decisão?",
+   o:["Avisar a equipe que ela é a líder, pedir que a ajudem e orientá-la de perto",
+      "Deixar que ela conquiste o espaço sozinha",
+      "Desfazer a promoção, porque a equipe não aceitou",
+      "Continuar resolvendo tudo, para não criar atrito"], c:0,
+   e:"Líder novo precisa que o dono passe a autoridade às claras: dizer à equipe que agora é com ela e pedir que a ajudem. Daí em diante, liberdade para decidir e orientação de perto, até ela pegar o jeito de liderar.",
+   d:"Pode haver líderes com o cargo, mas sem a autoridade, e tudo continua passando pelo dono."},
+
+  {t:"captacao", f:"Áudio do Mauricio (14/12/2026): treinar vendedor com energia; cansado, é melhor remarcar ou recuperar o ânimo antes",
+   q:"O dono de uma loja vai dar o treinamento de vendas da semana, mas chegou exausto depois de um dia difícil. Qual é a melhor decisão?",
+   o:["Dar o treinamento assim mesmo, para cumprir a agenda",
+      "Recuperar a energia antes de começar, ou remarcar para outro dia",
+      "Mandar um vídeo qualquer para a equipe assistir no lugar",
+      "Parar com os treinamentos, porque a equipe já sabe vender"], c:1,
+   e:"Vendedor aprende com o exemplo, inclusive com a energia de quem ensina. Treinamento dado no cansaço passa desânimo para a equipe. Melhor uma pausa e um café antes, ou remarcar para o dia de mais energia.",
+   d:"Os treinamentos de vendas podem estar acontecendo no cansaço, sem a energia que a venda pede."},
+
+  {t:"mente", f:"Áudio do Mauricio (14/12/2026): funcionário da família que não entregava; apego emocional adiava a decisão; a decisão foi da dona e a vida seguiu",
+   q:"Um parente trabalha na empresa e há meses não entrega o combinado. A dona adia a conversa por medo de magoar a família. Qual é a melhor decisão?",
+   o:["Continuar esperando que ele mude sozinho",
+      "Passar as tarefas dele para os outros, sem falar nada",
+      "Conversar com base nas entregas e, se nada mudar, decidir pelo desligamento",
+      "Pedir a outro parente que dê o recado"], c:2,
+   e:"O apego emocional faz a decisão ser adiada, e o problema cresce. Uma conversa com fatos, sobre o que foi combinado e o que foi entregue, tira o peso pessoal. Quando a decisão é tomada com clareza e respeito, a relação costuma continuar e cada um segue o seu caminho.",
+   d:"Pode haver alguém próximo que não entrega, e a decisão está sendo adiada pelo vínculo afetivo."}
 ];
+
