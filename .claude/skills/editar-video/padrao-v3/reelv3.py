@@ -194,6 +194,7 @@ os.makedirs('c', exist_ok=True)
 for k, (f0, f1, modo, p) in enumerate(pecas):
     a0, a1 = f0 - H, f1 + H; n = a1 - a0; out = f'c/{k:02d}.mkv'; info.append((f0, f1, modo, out, a0))
     if ('--teste' in ARGS or '--so-texto' in ARGS) and os.path.exists('base1x.mkv'): continue
+    if '--reusar' in ARGS and os.path.exists(out): continue   # refaz só as peças apagadas
     if modo == 'cam':
         ts = [tempo_src(j) for j in range(a0, a1)]
         segs = []; s0 = ts[0]; pr = ts[0]
