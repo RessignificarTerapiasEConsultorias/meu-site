@@ -1218,7 +1218,7 @@ html.t-erro .t-girar{display:none}
     if (!mods.length) ligar();
     else {
       var faltam = mods.length, foi = false, fim = function () { if (!foi && --faltam <= 0) { foi = true; ligar(); } };
-      mods.forEach(function (src) { var s = document.createElement("script"); s.src = src + "?v=20261214m"; s.async = false; s.onload = fim; s.onerror = fim; document.head.appendChild(s); });
+      mods.forEach(function (src) { var s = document.createElement("script"); s.src = src + "?v=20261215a"; s.async = false; s.onload = fim; s.onerror = fim; document.head.appendChild(s); });
       setTimeout(function () { if (!foi) { foi = true; ligar(); } }, 20000);
     }
   }).catch(function () { falha("Não foi possível abrir o teste agora. Verifique a internet e tente de novo."); });
@@ -1506,7 +1506,20 @@ const estado = {
 function guardar(c,v){ try{ localStorage.setItem(c, JSON.stringify(v)); }catch(e){} }
 function ler(c,p){ try{ const v = localStorage.getItem(c); return v ? JSON.parse(v) : p; }catch(e){ return p; } }
 function mostrarTela(id){ $$('.tela').forEach(t=>t.classList.remove('ativa')); $(id).classList.add('ativa'); if(typeof urgInicio === 'function') urgInicio(id); window.scrollTo({top:0,behavior:'auto'}); if(typeof compBarra === 'function') compBarra(id); }
-function avisar(id,txt){ const el=$(id); if(!txt){el.classList.remove('ver');el.textContent='';return;} el.textContent=txt; el.classList.add('ver'); }
+function avisar(id,txt){ const el=$(id); if(!txt){el.classList.remove('ver');el.textContent=''; const nz=el.nextElementSibling; if(nz && nz.classList.contains('novo-link-zap')) nz.remove(); return;} el.textContent=txt; el.classList.add('ver'); }
+/* Página do Mauricio: link individual já usado ou vencido → mensagem acolhedora + botão para pedir um link novo pelo WhatsApp da Ressignificar */
+function avisarCodigo(id, r, codigo){
+  const el = $(id); if(!el) return;
+  avisar(id, '');
+  if(!(r && r.invalido && window.T_SLUG === 'mauricio')) return avisar(id, r && r.msg);
+  avisar(id, 'Este link individual já foi concluído ou passou do prazo. Toque abaixo para pedir um novo link gratuito pelo WhatsApp da Ressignificar.');
+  const txt = 'Olá! Quero fazer o Mapa gratuito, mas o meu link não abriu' + (codigo ? ' (código ' + codigo + ')' : '') + '. Pode me mandar um novo link, por favor?';
+  const z = document.createElement('a');
+  z.className = 'btn btn-zap novo-link-zap'; z.target = '_blank'; z.rel = 'noopener'; z.style.margin = '0 0 16px';
+  z.href = 'https://wa.me/' + (CONFIG.whatsappNumero || '558192864351') + '?text=' + encodeURIComponent(txt);
+  z.textContent = 'Pedir um novo link pelo WhatsApp';
+  el.insertAdjacentElement('afterend', z);
+}
 function hoje(){ return new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}); }
 function zapNumero(bruto){ return window.ddiDigitos ? window.ddiDigitos(bruto) : (function(){ let n=String(bruto||'').replace(/\D/g,''); if(!n) return ''; if(n.length<=11) n='55'+n; return n; })(); }
 function mascaraTelefone(el){
@@ -1636,7 +1649,8 @@ async function validarCodigo(codigo){
     if(r && r.ok === false && r.erro) return {ok:false, msg:'Não consegui verificar agora. Confira a sua internet e tente de novo.'};
     if(r && (r.valido === true || r.ok === true)) return {ok:true, teste: r.teste || 'travas', tipo: r.tipo || 'individual', mostrar: r.mostrar_resultado !== false, urgencia: r.urgencia !== false, cliente: r.cliente || '', compartilhado: r.compartilhado === true, duracao: r.duracao_min || 30};
     if(typeof miValidar === 'function' && !(r && r.esgotado)){ const m = await miValidar(codigo); if(m) return m; }   // código de um dos testes da Miralene (testes_codigos)
-    return {ok:false, msg:(r && r.msg) || 'Esse código não está valendo. Ele já foi usado ou foi digitado diferente.'};
+    const mi = (r && r.msg) || 'Esse código não está valendo. Ele já foi usado ou foi digitado diferente.';
+    return {ok:false, invalido: /não está valendo/.test(mi), msg: mi};
   }
   const lista = ler(CHAVE_CODIGOS, []);
   const achado = lista.find(c => c.codigo === codigo);
@@ -1669,7 +1683,7 @@ $('#btn-entrar').addEventListener('click', async () => {
   const codigo = $('#campo-codigo').value.trim().toUpperCase();
   b.disabled = true; b.textContent = 'Verificando o código...';
   const r = await validarCodigo(codigo);
-  if(!r.ok){ b.disabled=false; b.textContent='Fazer o mapa agora'; avisar('#aviso-codigo', r.msg); return; }
+  if(!r.ok){ b.disabled=false; b.textContent='Fazer o mapa agora'; avisarCodigo('#aviso-codigo', r, codigo); return; }
   if(r.teste === 'tracos'){ b.disabled = false; b.textContent = 'Fazer o mapa agora'; return tcEntrar(codigo, r); }
   if(r.teste === 'mpcc' && typeof mpEntrar === 'function'){ b.disabled = false; b.textContent = 'Fazer o mapa agora'; return mpEntrar(codigo, r); }
   if(r.teste === 'disc' && typeof dcEntrar === 'function'){ b.disabled = false; b.textContent = 'Fazer o mapa agora'; return dcEntrar(codigo, r); }
@@ -1804,7 +1818,7 @@ function compLocalValido(c){
     if(!c) return;
     const r = await validarCodigo(c);
     if(r.ok && r.compartilhado) { $('#dica-codigo').innerHTML = '<span class="ok-pre" aria-hidden="true">✔</span> Código já preenchido. Ao tocar em <b>“Fazer o mapa agora”</b>, você terá ' + (r.duracao || 30) + ' minutos para responder, com cronômetro na tela (a maioria termina em cerca de 7 minutos). Não feche a página depois de entrar.'; $('#dica-codigo').classList.add('pronto'); }
-    else if(!r.ok) avisar('#aviso-codigo', r.msg);
+    else if(!r.ok) avisarCodigo('#aviso-codigo', r, c);
   }catch(e){}
 })();
 
@@ -3273,7 +3287,7 @@ $('#tc-entrar').addEventListener('click', async () => {
   b.disabled = true; b.textContent = 'Verificando o código...';
   const r = await validarCodigo(codigo);
   b.disabled = false; b.textContent = 'Fazer o mapa agora';
-  if(!r.ok) return avisar('#tc-aviso-codigo', r.msg);
+  if(!r.ok) return avisarCodigo('#tc-aviso-codigo', r, codigo);
   if(r.teste === 'mpcc' && typeof mpEntrar === 'function'){ mpEntrar(codigo, r); return; }
   if(r.teste === 'disc' && typeof dcEntrar === 'function'){ dcEntrar(codigo, r); return; }
   if(r.teste === 'ansiedade' && typeof anEntrar === 'function'){ anEntrar(codigo, r); return; }
