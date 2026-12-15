@@ -1,0 +1,295 @@
+{
+ "_leia": {
+  "bruto": "arquivo original (caminho relativo à pasta do config)",
+  "saida": "nome do MP4 final",
+  "inicio": "segundo do bruto onde começa (corta o mudo do começo)",
+  "remover": "trechos do bruto que saem: tomadas ruins, gaguejos, repetições (fica sempre a última tomada limpa). Confira com a energia da voz limpa: os tempos de quem revisa no celular costumam vir 0,3–0,9 s adiantados",
+  "zoom_base": "1.0 = sem zoom; 1.09 = esconde a base (bermuda) cortando por baixo, ancorado no topo",
+  "pontinhos": "caixas [x,y,w,h] no bruto para apagar com delogo (ache os pontos com medianBlur + diferença)",
+  "corrige": "índice da palavra do Whisper (jan/b.json) -> texto certo, ou null para tirar",
+  "insere": "palavras [texto, início, fim] que o Whisper esticou ou não pegou",
+  "destaques": "palavras que ficam douradas quando faladas",
+  "quebra_depois": "força troca de legenda depois destas palavras",
+  "inteiras": "grupos que aparecem de uma vez, ex.: 'Eu cuido' (gesto)",
+  "gancho": "linhas do gancho [texto, esq|dir|baixo]; <b> = dourado",
+  "gancho_ate": "fim da frase do gancho no bruto (legenda fica escondida até aqui)",
+  "etiquetas": "[início no bruto, texto] de cada bloco",
+  "card": "Card Clímax: de/até no bruto e 4 blocos [texto, cima|baixo|esq|dir, janela da fala onde o bloco entra]",
+  "apoios": "[início, fim, nome do clipe ou caminho, centro x do recorte 9:16, segundo inicial no clipe]",
+  "sfx": "[impacto|caixa|pop|notificacao, janela no bruto onde a palavra começa]",
+  "pausas": "2 music drops: [janela de início, janela de volta] (4 números) ou [de, até] (2 números)"
+ },
+ "bruto": "../orig/IMG_3895.MOV",
+ "saida": "reel-23dez-estoque-janeiro.mp4",
+ "inicio": 1.0,
+ "remover": [
+  [
+   7.5,
+   9.6
+  ],
+  [
+   22.2,
+   23.9
+  ],
+  [
+   45.5,
+   48.4
+  ],
+  [
+   66.38,
+   69.5
+  ]
+ ],
+ "zoom_base": 1.09,
+ "pontinhos": [
+  [
+   833,
+   189,
+   36,
+   36
+  ],
+  [
+   934,
+   258,
+   36,
+   36
+  ],
+  [
+   929,
+   332,
+   22,
+   22
+  ]
+ ],
+ "corrige": {
+  "8": "prateleira.",
+  "11": "Muito",
+  "18": "Natal,",
+  "39": "Antes",
+  "44": "novo,",
+  "74": null,
+  "75": null,
+  "76": "vira",
+  "80": null,
+  "81": null,
+  "104": "Natal",
+  "106": "fácil.",
+  "112": null,
+  "47": null
+ },
+ "insere": [
+  [
+   "Peça",
+   48.35,
+   48.9
+  ],
+  [
+   "parada,",
+   49.12,
+   49.58
+  ],
+  [
+   "ação",
+   50.28,
+   50.56
+  ],
+  [
+   "O",
+   69.6,
+   70.3
+  ],
+  [
+   "passos.",
+   28.31,
+   28.57
+  ],
+  [
+   "enfeite.",
+   52.24,
+   52.78
+  ]
+ ],
+ "destaques": [
+  "travado",
+  "olho,",
+  "caixa",
+  "boleto,",
+  "passos.",
+  "real,",
+  "sistema.",
+  "parado",
+  "queima,",
+  "enfeite.",
+  "pagou,",
+  "bonito",
+  "lucro",
+  "compra."
+ ],
+ "gancho": [
+  [
+   "Loja cheia em janeiro",
+   "esq"
+  ],
+  [
+   "é <b>dinheiro travado.</b>",
+   "dir"
+  ]
+ ],
+ "gancho_ate": 4.85,
+ "etiquetas": [
+  [
+   9.6,
+   "Reposição no olho"
+  ],
+  [
+   32.0,
+   "Passo 1 · Estoque real"
+  ],
+  [
+   37.45,
+   "Passo 2 · Giro x parado"
+  ],
+  [
+   55.2,
+   "Passo 3 · Meta de compra"
+  ]
+ ],
+ "card": {
+  "de": 48.3,
+  "ate": 55.25,
+  "blocos": [
+   [
+    "Peça parada",
+    "cima",
+    48.3,
+    48.9
+   ],
+   [
+    "vira ação",
+    "baixo",
+    49.9,
+    50.35
+   ],
+   [
+    "de queima,",
+    "esq",
+    50.5,
+    50.9
+   ],
+   [
+    "<b>não enfeite.</b>",
+    "dir",
+    52.0,
+    52.3
+   ]
+  ]
+ },
+ "pastas_apoio": [
+  "/tmp/claude-0/s/844098556191/scratchpad/broll/orig",
+  "/tmp/claude-0/s/844098556191/scratchpad/broll/r2/v",
+  "/tmp/claude-0/s/844098556191/scratchpad/broll/r3/v"
+ ],
+ "apoios": [
+  [
+   10.3,
+   12.6,
+   "christmas-gift-bags-7442",
+   960,
+   3.0
+  ],
+  [
+   13.85,
+   17.05,
+   "looking-through-a-clothing-rack-1751",
+   900,
+   2.0
+  ],
+  [
+   18.6,
+   21.95,
+   "calculating-expenses-with-smartphone",
+   700,
+   2.0
+  ],
+  [
+   33.3,
+   35.2,
+   "handwriting-a-note-8044",
+   900,
+   1.0
+  ],
+  [
+   38.6,
+   41.35,
+   "browsing-in-a-fashion-store-4162",
+   960,
+   3.0
+  ],
+  [
+   59.4,
+   61.15,
+   "giving-cashier-a-credit-card-9719",
+   760,
+   5.8
+  ],
+  [
+   64.85,
+   66.36,
+   "christmas-bag-3936",
+   960,
+   2.0
+  ]
+ ],
+ "sfx": [
+  [
+   "impacto",
+   4.0,
+   4.5
+  ],
+  [
+   "caixa",
+   20.5,
+   21.1
+  ],
+  [
+   "caixa",
+   60.35,
+   60.9
+  ],
+  [
+   "caixa",
+   70.25,
+   70.7
+  ],
+  [
+   "pop",
+   32.0,
+   32.5
+  ],
+  [
+   "pop",
+   37.4,
+   37.9
+  ],
+  [
+   "pop",
+   55.2,
+   55.7
+  ]
+ ],
+ "pausas": [
+  [
+   27.5,
+   28.0,
+   31.9,
+   32.5
+  ],
+  [
+   48.3,
+   55.25
+  ]
+ ],
+ "quebra_depois": [
+  "travado"
+ ]
+}

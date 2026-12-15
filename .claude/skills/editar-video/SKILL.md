@@ -7,6 +7,28 @@ description: Agente de edição de vídeos da Ressignificar. Use quando o Mauric
 
 O Mauricio grava; este agente edita, legenda, escreve a copy e entrega no Canva.
 
+## PADRÃO OFICIAL DE REELS: v3 (aprovado em 15/12/2026)
+Todo Reel novo do Mauricio segue este padrão. A referência aprovada é o "Líder exausto" (IMG_3894, v3).
+O motor é `padrao-v3/reelv3.py`, que recebe um `config.json` por reel (exemplo comentado em `padrao-v3/exemplo-config.json`).
+Ele faz tudo abaixo. Teste com `--dados` (legenda e tempos) e `--teste t1 t2` (quadros) antes do render completo.
+
+- **Formato e voz:** 1080x1920, fala em 1.1x sem mudar o tom (rubberband). Voz limpa de eco com `voz.py` (DeepFilterNet), mais brilho natural: presença em 4,5 kHz, agudos e de-esser leve. Áudio final em −16 LUFS.
+- **Imagem limpa:** pontinhos da parede apagados com `pontinhos` (delogo, coordenadas do bruto). Se a bermuda aparecer, use `zoom_base` (zoom ancorado no topo) e confira a base em vários momentos do bruto.
+- **Ritmo:**
+  - tomadas ruins saem por `remover`, sempre ficando a última tomada limpa;
+  - silêncios maiores que 0,22 s, medidos na voz limpa, viram 0,14 s (0,21 s em fim de frase);
+  - +0,4 s de respiro no fim, com fade de 0,35 s.
+- **Câmera e apoio:** a câmera alterna 2 enquadramentos a cada no máximo 2,4 s. As imagens de apoio (Coverr, sem máscara e sem repetir dentro do vídeo) entram no assunto exato da fala.
+- **Transições:** toda troca câmera↔apoio e a entrada/saída do card ganham transição com desfoque de movimento: whip pan lateral, zoom-in, zoom-out e slide vertical, alternados. As transições ficam abaixo da camada de texto, então etiqueta e legenda continuam nítidas. Cada uma tem um whoosh com pico na troca de imagem, que some antes da sílaba seguinte.
+- **SFX discretos** (18–30 dB abaixo da voz): `caixa` (ka-ching) em dinheiro/lucro/caixa/pagou, `impacto` em alerta ou decisão cara, `pop` na entrada de itens numerados (1, 2, 3), `notificacao` em mensagem/WhatsApp.
+- **Trilha:** trilha da série (`padrao-v3/trilha-serie.flac`) cerca de 23 dB abaixo da voz, com ducking e EQ cavada na faixa da fala. Sempre **2 pausas secas** (music drop) nos momentos-chave: a 1ª no gesto/frase de virada, a 2ª durante o Card Clímax. A música volta cravada na palavra seguinte.
+- **Texto cinético** (Oswald, creme `#f5f1e8`, uma única cor dourada `#d4af37` por tela, caixa azul-marinho `#0f172a`):
+  - gancho com a frase inteira desde o 1º quadro e as linhas entrando de lados diferentes (esquerda, direita, de baixo);
+  - legenda palavra por palavra; quando tem 2 linhas, a 1ª entra pela esquerda e a 2ª pela direita;
+  - etiqueta no topo, sem barra, caindo de cima.
+- **Card Clímax:** tela cheia com 4 blocos que chegam no ritmo da fala, um de cada direção (cima, baixo, esquerda, direita). Segura até a última palavra da frase. Volta para a câmera com zoom + whoosh, e a legenda de baixo não repete o texto do card.
+- **Entrega:** prévia só para o Mauricio (`SendUserFile`). Nada publica nem sobe para `midia/` sem o OK dele.
+
 ## Fluxo de trabalho
 
 1. **Pegar a gravação**
