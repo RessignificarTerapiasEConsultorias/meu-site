@@ -56,7 +56,8 @@ window.render=function(t){
  // etiqueta: cai de cima
  let e=-1;for(let i=0;i<D.et.length;i++){if(t>=D.et[i][0]&&t<D.et[i][1]){e=i;break}}
  if(e!==ce){etb.textContent=e<0?'':D.et[e][2];ce=e}
- et.style.opacity=e>=0&&!noCard?fade(t,D.et[e][0],D.et[e][1],0.12)*(1-ho):0;
+ const esc=(D.esc||[]).some(w=>t>=w[0]-0.05&&t<w[1]+0.05);
+ et.style.opacity=e>=0&&!noCard&&!esc?fade(t,D.et[e][0],D.et[e][1],0.12)*(1-ho):0;
  if(e>=0)et.style.transform='translateY('+(-50*(1-ez((t-D.et[e][0])/0.3)))+'px)';
  // legenda
  let k=-1;for(let i=0;i<G.length;i++){if(t>=G[i].a&&t<G[i].b){k=i;break}}

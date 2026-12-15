@@ -87,11 +87,12 @@ for a, b in manter:
         fimf = any(w['w'][-1] in '.?!' and abs(w['b'] - (i0 + x1) / 100) < 0.45 for w in P)
         pos = 16 if (fimf or j == len(out) - 1) else 9
         cortes.append([round((i0 + max(0, x0 - 5)) / 100, 2), round((i0 + min(len(m), x1 + pos)) / 100, 2)])
+cortes = sorted(cortes + [list(x) for x in cfg.get('manter', [])])
 C = []
 for a, b in cortes:
-    if C and a - C[-1][1] < 0.02: C[-1][1] = b
+    if C and a - C[-1][1] < 0.02: C[-1][1] = max(C[-1][1], b)
     else: C.append([a, b])
-C[-1][1] = round(min(C[-1][1] + 0.40, dur_src - 0.05), 2)          # respiro final
+C[-1][1] = round(min(C[-1][1] + cfg.get('respiro', 0.40), dur_src - 0.05), 2)   # respiro final
 # palavras que caíram fora dos cortes saem da legenda
 def dentro(w):
     k = sum(max(0, min(b, w['b']) - max(a, w['a'])) for a, b in C)
@@ -133,7 +134,8 @@ ET = [[T(t), T(ETQ[k + 1][0]) if k + 1 < len(ETQ) else TOT, txt] for k, (t, txt)
 cd = cfg['card']  # {"de":t, "ate":t, "blocos":[[texto, direção, t0, t1], ...]}
 CARD = [T(cd['de']), T(cd['ate'])]
 D = {'g': g, 'et': ET, 'gancho': [0, round(T(cfg['gancho_ate']) + 0.08, 3), cfg['gancho']],
-     'card': [CARD[0], CARD[1], [[b[0], b[1], T(fala(b[2], b[3]))] for b in cd['blocos']]]}
+     'card': [CARD[0], CARD[1], [[b[0], b[1], T(fala(b[2], b[3]))] for b in cd['blocos']]],
+     'esc': [[T(a), T(b)] for a, b in cfg.get('sem_etiqueta', [])]}
 open('D.js', 'w').write('window.D=' + json.dumps(D, ensure_ascii=False) + ';')
 SFX = [[s[0], T(fala(s[1], s[2]))] for s in cfg.get('sfx', [])]
 MUDO = [[T(fala(m[0], m[1])) - 0.04, T(fala(m[2], m[3]))] if len(m) == 4 else [T(m[0]), T(m[1])] for m in cfg.get('pausas', [])]
@@ -144,7 +146,7 @@ if '--dados' in ARGS: sys.exit()
 
 # ---------------------------------------------------------------- áudio 1x (voz limpa + brilho)
 EQ = ('highpass=f=75,equalizer=f=140:t=q:w=1:g=2.5,equalizer=f=380:t=q:w=1.2:g=-2.5,equalizer=f=3200:t=q:w=1:g=3,'
-      'equalizer=f=4500:t=q:w=1.2:g=2.5,highshelf=f=8500:g=3,deesser=i=0.2,acompressor=threshold=-22dB:ratio=3.5:attack=4:release=90:makeup=2')
+      'equalizer=f=4500:t=q:w=1.2:g=2.5,highshelf=f=8500:g=2.5,deesser=i=0.45:m=0.6,acompressor=threshold=-22dB:ratio=3.5:attack=4:release=90:makeup=2')
 fl = [f'[0:a]aformat=channel_layouts=mono,atrim={a}:{b},asetpts=PTS-STARTPTS,afade=t=in:d=0.012,afade=t=out:st={b - a - 0.015:.3f}:d=0.015[a{k}]' for k, (a, b) in enumerate(C)]
 fl = ';'.join(fl) + ';' + ''.join(f'[a{k}]' for k in range(len(C))) + f'concat=n={len(C)}:v=0:a=1,{EQ}[o]'
 run('ffmpeg', '-v', 'error', '-y', '-i', 'limpa.wav', '-filter_complex', fl, '-map', '[o]', '-ar', str(SR), '-ac', '1', 'voz1x.wav')
