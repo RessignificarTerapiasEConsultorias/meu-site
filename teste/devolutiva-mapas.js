@@ -479,10 +479,10 @@ function maTelaCadastro(nomeSugerido){
       <li>Se a página fechar, ao abrir o link de novo neste aparelho você continua de onde parou.</li></ul></div>
     <div class="cartao">
       <div class="campo"><label for="mk-nome">Nome completo</label><input id="mk-nome" type="text" autocomplete="name" value="${maEsc(salvo.nome || nomeSugerido || '')}" placeholder="Nome e sobrenome"></div>
-      <div class="campo"><label for="mk-email">E-mail</label><input id="mk-email" type="email" inputmode="email" autocomplete="email" value="${maEsc(salvo.email || '')}" placeholder="voce@email.com"></div>
+      <div class="campo"><label for="mk-email">E-mail${ddi ? ' <span class="opc">(opcional)</span>' : ''}</label><input id="mk-email" type="email" inputmode="email" autocomplete="email" value="${maEsc(salvo.email || '')}" placeholder="voce@email.com"></div>
       ${ddi ? `<div class="campo"><label for="mk-tel">WhatsApp com DDI e DDD</label><input id="mk-tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" data-sem-ddi value="${maEsc(salvo.whatsapp || '')}" placeholder="+55 81 99999-0000"></div>`
         : `<div class="campo"><label for="mk-tel">WhatsApp (com DDD)</label><input id="mk-tel" type="tel" inputmode="tel" autocomplete="tel" value="${maEsc(salvo.whatsapp || '')}" placeholder="(00) 00000-0000"></div>`}
-      <div class="campo"><label for="mk-idade">Idade</label><input id="mk-idade" type="number" inputmode="numeric" min="10" max="110" value="${maEsc(salvo.idade || '')}" placeholder="Ex.: 34"></div>
+      <div class="campo"><label for="mk-idade">Idade${ddi ? ' <span class="opc">(opcional)</span>' : ''}</label><input id="mk-idade" type="number" inputmode="numeric" min="10" max="110" value="${maEsc(salvo.idade || '')}" placeholder="Ex.: 34"></div>
       <div class="campo campo-check"><label class="check" for="mk-lgpd"><input id="mk-lgpd" type="checkbox">
         <span>Li e concordo com os <a href="/politica-de-privacidade.html" target="_blank" rel="noopener">termos de utilização e privacidade</a>. Concordo que as minhas respostas sejam usadas para gerar o meu resultado e enviadas para ${maEsc(maAp())}, que vai mantê-las em sigilo.</span></label></div>
       <div class="campo campo-check"><label class="check" for="mk-contato"><input id="mk-contato" type="checkbox"${salvo.contato ? ' checked' : ''}>
@@ -496,11 +496,11 @@ function maTelaCadastro(nomeSugerido){
     const n = v('mk-nome'), em = v('mk-email'), idade = v('mk-idade'), zd = ddi ? maZapDdi(document.getElementById('mk-tel').value) : null;
     const t = zd ? (zd.numero || '') : document.getElementById('mk-tel').value;
     const erro = n.split(' ').length < 2 || n.length < 5 ? 'Escreva o seu nome completo (nome e sobrenome).'
-      : !maEmail(em) ? 'Escreva um e-mail válido.' : zd && zd.erro ? zd.erro : maDig(t).length < 10 ? 'Escreva o seu WhatsApp com DDD.'
-      : !(+idade >= 10 && +idade <= 110) ? 'Escreva a sua idade.'
+      : (ddi ? em && !maEmail(em) : !maEmail(em)) ? 'Escreva um e-mail válido.' : zd && zd.erro ? zd.erro : maDig(t).length < 10 ? 'Escreva o seu WhatsApp com DDD.'
+      : (ddi ? idade && !(+idade >= 10 && +idade <= 110) : !(+idade >= 10 && +idade <= 110)) ? 'Escreva a sua idade.'
       : !document.getElementById('mk-lgpd').checked ? 'Para continuar, marque que você leu e concorda com os termos de utilização e privacidade.' : '';
     if(erro) return avisar('#mk-aviso', erro);
-    ma.cad = { nome:n, email:em, whatsapp:t, idade, contato:document.getElementById('mk-contato').checked };
+    ma.cad = { nome:n, email:em, whatsapp:t, idade, contato:document.getElementById('mk-contato').checked && maEmail(em) };
     guardar(maChaveCad(ma.teste, ma.codigo), ma.cad);
     maComecar(null);
   });
