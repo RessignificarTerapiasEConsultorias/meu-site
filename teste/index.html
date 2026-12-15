@@ -1513,6 +1513,7 @@ function avisarCodigo(id, r, codigo){
   avisar(id, '');
   if(!(r && r.invalido && window.T_SLUG === 'mauricio')) return avisar(id, r && r.msg);
   avisar(id, 'Este link individual já foi concluído ou passou do prazo. Toque abaixo para pedir um novo link gratuito pelo WhatsApp da Ressignificar.');
+  const dica = id === '#aviso-codigo' && $('#dica-codigo'); if(dica && dica.classList.contains('pronto')){ dica.classList.remove('pronto'); dica.textContent = 'Cada código abre o mapa uma única vez.'; }
   const txt = 'Olá! Quero fazer o Mapa gratuito, mas o meu link não abriu' + (codigo ? ' (código ' + codigo + ')' : '') + '. Pode me mandar um novo link, por favor?';
   const z = document.createElement('a');
   z.className = 'btn btn-zap novo-link-zap'; z.target = '_blank'; z.rel = 'noopener'; z.style.margin = '0 0 16px';
