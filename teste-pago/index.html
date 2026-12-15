@@ -81,6 +81,9 @@ body.lk-premium #oConta b{color:#F6EFE2}
 body.lk-premium #cSenha{background:rgba(255,255,255,.06)!important;border-color:rgba(201,162,74,.3)!important;color:#F6EFE2}
 body.lk-premium #cPronto{color:#62CC8E!important}
 body.modo-link #fCompra .campo:not(.campo-email),body.modo-link #fCompra .aceite{display:none}
+.tp-voltar{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:6px 2px;margin:-6px 0 10px;color:#8A6A22;font:600 15px var(--sans);cursor:pointer}
+.tp-voltar:hover{text-decoration:underline}
+body.lk-premium .tp-voltar{color:#E8CB7E}
 .tp-eu{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--sand);border-radius:12px;padding:12px 14px;margin:4px 0 14px;font-size:15.5px;line-height:1.4}
 .tp-eu b{color:var(--navy)}
 .tp-eu button{background:none;border:0;padding:0;color:#8A6A22;font:600 14.5px var(--sans);text-decoration:underline;cursor:pointer;flex-shrink:0}
@@ -138,6 +141,7 @@ body.modo-link #fCompra .campo:not(.campo-email),body.modo-link #fCompra .aceite
 
   <!-- compra -->
   <section class="tp-card" id="eCompra" hidden>
+    <button type="button" class="tp-voltar" id="cVoltar" hidden>← Voltar</button>
     <div class="tp-ter"><img id="cFoto" alt=""><div><small id="cTitulo">Terapeuta</small><b id="cNomeTer"></b></div></div>
     <h1 id="cTitTeste">Teste de Travas Mentais</h1>
     <p class="lead" style="margin:0">Responda pelo celular, no seu tempo. Assim que terminar, o seu resultado aparece na hora e também chega para <span id="cPrim1"></span>, para vocês conversarem a partir dele.</p>
@@ -438,9 +442,31 @@ body.modo-link #fCompra .campo:not(.campo-email),body.modo-link #fCompra .aceite
       aparelho: window.matchMedia("(max-width:640px)").matches ? "celular" : "computador" });
     px("ViewContent", { content_name: "Mapas · " + (t.nome || ""), content_type: "product" });
     var salvo = ler("vl_cad_" + LINK);
-    if (salvo && salvo.nome && salvo.zap) { usarCadastro(salvo); mostrar("eCompra"); return; }
+    $("cVoltar").hidden = false;
+    if (salvo && salvo.nome && salvo.zap) { usarCadastro(salvo); irParaCompra(true); return; }
     mostrar("eCad");
   }
+  /* o "voltar" (botão da página e o do celular/navegador) leva da escolha do mapa para a primeira tela, sem sair do link */
+  function irParaCompra(entrada) {
+    try {
+      if (entrada) history.replaceState({ lk: "cad" }, "", location.href);
+      history.pushState({ lk: "compra" }, "", location.href);
+    } catch (e) {}
+    mostrar("eCompra");
+  }
+  function voltarParaCadastro() {
+    if (CAD) { $("kNome").value = CAD.nome; $("kZap").value = CAD.zap; $("kAceite").checked = true; }
+    $("kComecar").hidden = false; $("kComecarNota").hidden = false; $("fCad").hidden = true;
+    mostrar("eCad");
+  }
+  $("cVoltar").addEventListener("click", function () {
+    if (history.state && history.state.lk === "compra") history.back(); else voltarParaCadastro();
+  });
+  window.addEventListener("popstate", function (e) {
+    if (!LINK) return;
+    if (e.state && e.state.lk === "compra" && CAD && !$("eCad").hidden) mostrar("eCompra");   // avançar de novo
+    else if (!$("eCompra").hidden) voltarParaCadastro();
+  });
   $("kComecar").addEventListener("click", function () {
     $("kComecar").hidden = true; $("kComecarNota").hidden = true; $("fCad").hidden = false;
     $("fCad").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -463,7 +489,7 @@ body.modo-link #fCompra .campo:not(.campo-email),body.modo-link #fCompra .aceite
     guardar("vl_cad_" + LINK, c); usarCadastro(c);
     passo("cadastro", { nome: nome, whatsapp: zap });
     px("Lead", { content_name: "Mapas · " + ($("kPrim").textContent || "") });
-    mostrar("eCompra");
+    irParaCompra(false);
     setTimeout(function () { try { $("cEmail").focus({ preventScroll: true }); } catch (x) {} }, 300);
   });
   $("cEuTrocar").addEventListener("click", function () {
