@@ -1,8 +1,8 @@
 /* ============================================================================
-   JOGO DO EMPREENDEDOR — 79 perguntas novas (de 30 para 109; proposta de corte de 9 para fechar 100)
+   JOGO DO EMPREENDEDOR — 70 perguntas novas (de 30 para 100, 25 por trilha)
    ----------------------------------------------------------------------------
-   AGUARDANDO A REVISÃO DO MUSE. Entram na prévia para teste; só vão para o
-   jogo publicado depois da revisão. Pergunta genérica volta.
+   V2 APROVADA PELO MUSE (nota 10) e corte de 9 aprovado pelo Mauricio.
+   Só vão para o jogo publicado depois do teste e do OK final do Mauricio.
    Mesmo formato de perguntas.js (t, f, q, o, c, e, d). O jogo junta as duas listas.
    ============================================================================ */
 window.JOGO_PERGUNTAS_NOVAS = [
@@ -98,14 +98,6 @@ window.JOGO_PERGUNTAS_NOVAS = [
    e:"Rotina, ambiente e relações sustentam ou derrubam o que foi conquistado, por isso entram no acompanhamento. Muitas vezes, uma conversa franca, em que os dois lados se escutam, resolve o que parecia pedir um corte.",
    d:"A sua energia pode estar indo embora fora da empresa, e isso aparece nas decisões de dentro."},
 
-  {t:"mente", f:"site, acompanhamento de 1 ano, frente Sustentar a nova rotina: hábitos de sono, alimentação e movimento que sustentam o foco",
-   q:"Um dono dorme mal há meses, come correndo e não se movimenta. Ele sente que tem decidido pior. Qual é a melhor decisão para a empresa?",
-   o:["Seguir no mesmo ritmo até a época mais tranquila do ano",
-      "Tratar sono, alimentação e movimento como parte da gestão",
-      "Passar as decisões importantes para a noite, com a loja calma",
-      "Tirar uma semana de folga e voltar ao mesmo ritmo"], c:1,
-   e:"Sono, alimentação e movimento sustentam o foco. Por isso entram no acompanhamento: a empresa sente quando o corpo de quem decide está no limite.",
-   d:"O cansaço do corpo pode estar decidindo por você em momentos importantes da empresa."},
 
   {t:"mente", f:"site, acompanhamento de 1 ano, frente Sustentar a nova rotina: deixar a mudança de pé sem depender de mim; combinado de autoliderança",
    q:"Um empresário mudou muita coisa no último ano e tem medo de, sozinho, voltar ao que era. Qual é a melhor decisão?",
@@ -125,23 +117,7 @@ window.JOGO_PERGUNTAS_NOVAS = [
    e:"O processo só funciona quando a própria pessoa decide querer. Ouvir o filho antes, e entender o que ele pensa, faz ele chegar por escolha, não por obrigação.",
    d:"Mudanças impostas na família ou na empresa podem gerar resistência em vez de resultado."},
 
-  {t:"mente", f:"Raio-X, direcionamento: chegou cansado, comece pelo alívio, uma vitória rápida nos primeiros 7 dias; acolha antes de cobrar",
-   q:"Uma gerente chega exausta para a reunião, depois de uma semana difícil. Há cinco problemas para tratar. Qual estratégia ajuda mais a equipe a andar?",
-   o:["Tratar os cinco problemas de uma vez, para não acumular",
-      "Remarcar a reunião até ela descansar",
-      "Cobrar com firmeza, para ela não se acomodar",
-      "Acolher primeiro e escolher uma vitória rápida"], c:3,
-   e:"Quem está no limite não absorve cinco cobranças. O método faz o mesmo com o empresário cansado: acolhe antes de cobrar e começa por um alívio rápido, que devolve o ânimo.",
-   d:"A equipe pode estar recebendo cobranças demais de uma vez, e acaba não entregando nenhuma."},
 
-  {t:"mente", f:"Raio-X, direcionamento: só tem 1 hora por semana, uma tarefa curta por semana, nunca duas",
-   q:"Com só uma hora por semana para organizar a gestão, um dono de empresa quer resolver tudo logo. Qual é o caminho mais seguro?",
-   o:["Uma tarefa curta por semana, feita até o fim",
-      "Três tarefas por semana, para andar mais rápido",
-      "Uma lista com tudo, fazendo o que der em cada semana",
-      "Esperar uma semana mais livre para começar de vez"], c:0,
-   e:"Pouco tempo pede pouca tarefa. Uma por semana, concluída, vale mais que dez começadas. É assim que o método ajusta o ritmo de quem tem a agenda apertada.",
-   d:"Você pode estar começando muitas mudanças ao mesmo tempo e terminando poucas."},
 
   {t:"mente", f:"Raio-X, experiências anteriores: já desistiu por não conseguir aplicar; alerta \"faça junto na primeira semana e entregue algo pronto\"",
    q:"Uma empresária já fez três cursos de gestão e não aplicou nenhum. Agora ela pensa em comprar um quarto. O que costuma resolver esse padrão?",
@@ -199,14 +175,6 @@ window.JOGO_PERGUNTAS_NOVAS = [
    e:"Vender muito não é o mesmo que lucrar. Margem é o que sobra de cada produto depois de pagar o que ele custa. Às vezes o campeão de vendas é o que menos deixa dinheiro.",
    d:"Pode haver produto vendendo muito e deixando pouco, sem que ninguém tenha percebido."},
 
-  {t:"empresa", f:"site, Gestão e estruturação: auditoria de rotinas; seção \"Eu audito\" (processos)",
-   q:"Uma loja tem procedimentos escritos há um ano, mas o dono desconfia que a equipe já faz tudo diferente. Qual é o próximo passo mais seguro?",
-   o:["Reescrever todos os procedimentos do zero",
-      "Confiar que, se está escrito e foi treinado, está sendo feito",
-      "Desligar quem não segue o procedimento",
-      "Auditar as rotinas: ver como é feito hoje e ajustar"], c:3,
-   e:"Procedimento escrito envelhece. Auditar rotinas é conferir na prática como a tarefa é feita e, ouvindo quem executa, descobrir se a equipe achou um jeito melhor ou se o erro voltou.",
-   d:"Os processos escritos podem não ser mais o que a equipe faz no dia a dia."},
 
   {t:"empresa", f:"Raio-X, Financeiro: época fraca; alerta \"monte o plano dessa época antes de ela chegar\"",
    q:"Todo ano, em janeiro, as vendas de uma papelaria caem e o dono é pego de surpresa. Qual estratégia resolve na raiz?",
@@ -262,23 +230,7 @@ window.JOGO_PERGUNTAS_NOVAS = [
    e:"Uma conversa mensal com cada pessoa, sobre o que vai bem e o que pode melhorar, cria espaço para ouvir antes de o problema crescer. A pessoa se sente vista, não só cobrada.",
    d:"A conversa com a equipe pode estar acontecendo só na crise, e aí ninguém quer falar."},
 
-  {t:"empresa", f:"Raio-X, Pessoas: existe alguém que lidera quando você não está; plano: indicar um líder para quando o dono não está",
-   q:"Sempre que a dona de uma escola de idiomas viaja, os problemas esperam ela voltar. Ela tem uma coordenadora ótima. Qual estratégia resolve na raiz?",
-   o:["Levar o notebook na viagem e resolver tudo de longe pelo celular",
-      "Pedir para a equipe não ligar durante a viagem",
-      "Dar à coordenadora autoridade clara e metas",
-      "Viajar menos até a escola crescer"], c:2,
-   e:"Ter alguém bom não basta se essa pessoa não sabe até onde pode decidir. Líder com autoridade e metas claras resolve o dia a dia sem esperar o dono.",
-   d:"Pode haver alguém pronto para liderar, mas sem saber até onde pode decidir."},
 
-  {t:"empresa", f:"Raio-X, Pessoas: como você contrata; plano: como contratar com critério",
-   q:"Uma pet shop contrata por indicação de conhecidos, sem saber bem o que procura. Muita gente sai nos primeiros meses. O que vem primeiro?",
-   o:["Pagar mais que a concorrência para segurar gente",
-      "Contratar mais gente para compensar quem sai",
-      "Definir o perfil da vaga e acompanhar a experiência",
-      "Contratar só parentes de quem já trabalha lá"], c:2,
-   e:"Sem perfil definido, a escolha vira sorte. Saber o que a vaga pede e acompanhar o período de experiência reduz a troca de gente e o retrabalho de treinar de novo.",
-   d:"A troca de gente pode estar custando caro porque falta clareza sobre quem contratar."},
 
   {t:"empresa", f:"Raio-X, Financeiro: a empresa se paga ou depende de outra renda da família; alerta \"comece pelo caixa\"",
    q:"Para pagar as contas de uma lanchonete, a dona usa parte do salário do marido todo mês. Ela quer fazer uma reforma. O que vem primeiro?",
@@ -298,14 +250,6 @@ window.JOGO_PERGUNTAS_NOVAS = [
    e:"Cobrar na mão cansa e desgasta a relação. Pagamento antecipado ou automático tira esse peso da conversa e deixa o encontro com o aluno livre para o que importa: ouvir e acompanhar a evolução dele.",
    d:"O seu recebimento pode depender de cobrar um por um, e o atraso vira rotina."},
 
-  {t:"empresa", f:"Raio-X, plano de Gestão: metas de 90 dias e reunião semanal de 30 min, com pauta",
-   q:"Num escritório de contabilidade, a reunião de equipe dura duas horas, vira desabafo e ninguém sai com tarefa. Qual é a melhor decisão?",
-   o:["Acabar com as reuniões de uma vez e falar só no corredor",
-      "Fazer a reunião só uma vez por mês, mais longa",
-      "Reunião semanal de 30 minutos, com pauta",
-      "Mandar tudo por e-mail no lugar da reunião, para ganhar tempo"], c:2,
-   e:"Reunião boa é curta e tem pauta: o que olhar, o que decidir e quem faz o quê. Assim ela ouve a equipe sem virar desabafo, e cada um sai com uma tarefa e o próximo passo.",
-   d:"As reuniões podem estar tomando tempo sem gerar decisão nem tarefa clara."},
 
   {t:"empresa", f:"Raio-X, plano de Gestão: escrever as 5 tarefas que só o dono faz e criar o 1º POP; dias 1–30, lista do que só você faz",
    q:"Um dono quer delegar, mas não sabe por onde começar. Pelo plano de 90 dias do Raio-X, qual é o primeiro passo?",
@@ -471,14 +415,6 @@ window.JOGO_PERGUNTAS_NOVAS = [
    e:"Indicação nasce da satisfação. Quando a cliente vê a evolução e se sente bem cuidada, indicar vira algo natural, quase um presente para quem ela gosta.",
    d:"Os pedidos de indicação podem estar chegando antes de o cliente enxergar o resultado."},
 
-  {t:"captacao", f:"site, O problema: cliente esperando resposta no WhatsApp e a venda esfriando; Raio-X, Marketing: quando chega contato (tem horário e responsável)",
-   q:"Numa loja de móveis, as mensagens do WhatsApp são respondidas \"quando alguém vê\". Às vezes leva um dia. Qual é o próximo passo mais seguro?",
-   o:["Colocar uma resposta automática dizendo \"já já respondemos\"",
-      "Responder só quem insistir e mandar mensagem de novo",
-      "Definir horário e responsável pelas respostas",
-      "Parar de atender pelo WhatsApp e pedir que liguem"], c:2,
-   e:"Contato que espera esfria. Com responsável e horário definidos, e com funil e automação quando fizer sentido, a pessoa é atendida enquanto ainda está interessada.",
-   d:"Contatos podem estar esperando resposta tempo demais e desistindo antes de alguém responder."},
 
   {t:"captacao", f:"mapa das aulas, Módulo 5 (Reter): plano de ação e tarefas do cliente, gráficos de evolução, lembretes automáticos",
    q:"Um estúdio de pilates quer que os alunos fiquem mais tempo. Uma aluna avisa que vai sair. Qual é a melhor decisão?",
@@ -608,14 +544,6 @@ window.JOGO_PERGUNTAS_NOVAS = [
    e:"Mesma régua, antes e depois. Refazer o Raio-X no dia 90 mostra, frente por frente, o que evoluiu e onde ainda falta, sem depender de impressão.",
    d:"O esforço de organizar a empresa pode não estar sendo medido, e aí fica difícil saber se valeu."},
 
-  {t:"investir", f:"Raio-X, Pessoas: crescimento (plano de carreira, bônus, meta com prêmio); troca de gente",
-   q:"Uma loja de autopeças perde seus melhores vendedores para a concorrência. Qual investimento em equipe tende a segurar quem é bom?",
-   o:["Um bônus surpresa de vez em quando, para animar a equipe",
-      "Meta com prêmio e um caminho de crescimento",
-      "Uma festa de fim de ano mais caprichada para todos",
-      "Aumentar o salário de todos por igual, para ninguém se sentir de fora"], c:1,
-   e:"Gente boa fica onde enxerga futuro. Meta com prêmio e um plano de crescimento, conversado com cada pessoa, mostram que o esforço dela é visto e tem para onde ir.",
-   d:"Os melhores da equipe podem não enxergar futuro na empresa e estar de olho em outras vagas."},
 
   {t:"investir", f:"site, Tecnologia e IA: a Lia responde e agenda; o Bob revisa os pontos sensíveis (preço, garantia, reclamação, lead quente e fechamento); casos sensíveis vão para a equipe",
    q:"Uma loja vai colocar uma assistente com IA para responder clientes no WhatsApp. Qual é a melhor decisão para manter a conexão com o cliente?",
