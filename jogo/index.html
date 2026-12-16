@@ -548,9 +548,9 @@ function resultado(){
     var n=porTrilha[tr.id], perdidas=erros.filter(function(p){return p.t===tr.id});
     var sinais=perdidas.map(function(p){return '<li>'+esc(txt(p).d||"")+'</li>'}).join("");
     var corpo;
-    if(n===0) corpo='<p>'+esc(t("pq_0"))+'</p><ul>'+sinais+'</ul><p class="dia">'+esc(t("pq_dia",{dor:minuscula(t("dor_"+tr.id))}))+'</p>';
-    else if(n===1) corpo='<p>'+esc(t("pq_1"))+'</p><ul>'+sinais+'</ul>';
-    else corpo='<p>'+esc(t("pq_2"))+'</p>';
+    if(n===0) corpo='<p>'+esc(t("pq_"+tr.id+"_0"))+'</p><ul>'+sinais+'</ul><p class="dia">'+esc(t("pq_dia",{dor:minuscula(t("dor_"+tr.id))}))+'</p>';
+    else if(n===1) corpo='<p>'+esc(t("pq_"+tr.id+"_1"))+'</p><ul>'+sinais+'</ul>';
+    else corpo='<p>'+esc(t("pq_"+tr.id+"_2"))+'</p>';
     return '<div class="pq s'+n+'"><b>'+esc(tr.nome)+'<em>'+esc(STATUS_(n))+'</em></b>'+corpo+'</div>';
   }).join("");
 
