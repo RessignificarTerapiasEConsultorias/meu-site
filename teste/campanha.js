@@ -16,6 +16,8 @@
   const URL_BD = 'https://gobjhepmnijoceirwgow.supabase.co';
   const CHAVE_BD = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImdvYmpoZXBtbmlqb2NlaXJ3Z293Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTIyODgyMDQsImV4cCI6MjEwNzg2NDIwNH0.XPGLdSyG9rwg4VD0hlVAFFWdNeiJom86CSsqnMtMgx4';
   const q = new URLSearchParams(location.search);
+  /* cadastro leve (dados.cadastro_leve): nos mapas pede só nome e WhatsApp; e-mail e idade ficam de fora */
+  const cadLeve = () => !!(window.__T && __T.dados && __T.dados.cadastro_leve);
   /* de onde veio o código: ?c= (Travas) ou o parâmetro de cada teste */
   const PARAMS = ['c', 'codigo', 'code', 'an', 'ct', 'mp', 'dc', 'vi', 'pc', 'pf', 'ae', 'mf'];
   const PAR = PARAMS.find(k => q.get(k)) || '';
@@ -287,7 +289,7 @@
         prova:PROVA.concat([NAO_DIAG]),
         como:c.INTERESSES ? 'Notas de <b>0 a 10</b> e algumas perguntas de escolher uma opção.' : 'Para cada frase, toque numa nota de <b>0 a 10</b>: 0 é “' + esc0[0] + '” e 10 é “' + esc0[1] + '”.',
         desenhar:'maDesenhar', finalizar:'maFinalizar', indice:() => ma.indice, total:() => ma.passos.length,
-        perfil:['idade', 'email'], cad:() => ma.cad, guardar:() => maGuardar(),
+        perfil:cadLeve() ? [] : ['idade', 'email'], cad:() => ma.cad, guardar:() => maGuardar(),
         iniciar(nome, zap){
           maUsar(teste); ma.codigo = COD; ma.mostrar = CAMP.info.mostrar; ma.status = { aplicacoes:0, liberado:true, historico:[] };
           let prog = vivo(() => ler(maChave(teste, COD), null)); if(!(prog && prog.cad && prog.listas)) prog = null;
@@ -464,7 +466,7 @@ ${ad.naUltima ? '' : `<section class="tela" id="tela-camp-perfil"><div class="ca
       if(ad.naUltima){
         if(document.getElementById('camp-p-' + ad.perfil[0])){ if(!lerPerfil('camp-erro-p')) return; }
         else if(!(+vivo(() => ad.cad().idade) >= 10)){ if(ad.pularPara) ad.pularPara(); return; }
-      } else if(!CAMP.perfilFeito){
+      } else if(!CAMP.perfilFeito && ad.perfil.length){
         if(!CAMP.fimAvisado){ CAMP.fimAvisado = true; CAMP.maior = Math.max(CAMP.maior, tot()); evento('fim_perguntas', tot()); }
         const cad = vivo(ad.cad) || {};
         document.getElementById('camp-perfil-campos').innerHTML = ad.perfil.map(k => campoHTML(k, cad[k])).join('');

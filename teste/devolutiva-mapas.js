@@ -491,7 +491,8 @@ function maTelaEspera(){
 /* [13/12] WhatsApp com DDI, igual ao Jogo: só na página do Mauricio (as páginas dos outros terapeutas seguem como estão).
    Aceita +55, +1, +351, +46… com espaço, traço ou só números. Sem DDI: aviso na tela, sem apagar o que a pessoa escreveu.
    Vai salvo como "+" e só os números (ex.: +5581999990000), que o resto do sistema já lê como número com o código do país. */
-const maDdiObrig = () => typeof T_SLUG !== 'undefined' ? T_SLUG === 'mauricio' : window.T_SLUG === 'mauricio';
+/* e-mail e idade opcionais + WhatsApp com DDI: página do Mauricio e terapeutas com dados.cadastro_leve */
+const maDdiObrig = () => (typeof T_SLUG !== 'undefined' ? T_SLUG : window.T_SLUG) === 'mauricio' || !!(window.__T && window.__T.dados && window.__T.dados.cadastro_leve);
 const MA_SEM_DDI = 'Coloque o DDI do seu país, por exemplo +55 para o Brasil.';
 function maZapDdi(texto){
   const t = String(texto || '').trim(), comMais = /^(\+|00)/.test(t);
