@@ -56,7 +56,7 @@ window.JOGO_I18N["en"] = {
   "trilha_mente": "The leader's mind",
   "trilha_empresa": "Well-run business",
   "trilha_captacao": "Clients and sales",
-  "trilha_investir": "Investing more",
+  "trilha_investir": "Investing smarter",
   "status_0": "Urgent",
   "status_1": "Needs attention",
   "status_2": "Solid",
@@ -111,12 +111,12 @@ window.JOGO_I18N["en"] = {
  },
  "perguntas": [
   {
-   "q": "At the end of the day, the shop owner always leaves checking the till for tomorrow. What is the best strategy?",
+   "q": "At the end of the day, the shop owner always leaves checking the cash register for tomorrow. What is the best strategy?",
    "o": [
-    "Check the till at the start of the day, before decision fatigue",
+    "Check the cash register at the start of the day, before decision fatigue",
     "Promise herself she'll be more disciplined in the evenings",
     "Swap the spreadsheet for a more modern cash system",
-    "Hire someone just to check the till every night"
+    "Hire someone just to check the cash register every night"
    ],
    "e": "After a day full of choices, the mind avoids anything that takes effort. It isn't laziness: it's decision fatigue. What matters goes to the time of day when your mind is rested.",
    "d": "Important decisions may be landing at the end of the day, when your mind is already tired, and so they keep getting put off."

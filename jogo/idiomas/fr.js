@@ -56,7 +56,7 @@ window.JOGO_I18N["fr"] = {
   "trilha_mente": "Esprit du dirigeant",
   "trilha_empresa": "Entreprise organisée",
   "trilha_captacao": "Prospection et ventes",
-  "trilha_investir": "Investir davantage",
+  "trilha_investir": "Mieux investir",
   "status_0": "Urgent",
   "status_1": "À surveiller",
   "status_2": "Solide",
