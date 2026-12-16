@@ -477,7 +477,7 @@ window.JOGO_I18N["de"] = {
    "q": "In einer Praxis mit drei Partnern fallen große Entscheidungen, wie Einstellungen oder Umbauten, auf dem Flur zwischen zwei Terminen. Danach weiß niemand mehr, was vereinbart wurde. Welche dieser Entscheidungen vermeidet doppelte Arbeit?",
    "o": [
     "Den dienstältesten Partner allein entscheiden lassen",
-    "Ein festes Treffen mit Tagesordnung und schriftlichem Beschluss",
+    "Ein festes Treffen mit Tagesordnung abhalten und den Beschluss festhalten",
     "Per Nachricht in der Gruppe entscheiden, damit es festgehalten ist",
     "Große Entscheidungen aufschieben, bis der Kalender ruhiger ist"
    ],
@@ -576,7 +576,7 @@ window.JOGO_I18N["de"] = {
    "q": "Eine Unternehmerin hat schon drei Führungskurse gemacht und keinen umgesetzt. Jetzt überlegt sie, einen vierten zu kaufen. Was löst dieses Muster meistens?",
    "o": [
     "Einen umfassenderen und teureren Kurs als die bisherigen wählen",
-    "Jemand setzt es mit ihr um, mit etwas Fertigem in Woche 1",
+    "Es mit jemandem gemeinsam umsetzen, mit etwas Fertigem in Woche 1",
     "Die alten Kurse noch einmal durcharbeiten, diesmal mit mehr Disziplin",
     "Die Führung beiseitelassen und sich nur auf den Verkauf konzentrieren"
    ],
@@ -686,7 +686,7 @@ window.JOGO_I18N["de"] = {
    "q": "Wenn in einem Maklerbüro ein Kunde keine Rückmeldung bekommt, denkt jeder Makler, es wäre die Aufgabe eines anderen gewesen. Was ist die beste Entscheidung?",
    "o": [
     "Ein Treffen machen, um den Schuldigen zu finden",
-    "Rolle und Ziel jeder Person, schriftlich und vereinbart",
+    "Rolle und Ziel jeder Person schriftlich vereinbaren",
     "Den Inhaber allen Kunden antworten lassen",
     "Mehr Provision für den, der zuerst antwortet"
    ],
@@ -698,7 +698,7 @@ window.JOGO_I18N["de"] = {
    "o": [
     "Weiter nur bei Problemen reden, um keine Zeit zu verlieren",
     "Hinweise über die Team-Gruppe schicken",
-    "Ein monatliches Gespräch mit jeder Person im Team",
+    "Jeden Monat ein Gespräch mit jeder Person im Team führen",
     "Alle Kritik dem Filialleiter überlassen"
    ],
    "e": "Ein monatliches Gespräch mit jeder Person, über das, was gut läuft und was besser werden kann, schafft Raum zum Zuhören, bevor ein Problem wächst. Die Person fühlt sich gesehen, nicht nur kontrolliert.",
@@ -721,7 +721,7 @@ window.JOGO_I18N["de"] = {
     "Öfter und bestimmter per WhatsApp mahnen",
     "Wer zu spät zahlt, nicht mehr trainieren, ohne Vorwarnung",
     "Rabatt für alle, die pünktlich zahlen",
-    "Paket im Voraus oder automatischer Einzug mit Hinweis"
+    "Ein Paket im Voraus oder automatischen Einzug mit Hinweis anbieten"
    ],
    "e": "Von Hand mahnen ermüdet und belastet die Beziehung. Vorauszahlung oder automatischer Einzug nimmt diese Last aus dem Gespräch, und das Treffen mit dem Kunden bleibt frei für das, was zählt: zuhören und seinen Fortschritt begleiten.",
    "d": "Ihr Zahlungseingang hängt vielleicht davon ab, jeden einzeln zu mahnen, und Verspätung wird zur Routine."
@@ -786,7 +786,7 @@ window.JOGO_I18N["de"] = {
    "o": [
     "Nur lange Videos drehen, weil sie mehr Fachwissen zeigen",
     "Keine Videos mehr drehen und nur Fotos posten",
-    "Videos von etwa 40 Sekunden, die eine echte Frage beantworten",
+    "Videos von etwa 40 Sekunden drehen, die eine echte Frage beantworten",
     "Für die Reichweite der langen Videos bezahlen"
    ],
    "e": "Ein kurzes Video wird eher bis zum Ende angeschaut. Eine Frage zu beantworten, die Patienten wirklich haben, zeigt, dass Sie ihr Problem verstehen, und das schafft Vertrauen vor dem ersten Kontakt.",
@@ -872,7 +872,7 @@ window.JOGO_I18N["de"] = {
   {
    "q": "Ein Dienstleister meldet sich bei denen, die nicht abgeschlossen haben, nur wenn er gerade daran denkt, und jedes Mal anders. Welche Strategie packt das an der Wurzel?",
    "o": [
-    "Nachfassen mit Frist und Leitfaden, mit Bezug auf das Gesagte",
+    "Mit Frist und Leitfaden nachfassen, mit Bezug auf das Gesagte",
     "Allen auf einmal dasselbe Angebot schicken",
     "Warten, bis der Kunde wiederkommt, wenn er kaufen will",
     "Nur die anrufen, die im Gespräch interessierter wirkten"
@@ -885,7 +885,7 @@ window.JOGO_I18N["de"] = {
    "o": [
     "Jede Art von Rabatt verbieten",
     "Rabatte freigeben, denn Hauptsache, der Verkauf kommt zustande",
-    "Eine Rabattregel mit Obergrenze, berechnet aus der Marge",
+    "Eine Rabattregel mit Obergrenze festlegen, berechnet aus der Marge",
     "Allen Kunden denselben Rabatt geben"
    ],
    "e": "Rabatt ohne Regel frisst den Gewinn, ohne dass es jemand merkt. Die Marge ist das, was nach Abzug der Kosten von jedem Verkauf bleibt; mit einer daraus berechneten Grenze verhandelt das Team, ohne das Unternehmen in den Verlust zu treiben.",
@@ -906,7 +906,7 @@ window.JOGO_I18N["de"] = {
    "q": "Eine Englischschule bringt einen Kurs zum Abschluss, feiert eine Abschlussparty und meldet sich nie wieder bei den Teilnehmern. Was kommt, bevor man neue Teilnehmer sucht?",
    "o": [
     "Mehr Anfängerkurse öffnen, die sind die Mehrheit",
-    "Ein nächster Schritt für jeden, der abschließt",
+    "Jedem, der abschließt, einen nächsten Schritt anbieten",
     "Eine noch größere Abschlussparty, damit der Kurs in Erinnerung bleibt",
     "Die Monatsgebühr senken, um mehr Leute anzuziehen"
    ],
@@ -1136,7 +1136,7 @@ window.JOGO_I18N["de"] = {
   {
    "q": "Eine Praxis stellt nach einem kurzen Gespräch von 15 Minuten ein. Viele fangen an und engagieren sich nicht. Welche Strategie ändert das?",
    "o": [
-    "Die Auswahl in Stufen, mit einer praktischen Probe der Aufgabe",
+    "Stufenweise auswählen, mit einer praktischen Probe der Aufgabe",
     "Das Einstiegsgehalt erhöhen, um bessere Leute anzuziehen",
     "Nur einstellen, wer schon in einer anderen Praxis war",
     "Ein längeres Vorstellungsgespräch führen, nur mit Reden"

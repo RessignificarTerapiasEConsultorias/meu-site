@@ -247,7 +247,7 @@ window.JOGO_I18N["fr"] = {
    "o": [
     "Ouvrir rapidement un deuxième point de vente",
     "Baisser les prix pour vendre davantage de pièces",
-    "Caisse séparée, stock revu, achats suivis, équipe alignée",
+    "Séparer caisse, revoir stock, suivre achats, aligner l'équipe",
     "Allonger les horaires d'ouverture du magasin"
    ],
    "e": "C'est ce qui s'est passé dans une boutique de mode accompagnée avec la méthode : l'argent a été organisé, le stock refait, les achats ont été contrôlés et l'équipe a pris une nouvelle culture. Le chiffre a augmenté grâce à la gestion, pas aux remises.",
@@ -477,7 +477,7 @@ window.JOGO_I18N["fr"] = {
    "q": "Dans un cabinet avec trois associés, les grandes décisions, comme embaucher ou rénover, se prennent dans le couloir, entre deux rendez-vous. Ensuite, personne ne se souvient de ce qui a été convenu. Lequel de ces choix évite de tout refaire ?",
    "o": [
     "Laisser l'associé le plus ancien décider seul",
-    "Une réunion planifiée, avec un ordre du jour et la décision notée",
+    "Planifier une réunion avec ordre du jour et noter la décision",
     "Décider par message dans le groupe, pour garder une trace",
     "Repousser les grandes décisions jusqu'à ce que l'agenda se calme"
    ],
@@ -576,7 +576,7 @@ window.JOGO_I18N["fr"] = {
    "q": "Une cheffe d'entreprise a déjà suivi trois formations en gestion et n'en a appliqué aucune. Elle pense maintenant en acheter une quatrième. Qu'est-ce qui règle souvent ce schéma ?",
    "o": [
     "Choisir une formation plus complète et plus chère que les précédentes",
-    "Quelqu'un qui fait avec elle, avec quelque chose de prêt dès la première semaine",
+    "Se faire accompagner, avec quelque chose de prêt dès la première semaine",
     "Revoir les anciennes formations, cette fois avec plus de discipline",
     "Laisser la gestion de côté et se concentrer sur les ventes"
    ],
@@ -686,7 +686,7 @@ window.JOGO_I18N["fr"] = {
    "q": "Dans une agence immobilière, quand un client reste sans réponse, chaque agent pense que c'était le rôle d'un autre. Quelle est la meilleure décision ?",
    "o": [
     "Faire une réunion pour trouver le coupable",
-    "Le rôle et l'objectif de chacun, écrits et convenus",
+    "Fixer par écrit et ensemble le rôle et l'objectif de chacun",
     "Laisser le patron répondre à tous les clients",
     "Donner une commission plus élevée à qui répond en premier"
    ],
@@ -698,7 +698,7 @@ window.JOGO_I18N["fr"] = {
    "o": [
     "Continuer à ne parler qu'en cas de problème, pour ne pas perdre de temps",
     "Envoyer les messages par le groupe de l'équipe",
-    "Un entretien mensuel avec chaque personne de l'équipe",
+    "Avoir un entretien mensuel avec chaque personne de l'équipe",
     "Laisser toutes les remarques au gérant"
    ],
    "e": "Un entretien mensuel avec chaque personne, sur ce qui va bien et ce qui peut s'améliorer, crée un espace pour écouter avant que le problème grandisse. La personne se sent vue, pas seulement surveillée.",
@@ -721,7 +721,7 @@ window.JOGO_I18N["fr"] = {
     "Relancer plus souvent et plus fermement sur WhatsApp",
     "Arrêter de suivre ceux qui sont en retard, sans prévenir",
     "Faire une remise à ceux qui paient à l'heure",
-    "Forfait payé d'avance ou prélèvement automatique avec rappel"
+    "Proposer forfait payé d'avance ou prélèvement automatique avec rappel"
    ],
    "e": "Relancer à la main fatigue et use la relation. Le paiement d'avance ou automatique enlève ce poids de la conversation et laisse la séance avec l'élève libre pour l'essentiel : écouter et suivre son évolution.",
    "d": "Vos encaissements dépendent peut-être de relances une par une, et le retard devient une habitude."
@@ -786,7 +786,7 @@ window.JOGO_I18N["fr"] = {
    "o": [
     "Ne tourner que des vidéos longues, qui montrent plus de savoir technique",
     "Arrêter les vidéos et ne publier que des photos",
-    "Des vidéos d'environ 40 secondes qui répondent à une vraie question",
+    "Tourner des vidéos d'environ 40 secondes qui répondent à une vraie question",
     "Payer pour sponsoriser les vidéos longues"
    ],
    "e": "Une vidéo courte a plus de chances d'être regardée jusqu'au bout. Répondre à une question que le patient se pose vraiment montre que vous comprenez sa difficulté, et cela crée la confiance avant le premier contact.",
@@ -872,7 +872,7 @@ window.JOGO_I18N["fr"] = {
   {
    "q": "Un prestataire de services ne relance ceux qui n'ont pas signé que quand il y pense, et chaque fois d'une façon différente. Quelle stratégie règle le problème à la racine ?",
    "o": [
-    "Relance avec délai et script, en rappelant ce que la personne a dit",
+    "Relancer avec délai et script, en rappelant ce que la personne a dit",
     "Envoyer la même promotion à tout le monde d'un coup",
     "Attendre que le client revienne quand il voudra acheter",
     "N'appeler que ceux qui semblaient les plus intéressés"
@@ -885,7 +885,7 @@ window.JOGO_I18N["fr"] = {
    "o": [
     "Interdire toute forme de remise",
     "Laisser la remise libre, car l'important est de conclure",
-    "Une règle de remise avec un plafond, calculé selon la marge",
+    "Fixer une règle de remise avec un plafond, calculé selon la marge",
     "Accorder la même remise à tous les clients"
    ],
    "e": "Une remise sans règle mange le bénéfice sans que personne le voie. La marge, c'est ce qui reste de chaque vente après les coûts ; avec un plafond calculé à partir d'elle, l'équipe négocie sans mettre l'entreprise en perte.",
@@ -906,7 +906,7 @@ window.JOGO_I18N["fr"] = {
    "q": "Une école d'anglais forme sa classe, fait une fête de fin et ne parle plus jamais aux élèves. Qu'est-ce qui vient avant de chercher de nouveaux élèves ?",
    "o": [
     "Ouvrir plus de classes pour débutants, qui sont la majorité",
-    "Une prochaine étape pour chaque élève qui termine",
+    "Proposer une prochaine étape à chaque élève qui termine",
     "Faire une fête de fin encore plus grande, pour marquer le cours",
     "Baisser le tarif mensuel pour attirer plus de monde"
    ],

@@ -247,7 +247,7 @@ window.JOGO_I18N["en"] = {
    "o": [
     "Opening a second shop in another neighborhood",
     "Lowering prices across the shop to sell more volume",
-    "Separate cash, rebuilt stock, controlled buying, aligned team",
+    "Separating cash, redoing stock, controlling buying, aligning staff",
     "Extending opening hours into evenings and weekends"
    ],
    "e": "That's what happened in a fashion shop supported by the method: the money was organized, the stock rebuilt, purchasing came under control and the team gained a new culture. Revenue grew through management, not discounts.",
@@ -477,7 +477,7 @@ window.JOGO_I18N["en"] = {
    "q": "In a clinic with three partners, big decisions, like hiring or renovating, happen in the corridor between appointments. Afterwards, nobody remembers what was agreed. Which of these choices avoids redoing work?",
    "o": [
     "Let the longest-standing partner decide alone",
-    "A scheduled meeting, with an agenda and the decision written down",
+    "Hold a scheduled meeting, with an agenda and the decision written down",
     "Decide by message in the group chat, so there's a record",
     "Put off big decisions until the schedule calms down"
    ],
@@ -576,7 +576,7 @@ window.JOGO_I18N["en"] = {
    "q": "A businesswoman has taken three management courses and applied none of them. Now she's thinking of buying a fourth. What usually solves this pattern?",
    "o": [
     "Choose a more complete and pricier course than the others",
-    "Someone doing it with her, with something ready in week one",
+    "Have someone do it with her, with something ready in week one",
     "Study the old courses again, now with more discipline and focus",
     "Set management aside and focus only on sales"
    ],
@@ -686,7 +686,7 @@ window.JOGO_I18N["en"] = {
    "q": "In a real estate agency, when a client gets no reply, each agent thinks it was someone else's job. What is the best decision?",
    "o": [
     "Hold a meeting to find out who is to blame",
-    "Each person's role and goal, written down and agreed",
+    "Write down and agree on each person's role and goal",
     "Have the owner reply to every client himself",
     "Pay a bigger commission to whoever replies first"
    ],
@@ -698,7 +698,7 @@ window.JOGO_I18N["en"] = {
    "o": [
     "Keep talking only when there's a problem, to save time",
     "Send announcements through the team group chat",
-    "A monthly conversation with each person on the team",
+    "Hold a monthly conversation with each person on the team",
     "Leave all the follow-up to the manager"
    ],
    "e": "A monthly conversation with each person, about what's going well and what could improve, creates room to listen before a problem grows. The person feels seen, not just pushed.",
@@ -721,7 +721,7 @@ window.JOGO_I18N["en"] = {
     "Chase more often and more firmly on WhatsApp",
     "Stop training those who pay late, without warning",
     "Give a discount to those who pay on time",
-    "Prepaid packages or automatic billing with a reminder"
+    "Offer prepaid packages or automatic billing with a reminder"
    ],
    "e": "Chasing payment by hand is tiring and wears down the relationship. Prepaid or automatic payment takes this weight out of the conversation and leaves the session free for what matters: listening and following the client's progress.",
    "d": "Getting paid may depend on chasing people one by one, and late payment becomes routine."
@@ -786,7 +786,7 @@ window.JOGO_I18N["en"] = {
    "o": [
     "Record only long videos, because they show more technical knowledge",
     "Stop recording and post only photos",
-    "Videos of about 40 seconds that answer a real question",
+    "Record videos of about 40 seconds that answer a real question",
     "Pay to boost the long videos"
    ],
    "e": "Short videos are more likely to be watched to the end. Answering a question patients really have shows you understand their pain, and that builds trust before the first contact.",
@@ -872,7 +872,7 @@ window.JOGO_I18N["en"] = {
   {
    "q": "A service provider follows up with people who didn't sign up only when he remembers, and differently each time. Which strategy solves this at the root?",
    "o": [
-    "Follow-up with a deadline and script, recalling what they said",
+    "Follow up with a deadline and script, recalling what they said",
     "Send the same promotion to everyone at once",
     "Wait for the client to come back when they want to buy",
     "Call only those who seemed most interested in the conversation"
@@ -885,7 +885,7 @@ window.JOGO_I18N["en"] = {
    "o": [
     "Ban all kinds of discounts",
     "Leave discounts open, because closing the sale is what matters",
-    "A discount rule with a limit, worked out from the margin",
+    "Set a discount rule with a limit, worked out from the margin",
     "Give the same discount to every customer"
    ],
    "e": "Discounts without rules eat into profit without anyone noticing. Margin is what's left from each sale after costs; with a limit based on it, the team negotiates without taking the business into a loss.",
@@ -906,7 +906,7 @@ window.JOGO_I18N["en"] = {
    "q": "An English school finishes a course, throws an end-of-course party and never talks to the students again. What comes before looking for new students?",
    "o": [
     "Open more beginner classes, since they're the majority",
-    "A next step for every student who finishes",
+    "Offer a next step to every student who finishes",
     "Throw an even bigger end-of-course party, to mark the course",
     "Lower the monthly fee to attract more people"
    ],
