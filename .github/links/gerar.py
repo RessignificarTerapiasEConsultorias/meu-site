@@ -139,7 +139,7 @@ def main():
             continue                                   # pasta do próprio site com o mesmo nome (não mexe)
         marca = pg.get("marca") or nome
         ov = pg.get("og") if isinstance(pg.get("og"), dict) else {}              # ajustes da terapeuta (travas_paginas.dados.og)
-        manter, pastas_prin = set(), {}
+        manter, pastas_prin, versoes = set(), {}, {}
         for t in testes:
             T = TESTES[t]
             prin, outras = pastas_do_teste(t, ov)
@@ -151,16 +151,17 @@ def main():
             tx = (ov.get("textos") or {}).get(t) or {}
             titulo = f"{tx.get('titulo') or T['nome']} · {nome}"
             desc = tx.get("desc") or (T["sub"] + " Pelo celular, com " + nome.split()[0] + ".")
-            conteudo = pagina(titulo, desc, url + "og.jpg", url).replace("<!doctype html>", "<!doctype html>\n" + MARCA, 1)
+            item = dict(saida=os.path.join(slug, prin, "og.jpg"), foto=(ov.get("fotos") or {}).get(t) or ov.get("foto") or pg.get("foto") or "",
+                        selo=tx.get("selo") or T["selo"], h1=tx.get("h1") or T["h1"], sub=tx.get("sub") or T["sub"], chips=tx.get("chips") or T["chips"], marca=marca.upper(),
+                        **({"tema": "claro"} if ((ov.get("temas") or {}).get(t) or ov.get("tema")) == "claro" else {}))
+            h = hashlib.sha1(json.dumps(item, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+            versoes[t] = h[:8]                                                   # ?v= muda quando a imagem muda: o WhatsApp não fica com a prévia antiga
+            conteudo = pagina(titulo, desc, url + "og.jpg?v=" + h[:8], url).replace("<!doctype html>", "<!doctype html>\n" + MARCA, 1)
             open(os.path.join(pasta, "index.html"), "w", encoding="utf-8").write(conteudo)
             for antiga in outras:                                                # nomes antigos: mesma prévia, para os links já enviados continuarem abrindo
                 pa = os.path.join(raiz, slug, antiga); os.makedirs(pa, exist_ok=True)
                 open(os.path.join(pa, "index.html"), "w", encoding="utf-8").write(conteudo)
                 if os.path.exists(os.path.join(pa, "og.jpg")): os.remove(os.path.join(pa, "og.jpg"))
-            item = dict(saida=os.path.join(slug, prin, "og.jpg"), foto=(ov.get("fotos") or {}).get(t) or ov.get("foto") or pg.get("foto") or "",
-                        selo=tx.get("selo") or T["selo"], h1=tx.get("h1") or T["h1"], sub=tx.get("sub") or T["sub"], chips=tx.get("chips") or T["chips"], marca=marca.upper(),
-                        **({"tema": "claro"} if ((ov.get("temas") or {}).get(t) or ov.get("tema")) == "claro" else {}))
-            h = hashlib.sha1(json.dumps(item, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
             novo_man[slug + "/" + prin] = h
             if manifesto.get(slug + "/" + prin) != h or not os.path.exists(os.path.join(pasta, "og.jpg")):
                 plano.append(item)
@@ -171,7 +172,7 @@ def main():
         T0 = TESTES["travas" if "travas" in testes else testes[0]]
         url = f"{SITE}/{slug}/"
         desc = "Mapas de autoconhecimento pelo celular, com " + nome.split()[0] + ": " + ", ".join((((ov.get("textos") or {}).get(t) or {}).get("titulo") or TESTES[t]["nome"]) for t in testes) + "."
-        open(os.path.join(raiz, slug, "index.html"), "w", encoding="utf-8").write(pagina(f"Mapas com {nome}", desc, f"{SITE}/{slug}/{pastas_prin['travas' if 'travas' in testes else testes[0]]}/og.jpg", url).replace("<!doctype html>", "<!doctype html>\n" + MARCA, 1))
+        open(os.path.join(raiz, slug, "index.html"), "w", encoding="utf-8").write(pagina(f"Mapas com {nome}", desc, f"{SITE}/{slug}/{pastas_prin['travas' if 'travas' in testes else testes[0]]}/og.jpg?v={versoes['travas' if 'travas' in testes else testes[0]]}", url).replace("<!doctype html>", "<!doctype html>\n" + MARCA, 1))
         novo_man[slug] = "pagina"
     open(os.path.join(raiz, "404.html"), "w", encoding="utf-8").write(PAGINA_404.replace("__CHAVE__", chave).replace("__CHAVES__", CHAVES_JS).replace("__REDIRECIONA__", REDIRECIONA))
     json.dump(novo_man, open(man_arq, "w", encoding="utf-8"), ensure_ascii=False, indent=0, sort_keys=True)
