@@ -75,6 +75,7 @@ begin
     insert into public.wa_contato_eventos (contato_id, conta_id, tipo, descricao, dados)
     values (l.contato_id, l.conta_id, 'nota', left(v_txt, 600), jsonb_build_object('jogo', v_dados));
   end $f$;
+  revoke execute on function public.jogo_lead_resultado(text, integer, jsonb, jsonb) from public;
   grant execute on function public.jogo_lead_resultado(text, integer, jsonb, jsonb) to anon, authenticated, crm_executor, service_role;
 
   -- 3) regra da Lia
