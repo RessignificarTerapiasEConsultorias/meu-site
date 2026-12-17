@@ -130,7 +130,7 @@ window.JOGO_I18N["en"] = {
   "esp_investir_1": "Separate accounts, but my withdrawal varies and the P&L only comes out once in a while.",
   "esp_investir_2": "Separate accounts, a fixed owner's salary and a P&L every month showing the margin before I decide to invest.",
   "real_marcou": "In your real routine over the last 30 days, you picked:",
-  "visreal_a_tit": "High strategic vision, execution stuck in the routine",
+  "visreal_a_tit": "High strategic vision, execution has not yet become a routine",
   "visreal_a_txt": "You already know what needs to be decided. Your bottleneck is not a lack of ability or of one more course, but turning that into a process that runs every week.",
   "visreal_a_onde": "Where the routine weighs most today: {areas}.",
   "visreal_b_tit": "Next level: scale with autonomy",

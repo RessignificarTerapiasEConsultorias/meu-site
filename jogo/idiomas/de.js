@@ -130,7 +130,7 @@ window.JOGO_I18N["de"] = {
   "esp_investir_1": "Konten getrennt, aber die Entnahme schwankt, und die GuV kommt nur ab und zu.",
   "esp_investir_2": "Konten getrennt, festes Inhabergehalt und jeden Monat eine GuV, die die Marge zeigt, bevor ich investiere.",
   "real_marcou": "Für Ihren Alltag der letzten 30 Tage haben Sie gewählt:",
-  "visreal_a_tit": "Strategische Sicht stark, Umsetzung steckt im Alltag fest",
+  "visreal_a_tit": "Strategische Sicht stark, Umsetzung noch nicht zur Routine geworden",
   "visreal_a_txt": "Sie wissen schon, was entschieden werden muss. Ihr Engpass ist weder fehlende Fähigkeit noch ein weiterer Kurs, sondern daraus einen Ablauf zu machen, der jede Woche läuft.",
   "visreal_a_onde": "Wo die Routine heute am meisten fehlt: {areas}.",
   "visreal_b_tit": "Nächste Stufe: Wachstum mit Eigenständigkeit",

@@ -132,7 +132,7 @@ window.JOGO_I18N["pt-BR"] = {
     esp_investir_1: "Contas separadas, mas a retirada varia e a DRE só sai de vez em quando.",
     esp_investir_2: "Contas separadas, pró-labore fixo e DRE todo mês mostrando a margem antes de eu decidir investir.",
     real_marcou: "Na sua rotina dos últimos 30 dias, você marcou:",
-    visreal_a_tit: "Visão estratégica alta, execução travada na rotina",
+    visreal_a_tit: "Visão estratégica alta, execução ainda não virou rotina",
     visreal_a_txt: "Você já sabe o que precisa ser decidido. Seu gargalo não é falta de capacidade nem de mais um curso, e sim transformar isso em processo rodando toda semana.",
     visreal_a_onde: "Onde a rotina mais pesa hoje: {areas}.",
     visreal_b_tit: "Próximo nível: escala com autonomia",

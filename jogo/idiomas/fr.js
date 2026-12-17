@@ -130,7 +130,7 @@ window.JOGO_I18N["fr"] = {
   "esp_investir_1": "Comptes séparés, mais le prélèvement varie et le compte de résultat ne sort que de temps en temps.",
   "esp_investir_2": "Comptes séparés, rémunération fixe et compte de résultat chaque mois, qui montre la marge avant que je décide d'investir.",
   "real_marcou": "Dans votre routine de ces 30 derniers jours, vous avez coché :",
-  "visreal_a_tit": "Vision stratégique élevée, exécution bloquée dans la routine",
+  "visreal_a_tit": "Vision stratégique élevée, exécution pas encore devenue routine",
   "visreal_a_txt": "Vous savez déjà ce qu'il faut décider. Ce qui vous freine n'est ni un manque de capacité ni une formation de plus, mais le fait de transformer cela en processus qui tourne chaque semaine.",
   "visreal_a_onde": "Là où la routine pèse le plus aujourd'hui : {areas}.",
   "visreal_b_tit": "Niveau suivant : grandir en autonomie",
