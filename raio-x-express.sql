@@ -1,5 +1,5 @@
 -- Raio-X Empresarial · modo da rodada (Completo ou Express)
--- AINDA NÃO APLICADA. Só aplicar no projeto ressignificar-membros com o OK do Mauricio.
+-- APLICADA em 17/12/2026 no projeto ressignificar-membros, com o OK do Mauricio.
 --
 -- O que faz:
 --   1. raiox_rodadas ganha a coluna "modo": 'completo' (padrão, como hoje) ou 'express'
