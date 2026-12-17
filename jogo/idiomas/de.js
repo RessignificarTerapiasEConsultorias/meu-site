@@ -231,7 +231,7 @@ window.JOGO_I18N["de"] = {
   {
    "q": "Ein Friseursalon setzt gut um, aber am Monatsende weiß die Inhaberin nicht, wohin das Geld ging. Sie überlegt, die Preise zu erhöhen oder eine weitere Fachkraft einzustellen. Was ist der sicherste nächste Schritt?",
    "o": [
-    "Die Preise der Leistungen erhöhen, um in der Kasse Luft zu schaffen",
+    "Die Preise der Leistungen für alle Kundinnen erhöhen, um in der Kasse schnell Luft zu schaffen",
     "Die GuV des Monats aufstellen, um zu sehen, was hereinkam, hinausging und blieb",
     "Eine weitere Fachkraft einstellen, um mehr Kundinnen zu bedienen",
     "Vom Steuerberater am Jahresende eine vollständige Bilanz anfordern"
@@ -254,7 +254,7 @@ window.JOGO_I18N["de"] = {
    "q": "Der Inhaber einer Agentur schließt alle Verträge ab und prüft alle Lieferungen. Alles läuft gut, aber ein Monat Ausfall von ihm würde die Kasse zum Stillstand bringen. Was ist die beste Entscheidung?",
    "o": [
     "Einen Leiter einstellen, der die Alltagsentscheidungen der Agentur übernimmt",
-    "Die Vertragspreise erhöhen, um weniger zu arbeiten und gleich viel zu verdienen",
+    "Die Vertragspreise erhöhen, um weniger zu arbeiten und gleich viel zu verdienen, ohne Kunden zu verlieren",
     "Die häufigsten Lieferungen als SOP aufschreiben, damit das Team ohne ihn weiterläuft",
     "Jetzt mehr Verträge abschließen, um eine gute Kassenreserve aufzubauen"
    ],
@@ -475,7 +475,7 @@ window.JOGO_I18N["de"] = {
    "o": [
     "Mit ihr eine Checkliste für die Bestellung erstellen und anfangs gemeinsam prüfen",
     "Die Bestellung zurücknehmen, bis sie mehr Erfahrung mit den Lieferanten hat",
-    "Ihre Bestellung täglich vor dem Versand neu machen, ohne den Ablauf zu ändern",
+    "Ihre Bestellung täglich vor dem Versand neu machen, damit nichts schiefgeht, ohne den Ablauf zu ändern",
     "Die Bestellung an den dienstältesten Mitarbeiter geben, der als sorgfältig gilt"
    ],
    "e": "Delegieren heißt weder loslassen noch alles neu machen: Man gibt die Aufgabe mit einer Anleitung ab und prüft früh. Wenn die Leiterin die Checkliste mitschreibt, versteht sie den Grund jedes Punkts; ihre Arbeit neu zu machen hält die Abhängigkeit meist aufrecht.",
@@ -540,7 +540,7 @@ window.JOGO_I18N["de"] = {
    "q": "Die Inhaberin eines Friseursalons bedient Kundin um Kundin und will das Unternehmen ordnen, findet aber nie Zeit. Sie überlegt, dafür die Öffnungszeiten zu verlängern. Was kommt zuerst?",
    "o": [
     "Jede Woche einen festen Verwaltungstermin im Kalender eintragen, wie einen gebuchten Kunden",
-    "Die Öffnungszeiten verlängern und den Abend zum Ordnen des Unternehmens nutzen",
+    "Die Öffnungszeiten verlängern und den Abend zum Ordnen des Unternehmens nutzen, wenn alles ruhig ist",
     "Eine Management-App abonnieren, um alles zu ordnen, bevor der Kalender angefasst wird",
     "Eine Empfangskraft für die Verwaltung einstellen, um die Inhaberin zu entlasten"
    ],
@@ -551,7 +551,7 @@ window.JOGO_I18N["de"] = {
    "q": "Wenn ein Kunde Rabatt verlangt, gibt der Inhaber eines Baumarkts sofort nach und bereut es danach. Er weiß das schon. Was ist die beste Entscheidung?",
    "o": [
     "Ein Verhandlungsseminar besuchen, um Verkaufstechniken und Antworten auf Einwände zu lernen",
-    "Die neue Antwort auf Rabattwünsche mit jemandem als Kunden üben und die Pause vor der Entscheidung trainieren",
+    "Die neue Antwort auf Rabattwünsche mit einem Übungskunden proben und die Pause davor üben",
     "Preisverhandlungen an einen Verkäufer abgeben, damit er selbst am Tresen nicht nachgibt",
     "Eine Tabelle mit Höchstrabatten anlegen und vor jeder Antwort nachschlagen"
    ],
@@ -597,7 +597,7 @@ window.JOGO_I18N["de"] = {
     "Den Sohn anmelden und die Begleitung als allgemeine Bewertung der Werkstatt darstellen",
     "Führungsziele mit Frist vereinbaren und das Ergebnis im Monatsgespräch einfordern",
     "Zuerst mit dem Sohn sprechen, ihm zuhören und ihn selbst entscheiden lassen, ob er beginnen will",
-    "Einen externen Mentor bitten, eine Ergebnisrunde zu leiten und den Sohn unter Druck zu setzen"
+    "Einen externen Mentor bitten, eine Ergebnisrunde zu leiten und den Sohn gezielt unter Druck zu setzen"
    ],
    "e": "Der Prozess wirkt nur, wenn die Person selbst verändern will. Wer dem Sohn vorher zuhört, bringt ihn aus eigener Entscheidung dorthin; die Begleitung zu tarnen oder Ziele einzufordern erzeugt meist Widerstand.",
    "d": "Aufgezwungene Veränderungen in Familie oder Unternehmen können Widerstand statt Ergebnis erzeugen."
@@ -605,7 +605,7 @@ window.JOGO_I18N["de"] = {
   {
    "q": "Die Inhaberin einer Sprachschule hat schon drei Managementkurse besucht und keinen umgesetzt. Jetzt hat sie einen vierten, umfassenderen im Blick. Was ist die beste Entscheidung?",
    "o": [
-    "Den vierten, umfassendsten Kurs buchen, mit Zertifikat, Mentoring und Unterstützungsgruppe",
+    "Den vierten, umfassendsten Kurs buchen, mit Zertifikat, Mentoring und Unterstützungsgruppe für alle",
     "Allein an Wochenenden einen 90-Tage-Plan mit allem Gelernten aus den Kursen erstellen",
     "Ein Managementsystem einführen, das fertige Vorlagen und Berichte für das Team bietet",
     "Jemanden bitten, die Inhalte gemeinsam mit ihr umzusetzen, mit fertigem Ablauf schon in Woche 1"
@@ -695,7 +695,7 @@ window.JOGO_I18N["de"] = {
    "o": [
     "Preise, Fristen und Kontakte in einer Tabelle oder einem System sammeln, das das Team nutzt",
     "Eine WhatsApp-Gruppe einrichten, in der die Verkäufer ihn auf Reisen fragen",
-    "Ein komplettes System kaufen, bevor entschieden ist, welche Informationen hineinkommen",
+    "Ein komplettes System kaufen, bevor entschieden ist, welche Informationen hineinkommen sollen",
     "Ihn bitten, alles in ein Heft zu schreiben und dem Leiter eine Kopie zu geben"
    ],
    "e": "Informationen, die im Kopf des Inhabers wohnen, stoppen das Unternehmen, wenn er pausiert. Mit allem in einer Tabelle oder einem System, das das Team nutzt, antworten die Verkäufer selbst; die WhatsApp-Gruppe wirkt praktisch, hält aber alle von seiner Antwort abhängig.",
@@ -751,7 +751,7 @@ window.JOGO_I18N["de"] = {
     "Zahlung vor der Sitzung oder automatische Abbuchung mit Hinweis vereinbaren",
     "Eine Sekretärin nur fürs Mahnen säumiger Patienten einstellen",
     "Die Behandlung säumiger Patienten aussetzen und die Regel sofort erklären",
-    "Rabatt bieten, wenn die Sitzung noch am Behandlungstag bezahlt wird"
+    "Einen Rabatt von der Praxis bieten, wenn die Sitzung noch am Behandlungstag bezahlt wird"
    ],
    "e": "Zahlung vor der Sitzung oder automatische Abbuchung mit Hinweis nimmt das Mahnen aus dem Gespräch und lässt die Begegnung der Fürsorge. Eine Sekretärin nur fürs Mahnen wirkt professionell, ändert aber nur, wer die Handarbeit macht, und die Verspätung bleibt meist.",
    "d": "Ihre Zahlungseingänge hängen vielleicht davon ab, einzeln zu mahnen, und Verspätung wird zur Routine."
@@ -1014,7 +1014,7 @@ window.JOGO_I18N["de"] = {
    "o": [
     "Den Kundenservice mit Trichter und KI-Assistentin ordnen, die antwortet und Termine vergibt",
     "Das Budget verdoppeln, damit trotz der Verluste mehr Kontakte übrig bleiben",
-    "Eine weitere Empfangskraft einstellen und den Kundenservice so lassen, wie er ist",
+    "Eine weitere Empfangskraft einstellen und den Kundenservice so lassen, wie er ist, um Kosten zu sparen",
     "Die Agentur wechseln, um qualifiziertere Kontakte zu bekommen, die antworten"
    ],
    "e": "Mehr Kontakte ohne Betreuung sind verschwendete Anzeigen. Mit Trichter und einer KI-Assistentin, an heiklen Stellen begleitet, wird meist jede Person schnell betreut; nur mehr Leute an den Empfang zu setzen wirkt wie die Lösung, lässt den Service aber von wenigen Personen abhängen.",

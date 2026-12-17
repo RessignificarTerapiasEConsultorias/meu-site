@@ -253,7 +253,7 @@ window.JOGO_I18N["en"] = {
   {
    "q": "The owner of an agency closes every contract and reviews every deliverable. All is going well, but a month of absence would stop the cash flow. What is the best decision?",
    "o": [
-    "Hire a manager to take over the day-to-day decisions of the agency",
+    "Hire a manager to take over the day-to-day decisions of the agency and free up his week",
     "Raise contract prices to work fewer hours and earn the same amount",
     "Write SOPs for the most repeated deliverables so the team runs without him",
     "Close more contracts now to build a solid cash reserve for later"
@@ -333,7 +333,7 @@ window.JOGO_I18N["en"] = {
     "Ask how things stand today and listen without interrupting until she is done",
     "Show the case of a similar client so she gains confidence in the work",
     "Explain the method in stages so she understands how the work happens",
-    "Present the packages and ask which one makes the most sense for her moment"
+    "Present the packages and ask which one makes the most sense for her current moment and budget"
    ],
    "e": "Listening first is where connection is born, and it is the pain told by the person herself that later gives meaning to the value. Showing a similar case sounds professional, but it talks about you before understanding who is on the other side.",
    "d": "Your sales conversation may be starting from your offer, not from the situation of the person on the other side."
@@ -528,7 +528,7 @@ window.JOGO_I18N["en"] = {
   {
    "q": "A therapist with a private practice keeps a service that earns little, takes up much of her week and leaves her drained. She fears losing those clients. What is the safest next step?",
    "o": [
-    "Keep the service for 3 more months so as not to lose clients, then review the decision",
+    "Keep the service for 3 more months so as not to lose clients, then review the decision again with the numbers",
     "Launch a cheaper package to fill the schedule and cover the empty hours",
     "Accept more clients for this service to make up for the low margin with volume",
     "Compare what the service earns and drains, then decide to drop it, reprice it or hand it off"
@@ -551,7 +551,7 @@ window.JOGO_I18N["en"] = {
    "q": "When a customer asks for a discount, the owner of a building supplies store gives in on the spot and regrets it later. He already knows this. What is the best decision?",
    "o": [
     "Take a negotiation course to learn sales techniques and ways to answer customer objections",
-    "Rehearse a new answer to discount requests with someone playing the customer, and practice pausing",
+    "Rehearse a new answer to discount requests with someone playing the customer",
     "Hand price negotiation to a salesperson so he does not give in at the counter himself",
     "Create a table of maximum discounts and check it with every order before answering the customer"
    ],
@@ -660,7 +660,7 @@ window.JOGO_I18N["en"] = {
   {
    "q": "A burger place sells the promotional combo a lot, but cash stays tight. The owner wants to invest in ads to sell even more combos. What comes first?",
    "o": [
-    "Advertise the combo to sell even more, since it leads the orders",
+    "Advertise the combo to sell even more, since it already leads the orders and brings customers in",
     "Cut the size of every portion on the menu to lower costs",
     "Renegotiate prices with all suppliers before looking at the menu",
     "Calculate what is left from each item after costs, starting with the combo"
@@ -1210,7 +1210,7 @@ window.JOGO_I18N["en"] = {
   {
    "q": "A clinic promoted a hardworking employee who wanted to grow to team leader. Even so, her colleagues keep taking everything straight to the owner. What is the best decision?",
    "o": [
-    "Keep answering the team's questions and tell the new leader afterward, to save time",
+    "Keep answering the team's questions and tell the new leader afterward, to save time and avoid friction",
     "Tell the team that decisions go through her now and coach her closely in the first weeks",
     "Send the leader to a leadership course before announcing the change to the team",
     "Set tougher targets for the leader so the team sees she holds them accountable"

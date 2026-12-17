@@ -51,7 +51,7 @@ window.JOGO_PERGUNTAS = [
    o:["Contratar uma gerente experiente para decidir no lugar dela, mantendo a rotina atual",
       "Escrever com a equipe os POPs das tarefas e combinar o que cada pessoa decide sozinha",
       "Conferir cada entrega no fim do dia para manter o padrão da clínica",
-      "Comprar um sistema de gestão para a equipe registrar cada etapa e pedir aprovação"], c:1,
+      "Comprar um sistema de gestão para a equipe registrar cada etapa e pedir aprovação ao fim do dia"], c:1,
    e:"Quando a rotina não está escrita nem combinada, controlar tudo vira a única forma de se sentir segura. POP e combinados claros tiram o peso das costas dela, enquanto contratar uma gerente parece prático, mas só troca quem centraliza.",
    d:"A empresa pode estar dependendo de você para tudo, porque faltam processos combinados e sobra medo de soltar."},
 
@@ -251,7 +251,7 @@ window.JOGO_PERGUNTAS = [
    q:"Uma clínica de estética recebe muitos contatos pelo anúncio, mas boa parte some depois de pedir o orçamento. A dona pensa em ampliar o alcance. Qual é a melhor decisão?",
    o:["Aumentar a verba do anúncio para compensar quem some pelo caminho",
       "Refazer o site e as fotos da clínica para passar mais confiança",
-      "Oferecer desconto no orçamento a quem responder logo, para fechar rápido",
+      "Oferecer desconto no orçamento a quem responder logo, para fechar rápido e não perder a venda",
       "Organizar a lista de contatos e retomar a conversa com conexão, sem cobrança"], c:3,
    e:"Quem some quase sempre pede retomada com conexão: lembrar do que a pessoa contou, sem pressão. Mais anúncio parece o caminho natural, mas só traz mais gente para se perder no mesmo ponto.",
    d:"Contatos que já levantaram a mão podem estar se perdendo por falta de retomada organizada."},
@@ -267,7 +267,7 @@ window.JOGO_PERGUNTAS = [
 
   {t:"investir", n:2, f:"site, DRE e desvinculação financeira · dilema nível 2 (parecer do estrategista, 17/12/2026)",
    q:"Uma terapeuta vendeu muitos pacotes de sessões pagos antecipadamente e o saldo do banco está alto. Ela quer reinvestir em anúncios agora. Qual é o próximo passo mais seguro?",
-   o:["Reinvestir o valor em anúncios para manter o ritmo de vendas que ela conquistou",
+   o:["Reinvestir o valor em anúncios para manter o ritmo de vendas que ela conquistou com a campanha",
       "Descontar na DRE as sessões a entregar e a baixa temporada para ver o lucro real",
       "Contratar uma ajudante para atender mais pacientes já a partir deste mês",
       "Dividir o valor entre anúncio e um curso novo para crescer em duas frentes"], c:1,

@@ -176,7 +176,7 @@ window.JOGO_I18N["fr"] = {
   {
    "q": "La propriétaire d'une clinique d'esthétique règle tout : l'équipe lui demande même où se trouve le matériel. Épuisée, elle veut lâcher prise. Quelle est la meilleure décision ?",
    "o": [
-    "Embaucher une gérante expérimentée pour décider à sa place, sans changer la routine actuelle",
+    "Embaucher une gérante expérimentée pour décider à sa place, sans changer la routine actuelle de l'équipe",
     "Écrire avec l'équipe les procédures standard des tâches et convenir de ce que chacun décide seul",
     "Vérifier chaque prestation en fin de journée pour maintenir le standard de la clinique",
     "Acheter un logiciel de gestion où l'équipe note chaque étape et demande validation"
@@ -253,7 +253,7 @@ window.JOGO_I18N["fr"] = {
   {
    "q": "Le patron d'une agence signe tous les contrats et relit toutes les livraisons. Tout va bien, mais un mois d'absence de sa part arrêterait la trésorerie. Quelle est la meilleure décision ?",
    "o": [
-    "Embaucher un gérant pour prendre en charge les décisions du quotidien de l'agence",
+    "Embaucher un gérant pour prendre en charge les décisions du quotidien de l'agence et les relations clients",
     "Augmenter le prix des contrats pour moins d'heures et gagner la même chose",
     "Rédiger en procédure standard les livraisons les plus répétées pour que l'équipe avance sans lui",
     "Signer plus de contrats maintenant pour constituer une bonne réserve de trésorerie"
@@ -267,7 +267,7 @@ window.JOGO_I18N["fr"] = {
     "Convenir d'objectifs par écrit, de chiffres de la semaine et d'une réunion courte avec ordre du jour",
     "Installer une appli de rappels pour noter tout ce qui lui passe par la tête",
     "Demander à la réceptionniste de lui rappeler chaque tâche en suspens pendant la journée",
-    "Faire une retraite de planification d'une journée entière pour fixer tous les objectifs"
+    "Faire une retraite de planification d'une journée entière pour fixer tous les objectifs de l'année"
    ],
    "e": "Un objectif écrit, un chiffre suivi et une conversation courte avec ordre du jour font reposer la gestion sur la routine, et non sur la mémoire d'une seule personne. L'appli semble aider, mais ne fait que garder des rappels et ne crée pas de suivi avec l'équipe.",
    "d": "La gestion repose peut-être sur votre mémoire, sans objectifs ni chiffres suivis avec l'équipe."
@@ -474,7 +474,7 @@ window.JOGO_I18N["fr"] = {
    "q": "Le patron d'une boulangerie a confié la commande aux fournisseurs à sa gérante, et la première semaine elle a oublié deux articles. Il pense la reprendre. Quelle est la meilleure décision ?",
    "o": [
     "Établir avec elle une liste de contrôle de la commande et vérifier ensemble les premières semaines",
-    "Reprendre la commande jusqu'à ce qu'elle ait plus d'expérience avec les fournisseurs",
+    "Reprendre la commande elle-même jusqu'à ce qu'elle ait plus d'expérience avec les fournisseurs habituels",
     "Refaire sa commande chaque jour avant l'envoi, sans rien changer au processus",
     "Confier la commande à l'employé le plus ancien, réputé pour son soin"
    ],
@@ -530,7 +530,7 @@ window.JOGO_I18N["fr"] = {
    "o": [
     "Garder la prestation 3 mois de plus pour ne pas perdre les clients, puis revoir la décision",
     "Lancer un forfait moins cher pour remplir l'agenda et couvrir les heures vides",
-    "Accepter plus de clients pour cette prestation afin de compenser la faible marge par le volume",
+    "Accepter plus de clients pour cette prestation afin de compenser la faible marge par le volume de séances",
     "Comparer ce que la prestation rapporte et épuise, puis décider : arrêter, changer le prix ou la déléguer"
    ],
    "e": "Une prestation qui fatigue plus qu'elle ne paie consomme l'énergie qui irait à ce qui donne des résultats. Regarder ce que chaque prestation rapporte et coûte en énergie permet de décider clairement, alors que le forfait bon marché ne fait souvent que remplir l'agenda sans marge.",
@@ -540,7 +540,7 @@ window.JOGO_I18N["fr"] = {
    "q": "La propriétaire d'un salon enchaîne les clientes et veut organiser l'entreprise, mais dit ne jamais trouver le temps. Elle pense allonger ses horaires pour cela. Qu'est-ce qui vient d'abord ?",
    "o": [
     "Réserver chaque semaine un créneau fixe de gestion dans l'agenda, traité comme une cliente attendue",
-    "Allonger les horaires du salon et utiliser la fin de journée pour organiser l'entreprise",
+    "Allonger les horaires du salon et utiliser la fin de journée pour organiser l'entreprise et l'administratif",
     "Prendre une appli de gestion pour tout organiser avant de toucher à l'agenda",
     "Embaucher une réceptionniste pour s'occuper de l'administratif et libérer la propriétaire"
    ],
@@ -605,7 +605,7 @@ window.JOGO_I18N["fr"] = {
   {
    "q": "La directrice d'une école de langues a déjà suivi trois formations en gestion sans en appliquer aucune. Elle lorgne maintenant sur une quatrième, plus complète. Quelle est la meilleure décision ?",
    "o": [
-    "Suivre la quatrième formation, la plus complète, avec certificat, mentorat et groupe de soutien",
+    "Suivre la quatrième formation, la plus complète, avec certificat, mentorat et groupe de soutien en ligne",
     "Construire seule, le week-end, un plan de 90 jours avec tout ce qu'elle a appris en formation",
     "Prendre un logiciel de gestion avec modèles et rapports prêts à l'emploi pour l'équipe",
     "Demander à quelqu'un d'appliquer le contenu avec elle, avec une procédure prête dès la première semaine"
@@ -694,7 +694,7 @@ window.JOGO_I18N["fr"] = {
    "q": "Dans une société de distribution, prix négociés, délais et contacts clients restent chez le patron et sur son WhatsApp. Quand il voyage, les vendeurs ne peuvent rien conclure. Quelle est la meilleure décision ?",
    "o": [
     "Réunir prix, délais et contacts dans un tableur ou un système que l'équipe utilise",
-    "Créer un groupe WhatsApp pour que les vendeurs l'interrogent pendant ses voyages",
+    "Créer un groupe WhatsApp pour que les vendeurs l'interrogent pendant ses voyages d'affaires",
     "Acheter un système complet avant de décider quelles informations y entrent",
     "Lui demander de tout noter dans un cahier et d'en laisser une copie au gérant"
    ],
@@ -704,7 +704,7 @@ window.JOGO_I18N["fr"] = {
   {
    "q": "Dans un garage, la même réparation est à refaire chaque semaine à cause d'une pièce mal changée. Le patron a déjà parlé deux fois à l'équipe. Quelle est la prochaine étape la plus sûre ?",
    "o": [
-    "Réunir de nouveau l'équipe pour rappeler l'importance de vérifier la pièce",
+    "Réunir de nouveau l'équipe pour rappeler l'importance de vérifier la pièce avant le montage",
     "Vérifier lui-même chaque pièce avant son montage",
     "Adresser un avertissement formel au mécanicien lié aux dernières reprises",
     "Noter chaque cas, trouver la cause, corriger le processus et vérifier ensuite"
@@ -761,7 +761,7 @@ window.JOGO_I18N["fr"] = {
    "o": [
     "Embaucher une gérante et lui confier tout ce qui est possible immédiatement",
     "Lister ce qu'elle seule fait et écrire la première procédure standard de cette liste",
-    "Suivre une formation en leadership avant de commencer à déléguer quoi que ce soit",
+    "Suivre une formation en leadership avant de commencer à déléguer quoi que ce soit à l'équipe",
     "Confier à l'équipe les tâches les plus simples et garder les plus sensibles"
    ],
    "e": "D'abord, il faut voir ce que la propriétaire seule fait ; ensuite, la première tâche devient une procédure standard, avec qui fait, comment on fait et comment on vérifie. Embaucher tout de suite une gérante semble la solution, mais sans processus écrit, elle ne sait pas quoi prendre en charge.",
@@ -1211,7 +1211,7 @@ window.JOGO_I18N["fr"] = {
    "q": "Une clinique a promu cheffe d'équipe une employée appliquée, qui voulait évoluer. Pourtant, ses collègues continuent de tout porter directement au patron. Quelle est la meilleure décision ?",
    "o": [
     "Continuer à répondre aux questions de l'équipe et prévenir la nouvelle cheffe ensuite, pour gagner du temps",
-    "Annoncer à l'équipe que les décisions passent désormais par elle et l'accompagner de près les premières semaines",
+    "Annoncer à l'équipe que les décisions passent désormais par elle et l'accompagner de près au début",
     "Envoyer la cheffe en formation de leadership avant d'annoncer le changement à l'équipe",
     "Imposer des objectifs plus stricts à la cheffe pour que l'équipe voie qu'elle exige et la respecte"
    ],
