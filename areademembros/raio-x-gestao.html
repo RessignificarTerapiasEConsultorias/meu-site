@@ -26,6 +26,9 @@
 .rx-add{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 18px}
 .rx-add select{flex:1;min-width:200px;padding:10px;border-radius:10px;border:1px solid #D9D2C3;font:inherit}
 .rx-sub{color:#4C5670;font-size:14px;margin:4px 0 0}
+.rx-modo{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding:12px;border:1px dashed #D9D2C3;border-radius:12px;background:#FBF8F1}
+.rx-modo p{width:100%;margin:0 0 2px;font-size:14px;color:#4C5670}
+.rx-modo .btn{width:auto}
 </style>
 </head>
 <body>
@@ -40,12 +43,13 @@
   </header>
   <main class="conteudo-painel largo">
     <h1>Raio-X Empresarial</h1>
-    <p class="sub">Diagnóstico dos clientes de consultoria. Você cria o Raio-X, libera para o cliente responder e decide quando ele vê o resultado e baixa o PDF. Ao abrir um Raio-X você vê o direcionamento confidencial (só você vê) e, se houver sócio na mesma empresa, a comparação entre os dois.</p>
+    <p class="sub">Diagnóstico dos clientes de consultoria. Você cria o Raio-X, escolhe o tipo (Completo, para a consultoria, ou Express, com 12 perguntas para a Pré-Sessão Estratégica), libera para o cliente responder e decide quando ele vê o resultado e baixa o PDF. Ao abrir um Raio-X você vê o direcionamento confidencial (só você vê) e, se houver sócio na mesma empresa, a comparação entre os dois.</p>
     <div id="aviso" class="aviso" hidden></div>
 
     <h2 style="margin-top:22px">Clientes</h2>
     <div class="rx-add" id="caixaNovo" hidden>
       <select id="selCli" aria-label="Escolha o cliente"><option value="">Criar Raio-X para outro cliente...</option></select>
+      <select id="selModo" aria-label="Tipo do Raio-X" style="flex:0 1 auto;min-width:220px" hidden><option value="completo">Raio-X Completo (Consultoria)</option><option value="express">Raio-X Express (Pré-Sessão Estratégica)</option></select>
       <button class="btn auto" type="button" id="btnNovo">Criar Raio-X</button>
     </div>
     <div id="lista" class="rx-lista"><p class="vazio">Carregando...</p></div>
@@ -74,12 +78,19 @@
   if (!master) { const rp = await supa().from("raiox_permissoes_suporte").select("*").eq("perfil_id", eu.id).maybeSingle(); if (rp.data) perm = rp.data; }
   const PODE = { responder: perm.pode_liberar_responder, resultado: perm.pode_liberar_resultado, pdf: perm.pode_liberar_pdf };
 
+  // modo (Completo ou Express): só aparece quando o banco já tem a coluna raiox_rodadas.modo
+  let TEM_MODO = false;
+  const NOME_MODO = { completo: "Raio-X Completo (Consultoria)", express: "Raio-X Express (Pré-Sessão Estratégica)" };
   async function carregar() {
-    const [rc, rk, rr] = await Promise.all([
+    const SEL = "id,perfil_id,numero,status,criado_em,concluido_em,raiox_liberacoes(pode_responder,pode_ver_resultado,pode_baixar_pdf)";
+    const [rc, rk, rr0] = await Promise.all([
       supa().from("perfis").select("id,nome,email,papel,ativo").eq("papel", "cliente").order("nome"),
       supa().from("contratos").select("perfil_id,servico,ativo,suspenso_em").eq("ativo", true).in("servico", ["consultoria_empresarial", "mentoria"]),
-      supa().from("raiox_rodadas").select("id,perfil_id,numero,status,criado_em,concluido_em,raiox_liberacoes(pode_responder,pode_ver_resultado,pode_baixar_pdf)").order("numero", { ascending: false })
+      supa().from("raiox_rodadas").select(SEL + ",modo").order("numero", { ascending: false })
     ]);
+    let rr = rr0; TEM_MODO = !rr0.error;
+    if (rr0.error) rr = await supa().from("raiox_rodadas").select(SEL).order("numero", { ascending: false });
+    $("selModo").hidden = !TEM_MODO;
     const clientes = (rc.data || []).filter(function (p) { return p.ativo !== false; });
     const consult = new Set((rk.data || []).map(function (k) { return k.perfil_id; }));
     const susp = new Set((rk.data || []).filter(function (k) { return k.suspenso_em; }).map(function (k) { return k.perfil_id; }));
@@ -98,7 +109,7 @@
         : r.status === "concluida" ? '<span class="selo ok">Respondido em ' + dt(r.concluido_em) + "</span>"
         : lib.pode_responder ? '<span class="selo pendente">Liberado para responder</span>' : '<span class="selo">Criado, ainda não liberado</span>';
       card.innerHTML = '<div class="rx-topo"><div><b>' + esc(c.nome) + "</b>" + (consult.has(c.id) ? ' <span class="selo ouro">Consultoria</span>' : "") + (susp.has(c.id) ? ' <span class="selo off">Suspenso por atraso</span>' : "") +
-        '<p class="rx-sub">' + esc(c.email || "") + (r ? " · Raio-X " + r.numero + " criado em " + dt(r.criado_em) : "") + "</p></div><div>" + st + "</div></div>";
+        '<p class="rx-sub">' + esc(c.email || "") + (r ? " · Raio-X " + r.numero + (r.modo === "express" ? " (Express)" : "") + " criado em " + dt(r.criado_em) : "") + "</p></div><div>" + st + "</div></div>";
       if (r) {
         const ch = document.createElement("div"); ch.className = "rx-chaves";
         [["responder", "pode_responder", "Pode responder"], ["resultado", "pode_ver_resultado", "Vê o resultado"], ["pdf", "pode_baixar_pdf", "Baixa o PDF"]].forEach(function (k) {
@@ -119,7 +130,19 @@
       if (r) { const a = document.createElement("a"); a.className = "btn auto"; a.href = "raio-x.html?r=" + encodeURIComponent(r.id); a.textContent = r.status === "concluida" ? "Abrir resultado e direcionamento" : "Ver o que já respondeu"; ac.appendChild(a); }
       if (perm.pode_criar_rodada && (!r || r.status === "concluida")) {
         const b = document.createElement("button"); b.type = "button"; b.className = "btn auto contorno"; b.textContent = r ? "Novo Raio-X (refazer)" : "Criar Raio-X";
-        b.addEventListener("click", function () { criar(c.id, b); }); ac.appendChild(b);
+        b.addEventListener("click", function () {
+          if (!TEM_MODO) { criar(c.id, b, "completo"); return; }
+          const box = document.createElement("div"); box.className = "rx-modo";
+          box.innerHTML = "<p>Qual Raio-X você quer liberar?</p>";
+          [["completo", "btn auto"], ["express", "btn auto contorno"]].forEach(function (m) {
+            const x = document.createElement("button"); x.type = "button"; x.className = m[1]; x.textContent = NOME_MODO[m[0]];
+            x.addEventListener("click", function () { box.querySelectorAll("button").forEach(function (y) { y.disabled = true; }); criar(c.id, x, m[0]).then(function () { box.querySelectorAll("button").forEach(function (y) { y.disabled = false; }); }); });
+            box.appendChild(x);
+          });
+          const can = document.createElement("button"); can.type = "button"; can.className = "btn auto contorno"; can.textContent = "Cancelar";
+          can.addEventListener("click", function () { box.remove(); b.hidden = false; });
+          box.appendChild(can); b.hidden = true; card.appendChild(box);
+        }); ac.appendChild(b);
       }
       card.appendChild(ac); L.appendChild(card);
     });
@@ -131,15 +154,18 @@
     }
   }
 
-  async function criar(pid, b) {
+  async function criar(pid, b, modo) {
     if (b) b.disabled = true;
-    const { data, error } = await supa().rpc("raiox_criar_rodada", { p_perfil: pid });
+    modo = TEM_MODO && modo === "express" ? "express" : "completo";
+    const args = { p_perfil: pid }; if (modo === "express") args.p_modo = "express";
+    const { data, error } = await supa().rpc("raiox_criar_rodada", args);
     if (error) { if (b) b.disabled = false; aviso(error.message || "Não foi possível criar.", true); return; }
     if (PODE.responder) await supa().rpc("raiox_definir_chave", { p_rodada: data, p_chave: "responder", p_valor: true });
-    aviso(PODE.responder ? "Raio-X criado e liberado para o cliente responder." : "Raio-X criado. Falta liberar para responder.");
+    const nm = modo === "express" ? "Raio-X Express" : "Raio-X";
+    aviso(PODE.responder ? nm + " criado e liberado para o cliente responder." : nm + " criado. Falta liberar para responder.");
     await carregar();
   }
-  $("btnNovo").addEventListener("click", function () { const v = $("selCli").value; if (!v) { aviso("Escolha o cliente.", true); return; } criar(v, this); });
+  $("btnNovo").addEventListener("click", function () { const v = $("selCli").value; if (!v) { aviso("Escolha o cliente.", true); return; } criar(v, this, $("selModo").value); });
 
   async function permissoes() {
     if (!master) return;
