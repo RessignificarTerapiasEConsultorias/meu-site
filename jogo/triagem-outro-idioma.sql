@@ -1,0 +1,9 @@
+-- Jogo do Empreendedor · triagem para quem joga em outro idioma (migração "jogo_triagem_outro_idioma", 15/12/2026)
+-- 1) private.jogo_triagem_inicio(): se a mensagem do botão verde traz "Idioma: X" e X não é português,
+--    o roteiro da triagem em português não roda. O contato recebe as etiquetas Jogo e jogo-outro-idioma
+--    e uma nota com o idioma. Português do Brasil (sem linha de idioma) e de Portugal seguem a triagem normal.
+-- 2) Regras novas da Lia (crm_ia_regras, até 500 caracteres cada):
+--    "JOGO, OUTRO IDIOMA": responde no idioma da pessoa e faz as 3 perguntas da triagem por conversa.
+--    "JOGO, OUTRO IDIOMA, RESULTADO": dona, sócia ou terapeuta recebe 2 horários e o aviso de que a sessão
+--    com o Mauricio é em português; quem não passa não recebe o Mapa da Vida nem material em português.
+-- O texto completo aplicado está no histórico de migrações do Supabase.
