@@ -130,8 +130,8 @@ window.JOGO_I18N["de"] = {
   "esp_investir_1": "Konten getrennt, aber die Entnahme schwankt, und die GuV kommt nur ab und zu.",
   "esp_investir_2": "Konten getrennt, festes Inhabergehalt und jeden Monat eine GuV, die die Marge zeigt, bevor ich investiere.",
   "real_marcou": "Für Ihren Alltag der letzten 30 Tage haben Sie gewählt:",
-  "visreal_a_tit": "Strategische Sicht stark, Umsetzung noch nicht zur Routine geworden",
-  "visreal_a_txt": "Sie wissen schon, was entschieden werden muss. Ihr Engpass ist weder fehlendes Wissen noch ein weiterer Kurs, sondern daraus einen Ablauf zu machen, der jede Woche läuft.",
+  "visreal_a_tit": "Strategische Sicht stark, Umsetzung steckt im Alltag fest",
+  "visreal_a_txt": "Sie wissen schon, was entschieden werden muss. Ihr Engpass ist weder fehlende Fähigkeit noch ein weiterer Kurs, sondern daraus einen Ablauf zu machen, der jede Woche läuft.",
   "visreal_a_onde": "Wo die Routine heute am meisten fehlt: {areas}.",
   "visreal_b_tit": "Nächste Stufe: Wachstum mit Eigenständigkeit",
   "visreal_b_txt": "Starke Sicht und feste Routine in allen vier Bereichen. Der nächste Schritt ist, Marge und Team wachsen zu lassen, ohne dass Sie mehr Stunden im Tagesgeschäft brauchen, und genau das lohnt sich in der Strategiesitzung anzusehen.",
@@ -308,13 +308,13 @@ window.JOGO_I18N["de"] = {
   {
    "q": "Eine Psychologin mit Online-Praxis hat die erste Nachricht einer interessierten Person von Instagram erhalten. Was ist die beste Entscheidung für die Antwort?",
    "o": [
-    "Eine Vorstellung mit Ausbildung, Ansatz und Erfahrung senden, um Sicherheit zu geben",
-    "Eine 40-Sekunden-Sprachnachricht senden, die erklärt, wie die Online-Begleitung abläuft",
-    "Höchstens 3 Zeilen senden und fragen, ob sie lieber schreibt oder telefoniert",
-    "Die freien Termine und den Preis der Sitzung senden, damit sie gleich buchen kann"
+    "Das PDF mit Preisen und Paketen schicken, damit sie gleich alle Optionen kennt",
+    "Eine Sprachnachricht aufnehmen, die Methode und Online-Sitzungen erklärt",
+    "In wenigen Zeilen fragen, was sie herführt und ob sie Nachricht oder Anruf mag",
+    "Die Präsentation mit Ausbildung und Ansatz schicken, um mehr Sicherheit zu geben"
    ],
-   "e": "Eine kurze Nachricht wird meist bis zum Ende gelesen, und die Frage mit zwei Optionen ist leicht zu beantworten, das öffnet das Gespräch. Die erklärende Sprachnachricht wirkt fürsorglich, aber die Person hat noch nicht erzählt, was sie hergeführt hat.",
-   "d": "Ihre erste Nachricht ist vielleicht zu lang oder ohne Frage, und die Person hat keine einfache Möglichkeit zu antworten."
+   "e": "Eine kurze Nachricht, die fragt, was sie herführt, und zwei einfache Optionen anbietet, ist leicht zu beantworten und öffnet das Gespräch. Das Preis-PDF und die lange Sprachnachricht wirken fürsorglich, sprechen aber über Preis und Methode, bevor die Person erzählt hat, was sie belastet.",
+   "d": "Ihre erste Nachricht ist vielleicht lang, nennt früh den Preis oder hat keine Frage, und die Person hat keine einfache Möglichkeit zu antworten."
   },
   {
    "q": "Kundengewinnung, Abschluss und Kundenbindung sind verschiedene Schritte. Welche Strategie trägt alle drei?",
@@ -440,12 +440,12 @@ window.JOGO_I18N["de"] = {
   {
    "q": "Eine Therapeutin hat viele vorausbezahlte Sitzungspakete verkauft, und der Kontostand ist hoch. Sie will sofort wieder in Anzeigen investieren. Was ist der sicherste nächste Schritt?",
    "o": [
-    "Den Betrag in Anzeigen reinvestieren, um das erreichte Verkaufstempo zu halten",
-    "In der GuV die noch zu erbringenden Sitzungen und die Flaute abziehen, um den echten Gewinn zu sehen",
+    "Den ganzen Saldo in Anzeigen stecken, um das Verkaufstempo der Kampagne zu halten",
+    "In der GuV die Kosten offener Sitzungen buchen und Reserve für die Flaute bilden",
     "Eine Helferin einstellen, um schon ab diesem Monat mehr Patienten zu betreuen",
-    "Den Betrag auf Anzeigen und einen neuen Kurs aufteilen, um an zwei Fronten zu wachsen"
+    "Den Saldo auf Anzeigen und einen neuen Kurs aufteilen, um an zwei Fronten zu wachsen"
    ],
-   "e": "Geld aus vorausbezahlten Paketen hat noch einen Eigentümer: Es sind noch zu erbringende Sitzungen und Monate mit schwachem Betrieb. Den Saldo zu reinvestieren wirkt mutig, kann aber die Kasse gefährden, wenn der Betrieb nachlässt.",
+   "e": "Geld aus vorausbezahlten Paketen hat noch einen Eigentümer: Es sind Sitzungen, die in den nächsten Monaten erbracht werden und Kosten verursachen, und schwächere Monate kommen. Den Saldo zu reinvestieren wirkt mutig, aber ohne diesen Abzug in der GuV kann die Kasse genau dann knapp werden, wenn der Betrieb nachlässt.",
    "d": "Der Kontostand wird vielleicht als Gewinn gelesen, und die Reinvestition stammt aus Geld, das schon einen Eigentümer hatte."
   },
   {
@@ -526,15 +526,15 @@ window.JOGO_I18N["de"] = {
    "d": "Das Team verschweigt vielleicht Probleme aus Angst vor Ihrer Reaktion, und Sie erfahren davon erst, wenn es teuer wird."
   },
   {
-   "q": "Eine Therapeutin mit eigener Praxis behält eine Leistung, die wenig einbringt, viel Wochenzeit bindet und sie auslaugt. Sie fürchtet, diese Klienten zu verlieren. Was ist der sicherste nächste Schritt?",
+   "q": "Eine Therapeutin arbeitet von morgens bis abends, doch eine ihrer Leistungen bringt wenig ein, füllt den Kalender und laugt sie aus. Für die Unternehmensführung hat sie keine feste Zeit. Was ist die beste Entscheidung?",
    "o": [
-    "Die Leistung noch 3 Monate behalten, um die Klienten nicht zu verlieren, und dann neu entscheiden",
-    "Ein günstigeres Paket anbieten, um den Kalender zu füllen und freie Stunden zu decken",
-    "Mehr Klienten für diese Leistung annehmen und die niedrige Marge über die Menge ausgleichen",
-    "Vergleichen, was die Leistung einbringt und kostet, und über Ende, Preis oder Abgabe entscheiden"
+    "Die Sprechzeiten verlängern, um mehr Klienten unterzubringen und mehr zu verdienen",
+    "Ein günstigeres Paket dieser Leistung anbieten, damit der Kalender immer voll ist",
+    "Feste Wochenzeit für die Führung einplanen und die unrentable Leistung streichen oder prüfen",
+    "Eine Assistentin einstellen, um den vollen Kalender zu schaffen und alle Leistungen zu behalten"
    ],
-   "e": "Eine Leistung, die mehr Kraft kostet, als sie bezahlt, zieht Energie von dem ab, was Ergebnisse bringt. Wer vergleicht, was jede Leistung einbringt und kostet, entscheidet klar; das billige Paket füllt meist nur den Kalender ohne Marge.",
-   "d": "Vielleicht verbraucht eine Leistung Ihre Zeit und Energie, ohne den Ertrag zu bringen, der sie rechtfertigt."
+   "e": "Mehr Stunden und ein niedrigerer Preis füllen den Kalender, lassen aber keine Marge und erhöhen die Erschöpfung. Mit einer festen Zeit für die Führung sieht sie, was jede Leistung einbringt, und kann streichen, den Preis ändern oder abgeben, was sie ohne Gewinn auslaugt.",
+   "d": "Ihr Kalender ist vielleicht voll mit Arbeit, die wenig einbringt, ohne feste Zeit für die Unternehmensführung."
   },
   {
    "q": "Die Inhaberin eines Friseursalons bedient Kundin um Kundin und will das Unternehmen ordnen, findet aber nie Zeit. Sie überlegt, dafür die Öffnungszeiten zu verlängern. Was kommt zuerst?",
@@ -717,10 +717,10 @@ window.JOGO_I18N["de"] = {
    "o": [
     "Eine Besprechung abhalten und mehr Aufmerksamkeit für neue Patienten einfordern",
     "Selbst alle Erstkontakte von Patienten beantworten",
-    "Rolle und Ziel jeder Person aufschreiben und mit jeder einzeln absprechen",
+    "Den Ablauf des Erstkontakts aufschreiben, mit Verantwortlicher und Frist",
     "Mit einem Bonus belohnen, wer neue Patienten zuerst beantwortet"
    ],
-   "e": "Wenn niemand weiß, was ihm gehört, gehört alles niemandem. Schriftliche Rolle und Ziel, im Gespräch mit jeder Person vereinbart, machen klar, wer was tut; die Mahn-Besprechung wirkt bestimmt, fordert aber Aufmerksamkeit, ohne zu sagen, wessen Aufgabe es ist.",
+   "e": "Wenn niemand weiß, was ihm gehört, gehört alles niemandem. Ein schriftlicher Ablauf für den Erstkontakt, der festlegt, wer antwortet und wie schnell, gibt der Aufgabe eine Verantwortliche; die Mahn-Besprechung wirkt bestimmt und alles selbst zu übernehmen wirkt schnell, aber keins von beiden sagt, wessen Aufgabe es ist.",
    "d": "Im Team gibt es vielleicht Aufgaben ohne Verantwortliche, und sie fallen Ihnen zu oder in Vergessenheit."
   },
   {

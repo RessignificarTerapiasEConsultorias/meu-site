@@ -130,8 +130,8 @@ window.JOGO_I18N["fr"] = {
   "esp_investir_1": "Comptes séparés, mais le prélèvement varie et le compte de résultat ne sort que de temps en temps.",
   "esp_investir_2": "Comptes séparés, rémunération fixe et compte de résultat chaque mois, qui montre la marge avant que je décide d'investir.",
   "real_marcou": "Dans votre routine de ces 30 derniers jours, vous avez coché :",
-  "visreal_a_tit": "Vision stratégique élevée, exécution pas encore devenue routine",
-  "visreal_a_txt": "Vous savez déjà ce qu'il faut décider. Ce qui vous freine n'est ni le manque de connaissances ni une formation de plus, mais le fait de transformer cela en processus qui tourne chaque semaine.",
+  "visreal_a_tit": "Vision stratégique élevée, exécution bloquée dans la routine",
+  "visreal_a_txt": "Vous savez déjà ce qu'il faut décider. Ce qui vous freine n'est ni un manque de capacité ni une formation de plus, mais le fait de transformer cela en processus qui tourne chaque semaine.",
   "visreal_a_onde": "Là où la routine pèse le plus aujourd'hui : {areas}.",
   "visreal_b_tit": "Niveau suivant : grandir en autonomie",
   "visreal_b_txt": "Vision élevée et routine solide dans les quatre domaines. La prochaine étape est de faire grandir la marge et l'équipe sans dépendre de vos heures dans l'opérationnel, et c'est ce qui vaut la peine d'être regardé en séance stratégique.",
@@ -308,13 +308,13 @@ window.JOGO_I18N["fr"] = {
   {
    "q": "Une psychologue qui consulte en ligne a reçu le premier message d'une personne intéressée, venue d'Instagram. Quelle est la meilleure décision pour répondre ?",
    "o": [
-    "Envoyer une présentation avec formation, approche et expérience pour rassurer",
-    "Envoyer un message vocal de 40 secondes expliquant comment fonctionne le suivi en ligne",
-    "Envoyer 3 lignes au plus et demander si elle préfère échanger par message ou par appel",
-    "Envoyer les créneaux libres et le tarif de la séance pour qu'elle puisse déjà réserver"
+    "Envoyer le PDF des tarifs et forfaits pour qu'elle voie toutes les options",
+    "Enregistrer un message vocal expliquant la méthode et le déroulé des séances en ligne",
+    "Demander en peu de lignes ce qui l'amène et si elle préfère écrire ou appeler",
+    "Envoyer la présentation de sa formation et de son approche pour rassurer"
    ],
-   "e": "Un message court est souvent lu jusqu'au bout, et la question à deux choix est facile à répondre, ce qui ouvre la conversation. Le vocal explicatif semble attentionné, mais la personne n'a pas encore dit ce qui l'amène.",
-   "d": "Votre premier message est peut-être long ou sans question, et la personne n'a pas de façon facile de répondre."
+   "e": "Un message court, qui demande ce qui l'amène et propose deux options simples, est facile à répondre et ouvre la conversation. Le PDF des tarifs et le long message vocal semblent attentionnés, mais parlent de prix et de méthode avant que la personne ait dit ce qui lui pèse.",
+   "d": "Votre premier message est peut-être long, parle de prix trop tôt ou n'a pas de question, et la personne n'a pas de façon facile de répondre."
   },
   {
    "q": "Prospection, conclusion et fidélisation sont des étapes différentes. Quelle stratégie soutient les trois ?",
@@ -440,12 +440,12 @@ window.JOGO_I18N["fr"] = {
   {
    "q": "Une thérapeute a vendu beaucoup de forfaits de séances payés d'avance et le solde bancaire est élevé. Elle veut réinvestir en publicité tout de suite. Quelle est la prochaine étape la plus sûre ?",
    "o": [
-    "Réinvestir la somme en publicité pour garder le rythme de ventes acquis",
-    "Déduire du compte de résultat les séances à fournir et la basse saison pour voir le vrai bénéfice",
+    "Réinvestir tout le solde en publicité pour garder le rythme de ventes de la campagne",
+    "Déduire au compte de résultat le coût des séances à fournir et garder une réserve",
     "Embaucher une assistante pour recevoir plus de patients dès ce mois-ci",
-    "Répartir la somme entre publicité et nouvelle formation pour croître sur deux fronts"
+    "Répartir le solde entre publicité et nouvelle formation pour croître sur deux fronts"
    ],
-   "e": "L'argent d'un forfait payé d'avance a encore un propriétaire : ce sont des séances à fournir et des mois de faible activité. Réinvestir le solde semble audacieux, mais peut compromettre la trésorerie quand l'activité baissera.",
+   "e": "L'argent d'un forfait payé d'avance a encore un propriétaire : ce sont des séances à fournir dans les prochains mois, avec un coût, et des mois plus calmes viendront. Réinvestir le solde semble audacieux, mais sans cette déduction au compte de résultat, la trésorerie peut manquer justement quand l'activité baissera.",
    "d": "Le solde bancaire est peut-être lu comme du bénéfice, et le réinvestissement vient d'un argent qui avait déjà un propriétaire."
   },
   {
@@ -526,15 +526,15 @@ window.JOGO_I18N["fr"] = {
    "d": "L'équipe cache peut-être des problèmes par crainte de votre réaction, et vous ne l'apprenez que lorsque cela coûte déjà cher."
   },
   {
-   "q": "Une thérapeute en cabinet garde une prestation qui rapporte peu, occupe une bonne partie de sa semaine et l'épuise. Elle craint de perdre ces clients. Quelle est la prochaine étape la plus sûre ?",
+   "q": "Une thérapeute consulte du matin au soir, mais l'une de ses prestations rapporte peu, remplit l'agenda et l'épuise. Elle n'a pas de créneau pour s'occuper de la gestion. Quelle est la meilleure décision ?",
    "o": [
-    "Garder la prestation 3 mois de plus pour ne pas perdre les clients, puis revoir la décision",
-    "Lancer un forfait moins cher pour remplir l'agenda et couvrir les heures vides",
-    "Accepter plus de clients pour cette prestation afin de compenser la faible marge par le volume de séances",
-    "Comparer ce que la prestation rapporte et épuise, puis décider : arrêter, changer le prix ou la déléguer"
+    "Allonger ses horaires de consultation pour caser plus de clients et gagner plus",
+    "Lancer un forfait moins cher de cette prestation pour garder l'agenda toujours plein",
+    "Fixer un créneau de gestion chaque semaine et arrêter ou revoir la prestation non rentable",
+    "Embaucher une assistante pour gérer l'agenda plein et garder toutes les prestations proposées"
    ],
-   "e": "Une prestation qui fatigue plus qu'elle ne paie consomme l'énergie qui irait à ce qui donne des résultats. Regarder ce que chaque prestation rapporte et coûte en énergie permet de décider clairement, alors que le forfait bon marché ne fait souvent que remplir l'agenda sans marge.",
-   "d": "Une prestation consomme peut-être votre temps et votre énergie sans apporter le retour qui justifie de la garder."
+   "e": "Plus d'heures et un prix plus bas remplissent l'agenda, mais sans marge et avec plus de fatigue. Avec un créneau fixe de gestion, elle peut voir ce que rapporte chaque prestation et décider d'arrêter, de changer le prix ou de confier à quelqu'un ce qui l'épuise sans profit.",
+   "d": "Votre agenda est peut-être plein de prestations qui rapportent peu, sans créneau fixe pour la gestion."
   },
   {
    "q": "La propriétaire d'un salon enchaîne les clientes et veut organiser l'entreprise, mais dit ne jamais trouver le temps. Elle pense allonger ses horaires pour cela. Qu'est-ce qui vient d'abord ?",
@@ -717,10 +717,10 @@ window.JOGO_I18N["fr"] = {
    "o": [
     "Organiser une réunion pour exiger plus d'attention de tous envers les nouveaux patients",
     "Répondre elle-même à tous les premiers contacts de patients",
-    "Écrire le rôle et l'objectif de chacun et les convenir avec chaque personne",
+    "Écrire la marche à suivre du premier contact, avec un responsable et un délai",
     "Récompenser par une prime celui qui répond le premier aux nouveaux patients"
    ],
-   "e": "Quand personne ne sait ce qui est à lui, tout devient à personne. Un rôle et un objectif écrits, convenus en parlant avec chacun, disent clairement qui fait quoi ; la réunion de rappel à l'ordre semble ferme, mais demande de l'attention sans dire à qui revient la tâche.",
+   "e": "Quand personne ne sait ce qui est à lui, tout devient à personne. Une marche à suivre écrite pour le premier contact, avec qui répond et en combien de temps, donne un responsable à la tâche ; la réunion de rappel à l'ordre semble ferme et tout prendre sur elle semble rapide, mais aucune des deux ne dit à qui revient la tâche.",
    "d": "Il y a peut-être des tâches sans responsable dans l'équipe, et elles retombent sur vous ou dans l'oubli."
   },
   {

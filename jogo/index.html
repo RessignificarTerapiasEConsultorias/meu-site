@@ -805,7 +805,7 @@ function aplicarIdioma(){
 }
 function carregarIdioma(cod, pronto){
   if(cod==="pt-BR" || (I18N[cod] && I18N[cod].perguntas)) return pronto(true);
-  var s=document.createElement("script"); s.src="idiomas/"+cod+".js?v=1";
+  var s=document.createElement("script"); s.src="idiomas/"+cod+".js?v=2";
   s.onload=function(){ I18N=window.JOGO_I18N||I18N; pronto(!!(I18N[cod]&&I18N[cod].perguntas)); };
   s.onerror=function(){ pronto(false); };
   document.head.appendChild(s);

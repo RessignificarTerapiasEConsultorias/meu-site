@@ -130,8 +130,8 @@ window.JOGO_I18N["en"] = {
   "esp_investir_1": "Separate accounts, but my withdrawal varies and the P&L only comes out once in a while.",
   "esp_investir_2": "Separate accounts, a fixed owner's salary and a P&L every month showing the margin before I decide to invest.",
   "real_marcou": "In your real routine over the last 30 days, you picked:",
-  "visreal_a_tit": "High strategic vision, execution has not yet become a routine",
-  "visreal_a_txt": "You already know what needs to be decided. Your bottleneck is not a lack of knowledge or of one more course, but turning that into a process that runs every week.",
+  "visreal_a_tit": "High strategic vision, execution stuck in the routine",
+  "visreal_a_txt": "You already know what needs to be decided. Your bottleneck is not a lack of ability or of one more course, but turning that into a process that runs every week.",
   "visreal_a_onde": "Where the routine weighs most today: {areas}.",
   "visreal_b_tit": "Next level: scale with autonomy",
   "visreal_b_txt": "High vision and a solid routine in all four areas. The next step is to grow the margin and the team without depending on more of your hours in the operation, and that is what is worth looking at in the strategy session.",
@@ -308,13 +308,13 @@ window.JOGO_I18N["en"] = {
   {
    "q": "An online psychologist received a first message from an interested person who came from Instagram. What is the best decision for replying?",
    "o": [
-    "Send an introduction with her training, approach and experience to build trust",
-    "Send a 40-second audio explaining how online sessions work",
-    "Send up to 3 lines and ask if the person prefers messages or a call",
-    "Send the open time slots and the session price so the person can book right away"
+    "Send the PDF with prices and packages so she can see all the options",
+    "Record a voice message explaining the method and how online sessions work",
+    "Ask in a few lines what brought her and whether she prefers text or a call",
+    "Send the presentation with training and approach to give her more confidence"
    ],
-   "e": "A short message tends to be read to the end, and a two-option question is easy to answer, which opens the conversation. The audio explanation seems caring, but the person has not yet said what brought her there.",
-   "d": "Your first message may be too long or have no question, leaving the person without an easy way to reply."
+   "e": "A short message that asks what brought her and offers two simple options is easy to answer and opens the conversation. The price PDF and the long voice message seem caring, but they talk about price and method before the person has said what weighs on her.",
+   "d": "Your first message may be long, mention price early or have no question, leaving the person without an easy way to reply."
   },
   {
    "q": "Attracting, closing and keeping clients are different stages. Which strategy supports all three?",
@@ -440,12 +440,12 @@ window.JOGO_I18N["en"] = {
   {
    "q": "A therapist sold many prepaid session packages and her bank balance is high. She wants to reinvest in ads now. What is the safest next step?",
    "o": [
-    "Reinvest the full amount in ads to keep up the sales pace she has achieved",
-    "In the P&L, deduct sessions still owed and the slow season to see real profit",
-    "Hire an assistant so she can see more patients starting this month",
-    "Split the amount between ads and a new course to grow on two fronts at once"
+    "Reinvest the whole balance in ads to keep up the sales pace of the campaign",
+    "Book the cost of sessions still owed in the P&L and keep cash for slow months",
+    "Hire an assistant so she can see more patients starting this very month",
+    "Split the balance between ads and a new course to grow on two fronts at the same time"
    ],
-   "e": "Money from prepaid packages still has an owner: those are sessions to deliver and months of slow business. Reinvesting the balance seems bold, but may compromise cash when business slows.",
+   "e": "Money from prepaid packages still has an owner: sessions to be delivered in the coming months, at a cost, and slower months will come. Reinvesting the balance seems bold, but without that deduction in the P&L, cash may run short just when business slows.",
    "d": "The bank balance may be read as profit, and the reinvestment comes from money that already had an owner."
   },
   {
@@ -526,15 +526,15 @@ window.JOGO_I18N["en"] = {
    "d": "Your team may be hiding problems for fear of your reaction, and you only find out when it has already cost you."
   },
   {
-   "q": "A therapist with a private practice keeps a service that earns little, takes up much of her week and leaves her drained. She fears losing those clients. What is the safest next step?",
+   "q": "A therapist works from morning to night, but one of her services earns little, packs her schedule and leaves her drained. She has no time set aside for managing the business. What is the best decision?",
    "o": [
-    "Keep the service for 3 more months so as not to lose clients, then review the decision again with the numbers",
-    "Launch a cheaper package to fill the schedule and cover the empty hours",
-    "Accept more clients for this service to make up for the low margin with volume",
-    "Compare what the service earns and drains, then decide to drop it, reprice it or hand it off"
+    "Extend her working hours to fit in more clients and increase her income",
+    "Launch a cheaper package for this service to keep the schedule always full",
+    "Set fixed weekly management time and cut or rethink the unprofitable service",
+    "Hire an assistant to handle the full schedule and keep offering all the services"
    ],
-   "e": "A service that tires her more than it pays drains the energy that could go to what delivers results. Looking at what each service earns and costs her lets her decide clearly, while the cheap package usually just fills the schedule without margin.",
-   "d": "A service may be eating your time and energy without bringing the return that justifies keeping it."
+   "e": "More hours and a lower price fill the schedule, but leave no margin and add to the exhaustion. With a fixed time for management, she can see what each service earns and decide to cut it, change its price or hand off what drains her without profit.",
+   "d": "Your schedule may be full of work that earns little, with no fixed time to manage the business."
   },
   {
    "q": "A salon owner sees client after client and wants to organize the business, but says she never finds the time. She is thinking of extending her hours for it. What comes first?",
@@ -715,12 +715,12 @@ window.JOGO_I18N["en"] = {
   {
    "q": "At a clinic with five therapists, new patients go without a reply because each therapist assumes the front desk or a colleague is handling it. The coordinator wants to fix this. What is the best decision?",
    "o": [
-    "Hold a meeting to demand more attention to new patients from everyone",
+    "Hold a team meeting to demand more attention to new patients from everyone",
     "Answer all first contacts from patients herself from now on",
-    "Write down each person's role and goal and agree on it with each one",
+    "Write a step-by-step for the first contact, with an owner and a deadline",
     "Reward with a bonus whoever replies to new patients first"
    ],
-   "e": "When nobody knows what is theirs, everything becomes nobody's. A written role and goal, agreed in conversation with each person, make clear who does what; the meeting to demand more attention seems firm, but asks for attention without saying whose task it is.",
+   "e": "When nobody knows what is theirs, everything becomes nobody's. A written step-by-step (SOP) for the first contact, saying who replies and how fast, gives the task an owner; the meeting to demand attention seems firm and taking it all on herself seems quick, but neither says whose task it is.",
    "d": "Some tasks in the team may have no owner, and they fall into your lap or are forgotten."
   },
   {

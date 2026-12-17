@@ -80,6 +80,6 @@ begin
   -- 3) regra da Lia
   insert into public.crm_ia_regras (conta_id, texto, ativa, origem, motivo) values (
     '2f4d24fe-0f04-46b0-bbd4-4c104bd9195d',
-    'JOGO, VISÃO × REALIDADE (mensagem do jogo com "Visão estratégica" e "gargalo", em qualquer idioma): abra com o contraste, nas palavras dela: foi muito bem na visão estratégica, mas na prática [área do gargalo] é o que mais pesa hoje. O gargalo não é falta de conhecimento nem de curso: é virar processo toda semana. Se a rotina está firme nas quatro áreas, parabenize e fale de crescer com autonomia. Sem promessa de resultado. Depois siga a triagem.',
+    'JOGO, VISÃO × REALIDADE (mensagem do jogo com "Visão estratégica" e "gargalo", em qualquer idioma): abra com o contraste, nas palavras dela: foi muito bem na visão estratégica, mas na prática [área do gargalo] é o que mais pesa hoje. O gargalo não é falta de capacidade nem de curso: é virar processo toda semana. Se a rotina está firme nas quatro áreas, parabenize e fale de crescer com autonomia. Sem promessa de resultado. Depois siga a triagem.',
     true, 'dono', 'Parecer do estrategista aprovado pelo Mauricio (17/12/2026): contraste Visão x Realidade na abertura.');
 end $mig$;
