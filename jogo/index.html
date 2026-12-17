@@ -165,7 +165,16 @@ h2{font-size:clamp(32px,9vw,44px)}
 .opcao.errada{background:rgba(245,241,232,.06);border-color:rgba(245,241,232,.4)}
 .opcao.errada .l{background:var(--creme);color:#0f172a}
 .opcao[disabled]{cursor:default}
-.opcao[disabled]:not(.certa):not(.errada){opacity:.55}
+.opcao[disabled]:not(.certa):not(.errada):not(.escolhida){opacity:.55}
+.opcao.escolhida{background:rgba(212,175,55,.16);border-color:var(--ouro)}
+.opcao.escolhida .l{background:var(--ouro);border-color:var(--ouro);color:#0f172a}
+.visreal{margin:0 0 14px;padding:14px 16px;border-radius:14px;border:1.5px solid var(--ouro);background:color-mix(in srgb,var(--ouro) 12%,rgba(26,41,66,.96))}
+.visreal b{display:block;font-family:var(--tit);font-size:22px;text-transform:uppercase;line-height:1.08;margin-bottom:6px}
+.visreal p{margin:0;font-size:15.5px;line-height:1.45}
+.pq li.real{list-style:none;margin-left:-18px}
+.pq li.real b{display:inline;font-size:inherit;margin:0;color:var(--ouro)}
+.pq p.real{margin-top:6px;color:var(--creme2);font-size:14.5px}
+.pq p.real b{display:inline;font-size:inherit;margin:0;color:var(--ouro)}
 .explica{margin-top:14px;background:var(--azul2);border-radius:14px;padding:14px 16px;font-size:15.5px;animation:entra .3s ease}
 .explica b{display:block;font-family:var(--tit);font-size:20px;text-transform:uppercase;letter-spacing:.02em;margin-bottom:2px}
 .seguir{margin-top:14px}
@@ -312,6 +321,7 @@ h2{font-size:clamp(32px,9vw,44px)}
   <!-- 3. RESULTADO -->
   <section id="t-fim" class="tela" hidden>
     <h2 data-t="mapa_tit">O mapa da sua empresa</h2>
+    <div class="visreal" id="f-visreal" hidden><b id="f-visreal-tit"></b><p id="f-visreal-txt"></p></div>
     <div class="mapa" id="f-mapa"><div class="titulo" data-t="onde_esta">Onde você está</div><div id="f-areas"></div></div>
     <div class="porque" id="f-porque"><h3 data-t="porque_tit">O que o seu mapa quer dizer</h3><p class="regra" data-t="regra">Cada trilha teve 2 perguntas de decisão. As 2 na melhor escolha: verde. Uma: amarelo. Nenhuma: vermelho.</p><div id="f-porque-l"></div><p class="acertos" id="f-acertos"></p></div>
     <p class="alerta" id="f-alerta"></p>
@@ -379,7 +389,7 @@ function STATUS_(n){ return t("status_"+n); }
 
 /* ================= ESTADO ================= */
 var $ = function(id){return document.getElementById(id)};
-var rodada=[], idx=0, porTrilha={}, erros=[], codigo="", origem="", boneco="", cadastrado=false, tCad=0;
+var rodada=[], idx=0, porTrilha={}, real={}, espIdx=0, erros=[], codigo="", origem="", boneco="", cadastrado=false, tCad=0;
 
 /* ================= MEDIÇÃO ================= */
 function medir(evento, dados){
@@ -433,11 +443,20 @@ function comecar(qual){
   if(qual){ boneco=qual; montarGuias(); }
   var banco = (window.JOGO_PERGUNTAS || []).concat(window.JOGO_PERGUNTAS_NOVAS || []);
   banco.forEach(function(p,i){ p._i=i; });                                   // posição no banco = posição nas traduções
-  var grupos = TRILHAS.map(function(t){return embaralhar(banco.filter(function(p){return p.t===t.id})).slice(0,POR_TRILHA)});
+  /* em cada trilha: 1 pergunta de nível 1 (base) + 1 de nível 2 (dilema); a de base vem primeiro */
+  var grupos = TRILHAS.map(function(tr){
+    var da=function(nivel){ return embaralhar(banco.filter(function(p){return p.t===tr.id && (p.n||1)===nivel}))[0]; };
+    var par=[da(1),da(2)].filter(Boolean);
+    if(par.length<POR_TRILHA){                                              // faltou um nível: completa com outra da trilha
+      var resto=embaralhar(banco.filter(function(p){return p.t===tr.id && par.indexOf(p)<0}));
+      while(par.length<POR_TRILHA && resto.length) par.push(resto.shift());
+    }
+    return par;
+  });
   rodada=[];
   for(var r=0;r<POR_TRILHA;r++){ embaralhar(grupos).forEach(function(g){ if(g[r]) rodada.push(g[r]) }) }
   rodada = rodada.map(function(p){ return {p:p, ordem:embaralhar(p.o.map(function(x,i){return {i:i,ok:i===p.c}}))} });
-  idx=0; erros=[]; porTrilha={}; TRILHAS.forEach(function(t){porTrilha[t.id]=0});
+  idx=0; erros=[]; porTrilha={}; real={}; espIdx=0; TRILHAS.forEach(function(tr){porTrilha[tr.id]=0});
   medir("jogo_inicio");
   mostrar("t-jogo"); pergunta();
 }
@@ -514,50 +533,111 @@ function responder(btn, ok){
   var bal=$("p-balao"); bal.textContent = t((ok?"acerto_":"erro_")+(1+Math.floor(Math.random()*4))); bal.classList.remove("pulsa"); void bal.offsetWidth; bal.classList.add("pulsa");
   $("p-exp").innerHTML='<b></b><span></span>'; $("p-exp").firstChild.textContent=t(ok?"explica_certa":"explica_errada"); $("p-exp").lastChild.textContent=tp.e; $("p-exp").hidden=false;
   $("p-barra").style.width=((idx+1)/rodada.length*100)+"%";
-  $("p-seguir").textContent = t(idx===rodada.length-1 ? "ver_mapa" : "proxima");
+  $("p-seguir").textContent = t(idx===rodada.length-1 ? "esp_seguir" : "proxima");
   $("p-seguir").hidden=false;
   setTimeout(function(){ $("p-seguir").scrollIntoView({behavior:"smooth",block:"nearest"}) },120);
 }
 
+/* ================= PERGUNTAS-ESPELHO: a rotina REAL nos últimos 30 dias =================
+   4 toques (1 por trilha), em 1ª pessoa, sem certo ou errado: 0 = urgente, 1 = pede atenção, 2 = firme. */
+function espelho(){ espIdx=0; real={}; mostrar("t-jogo"); espPergunta(); }
+function espPergunta(){
+  var tr=TRILHAS[espIdx], guia=document.querySelector("#t-jogo [data-guia]");
+  $("p-cont").textContent=t("esp_cont",{n:espIdx+1,t:TRILHAS.length});
+  $("p-barra").style.width=(espIdx/TRILHAS.length*100)+"%";
+  humor(guia,null);
+  $("p-balao").textContent = espIdx===0 ? t("esp_trans") : t("esp_nudge");
+  $("p-balao").classList.remove("pulsa");
+  $("p-chip").innerHTML = icone(tr.id)+'<span></span>'; $("p-chip").lastChild.textContent=t("esp_chip",{area:tr.nome});
+  $("p-q").textContent=t("esp_"+tr.id+"_q");
+  $("p-exp").hidden=true; $("p-seguir").hidden=true;
+  var box=$("p-opcoes"); box.innerHTML="";
+  embaralhar([0,1,2]).forEach(function(nv,i){
+    var b=document.createElement("button"); b.className="opcao"; b.type="button"; b.style.animationDelay=(i*50)+"ms";
+    b.innerHTML='<span class="l">'+"ABC"[i]+'</span><span></span>'; b.lastChild.textContent=t("esp_"+tr.id+"_"+nv);
+    b.onclick=function(){ espResponder(b,tr,nv); };
+    box.appendChild(b);
+  });
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function espResponder(btn,tr,nv){
+  if(real[tr.id]!=null) return;
+  real[tr.id]=nv;
+  Array.prototype.forEach.call($("p-opcoes").children,function(b){b.disabled=true});
+  btn.classList.add("escolhida");
+  $("p-barra").style.width=((espIdx+1)/TRILHAS.length*100)+"%";
+  setTimeout(function(){ espIdx++; if(espIdx<TRILHAS.length) espPergunta(); else resultado(); },420);
+}
+
 function resultado(){
-  var total=rodada.length, acertos=0, min=POR_TRILHA;
+  var total=rodada.length, acertos=0;
   var esc=function(x){return String(x).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})};
-  TRILHAS.forEach(function(t){acertos+=porTrilha[t.id]; if(porTrilha[t.id]<min)min=porTrilha[t.id]});
-  /* foco = área com 0 acertos; sem nenhum zero, as áreas com 1 acerto, se forem só 1 ou 2 */
-  var travas = TRILHAS.filter(function(t){return porTrilha[t.id]===0});
-  if(!travas.length){ travas = TRILHAS.filter(function(t){return porTrilha[t.id]<POR_TRILHA}); if(travas.length>2) travas=[]; }
+  /* Visão = cenários (0 a 2 por trilha); Realidade = pergunta da rotina (0 a 2). A cor final: a Realidade manda,
+     e 0 acertos nos cenários impede o verde. Ex.: 2 certas + rotina "pede atenção" = amarelo, nunca verde. */
+  var vis={}, rl={}, fin={};
+  TRILHAS.forEach(function(tr){
+    var v=porTrilha[tr.id]; acertos+=v; vis[tr.id]=v;
+    rl[tr.id]=real[tr.id]==null ? v : real[tr.id];
+    fin[tr.id]=Math.min(rl[tr.id], v+1);
+  });
+  function ordenar(cmp){ return TRILHAS.map(function(x,i){return {x:x,i:i}}).sort(function(a,b){return cmp(a.x.id,b.x.id)||(a.i-b.i)}).map(function(o){return o.x}); }
+  var porFoco=ordenar(function(A,B){return (fin[A]-fin[B])||(rl[A]-rl[B])||(vis[A]-vis[B])});
+  var menorFin=fin[porFoco[0].id];
+  var focos = menorFin<2 ? porFoco.filter(function(x){return fin[x.id]===menorFin}).slice(0,2) : [];     // "o que mais pede atenção"
+  var porReal=ordenar(function(A,B){return (rl[A]-rl[B])||(fin[A]-fin[B])||(vis[A]-vis[B])});
+  var menorReal=rl[porReal[0].id];
+  var garg = menorReal<2 ? porReal.filter(function(x){return rl[x.id]===menorReal}).slice(0,2) : [];     // "gargalo real"
+  var nomeDe=function(x){return x.nome}, baixo=function(x){return minuscula(x.nome)};
   function juntar(l){return l.length<2?l.join(""):l.slice(0,-1).join(LANG==="zh"?"、":", ")+t("e_final")+l[l.length-1]}
+  var alta = acertos>=7;
+
   $("f-acertos").textContent = acertos ? t("acertos_n",{n:acertos,t:total}) : t("acertos_0",{t:total});
-  $("f-areas").innerHTML = TRILHAS.map(function(t){
-    var n=porTrilha[t.id], trava=travas.indexOf(t)>=0, pts="";
+  $("f-areas").innerHTML = TRILHAS.map(function(tr){
+    var n=fin[tr.id], pts="";
     for(var i=0;i<POR_TRILHA;i++) pts+='<i class="'+(i<n?"on":"")+'"></i>';
-    return '<div class="area s'+n+'">'+icone(t.id)+'<span class="nome">'+esc(t.nome)+'</span><span class="st">'+esc(STATUS_(n))+'</span><span class="pts">'+pts+'</span></div>';
+    return '<div class="area s'+n+'">'+icone(tr.id)+'<span class="nome">'+esc(tr.nome)+'</span><span class="st">'+esc(STATUS_(n))+'</span><span class="pts">'+pts+'</span></div>';
   }).join("")+'<div class="legenda"><span style="--c:#ef4444">'+esc(STATUS_(0))+'</span><span style="--c:#facc15">'+esc(STATUS_(1))+'</span><span style="--c:#22c55e">'+esc(STATUS_(2))+'</span></div>';
 
+  /* bloco no topo: Visão x Realidade */
+  var vr=$("f-visreal");
+  if(alta){
+    vr.hidden=false;
+    if(garg.length){
+      $("f-visreal-tit").textContent=t("visreal_a_tit");
+      $("f-visreal-txt").textContent=t("visreal_a_txt")+" "+t("visreal_a_onde",{areas:juntar(garg.map(nomeDe))});
+    } else {
+      $("f-visreal-tit").textContent=t("visreal_b_tit");
+      $("f-visreal-txt").textContent=t("visreal_b_txt");
+    }
+  } else vr.hidden=true;
+
   var alerta;
-  if(acertos<total){
-    alerta=esc(t("alerta_parcial")).split("{foco}").join(travas.length ? t("alerta_foco").split("{areas}").join(esc(juntar(travas.map(function(t){return minuscula(t.nome)})))) : "");
+  if(!alta){
+    alerta=esc(t("alerta_parcial")).split("{foco}").join(focos.length ? t("alerta_foco").split("{areas}").join(esc(juntar(focos.map(baixo)))) : "");
   } else {
     alerta=esc(t("alerta_total"));
   }
   $("f-alerta").innerHTML=alerta;
 
-  /* por que cada trilha ficou com a sua cor, a partir das perguntas que pediam outra decisão */
-  var ordem=TRILHAS.slice().sort(function(a,b){return porTrilha[a.id]-porTrilha[b.id]});
+  /* por que cada trilha ficou com a sua cor: o que a rotina mostrou + o que os cenários apontaram */
+  var ordem=TRILHAS.slice().sort(function(a,b){return fin[a.id]-fin[b.id]});
   $("f-porque-l").innerHTML = ordem.map(function(tr){
-    var n=porTrilha[tr.id], perdidas=erros.filter(function(p){return p.t===tr.id});
+    var n=fin[tr.id], rr=real[tr.id], perdidas=erros.filter(function(p){return p.t===tr.id});
     var sinais=perdidas.map(function(p){return '<li>'+esc(txt(p).d||"")+'</li>'}).join("");
+    var marcou = rr==null ? "" : '<b>'+esc(t("real_marcou"))+'</b> '+esc(t("esp_"+tr.id+"_"+rr));
+    var linhaReal = (rr!=null && rr<2) ? '<li class="real">'+marcou+'</li>' : "";
     var corpo;
-    if(n===0) corpo='<p>'+esc(t("pq_"+tr.id+"_0"))+'</p><ul>'+sinais+'</ul><p class="dia">'+esc(t("pq_dia",{dor:minuscula(t("dor_"+tr.id))}))+'</p>';
-    else if(n===1) corpo='<p>'+esc(t("pq_"+tr.id+"_1"))+'</p><ul>'+sinais+'</ul>';
-    else corpo='<p>'+esc(t("pq_"+tr.id+"_2"))+'</p>';
+    if(n===0) corpo='<p>'+esc(t("pq_"+tr.id+"_0"))+'</p><ul>'+linhaReal+sinais+'</ul><p class="dia">'+esc(t("pq_dia",{dor:minuscula(t("dor_"+tr.id))}))+'</p>';
+    else if(n===1) corpo='<p>'+esc(t("pq_"+tr.id+"_1"))+'</p><ul>'+linhaReal+sinais+'</ul>';
+    else corpo='<p>'+esc(t("pq_"+tr.id+"_2"))+'</p>'+(rr!=null?'<p class="real">'+marcou+'</p>':'');
     return '<div class="pq s'+n+'"><b>'+esc(tr.nome)+'<em>'+esc(STATUS_(n))+'</em></b>'+corpo+'</div>';
   }).join("");
 
-  var linhas=TRILHAS.map(function(t){return "• "+t.nome+": "+porTrilha[t.id]+"/"+POR_TRILHA+" ("+minuscula(STATUS_(porTrilha[t.id]))+")"});
+  var linhas=TRILHAS.map(function(tr){return "• "+tr.nome+": "+fin[tr.id]+"/"+POR_TRILHA+" ("+minuscula(STATUS_(fin[tr.id]))+")"});
+  var linhaReal=garg.length ? t("msg_real",{areas:juntar(garg.map(nomeDe))}) : t("msg_real_ok");
   /* "Código do jogo" fica sempre em português: é por ele que o CRM reconhece o jogo e o idioma */
-  var msg=t("msg_ola",{n:acertos,t:total})+"\n\n"+t("msg_mapa")+"\n"+linhas.join("\n")+
-    (travas.length?"\n\n"+t("msg_foco",{areas:juntar(travas.map(function(t){return t.nome}))}):"")+
+  var msg=t("msg_ola",{n:acertos,t:total})+"\n"+t("msg_visao",{n:acertos,t:total})+" "+linhaReal+"\n\n"+t("msg_mapa")+"\n"+linhas.join("\n")+
+    (focos.length?"\n\n"+t("msg_foco",{areas:juntar(focos.map(nomeDe))}):"")+
     "\n\n"+t("msg_agendar")+"\n(Código do jogo: "+codigo+(LANG!=="pt-BR"?" · Idioma: "+nomeIdioma(LANG):"")+")";
   $("f-wa").href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(msg);
 
@@ -565,10 +645,11 @@ function resultado(){
   if(!erros.length){ ul.innerHTML="<li></li>"; ul.firstChild.textContent=t("revisar_nada"); }
   erros.forEach(function(p){var tp=txt(p),li=document.createElement("li");li.innerHTML="<b></b><br><span></span>";li.firstChild.textContent=tp.q;li.lastChild.textContent=tp.e;ul.appendChild(li)});
 
-  var mapa={}; TRILHAS.forEach(function(t){mapa[t.id]=porTrilha[t.id]});
-  window.__resultado={acertos:acertos,total:total,travas:travas,mapa:mapa};
-  medir("jogo_fim",{acertos:acertos,mapa:mapa,idioma:LANG});
-  if(cadastrado && LEAD.ativo){ try{ rpc("jogo_lead_resultado",{p_codigo:codigo,p_acertos:acertos,p_mapa:mapa}).catch(function(){}); }catch(e){} }
+  /* contador: continua recebendo a nota dos cenários (como antes); a rotina real vai junto para o CRM */
+  var mapa={}; TRILHAS.forEach(function(tr){mapa[tr.id]=vis[tr.id]});
+  window.__resultado={acertos:acertos,total:total,travas:focos,mapa:mapa,fin:fin,real:rl};
+  medir("jogo_fim",{acertos:acertos,mapa:mapa,idioma:LANG,real:rl});
+  if(cadastrado && LEAD.ativo){ try{ rpc("jogo_lead_resultado",{p_codigo:codigo,p_acertos:acertos,p_mapa:mapa,p_real:rl}).catch(function(){}); }catch(e){} }
   mostrar("t-fim");
   humor(document.querySelector("#t-fim [data-guia]"),"aponta");
 }
@@ -586,7 +667,7 @@ function desenharCartao(){
   caber(t("cartao_sub"),34,700,"Figtree, sans-serif"); c.fillStyle="rgba(245,241,232,.72)"; c.fillText(t("cartao_sub"),80,374);
   var y=470;
   TRILHAS.forEach(function(t){
-    var n=r.mapa[t.id], trava=r.travas.indexOf(t)>=0;
+    var n=(r.fin||r.mapa)[t.id];
     var cor=CORES[n], st=STATUS_(n).toUpperCase();
     c.fillStyle="rgba(26,41,66,.95)"; rr(c,70,y,W-140,140,24); c.fill();
     c.globalAlpha=.13; c.fillStyle=cor; rr(c,70,y,W-140,140,24); c.fill(); c.globalAlpha=1;
@@ -701,7 +782,7 @@ $("c-form").addEventListener("submit",enviarCadastro);
 $("c-voltar").onclick=function(){ mostrar("t-inicio"); };
 function linkIndicar(){ $("f-indicar").href="https://wa.me/?text="+encodeURIComponent(t("indica_msg")+" "+LINK_INDICA+(LANG!=="pt-BR"?"&lang="+LANG:"")); }
 $("f-indicar").addEventListener("click",function(){ medir("jogo_indicar"); });
-$("p-seguir").onclick=function(){ idx++; idx<rodada.length?pergunta():resultado(); };
+$("p-seguir").onclick=function(){ idx++; idx<rodada.length?pergunta():espelho(); };
 $("f-denovo").onclick=function(){ comecar(); };
 $("f-compartilhar").onclick=compartilhar;
 $("f-wa").addEventListener("click",function(){

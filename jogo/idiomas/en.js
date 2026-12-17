@@ -68,7 +68,7 @@ window.JOGO_I18N["en"] = {
   "mapa_tit": "Your business map",
   "onde_esta": "Where you are",
   "porque_tit": "What your map means",
-  "regra": "Each track had 2 decision questions. Both with the best choice: green. One: yellow. None: red.",
+  "regra": "Each track's color combines what you know (2 scenario questions) with what happens in your real routine (1 question). The routine weighs more: if it needs attention, the track does not turn green, even with both scenarios right.",
   "acertos_n": "You chose the best decision in {n} of the {t} questions.",
   "acertos_0": "This time, all {t} questions called for a different path. The map above shows where to start.",
   "alerta_parcial": "This was only a game. But if it were your real business, this map shows where to start{foco}. Want to look at your case with me? The free strategy session is one tap away.",
@@ -107,7 +107,37 @@ window.JOGO_I18N["en"] = {
   "compartilhar_texto": "I played The Entrepreneur Game and saw my business map. Try yours:",
   "indica_msg": "I played The Entrepreneur Game and thought of you. It's 8 questions, 2 minutes, and it shows how healthy your business is: the leader's mind, organization, clients and sales, and investing. Try yours:",
   "rodape_1": "Educational game by Mauricio Pinho · Ressignificar Terapias & Consultorias.",
-  "rodape_2": "Does not replace medical, psychological or psychiatric care. In a crisis, call your local emergency number."
+  "rodape_2": "Does not replace medical, psychological or psychiatric care. In a crisis, call your local emergency number.",
+  "esp_seguir": "Now, your real routine",
+  "esp_trans": "To finish your map: in 4 taps, how does YOUR real routine look over the last 30 days?",
+  "esp_nudge": "Pick what really happens today, not what you know would be ideal.",
+  "esp_cont": "Real routine · {n} of {t}",
+  "esp_chip": "Your routine · {area}",
+  "esp_mente_q": "If you had to stay away from the business for 7 to 15 days, what would actually happen? And how is your calendar?",
+  "esp_mente_0": "Everything stops or comes back to me, and my calendar has no set time for management or rest.",
+  "esp_mente_1": "The business holds up for a few days, but decisions wait for me, and set time for management and rest only exists sometimes.",
+  "esp_mente_2": "The business keeps going without me, with someone deciding the day-to-day, and my calendar has set time for management and rest.",
+  "esp_empresa_q": "Today, where do your business's day-to-day routines live?",
+  "esp_empresa_0": "In my head and my WhatsApp chats: only I know how things work.",
+  "esp_empresa_1": "In spreadsheets and loose notes: everyone does it their own way and I check when I can.",
+  "esp_empresa_2": "In written processes (SOPs) and a system the team uses, and the routine runs without depending on me.",
+  "esp_captacao_q": "Over the last 30 days, how did clients arrive and how did you follow up with those who did not sign?",
+  "esp_captacao_0": "Clients arrived by luck, I reply as I can and hardly follow up with those who did not sign.",
+  "esp_captacao_1": "They arrived fairly regularly, but I still talk about price too early and follow-up depends on my memory.",
+  "esp_captacao_2": "They arrived predictably, I connect with their pain before talking about price, and I have a follow-up routine for those who did not sign.",
+  "esp_investir_q": "Today, how are your accounts and numbers before you decide to invest? (The income statement, or P&L, is the summary of what came in, went out and was left.)",
+  "esp_investir_0": "Personal and business accounts mixed, no fixed withdrawal and no look at the month's result.",
+  "esp_investir_1": "Separate accounts, but my withdrawal varies and the P&L only comes out once in a while.",
+  "esp_investir_2": "Separate accounts, a fixed owner's salary and a P&L every month showing the margin before I decide to invest.",
+  "real_marcou": "In your real routine over the last 30 days, you picked:",
+  "visreal_a_tit": "High strategic vision, execution has not yet become a routine",
+  "visreal_a_txt": "You already know what needs to be decided. Your bottleneck is not a lack of knowledge or of one more course, but turning that into a process that runs every week.",
+  "visreal_a_onde": "Where the routine weighs most today: {areas}.",
+  "visreal_b_tit": "Next level: scale with autonomy",
+  "visreal_b_txt": "High vision and a solid routine in all four areas. The next step is to grow the margin and the team without depending on more of your hours in the operation, and that is what is worth looking at in the strategy session.",
+  "msg_visao": "Strategic vision: {n} of {t} in the scenarios.",
+  "msg_real": "Reality in my routine, the bottleneck is: {areas}.",
+  "msg_real_ok": "Reality in my routine: solid in all four areas."
  },
  "perguntas": [
   {
@@ -144,15 +174,15 @@ window.JOGO_I18N["en"] = {
    "d": "Old beliefs about money and worth may be holding back your prices and your courage to sell."
   },
   {
-   "q": "Everything in the business has to go through you, and the team can't move on its own. Which decision takes this weight off for good?",
+   "q": "The owner of an aesthetics clinic handles everything: her team even asks where the supplies are kept. She is exhausted and wants to let go of control. What is the best decision?",
    "o": [
-    "Replace the team with people who have a different profile",
-    "Agree written processes and work on the fear of mistakes behind the control",
-    "Wait for the business to grow before you start delegating anything",
-    "Hold fewer meetings to free up time"
+    "Hire an experienced manager to decide in her place, keeping the current routine",
+    "Write the task SOPs with the team and agree on what each person decides alone",
+    "Check every delivery at the end of the day to keep the clinic's standard",
+    "Buy a management system for the team to log each step and ask for approval"
    ],
-   "e": "Without a defined routine, controlling everything becomes the only way to feel safe. Written, agreed processes, together with working on the fear of making mistakes, take this weight off your shoulders.",
-   "d": "The business may depend on you for everything, because agreed processes are missing and the fear of letting go is strong."
+   "e": "When the routine is neither written down nor agreed on, controlling everything becomes the only way to feel safe. SOPs and clear agreements take the weight off her shoulders, while hiring a manager seems practical but only changes who centralizes.",
+   "d": "Your business may be depending on you for everything, because agreed processes are missing and the fear of letting go is high."
   },
   {
    "q": "You've wanted to change your business for months, but you keep putting it off. What is the first step?",
@@ -199,15 +229,15 @@ window.JOGO_I18N["en"] = {
    "d": "How tasks are done may exist only in your head, and every new person depends on you to learn."
   },
   {
-   "q": "Money comes in, but at the end of the month you don't know where it went. What is the best decision?",
+   "q": "A salon brings in good revenue, but at the end of the month the owner does not know where the money went. She is thinking of raising prices or hiring another stylist. What is the safest next step?",
    "o": [
-    "Sell more and more until something starts to be left over",
-    "Cut all expenses at once",
-    "Use an income statement (P&L) to see real profit and where to invest",
-    "Wait for the accountant to close the books at the end of the year"
+    "Raise service prices to create some breathing room in the cash flow",
+    "Build the month's P&L to see what came in, went out and was left",
+    "Hire another stylist so the salon can serve more clients each day",
+    "Ask the accountant for a full balance sheet at the end of the year"
    ],
-   "e": "The income statement (P&L) shows whether the business really makes a profit, where money is leaking and what gives the best return. It gives you the answers to decide where to invest: ads, team, stock or structure.",
-   "d": "The business may be bringing in money without showing the real profit, and money leaks out without you seeing where."
+   "e": "The income statement (P&L) shows what came in, what went out and what was left, and that picture is what the owner uses to decide where to invest. Raising prices or hiring seems like a logical way out, but without seeing where the money goes, the problem tends to continue at a different size.",
+   "d": "The business may be earning revenue without seeing the real result, and money slips away without you seeing where."
   },
   {
    "q": "Household bills are paid from the business account, with no rules. What is the first adjustment?",
@@ -221,26 +251,26 @@ window.JOGO_I18N["en"] = {
    "d": "Household money and business money may be mixed, and so the real profit stays hidden."
   },
   {
-   "q": "You bring in most of the revenue. Which decision protects the business?",
+   "q": "The owner of an agency closes every contract and reviews every deliverable. All is going well, but a month of absence would stop the cash flow. What is the best decision?",
    "o": [
-    "Build processes and a team so it runs when you step away",
-    "Work harder while you still have the health and energy",
-    "Change nothing while sales are good",
-    "Raise prices so you serve fewer people"
+    "Hire a manager to take over the day-to-day decisions of the agency",
+    "Raise contract prices to work fewer hours and earn the same amount",
+    "Write SOPs for the most repeated deliverables so the team runs without him",
+    "Close more contracts now to build a solid cash reserve for later"
    ],
-   "e": "It works as long as you can keep going. An illness or a period of exhaustion takes the cash flow down with you. Building structure exists so the business stays standing even when you need to step away.",
-   "d": "Revenue may depend almost entirely on you, and any break you take brings the cash flow down with it."
+   "e": "Writing the most repeated deliverables into SOPs takes the knowledge out of the owner's head and lets the business carry on when he needs to stop. Hiring a manager seems natural, but without the written process the manager tends to depend on the owner just the same.",
+   "d": "Revenue may depend almost entirely on you, and any pause from you brings the cash flow down with it."
   },
   {
-   "q": "You can't take a few days off without your phone ringing, because everything depends on you remembering. Which strategy makes management independent of your memory?",
+   "q": "The owner of an aesthetics clinic never truly rests, because goals and deadlines live only in her memory and her phone never stops. What is the safest next step?",
    "o": [
-    "Write everything down on your phone during the day",
-    "Goals, indicators and short meetings at the right frequency",
-    "One long monthly meeting with everyone",
-    "Have a partner who remembers what you forget"
+    "Agree on written goals, weekly numbers and a short meeting with an agenda",
+    "Install a reminders app to note down everything as she thinks of it",
+    "Ask the receptionist to remind the owner of each pending item during the day",
+    "Hold a full-day planning retreat to define all the goals"
    ],
-   "e": "A management routine is what holds the business together: a clear goal, numbers tracked and short conversations. The standard is to follow up every week; when the moment calls for it, like a high goal with a high investment, follow-up becomes daily.",
-   "d": "Management may be resting on your memory, without goals and numbers tracked with the team."
+   "e": "Written goals, a tracked number and a short meeting with an agenda make management depend on routine, not on one person's memory. The app seems to help, but it only stores reminders and does not create follow-up with the team.",
+   "d": "Management may be resting on your memory, with no goals and numbers tracked together with the team."
   },
   {
    "q": "A fashion shop increased its revenue within a few months. What usually makes the difference?",
@@ -276,15 +306,15 @@ window.JOGO_I18N["en"] = {
    "d": "The offer may be arriving before the connection, and the contact disappears before the conversation starts."
   },
   {
-   "q": "What is the best first message to a potential client?",
+   "q": "An online psychologist received a first message from an interested person who came from Instagram. What is the best decision for replying?",
    "o": [
-    "A complete one, with all your training and experience",
-    "A voice note calmly explaining how you work",
-    "Short, up to 3 lines, ending with an either-or question",
-    "Direct, with the price and payment options included"
+    "Send an introduction with her training, approach and experience to build trust",
+    "Send a 40-second audio explaining how online sessions work",
+    "Send up to 3 lines and ask if the person prefers messages or a call",
+    "Send the open time slots and the session price so the person can book right away"
    ],
-   "e": "Short messages get read. And an either-or question, like “would Tuesday or Thursday suit you?”, makes it easy to reply and opens the conversation up for connection.",
-   "d": "Your first messages may be too long or have no question, and people don't reply."
+   "e": "A short message tends to be read to the end, and a two-option question is easy to answer, which opens the conversation. The audio explanation seems caring, but the person has not yet said what brought her there.",
+   "d": "Your first message may be too long or have no question, leaving the person without an easy way to reply."
   },
   {
    "q": "Attracting, closing and keeping clients are different stages. Which strategy supports all three?",
@@ -298,37 +328,37 @@ window.JOGO_I18N["en"] = {
    "d": "One stage of your sales may be missing connection, and that's where clients are being lost."
   },
   {
-   "q": "In a sales conversation, what comes first?",
+   "q": "A management consultant is on a video call with a store owner who asked for information. The conversation has just started. What comes first?",
    "o": [
-    "Present the price straight away so you don't waste time",
-    "Tell your story and your results",
-    "Show testimonials from other clients",
-    "Listen to the person's pain without interrupting"
+    "Ask how things stand today and listen without interrupting until she is done",
+    "Show the case of a similar client so she gains confidence in the work",
+    "Explain the method in stages so she understands how the work happens",
+    "Present the packages and ask which one makes the most sense for her moment"
    ],
-   "e": "Listen first: that's where connection is born. Then find what really drives the person. Only then show the value. Value is not the same as price.",
-   "d": "Your sales conversation may be starting with you and your product, not with the pain of the person on the other side."
+   "e": "Listening first is where connection is born, and it is the pain told by the person herself that later gives meaning to the value. Showing a similar case sounds professional, but it talks about you before understanding who is on the other side.",
+   "d": "Your sales conversation may be starting from your offer, not from the situation of the person on the other side."
   },
   {
-   "q": "It's time to talk about the price. What is the best way?",
+   "q": "At an aesthetics clinic, the client liked the conversation and asked how much the treatment costs. What is the safest next step?",
    "o": [
-    "State the installment amount first and wait for a reply",
-    "Explain right away why the price is what it is",
-    "Offer a discount before the person asks",
-    "Send the price by message after the conversation"
+    "Explain what the treatment includes, item by item, before giving the number",
+    "State the installment price and wait, without filling the silence",
+    "State the upfront price with a discount so she signs up that same day",
+    "Say a proposal will be sent by message so she can see the price at her leisure"
    ],
-   "e": "The installment amount brings the number closer to the person's reality. And silence gives them room to think, without you needing to justify yourself.",
-   "d": "Your price may be presented in a rush or with an apology, and that weakens its value."
+   "e": "The installment price brings the number closer to the client's reality, and waiting for her answer gives her room to think. Explaining everything first seems transparent, but usually sounds like a justification and weakens the value.",
+   "d": "You may be presenting the investment in a hurry or with justifications, and that tends to weaken the value."
   },
   {
-   "q": "The client says it's expensive, whether it's a service or a product. What is the best response?",
+   "q": "At a language school, the mother of a prospective student says the price is higher than expected. What is the best decision?",
    "o": [
-    "Give a discount on the spot so you don't lose the sale",
-    "Go back to value: check whether they saw what it solves for them",
-    "Keep listing the benefits until they accept",
-    "End the conversation and move on to the next one"
+    "Offer a special enrollment deal so she signs up today",
+    "Compare with other schools' prices to show that the price is fair",
+    "Send the list of the school's strengths for her to review at her leisure",
+    "Go back to what she said about her child and ask what is still unclear"
    ],
-   "e": "“Expensive” almost always means “I haven't seen enough value yet”. Go back to what the person told you and show what changes for them. If it still doesn't fit, offer another option, like a simpler item or plan, without lowering your value.",
-   "d": "Price objections may be turning into discounts, and your margin disappears without the sale becoming any safer."
+   "e": "\"Expensive\" usually means the value is not yet clear to the listener. Going back to what she said and asking shows what changes for her child. A discount on the spot seems to save the sale, but teaches that the price is negotiable and cuts into margin.",
+   "d": "Your contact may find it expensive for lack of perceived value, and you may be answering with a discount."
   },
   {
    "q": "Some clients drop out halfway through your program. What is the best strategy to keep them?",
@@ -353,48 +383,48 @@ window.JOGO_I18N["en"] = {
    "d": "Your marketing may be attracting the curious instead of people who already know they need what you do."
   },
   {
-   "q": "You pay an agency and for ads, but you don't know what turns into sales. What is the best decision?",
+   "q": "A clinic pays an agency and for ads every month and receives reports on reach and likes, but nobody knows how many contacts became patients. What is the best decision?",
    "o": [
-    "Increase the amount invested each month",
-    "Keep changing agencies until you find the right one",
-    "Agree on goals and indicators: cost per lead, conversion and sales",
-    "Pause everything until the market improves"
+    "Hire a second agency to compare the performance of both over the same period",
+    "Double the budget for two months so the agency has more data to work with",
+    "Ask the agency for fuller reports on reach, likes and engagement",
+    "Agree on cost per contact, conversion and sale, logging each patient's source"
    ],
-   "e": "Without indicators, you can't tell whether the problem is the ad, the service or the price. With them, every amount you invest has an answer.",
-   "d": "Marketing money may be going out without indicators, so you can't tell what comes back."
+   "e": "Without these numbers, nobody knows whether the problem is in the ad, the service or the price, and every amount you invest goes unanswered. A prettier report or a second agency seems to help, but they measure only reach, not what became a patient.",
+   "d": "Marketing money may be going out with no sales indicator, so you cannot know what comes back."
   },
   {
-   "q": "Cash is tight and you need to sell more, but you have little to spend on ads. What is the safest path?",
+   "q": "A psychologist whose package schedule is half empty has little cash for ads. An agency offers a three-month campaign, with a discount if she pays everything upfront. What is the safest path?",
    "o": [
-    "Wait until you've saved a bigger amount to start",
-    "Start small, measure the result and only then scale up",
-    "Put everything into a single campaign",
-    "Copy a competitor's campaign"
+    "Sign the three-month campaign to take advantage of the upfront payment discount",
+    "Start small, log where each contact came from and only then scale up",
+    "Split the big campaign into many installments so it fits her monthly cash",
+    "Wait for cash to improve and then advertise hard all at once"
    ],
-   "e": "A small, measured investment quickly teaches you what works. Scaling up before measuring just scales up the waste too.",
-   "d": "Investments may be made all at once, without testing small and measuring before scaling up."
+   "e": "A small, measured investment quickly teaches what works without risking the cash cushion. The upfront payment discount seems advantageous, but increases spending before you know what pays off.",
+   "d": "Investments may be made all at once, without starting small and measuring before scaling up."
   },
   {
-   "q": "You want to double your ad spend. What needs to be clear first?",
+   "q": "A language school's ads brought a strong month of enrollments and the owner wants to double the budget. He has not yet logged where each student came from. What comes first?",
    "o": [
-    "What each lead costs and how many become clients",
-    "How many likes your posts are getting",
-    "How much your competitor invests",
-    "Which social network is most fashionable"
+    "Work out what each contact costs and how many of them become enrollments",
+    "Double the budget right away this month, while the ad is doing well",
+    "Raise the budget gradually, week by week, until results drop",
+    "Copy the budget and formats the biggest school in town uses"
    ],
-   "e": "If you don't know what a client costs you, you don't know whether doubling your ads will double your profit or just your spending.",
-   "d": "The cost of each client may be unknown, and spending more on ads may only increase spending."
+   "e": "Without knowing what each new student costs, there is no way to tell whether doubling the ads will raise profit or only spending. A good month seems proof that it works, but it may have been seasonal luck.",
+   "d": "The cost of each client may be unknown, and raising ad spending may raise only the spending."
   },
   {
-   "q": "Lots of leads come in, but then they stop replying. Where is it best to invest first?",
+   "q": "An aesthetics clinic gets many contacts from its ad, but a good share vanish after asking for a quote. The owner is thinking of widening the reach. What is the best decision?",
    "o": [
-    "In more ads, to make up for those who disappear",
-    "In a brand-new website for the business",
-    "In small gifts for anyone who replies",
-    "In organized follow-up with those who went quiet"
+    "Raise the ad budget to make up for the people who vanish along the way",
+    "Redo the clinic's website and photos to inspire more trust",
+    "Offer a quote discount to those who reply quickly, so deals close fast",
+    "Organize the contact list and follow up with connection, without pressure"
    ],
-   "e": "A lead who goes quiet almost always needs a follow-up with connection, not more ads: remember what the person told you, without pressure. A CRM, which is an organized list of your contacts and conversations, stops you losing people who have already raised their hand.",
-   "d": "Leads who have already raised their hand may be getting lost for lack of organized follow-up."
+   "e": "Those who vanish almost always need a follow-up with connection: recalling what the person shared, without pressure. More ads seems the natural path, but only brings more people to get lost at the same point.",
+   "d": "Contacts who already raised their hand may be getting lost for lack of an organized follow-up."
   },
   {
    "q": "You want to sign up for an expensive mentoring program, course or coaching, paid in endless installments that squeeze your cash. What is the best decision?",
@@ -408,15 +438,15 @@ window.JOGO_I18N["en"] = {
    "d": "Expensive commitments may be taken on without fitting your cash flow, and the debt weighs on your decisions."
   },
   {
-   "q": "There's money left over this month. What is the best step before reinvesting?",
+   "q": "A therapist sold many prepaid session packages and her bank balance is high. She wants to reinvest in ads now. What is the safest next step?",
    "o": [
-    "Check the P&L for real profit, setting your share aside",
-    "Buy better equipment straight away, while there's money",
-    "See how much your competitors are spending",
-    "Check whether the bank balance is positive this month"
+    "Reinvest the full amount in ads to keep up the sales pace she has achieved",
+    "In the P&L, deduct sessions still owed and the slow season to see real profit",
+    "Hire an assistant so she can see more patients starting this month",
+    "Split the amount between ads and a new course to grow on two fronts at once"
    ],
-   "e": "Money in the bank is not profit. The income statement (P&L) shows whether there's really money left over, and only then can you decide how much to reinvest.",
-   "d": "Your bank balance may be read as profit, and reinvestment comes out of money that was already spoken for."
+   "e": "Money from prepaid packages still has an owner: those are sessions to deliver and months of slow business. Reinvesting the balance seems bold, but may compromise cash when business slows.",
+   "d": "The bank balance may be read as profit, and the reinvestment comes from money that already had an owner."
   },
   {
    "q": "Which investment in the team takes the most weight off the owner's shoulders?",
@@ -441,26 +471,26 @@ window.JOGO_I18N["en"] = {
    "d": "Your tiredness may be creeping into business decisions, and that usually costs a lot."
   },
   {
-   "q": "A bakery owner handed his manager the task of ordering from suppliers. In the first week she forgot two items, and he thought about taking the task back. What is the best decision?",
+   "q": "A bakery owner handed supplier ordering to his manager, and in the first week she forgot two items. He is thinking of taking it back. What is the best decision?",
    "o": [
-    "Take the task back, because supplier mistakes are too costly",
-    "Make an order checklist with her and check together at first",
-    "Let the manager sort it out alone, because we learn from mistakes",
-    "Hand the task to someone else on the team"
+    "Build an ordering checklist with her and review it together for the first few weeks",
+    "Take ordering back until she gains more experience with the suppliers",
+    "Redo her order every day before it is sent, without changing the process",
+    "Hand ordering to the longest-serving employee, who has a reputation for being careful"
    ],
-   "e": "Delegating isn't abandoning: it's handing over the task with a step-by-step guide and checking at the start. When the manager helps write the checklist, she understands the reason for each item and feels part of the solution.",
-   "d": "Tasks may come back to you at the first mistake, and the team never gains independence."
+   "e": "Delegating is not dropping a task or redoing it: it is handing it over with a step-by-step guide and checking early. When the manager helps write the checklist, she understands the reason behind each item, while redoing her work tends to keep the dependence.",
+   "d": "Tasks may be coming back to your hands at the first mistake, and the team gains no autonomy."
   },
   {
-   "q": "A couple runs a clothes shop together. Shop talk comes up at dinner, at weekends and even at bedtime, and the arguments are growing. Which strategy solves this at the root?",
+   "q": "A couple runs a clothing store together, and store talk invades dinners, weekends and bedtime. The arguments are increasing. What is the safest next step?",
    "o": [
-    "Agree on a set time just for talking about the business",
-    "One of them leaves the shop to protect the marriage",
-    "Avoid talking about the shop at home, without agreeing another time for it",
-    "Each one decides alone in their own area, without talking"
+    "Set a fixed weekly time to talk only about the store and keep the rest free of it",
+    "Ban store talk at home and settle everything by message during store hours",
+    "Split the store into two areas, each deciding theirs without always checking with the other",
+    "Hire a manager so one of them leaves the operation and the marriage is preserved"
    ],
-   "e": "With a set time, both know they'll be heard, and the subject doesn't take over everything. It's one of the agreements the Business X-Ray looks at in every partnership between spouses.",
-   "d": "The business may be coming into your home at any hour, and decisions get made in the middle of conflict."
+   "e": "With a set time, both know they will be heard and the topic stops invading everything. Banning the subject seems sensible, but without an agreed moment decisions end up being made in the middle of new conflicts.",
+   "d": "The business may be coming home at any hour, and decisions are made in the middle of conflict."
   },
   {
    "q": "Two partners in a car repair shop keep arguing about whether the business is doing well or badly. One looks at sales, the other at bills to pay. What comes first?",
@@ -485,48 +515,48 @@ window.JOGO_I18N["en"] = {
    "d": "Important decisions may be made in a rush and forgotten, creating friction between partners."
   },
   {
-   "q": "A restaurant owner only finds out about problems when a customer complains. The team knew, but didn't say. What is the best decision?",
+   "q": "A restaurant owner only learns about problems when a customer complains. The team knew and did not say, and he wants this fixed. What is the best decision?",
    "o": [
-    "Gradually replace whoever hid the problem",
-    "Bring in a fine for anyone who doesn't report",
-    "Listen without exploding and ask “what would you do?”",
-    "Check everything personally, every day"
+    "Hold a meeting to demand that everyone report any problem the moment it appears",
+    "Create a mandatory daily report where each shift logs the day's incidents",
+    "Thank people for the warning and ask \"what would you do?\" each time a problem comes up",
+    "Check the kitchen and dining room personally before each shift to see everything first"
    ],
-   "e": "When reporting a problem gets you scolded, the team learns to hide things. An owner who listens without exploding and asks “what would you do?” starts hearing about things before the customer does.",
-   "d": "The team may be hiding problems for fear of your reaction, and you only find out when it has already cost a lot."
+   "e": "When reporting a problem earns a scolding, the team learns to hide it. Listening calmly and asking what the person would do tends to bring problems up before the customer finds them, while demanding it in a meeting usually just increases fear.",
+   "d": "Your team may be hiding problems for fear of your reaction, and you only find out when it has already cost you."
   },
   {
-   "q": "A service provider has a job that pays little, takes up her whole week and leaves her exhausted. She keeps it for fear of losing clients. What is the safest next step?",
+   "q": "A therapist with a private practice keeps a service that earns little, takes up much of her week and leaves her drained. She fears losing those clients. What is the safest next step?",
    "o": [
-    "Keep everything as it is, because every client counts",
-    "Stop offering it overnight, without telling anyone",
-    "Do the job faster, even if with less care",
-    "Decide whether it goes, changes price or goes to someone else"
+    "Keep the service for 3 more months so as not to lose clients, then review the decision",
+    "Launch a cheaper package to fill the schedule and cover the empty hours",
+    "Accept more clients for this service to make up for the low margin with volume",
+    "Compare what the service earns and drains, then decide to drop it, reprice it or hand it off"
    ],
-   "e": "A service that drains more than it pays steals energy from what brings results. The method looks at how much each service earns and how much it drains, and decides whether to drop it, change the price or hand it on.",
-   "d": "There may be a service eating up your time and energy without bringing in the money to justify it."
+   "e": "A service that tires her more than it pays drains the energy that could go to what delivers results. Looking at what each service earns and costs her lets her decide clearly, while the cheap package usually just fills the schedule without margin.",
+   "d": "A service may be eating your time and energy without bringing the return that justifies keeping it."
   },
   {
-   "q": "A salon owner sees one client after another, from 8 am to 8 pm. She wants to organize the business but never finds the time. What comes first?",
+   "q": "A salon owner sees client after client and wants to organize the business, but says she never finds the time. She is thinking of extending her hours for it. What comes first?",
    "o": [
-    "Set aside fixed management time in her calendar",
-    "Hire a consultancy and let it organize everything alone",
-    "Organize everything on Sunday, when the salon is closed",
-    "Wait for the quietest time of year to start"
+    "Block a fixed management slot every week, treated like a booked client",
+    "Extend the salon's hours and use the end of the day to organize the business",
+    "Sign up for a management app to organize everything before touching the calendar",
+    "Hire a receptionist to handle the admin work and free up the owner"
    ],
-   "e": "Management that happens “when there's time” doesn't happen. Management time is time set aside to look at the numbers and plan, and the method asks for this from the very first week.",
-   "d": "Your calendar may be full of appointments, with no room to think about the business."
+   "e": "Management that happens when there is spare time tends not to happen. A fixed slot in the calendar, starting the first week, protects the time to look at numbers and plan, while extending hours just adds fatigue without building the habit.",
+   "d": "Your calendar may be full of appointments with no fixed space to think about the business."
   },
   {
-   "q": "Every time a customer asks for a discount, the owner of a building supplies store gives in on the spot and regrets it later. He already knows this happens. What usually changes this pattern?",
+   "q": "When a customer asks for a discount, the owner of a building supplies store gives in on the spot and regrets it later. He already knows this. What is the best decision?",
    "o": [
-    "Promise himself to be firm next time",
-    "Ban the team from mentioning discounts",
-    "Work on the automatic reaction and rehearse a new response",
-    "Take the prices out of the window to avoid the question"
+    "Take a negotiation course to learn sales techniques and ways to answer customer objections",
+    "Rehearse a new answer to discount requests with someone playing the customer, and practice pausing",
+    "Hand price negotiation to a salesperson so he does not give in at the counter himself",
+    "Create a table of maximum discounts and check it with every order before answering the customer"
    ],
-   "e": "Knowing what to do isn't enough when the reaction is automatic. In the support program, changing the pattern means swapping automatic responses for choices and rehearsing the new attitude before putting it into practice.",
-   "d": "Some pricing decisions may be happening on autopilot, and the regret comes later."
+   "e": "Knowing what to do is not enough when the reaction is automatic. Rehearsing the new response beforehand swaps impulse for choice, while a course or a table tends to fail exactly in the moment of pressure.",
+   "d": "Some pricing decisions may be coming out on autopilot, with the regret arriving only afterward."
   },
   {
    "q": "A nutritionist knows a lot, but doesn't record videos or post anything, because she feels she's “not ready yet”. What is the best decision?",
@@ -562,26 +592,26 @@ window.JOGO_I18N["en"] = {
    "d": "Your changes may depend on someone outside to last, and they slip back when the support ends."
   },
   {
-   "q": "A father wants his son, who works with him in the business, to change the way he leads. He's thinking of booking the sessions without telling his son. What is the best decision?",
+   "q": "The owner of an auto repair shop wants his son, the shop manager, to change how he leads. He is thinking of signing him up for leadership coaching. What is the best decision?",
    "o": [
-    "Book them and tell his son only on the day, so he can't escape",
-    "Ask another employee to persuade his son",
-    "Talk first and let his son decide if he wants to",
-    "Demand the change and check results at the end of the month"
+    "Sign the son up and present the coaching as a general evaluation of the shop",
+    "Agree on leadership goals with deadlines and review the results in the monthly talk",
+    "Talk with the son first, hear what he thinks and let him decide whether to start",
+    "Ask an outside mentor to run a results meeting and put pressure on the son"
    ],
-   "e": "The process only works when the person decides they want it. Listening to the son first, and understanding what he thinks, means he comes by choice, not by obligation.",
-   "d": "Changes imposed in the family or the business may create resistance instead of results."
+   "e": "The process only works when the person decides to want to change. Listening to the son first lets him come by choice, while disguising the coaching or demanding goals tends to create resistance.",
+   "d": "Changes imposed within the family or the business can create resistance instead of results."
   },
   {
-   "q": "A businesswoman has taken three management courses and applied none of them. Now she's thinking of buying a fourth. What usually solves this pattern?",
+   "q": "The owner of a language school has taken three management courses and applied none. Now she has her eye on a fourth, more complete one. What is the best decision?",
    "o": [
-    "Choose a more complete and pricier course than the others",
-    "Have someone do it with her, with something ready in week one",
-    "Study the old courses again, now with more discipline and focus",
-    "Set management aside and focus only on sales"
+    "Take the fourth course, the most complete, with certificate, mentoring and a support group",
+    "Build a 90-day plan alone, on weekends, with everything she learned in the courses",
+    "Buy a management system that brings ready-made templates and reports for the team",
+    "Ask someone to apply the content with her, with a ready procedure in the first week"
    ],
-   "e": "The problem is rarely a lack of content. When the method spots this pattern, it does the work together in the first week and delivers something ready, not just guidance.",
-   "d": "There may be a lot of knowledge stored up and little of it applied in the business's routine."
+   "e": "The problem is rarely a lack of content, but of applying it in the routine. Having someone do it with her and deliver something ready in the first week usually beats the fourth course, which would repeat the same path.",
+   "d": "You may have a lot of knowledge stored away and little of it applied in the business routine."
   },
   {
    "q": "An owner is unsure whether it's time to change how he runs the business. On a bad day, he thinks about deciding everything at once, just to get rid of the anxiety. What is the best decision?",
@@ -628,26 +658,26 @@ window.JOGO_I18N["en"] = {
    "d": "Your numbers may be arriving too late to help with the month's decisions."
   },
   {
-   "q": "A cake shop sells lots of cake jars and calls them its bestseller. But at the end of the month, little is left over. What comes first?",
+   "q": "A burger place sells the promotional combo a lot, but cash stays tight. The owner wants to invest in ads to sell even more combos. What comes first?",
    "o": [
-    "Work out what's left from each product after its costs",
-    "Sell even more cake jars, since they're the bestseller",
-    "Raise the price of every product by the same amount",
-    "Cut the products that sell less from the menu"
+    "Advertise the combo to sell even more, since it leads the orders",
+    "Cut the size of every portion on the menu to lower costs",
+    "Renegotiate prices with all suppliers before looking at the menu",
+    "Calculate what is left from each item after costs, starting with the combo"
    ],
-   "e": "Selling a lot isn't the same as making a profit. Margin is what's left from each product after paying what it costs. Sometimes the top seller is the one that leaves the least money.",
-   "d": "There may be a product selling a lot and leaving little, without anyone noticing."
+   "e": "Selling a lot is not the same as making a profit: each product's margin shows what really leaves money behind. Advertising the best seller seems logical, but if it leaves little, the ad only adds work without adding to what is left.",
+   "d": "A product may be selling a lot and leaving little, without anyone noticing."
   },
   {
-   "q": "Every year in January, a stationery shop's sales drop and the owner is caught by surprise. Which strategy solves this at the root?",
+   "q": "Every July, enrollments at a language school drop, and the director only reacts once the drop shows up, with a last-minute discount. What is the best decision?",
    "o": [
-    "Hope next January will be better",
-    "Prepare a plan for the slow season in advance",
-    "Run a big sale as soon as the drop appears",
-    "Let staff go in January and rehire later"
+    "Launch a big discount as soon as enrollments start to drop",
+    "Use the numbers from previous years to build a plan for the slow season",
+    "Hire more salespeople to make up for the drop in enrollments in that season",
+    "Cut the promotion budget in the slow months to save cash"
    ],
-   "e": "A drop that repeats every year isn't a surprise: it's the calendar. With the numbers from previous years, you can save cash and prepare actions before the season arrives.",
-   "d": "The business may be repeating the same drop every year without a plan for it."
+   "e": "A drop that repeats every year is a calendar, not a surprise. With numbers from previous years, it is possible to set cash aside and prepare actions before the season arrives; the last-minute discount seems quick, but usually costs margin and comes too late.",
+   "d": "The business may be repeating the same drop every year without a plan prepared for it."
   },
   {
    "q": "In a clothes shop, the system shows items that aren't on the shelf, and nobody can say when the difference began. What is the safest next step?",
@@ -661,37 +691,37 @@ window.JOGO_I18N["en"] = {
    "d": "There may be money tied up or disappearing in stock without the numbers showing it."
   },
   {
-   "q": "A carpentry workshop's agreed prices, orders and contacts live in the owner's head and his WhatsApp chats. When he's away, nobody can answer. What is the best decision?",
+   "q": "At a distributor, agreed prices, terms and client contacts stay with the owner and on his WhatsApp. When he travels, the salespeople cannot close anything. What is the best decision?",
    "o": [
-    "Ask the team to call him whenever they have a question",
-    "Build a website with a catalog before anything else",
-    "Move everything to a spreadsheet or system the team uses",
-    "Write it all in a personal notebook that only he checks"
+    "Gather prices, terms and contacts in a spreadsheet or system the team uses",
+    "Create a WhatsApp group so the salespeople can ask him while he travels",
+    "Buy a complete system before deciding which information goes into it",
+    "Ask him to write everything in a notebook and leave a copy with the manager"
    ],
-   "e": "Information that exists only in the owner's head stops when he stops. With prices, orders and contacts in an organized spreadsheet or a system the team uses, the business keeps going even when he's not around.",
-   "d": "Important information may be held only by you, and the team has to ask about everything."
+   "e": "Information that lives in the owner's head stops the business when he stops. With everything in a spreadsheet or system the team uses, the salespeople can answer on their own; the WhatsApp group seems practical, but keeps everyone dependent on his reply.",
+   "d": "Important information may be only with you, and the team has to ask about everything."
   },
   {
-   "q": "In a restaurant kitchen, the same dish comes back with complaints every week. The chef talks to the team, but the mistake keeps happening. What is missing?",
+   "q": "At an auto repair shop, the same rework comes back every week because of a wrong part being fitted. The owner has already talked to the team twice. What is the safest next step?",
    "o": [
-    "Record it, find the cause, fix it and check afterwards",
-    "A firmer reprimand for the team, to show it's serious",
-    "Take the dish off the menu for good",
-    "Replace the cook in charge of that dish"
+    "Gather the team again to stress the importance of checking the part",
+    "Start personally checking every part before it is installed",
+    "Issue a formal warning to the mechanic tied to the latest rework",
+    "Log each case, find the cause, fix the process and check afterward"
    ],
-   "e": "Talking without changing the process makes the mistake come back. Recording, finding the cause and checking afterwards is what separates firefighting from really solving the problem.",
-   "d": "The same problems may keep coming back because the cause was never investigated."
+   "e": "Talking without changing the process makes the error return. Logging, finding the cause and checking afterward is what removes the problem at the root; checking everything alone seems careful, but ties the owner to the operation and does not fix the reason.",
+   "d": "The same problems may keep coming back because the cause was never investigated and corrected."
   },
   {
-   "q": "In a real estate agency, when a client gets no reply, each agent thinks it was someone else's job. What is the best decision?",
+   "q": "At a clinic with five therapists, new patients go without a reply because each therapist assumes the front desk or a colleague is handling it. The coordinator wants to fix this. What is the best decision?",
    "o": [
-    "Hold a meeting to find out who is to blame",
-    "Write down and agree on each person's role and goal",
-    "Have the owner reply to every client himself",
-    "Pay a bigger commission to whoever replies first"
+    "Hold a meeting to demand more attention to new patients from everyone",
+    "Answer all first contacts from patients herself from now on",
+    "Write down each person's role and goal and agree on it with each one",
+    "Reward with a bonus whoever replies to new patients first"
    ],
-   "e": "When nobody knows what's theirs, everything becomes nobody's. Roles and goals in writing, agreed face to face, let each person know what's expected of them and feel ownership of their part.",
-   "d": "There may be tasks with no owner on the team, and they land in your lap or get forgotten."
+   "e": "When nobody knows what is theirs, everything becomes nobody's. A written role and goal, agreed in conversation with each person, make clear who does what; the meeting to demand more attention seems firm, but asks for attention without saying whose task it is.",
+   "d": "Some tasks in the team may have no owner, and they fall into your lap or are forgotten."
   },
   {
    "q": "A pharmacy owner only talks to his staff about their work when something goes wrong. The team has started avoiding him. What is the best decision?",
@@ -716,48 +746,48 @@ window.JOGO_I18N["en"] = {
    "d": "The business may be propped up by household income without this showing in the numbers."
   },
   {
-   "q": "A personal trainer chases his clients one by one on WhatsApp for payment, and many pay late. He spends hours chasing. Which of these choices protects the cash?",
+   "q": "A psychologist with a private practice spends time every week reminding patients about overdue sessions and finds it uncomfortable to mix billing with therapy. What is the best decision?",
    "o": [
-    "Chase more often and more firmly on WhatsApp",
-    "Stop training those who pay late, without warning",
-    "Give a discount to those who pay on time",
-    "Offer prepaid packages or automatic billing with a reminder"
+    "Agree on payment before the session or automatic billing with a notice",
+    "Hire a secretary just to chase patients who are behind on payment",
+    "Suspend care for patients who fall behind, explaining the rule on the spot",
+    "Offer a discount to those who pay for the session on the day of the visit"
    ],
-   "e": "Chasing payment by hand is tiring and wears down the relationship. Prepaid or automatic payment takes this weight out of the conversation and leaves the session free for what matters: listening and following the client's progress.",
-   "d": "Getting paid may depend on chasing people one by one, and late payment becomes routine."
+   "e": "Payment before the session or automatic billing with a notice takes billing out of the conversation and leaves the meeting free for care. A secretary just for collecting seems professional, but only changes who does the manual work, and the lateness tends to continue.",
+   "d": "Your payments may depend on chasing patients one by one, and lateness becomes routine."
   },
   {
-   "q": "An owner wants to delegate but doesn't know where to start. According to the Business X-Ray's 90-day plan, what is the first step?",
+   "q": "The owner of a clothing store is always overloaded and wants to delegate. She is already thinking of hiring a manager. Following the 90-day plan, what is the safest next step?",
    "o": [
-    "Hire a manager and hand over everything at once",
-    "List what only he does and turn the first into an SOP",
-    "Take a leadership course before touching anything",
-    "Delegate the easiest tasks and keep the hard ones"
+    "Hire a manager and hand over whatever possible right away",
+    "List what only she does and write the first SOP from that list",
+    "Take a leadership course before delegating anything",
+    "Give the team the simplest tasks and keep the most sensitive ones"
    ],
-   "e": "First see what only you do. Then write the first one as an SOP (standard operating procedure): a step-by-step guide to who does it, how to do it and how to check it.",
-   "d": "It may not be clear which tasks only you do, and so everything stays with you."
+   "e": "First she needs to see what only the owner does; then the first task becomes an SOP, with who does it, how, and how to check it. Hiring a manager right away seems the way out, but without a written process the manager does not know what to take on.",
+   "d": "You may lack clarity on which tasks only you do, and so everything stays with you."
   },
   {
-   "q": "One weekend, a clinic owner wrote all the front-desk procedures on his own and handed them to the team on Monday. A month later, nobody follows them. What was missing?",
+   "q": "A school principal wrote the secretary's office procedures alone over a weekend and handed them to the team. A month later, nobody follows them. What is the safest next step?",
    "o": [
-    "Validating each procedure with whoever does the task",
-    "Printing the procedures and putting them on the wall",
-    "Pushing harder for the procedures to be used",
-    "Writing longer, more detailed procedures, with no gaps"
+    "Swap the paper for a digital system that forces people to follow the steps",
+    "Rewrite the procedures in more detail, leaving no loopholes",
+    "Call a meeting to stress that using the procedures is mandatory",
+    "Review each procedure with those who do the task and adjust it with them"
    ],
-   "e": "In the structuring phase, the team validates each procedure. Whoever does the task knows details the owner doesn't see, and feels heard. A procedure the team helped write is a procedure the team uses.",
-   "d": "Processes may be written without the team, and so they stay on paper."
+   "e": "In the structuring phase, the team validates each procedure, because whoever does the task knows details management does not see. A new system seems strong, but a procedure written without the team tends to be abandoned in any tool.",
+   "d": "Processes may be written without the team, and then they usually stay on paper."
   },
   {
-   "q": "In the letting-go phase, the team already handles the day-to-day, but the owner still feels the urge to check everything. What is the best decision?",
+   "q": "In the letting-go phase, an agency's team already delivers well, but the owner feels the urge to review everything before it goes to the client. What is the best decision?",
    "o": [
-    "Redo the team's tasks his own way, just to be sure",
-    "Follow up through weekly numbers and a meeting with an agenda",
-    "Personally check each task before it goes out",
-    "Leave completely and stop looking at operations"
+    "Personally review only the larger clients' deliverables before sending",
+    "Ask the team to send every deliverable for his approval before sending",
+    "Follow the weekly numbers and the weekly meeting with an agenda",
+    "Redo personally any deliverable that is not done the way he would do it"
    ],
-   "e": "Letting go means letting the team solve things and following up through the numbers and the weekly meeting. Redoing or checking everything puts the work back in your hands and teaches the team to wait for you.",
-   "d": "You may be letting go of tasks and taking them back, and the team learns to wait."
+   "e": "Letting go means letting the team solve things and following along through the numbers and the weekly meeting with an agenda. Reviewing only the larger clients seems a prudent middle ground, but keeps the owner as a required checkpoint and the team learns to wait for him.",
+   "d": "You may be letting tasks go and taking them back, and the team learns to wait for you."
   },
   {
    "q": "A beautician posts for “every woman who wants to look after herself”. Lots of people like the posts, few get in touch. Which strategy solves this at the root?",
@@ -793,26 +823,26 @@ window.JOGO_I18N["en"] = {
    "d": "Your content may be too long for people who are just getting to know you."
   },
   {
-   "q": "A party supplies shop relies only on Instagram to sell. When reach drops, sales drop with it. Which strategy protects the business?",
+   "q": "A children's clothing store sells almost only through Instagram, and reach dropped this month. What is the best decision to avoid depending on a single channel?",
    "o": [
-    "Post more on Instagram until reach comes back",
-    "Swap Instagram for another trendy social network",
-    "Wait for the Instagram algorithm to improve by itself",
-    "Also use the customer base, referrals and partnerships"
+    "Invest more in ads on the platform to recover the lost reach",
+    "Post more times per week and review times and formats until reach comes back",
+    "Contact past clients, ask for referrals and seek partnerships beyond social media",
+    "Open an account on another network and repeat the same Instagram content there"
    ],
-   "e": "Relying on a single channel leaves you at its mercy. The method works on three channels beyond social media: existing customers, people who refer you, and partners who speak to the same audience.",
-   "d": "Your sales may depend on a single channel, and any change to it brings the month down."
+   "e": "Depending on a single channel means being at its mercy. The method works channels beyond social media: the client base, referrals and partnerships. Posting more seems like well-directed effort, but still leaves the store hostage to the same channel.",
+   "d": "Your sales may depend on a single channel, and any change in it can sink the month."
   },
   {
-   "q": "A children's speech therapist wants more patients in her area. Which of these partnerships tends to bring better-qualified contacts?",
+   "q": "A pediatric speech therapist wants more patients in her area and is going to choose a promotion partner. What is the best decision?",
    "o": [
-    "A local nursery school, which speaks to the same parents",
-    "A busy electronics shop in the town center",
-    "A comedy account with lots of followers",
-    "A giveaway together with several local brands"
+    "Sign with a humor profile for mothers that has lots of followers",
+    "Run a joint giveaway with several well-known brands in town",
+    "Leave flyers on the counter of a supermarket that gets lots of people a day",
+    "Offer the neighborhood preschool a free talk for parents"
    ],
-   "e": "A good partnership speaks to the same audience as you. The school already has the parents' trust, and the referral comes with that trust attached.",
-   "d": "Your partnerships may be chasing volume instead of people who really need you."
+   "e": "A good partnership speaks to the same audience you serve. The school already has the parents' trust, and the referral arrives with that trust attached. Big reach seems advantageous, but tends to bring contacts who do not need your service.",
+   "d": "Your partnerships may be chasing volume of reach instead of people who really need you."
   },
   {
    "q": "An aesthetics clinic put up posters around the neighborhood, but doesn't know if any brought in clients. What was missing?",
@@ -826,37 +856,37 @@ window.JOGO_I18N["en"] = {
    "d": "Your promotional actions may not be measured, so you can't know what works."
   },
   {
-   "q": "A person filled in a clinic's free assessment and booked a conversation. What comes first?",
+   "q": "A person answered a clinic's free assessment and booked a conversation for tomorrow. What comes first?",
    "o": [
-    "Prepare a standard presentation about the clinic",
-    "Get the price list and payment options ready",
-    "Read her answers before the conversation",
-    "Think of a discount to offer at the end of the conversation"
+    "Study her answers carefully and note what seems to weigh on her situation",
+    "Put together a clinic presentation with results and success stories",
+    "Organize the price list and payment terms to have at hand",
+    "Decide how much discount can be offered if she asks"
    ],
-   "e": "Reading the answers beforehand shows you paid attention. The person feels heard from the first minute, and the conversation starts from her reality, not your presentation.",
-   "d": "Your sales conversations may start without you knowing who is on the other side."
+   "e": "Reading the answers beforehand shows you paid attention, and the person feels heard from the first minute. The presentation with success stories seems like preparation, but turns the conversation toward the clinic instead of her reality.",
+   "d": "Your sales conversations may be starting without you knowing who is on the other side."
   },
   {
-   "q": "After a free assessment, a consultant only says “the result was good, want to sign up?”. Few people buy. Which strategy changes this?",
+   "q": "A financial consultant offers a free diagnosis, sums up the result in a few words, and few clients sign. What is the best decision in the feedback session?",
    "o": [
-    "Make the assessments longer, with more questions",
-    "Send the result by email and wait for a reply",
-    "Offer a discount to those who sign up the same day",
-    "Show where the person is and the path to their goal"
+    "Build a technical report with all the numbers and send it by email",
+    "Show where the person stands today and the path to their goal",
+    "Offer a discount to whoever signs on the same day as the feedback",
+    "Expand the diagnosis with more questions to reach a complete result"
    ],
-   "e": "The feedback is the moment the person sees their own case. When they see the path, the package becomes a natural next step, not pressure.",
-   "d": "Your assessments may be ending without showing the client the next step."
+   "e": "The feedback session is when the person sees their own case. When they see the path, hiring tends to become a consequence, not pressure. The complete report seems rigorous, but hands over information without showing the next step.",
+   "d": "Your assessments may be ending without showing the path, and the client cannot see the next step."
   },
   {
-   "q": "At the end of the conversation, a fitted-furniture shop's customer says “I'll think about it”. What is the best decision?",
+   "q": "At the end of the conversation, a custom furniture store client says \"I'll think about it.\" What is the best decision?",
    "o": [
-    "Accept it and wait for her to come back",
-    "Calmly ask what is still holding the decision back",
-    "Offer a discount there and then",
-    "Message her every day until she decides, so she doesn't cool off"
+    "Offer a discount so she decides today, before the doubt gets bigger",
+    "Agree to send a message every day to remind her of the proposal",
+    "Send the catalog of finished projects to reinforce her trust in the work",
+    "Calmly ask what still weighs: price, timing or someone in the family"
    ],
-   "e": "“I'll think about it” often hides an unspoken doubt: price, timing, someone in the family. Asking with genuine interest helps you understand what's weighing on her and answer what matters.",
-   "d": "Objections may be accepted without understanding the real reason, and the sale is lost in silence."
+   "e": "\"I'll think about it\" usually hides an unspoken doubt. Asking with real interest shows what weighs on her and lets you answer what matters. A discount on the spot seems to speed things up, but answers a doubt that may not even be the price.",
+   "d": "You may be accepting \"I'll think about it\" without understanding the real reason, and the sale is lost in silence."
   },
   {
    "q": "A mattress shop only records who bought. Of those who didn't buy, nobody even knows the name. What is the best decision?",
@@ -870,26 +900,26 @@ window.JOGO_I18N["en"] = {
    "d": "Many interested people may be forgotten, without you knowing why they didn't buy."
   },
   {
-   "q": "A service provider follows up with people who didn't sign up only when he remembers, and differently each time. Which strategy solves this at the root?",
+   "q": "A small agency only follows up with those who did not sign when it has spare time, and each time in a different way. What is the best decision?",
    "o": [
-    "Follow up with a deadline and script, recalling what they said",
-    "Send the same promotion to everyone at once",
-    "Wait for the client to come back when they want to buy",
-    "Call only those who seemed most interested in the conversation"
+    "Send the same promotion to all contacts who did not sign",
+    "Call from time to time only those who seemed most interested",
+    "Set a deadline and follow-up script, recalling what each person said",
+    "Set aside one afternoon a month to call everyone who did not sign"
    ],
-   "e": "Follow-up that depends on memory doesn't happen. A deadline and a script make sure nobody is forgotten, and recalling what the person said shows they were heard, without sounding like pressure.",
-   "d": "Following up with people who didn't sign up may depend on your memory, and many sales fall by the wayside."
+   "e": "Follow-up that depends on memory does not happen. With a deadline and a script, nobody is forgotten, and recalling what the person shared shows they were heard. The monthly afternoon seems organized, but lets most contacts go cold before the call.",
+   "d": "Your follow-up with those who did not sign may depend on memory or free time, and many sales may be getting lost along the way."
   },
   {
-   "q": "In an optical shop, each salesperson gives whatever discount they think will close the sale. Which of these choices protects the margin?",
+   "q": "At an optical shop, each salesperson gives whatever discount they see fit to close the sale, and the margin keeps falling. What is the best decision?",
    "o": [
-    "Ban all kinds of discounts",
-    "Leave discounts open, because closing the sale is what matters",
-    "Set a discount rule with a limit, worked out from the margin",
-    "Give the same discount to every customer"
+    "Ban all discounts so the team stops lowering the margin",
+    "Set a discount rule with a limit, calculated from the product's margin",
+    "Set a sales target and let each salesperson decide the discount to hit it",
+    "Fix the same discount on every product so nobody has doubts"
    ],
-   "e": "Discounts without rules eat into profit without anyone noticing. Margin is what's left from each sale after costs; with a limit based on it, the team negotiates without taking the business into a loss.",
-   "d": "Discounts may be given on the spur of the moment, taking part of the profit with them."
+   "e": "Discounts without a rule take away profit unseen. With a limit calculated from the margin, the team negotiates with confidence and the business does not work at a loss. Banning everything seems to protect the margin, but removes the flexibility that helps close sales.",
+   "d": "Your discounts may be given off the cuff, taking part of the profit with them."
   },
   {
    "q": "A pizzeria spends money attracting new customers, but never talks to those who have ordered before. What is the best decision?",
@@ -925,26 +955,26 @@ window.JOGO_I18N["en"] = {
    "d": "Your referral requests may come before the client sees the result."
   },
   {
-   "q": "A Pilates studio wants its students to stay longer. A student says she's leaving. What is the best decision?",
+   "q": "At a pilates studio, a longtime student says she is leaving. The studio wants students to stay longer. What is the best decision?",
    "o": [
-    "Offer a discount on the spot, without asking why",
-    "Understand the reason and build a plan with goals together",
-    "Accept it without talking, because insisting looks bad",
-    "Send her the list of new classes so she reconsiders"
+    "Ask the reason and build a plan with her, with goals and follow-up",
+    "Offer a discount on the monthly fee so she stays at the studio",
+    "Send the new class schedule and invite her to try another time slot",
+    "Show testimonials from students who stayed and got good results"
    ],
-   "e": "A discount without understanding the reason treats the symptom and teaches that threatening to leave earns a discount. Understanding the reason, building a plan with goals and showing progress from time to time make the student feel supported, and that's what keeps them.",
-   "d": "Retention may depend on discounts, and the real reason people leave stays hidden."
+   "e": "Understanding the reason and building a plan with goals makes the student feel supported, and that is what tends to keep her. The discount seems a quick fix, but teaches that announcing you are leaving earns a price cut and leaves the real reason hidden.",
+   "d": "Your retention may depend on discounts, and the real reason people leave stays hidden."
   },
   {
-   "q": "A gym had a good month and the owner wants to replace all the equipment. Right now, if sales stopped, the cash would last only a few days. What comes first?",
+   "q": "A gym had a record month of enrollments and the owner wants to replace the equipment with financing whose installment fits the month. The cash would hold up for only a few days without sales. What comes first?",
    "o": [
-    "Replace all the equipment now, while the month is good",
-    "Pay for the equipment in installments over the longest term",
-    "Replace half the equipment now and the rest later",
-    "Build a cash reserve before the big spend"
+    "Take the financing, since the installment fits the good month",
+    "Replace only the most used machines and leave the rest for later",
+    "Ask the supplier for a longer term so the installment gets smaller",
+    "Build a cash reserve and only then decide on replacing the equipment"
    ],
-   "e": "One good month doesn't guarantee the next. The Business X-Ray asks whether your cash would last 60 days without sales. Without that breathing room, any surprise turns into a squeeze.",
-   "d": "The business may have no reserve, and a weak month turns into a squeeze straight away."
+   "e": "A good month may not repeat next month, and the Business X-Ray asks whether the cash could hold up 60 days without sales. An installment that fits the month seems safe, but becomes a squeeze if business slows.",
+   "d": "The business may have no cash reserve, and a weak month with a fixed installment becomes a squeeze right away."
   },
   {
    "q": "An events company sells eight different services and wants to start advertising. What is the best decision before putting money into ads?",
@@ -980,48 +1010,48 @@ window.JOGO_I18N["en"] = {
    "d": "You may be doing marketing tasks that someone else could do, measured by the right number."
   },
   {
-   "q": "A physiotherapy clinic's ad started bringing in lots of leads, but the receptionist can't keep up with the replies. Where to invest first?",
+   "q": "A physiotherapy clinic's ad brings many contacts, but the receptionist cannot keep up and many go cold. The owner is thinking of doubling the budget. What is the best decision?",
    "o": [
-    "In more ads, since they're working",
-    "In organizing customer service, with a funnel and automation",
-    "In bigger premises to receive more people",
-    "In pausing the ad until reception can answer everyone"
+    "Organize intake with a funnel and an AI assistant that replies and books",
+    "Double the budget so more contacts remain despite the losses along the way",
+    "Hire one more receptionist and keep the service as it is",
+    "Switch agencies to bring more qualified contacts who reply"
    ],
-   "e": "More leads without proper service is wasted advertising. A funnel is the path from contact to sale; with it and with automation, like an AI assistant that replies and books appointments, each person gets a quick reply, without relying only on reception.",
-   "d": "The ad may be bringing in leads that go cold before anyone replies."
+   "e": "More contacts without service is wasted advertising. With a funnel and an AI assistant, supervised at sensitive points, each person tends to be served quickly; just adding people at the front desk seems to solve it, but keeps service dependent on a few people.",
+   "d": "The ad may be bringing contacts who go cold before anyone replies."
   },
   {
-   "q": "A clinic pays rent on four rooms, but they sit empty much of the week. The owner is thinking of renting a fifth. Which of these choices protects the cash?",
+   "q": "A clinic pays rent on four rooms that sit empty much of the week. The owner is thinking of renting a fifth, larger one to attract more professionals. What is the best decision?",
    "o": [
-    "Make better use of the rooms, with new hours or subletting",
-    "Rent the fifth room to grow quickly",
-    "Give back three rooms at once",
-    "Lower session prices to fill the rooms faster"
+    "Rent the fifth room now, while professionals are looking for space",
+    "Lower session prices to fill the rooms faster this quarter",
+    "Measure occupancy and fill empty hours with new services or subletting",
+    "Give back two rooms at once to cut rent and ease cash right away"
    ],
-   "e": "Before paying for more space, it's worth filling what you already have. The Business X-Ray measures how much of the space is in use, and new hours or subletting can cover part of the rent.",
-   "d": "There may be space you pay for sitting idle while you think about expanding."
+   "e": "Before paying for more space, it pays to fill what already exists: new time slots or subletting can cover part of the rent. Giving back rooms seems like cutting costs, but throws away space that could earn money.",
+   "d": "There may be space you pay for sitting idle in the business while you think about expanding."
   },
   {
-   "q": "A barbershop owner wants to open a second location. Right now, if he disappears for a week, the first one stops. What comes first?",
+   "q": "A barbershop owner wants to open a second location because a good spot came up. Right now, if he were away for a week, the first location would stop. What comes first?",
    "o": [
-    "Open soon, before a competitor takes the spot",
-    "Hire a manager just for the new location",
-    "Make the first run without him, with process and a leader",
-    "Open the second with a partner who runs it"
+    "Open the second and split his time between the two at the start",
+    "Hire an experienced manager just for the new location",
+    "Partner with a barber to run the second location",
+    "Make the first run without him, with processes and a leader"
    ],
-   "e": "If the first location depends on the owner, the second splits his attention and both suffer. Building structure exists so the business stands without you, and that's what makes growth possible.",
-   "d": "The business may be growing in size before it grows in structure."
+   "e": "If the first location depends on the owner, the second splits his attention and both tend to suffer. A partner or manager at the new one seems a solution, but carries the structural problem to two places.",
+   "d": "The business may be growing in size before growing in structure."
   },
   {
-   "q": "A handmade cosmetics brand is going to invest in ads. The price was set by looking at the competition. Before advertising, what is the best decision?",
+   "q": "A handmade cosmetics brand is about to start advertising. The price was set by looking at a competitor, and nobody calculated what it costs to bring in each sale. What is the best decision?",
    "o": [
-    "Work out if the price leaves margin to pay for the ads",
-    "Switch to more sophisticated packaging",
-    "Do professional studio photos for the ad",
-    "Lower the price to undercut the competition"
+    "Calculate the margin and check whether profit remains after paying for ads",
+    "Lower the price to undercut the competitor and sell more",
+    "Invest in studio photos and new packaging to justify the price",
+    "Start with a big budget to gain scale and spread the cost later"
    ],
-   "e": "If the price doesn't cover costs comfortably, each sale the ad brings in leaves little or nothing. Working out the margin before advertising helps make sure that selling more means earning more.",
-   "d": "Your prices may have been copied from the market without checking whether they leave a profit."
+   "e": "If the price does not cover cost and ads with room to spare, every sale brought in leaves little or nothing. Lowering the price seems to attract customers, but cuts even more of what is left from each sale.",
+   "d": "Your prices may have been copied from the market without checking that they leave a profit after advertising."
   },
   {
    "q": "A supermarket promoted its best shelf stocker to supervisor. Two months later, the team complains about him and he's lost. Which investment makes the most difference?",
@@ -1046,15 +1076,15 @@ window.JOGO_I18N["en"] = {
    "d": "Client information may be scattered, and money and attention get lost along the way."
   },
   {
-   "q": "A business owner is going to hire a consultancy and is afraid of paying and seeing nothing change. What is the best decision before signing?",
+   "q": "A restaurant owner is going to hire a consultancy, but she has paid before and nothing changed. The proposals have different prices and timelines. What is the best decision before signing?",
    "o": [
-    "Choose whoever promises to double revenue",
-    "Choose by the number of followers the consultant has",
-    "Agree deliverables with deadlines, like a P&L within 30 days",
-    "Sign the longest contract, as it's cheaper"
+    "Pick the one that shows the most client cases and promises the most results",
+    "Agree on deliverables with deadlines, such as the P&L within 30 days",
+    "Sign the longest contract, which costs less per month",
+    "Pick the best-known consultancy in the restaurant industry"
    ],
-   "e": "Deliverables with deadlines make clear what you get and when. In the method, the Business X-Ray is ready in week 1, and the income statement (P&L, the summary of what came in, went out and was left) and cash flow within 30 days.",
-   "d": "Money spent on outside help may be committed without knowing what will be delivered and when."
+   "e": "Deliverables with deadlines make clear what you receive and when, and give you a basis to hold them accountable. A long contract or a famous name seems safe, but says nothing about what will actually reach your hands.",
+   "d": "Investments in outside help may be made without knowing what will be delivered and when."
   },
   {
    "q": "A business owner wants to invest in a new product line, and his wife, who is his business partner, is against it. They've been arguing for weeks. What is the safest next step?",
@@ -1156,37 +1186,37 @@ window.JOGO_I18N["en"] = {
    "d": "New people may be discovering the business's rules only after being hired."
   },
   {
-   "q": "In a shop, raises happen when the owner feels someone deserves one. The team doesn't know what to do to grow. Which investment solves this at the root?",
+   "q": "At a store, raises come when the owner thinks someone deserves one, and the team does not know how to advance. He fears losing the best salespeople. What is the best decision?",
    "o": [
-    "Give everyone the same raise, so nobody complains",
-    "Raise pay for those who have been at the shop longest",
-    "Build a career plan with levels, pay and deliverables",
-    "Give a year-end bonus to whoever stood out most"
+    "Grant a raise to whoever asks first, to keep the best salespeople",
+    "Create a year-end bonus for whoever stands out most during the period",
+    "Build a career plan with levels, pay and deliverables for each level",
+    "Equalize the whole team's pay to avoid jealousy and complaints"
    ],
-   "e": "In a career plan, each level has a pay value and a deliverable: to move from Leader 1 to Leader 2, the person knows what result they need to achieve. Growth stops depending on the owner's opinion and becomes a path everyone can see.",
-   "d": "Raises may be given without clear criteria, and the team doesn't know how to grow."
+   "e": "In a career plan, each level has a pay and a deliverable, and people know what results they must deliver to move up. A bonus seems to reward merit, but still depends on the owner's opinion.",
+   "d": "Raises may be given without a clear criterion, and the team does not know how to advance."
   },
   {
-   "q": "A bakery's most helpful employee helps everyone and never says no. The owner wants to promote her to team leader for that reason. What is the best decision?",
+   "q": "At an advertising agency, the most helpful employee helps everyone and never says no. The owner wants to promote her to lead because of that. What is the best decision?",
    "o": [
-    "Promote her now, because she's the team's favorite",
-    "Promote her and let her learn the role on her own",
-    "Don't promote her, because people who are too kind can't demand results",
-    "Show what the role requires and promote her when she delivers"
+    "Show what the role demands and promote her once she delivers it",
+    "Promote her now and pay for a leadership course so she learns on the job",
+    "Promote her as recognition for her dedication and review the role in 1 year",
+    "Pick someone firmer for the role and keep the helpful one where she is"
    ],
-   "e": "Promoting someone just because they're nice and do everything harms that very person: they reach the role without knowing what's expected of them. Showing what the role asks for and preparing them for it is what helps them truly grow.",
-   "d": "Promotions may be decided by affection, without a results-based criterion."
+   "e": "Promoting someone only because they are well liked and do everything can hurt them, since they reach the role without knowing what is expected. Showing what the role asks and preparing the person helps them grow, while the course alone tends not to change the routine.",
+   "d": "Promotions may be decided by affection, with no clear criterion of results."
   },
   {
-   "q": "A clinic promoted a hard-working employee who wanted to grow to team leader. But her colleagues keep taking everything straight to the owner. What is the best decision?",
+   "q": "A clinic promoted a hardworking employee who wanted to grow to team leader. Even so, her colleagues keep taking everything straight to the owner. What is the best decision?",
    "o": [
-    "Tell the team she leads, and guide her closely",
-    "Let her win her place on her own, over time",
-    "Reverse the promotion, because the team didn't accept it",
-    "Keep solving everything himself, to avoid friction"
+    "Keep answering the team's questions and tell the new leader afterward, to save time",
+    "Tell the team that decisions go through her now and coach her closely in the first weeks",
+    "Send the leader to a leadership course before announcing the change to the team",
+    "Set tougher targets for the leader so the team sees she holds them accountable"
    ],
-   "e": "A new leader needs the owner to hand over authority openly: tell the team that it's now up to her and ask them to help her. From then on, freedom to decide and close guidance, until she gets the hang of leading.",
-   "d": "There may be leaders with the title but not the authority, and everything still goes through the owner."
+   "e": "The new leader needs the owner to hand over authority openly: say it is hers now and ask people to support her. Then come freedom to decide and close guidance, while continuing to answer everything for her keeps the old habit.",
+   "d": "You may have leaders who hold the title but not the authority, with everything still going through the owner."
   },
   {
    "q": "A shop owner is about to run the week's sales training, but he arrives exhausted after a hard day. What is the best decision?",
@@ -1200,15 +1230,15 @@ window.JOGO_I18N["en"] = {
    "d": "Sales training may be happening while you're exhausted, without the energy selling needs."
   },
   {
-   "q": "A relative works in the business and for months hasn't delivered what was agreed. The owner keeps putting off the conversation for fear of hurting the family. What is the best decision?",
+   "q": "A relative of the owner works at her company and has not delivered what was agreed for months. The owner postpones the conversation for fear of hurting the family. What is the best decision?",
    "o": [
-    "Wait a few more months to see if he changes by himself",
-    "Pass his tasks to others, without saying anything",
-    "Talk with facts and, if nothing changes, decide to let him go",
-    "Ask another family member to talk to him"
+    "Move the relative to a lighter role, without a direct conversation about her deliverables",
+    "Hire one more person to cover what she does not deliver and keep the family peace",
+    "Talk with facts, agree on a deadline and, if nothing changes, decide on dismissal",
+    "Ask another relative to talk to her first and prepare the ground for the decision"
    ],
-   "e": "Emotional attachment makes the decision get put off, and the problem grows. A conversation based on facts, about what was agreed and what was delivered, takes away the personal weight. When the decision is made with clarity and respect, the relationship usually continues and each person goes their own way.",
-   "d": "There may be someone close to you who isn't delivering, and the decision is being put off because of the emotional bond."
+   "e": "Emotional attachment postpones the decision, and the problem tends to grow. A conversation based on facts removes the personal weight, and when the decision is made with clarity and respect the relationship usually survives, while changing roles just pushes the issue forward.",
+   "d": "Someone close may not be delivering, and the decision is being postponed because of the emotional bond."
   }
  ]
 };

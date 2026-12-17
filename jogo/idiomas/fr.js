@@ -68,7 +68,7 @@ window.JOGO_I18N["fr"] = {
   "mapa_tit": "La carte de votre entreprise",
   "onde_esta": "Où vous en êtes",
   "porque_tit": "Ce que dit votre carte",
-  "regra": "Chaque parcours avait 2 questions de décision. Les 2 avec le meilleur choix : vert. Une seule : jaune. Aucune : rouge.",
+  "regra": "La couleur de chaque parcours réunit ce que vous savez (2 questions de scénario) et ce qui se passe dans votre routine réelle (1 question). La routine pèse davantage : si elle demande de l'attention, le parcours ne passe pas au vert, même avec les deux scénarios réussis.",
   "acertos_n": "Vous avez choisi la meilleure décision pour {n} des {t} questions.",
   "acertos_0": "Cette fois, les {t} questions demandaient un autre chemin. La carte ci-dessus montre par où commencer.",
   "alerta_parcial": "Ce n'était qu'un jeu. Mais s'il s'agissait vraiment de votre entreprise, cette carte montre par où commencer{foco}. Vous voulez regarder votre cas avec moi ? La séance stratégique gratuite est à portée de clic.",
@@ -107,7 +107,37 @@ window.JOGO_I18N["fr"] = {
   "compartilhar_texto": "J'ai joué au Jeu de l'Entrepreneur et j'ai vu la carte de mon entreprise. Faites la vôtre :",
   "indica_msg": "J'ai fait le Jeu de l'Entrepreneur et j'ai pensé à toi. 8 questions, 2 minutes, et il montre la santé de l'entreprise : l'esprit du dirigeant, l'organisation, la prospection et l'investissement. Fais le tien :",
   "rodape_1": "Jeu éducatif de Mauricio Pinho · Ressignificar Terapias & Consultorias.",
-  "rodape_2": "Ne remplace pas un suivi médical, psychologique ou psychiatrique. En cas de crise, appelez le numéro d'urgence de votre pays."
+  "rodape_2": "Ne remplace pas un suivi médical, psychologique ou psychiatrique. En cas de crise, appelez le numéro d'urgence de votre pays.",
+  "esp_seguir": "Maintenant, votre routine réelle",
+  "esp_trans": "Pour compléter votre carte : en 4 touches, où en est VOTRE routine réelle depuis 30 jours ?",
+  "esp_nudge": "Cochez ce qui se passe vraiment aujourd'hui, pas ce que vous savez être l'idéal.",
+  "esp_cont": "Routine réelle · {n} sur {t}",
+  "esp_chip": "Votre routine · {area}",
+  "esp_mente_q": "Si vous deviez rester de 7 à 15 jours sans passer à l'entreprise, que se passerait-il concrètement ? Et comment est votre agenda ?",
+  "esp_mente_0": "Tout s'arrête ou me revient, et mon agenda n'a ni créneau fixe de gestion ni créneau de repos.",
+  "esp_mente_1": "L'entreprise tient quelques jours, mais les décisions m'attendent, et le créneau de gestion et de repos n'existe que par moments.",
+  "esp_mente_2": "L'entreprise continue sans moi, quelqu'un décide au quotidien, et mon agenda a un créneau fixe de gestion et de repos.",
+  "esp_empresa_q": "Aujourd'hui, où vivent les routines du quotidien de votre entreprise ?",
+  "esp_empresa_0": "Dans ma tête et dans mes conversations WhatsApp : je suis le seul à savoir comment les choses fonctionnent.",
+  "esp_empresa_1": "Dans des tableurs et des notes éparses : chacun fait à sa façon et je vérifie quand je peux.",
+  "esp_empresa_2": "Dans des procédures écrites (POP) et un système que l'équipe utilise, et la routine tourne sans dépendre de moi.",
+  "esp_captacao_q": "Ces 30 derniers jours, comment se sont passées l'arrivée des clients et la relance de ceux qui n'ont pas signé ?",
+  "esp_captacao_0": "Les clients sont arrivés au hasard, je réponds comme je peux et je ne relance presque jamais ceux qui n'ont pas signé.",
+  "esp_captacao_1": "Ils sont arrivés avec une certaine régularité, mais je parle encore de valeur trop tôt et la relance dépend de ma mémoire.",
+  "esp_captacao_2": "Ils sont arrivés de façon prévisible, je pars de leur difficulté avant de parler de valeur et j'ai une routine de relance pour ceux qui n'ont pas signé.",
+  "esp_investir_q": "Aujourd'hui, où en sont vos comptes et vos chiffres avant de décider d'investir ? (Le compte de résultat est le résumé de ce qui est entré, sorti et resté.)",
+  "esp_investir_0": "Comptes personnels et d'entreprise mélangés, sans prélèvement fixe et sans regarder le résultat du mois.",
+  "esp_investir_1": "Comptes séparés, mais le prélèvement varie et le compte de résultat ne sort que de temps en temps.",
+  "esp_investir_2": "Comptes séparés, rémunération fixe et compte de résultat chaque mois, qui montre la marge avant que je décide d'investir.",
+  "real_marcou": "Dans votre routine de ces 30 derniers jours, vous avez coché :",
+  "visreal_a_tit": "Vision stratégique élevée, exécution pas encore devenue routine",
+  "visreal_a_txt": "Vous savez déjà ce qu'il faut décider. Ce qui vous freine n'est ni le manque de connaissances ni une formation de plus, mais le fait de transformer cela en processus qui tourne chaque semaine.",
+  "visreal_a_onde": "Là où la routine pèse le plus aujourd'hui : {areas}.",
+  "visreal_b_tit": "Niveau suivant : grandir en autonomie",
+  "visreal_b_txt": "Vision élevée et routine solide dans les quatre domaines. La prochaine étape est de faire grandir la marge et l'équipe sans dépendre de vos heures dans l'opérationnel, et c'est ce qui vaut la peine d'être regardé en séance stratégique.",
+  "msg_visao": "Vision stratégique : {n} sur {t} dans les scénarios.",
+  "msg_real": "Réalité dans ma routine, le point le plus fragile est : {areas}.",
+  "msg_real_ok": "Réalité dans ma routine : solide dans les quatre domaines."
  },
  "perguntas": [
   {
@@ -144,15 +174,15 @@ window.JOGO_I18N["fr"] = {
    "d": "De vieilles croyances sur l'argent et la valeur retiennent peut-être votre prix et votre courage de vendre."
   },
   {
-   "q": "Tout dans l'entreprise doit passer par vous, et l'équipe n'avance pas seule. Quelle décision vous enlève ce poids pour de bon ?",
+   "q": "La propriétaire d'une clinique d'esthétique règle tout : l'équipe lui demande même où se trouve le matériel. Épuisée, elle veut lâcher prise. Quelle est la meilleure décision ?",
    "o": [
-    "Remplacer l'équipe par des personnes avec un tout autre profil",
-    "Écrire et caler les processus, et traiter la peur de l'erreur derrière le contrôle",
-    "Attendre que l'entreprise grandisse encore avant de commencer à déléguer",
-    "Faire moins de réunions pour gagner du temps"
+    "Embaucher une gérante expérimentée pour décider à sa place, sans changer la routine actuelle",
+    "Écrire avec l'équipe les procédures standard des tâches et convenir de ce que chacun décide seul",
+    "Vérifier chaque prestation en fin de journée pour maintenir le standard de la clinique",
+    "Acheter un logiciel de gestion où l'équipe note chaque étape et demande validation"
    ],
-   "e": "Sans routine définie, tout contrôler devient la seule façon de se sentir en sécurité. Des processus écrits et convenus, avec un vrai soin apporté à la peur de l'erreur, vous enlèvent ce poids des épaules.",
-   "d": "L'entreprise dépend peut-être de vous pour tout, parce qu'il manque des processus convenus et qu'il y a trop de peur de lâcher prise."
+   "e": "Quand la routine n'est ni écrite ni convenue, tout contrôler devient la seule façon de se sentir en sécurité. Des procédures standard et des accords clairs lui ôtent ce poids des épaules, alors qu'embaucher une gérante semble pratique mais ne fait que changer celle qui centralise.",
+   "d": "L'entreprise dépend peut-être de vous pour tout, parce qu'il manque des processus convenus et que la peur de lâcher prise reste forte."
   },
   {
    "q": "Vous voulez changer l'entreprise depuis des mois, mais vous repoussez sans cesse. Quelle est la première étape ?",
@@ -199,15 +229,15 @@ window.JOGO_I18N["fr"] = {
    "d": "La façon de faire les tâches n'existe peut-être que dans votre tête, et chaque nouvelle personne dépend de vous pour apprendre."
   },
   {
-   "q": "Vous faites du chiffre, mais en fin de mois vous ne savez pas où est passé l'argent. Quelle est la meilleure décision ?",
+   "q": "Un salon facture bien, mais en fin de mois la patronne ne sait pas où est passé l'argent. Elle pense augmenter les prix ou embaucher une professionnelle de plus. Quelle est la prochaine étape la plus sûre ?",
    "o": [
-    "Vendre davantage jusqu'à ce qu'il finisse par en rester",
-    "Couper toutes les dépenses d'un seul coup",
-    "Faire le compte de résultat pour voir le vrai résultat et où investir",
-    "Attendre que l'expert-comptable clôture l'année"
+    "Augmenter les prix des prestations pour créer de la marge de manœuvre en trésorerie",
+    "Établir le compte de résultat du mois pour voir ce qui est entré, sorti et resté",
+    "Embaucher une professionnelle de plus pour servir plus de clientes",
+    "Demander à l'expert-comptable un bilan complet à la fin de l'année"
    ],
-   "e": "Le compte de résultat montre si l'entreprise fait vraiment du bénéfice, où l'argent s'échappe et ce qui rapporte le plus. C'est de lui que viennent les réponses pour décider où investir : publicité, équipe, stock ou structure.",
-   "d": "L'entreprise fait peut-être du chiffre sans montrer son vrai bénéfice, et l'argent s'échappe sans que vous voyiez par où."
+   "e": "Le compte de résultat montre ce qui est entré, sorti et resté, et c'est avec cette image que la patronne décide où investir. Augmenter les prix ou embaucher paraît logique, mais sans voir où va l'argent, le problème tend à continuer sous une autre taille.",
+   "d": "L'entreprise facture peut-être sans voir le résultat réel, et l'argent s'échappe sans que vous voyiez par où."
   },
   {
    "q": "Les dépenses de la maison sortent de la caisse de l'entreprise, sans règle. Quel est le premier ajustement ?",
@@ -221,25 +251,25 @@ window.JOGO_I18N["fr"] = {
    "d": "L'argent de la maison et celui de l'entreprise sont peut-être mélangés, et le vrai bénéfice reste caché."
   },
   {
-   "q": "C'est vous qui générez la plus grande partie du chiffre d'affaires. Quelle décision protège l'entreprise ?",
+   "q": "Le patron d'une agence signe tous les contrats et relit toutes les livraisons. Tout va bien, mais un mois d'absence de sa part arrêterait la trésorerie. Quelle est la meilleure décision ?",
    "o": [
-    "Structurer processus et équipe pour tenir quand vous vous absentez",
-    "En faire davantage tant que la santé et l'énergie sont au rendez-vous",
-    "Ne rien toucher tant que les ventes sont bonnes",
-    "Augmenter le prix pour servir moins de monde"
+    "Embaucher un gérant pour prendre en charge les décisions du quotidien de l'agence",
+    "Augmenter le prix des contrats pour moins d'heures et gagner la même chose",
+    "Rédiger en procédure standard les livraisons les plus répétées pour que l'équipe avance sans lui",
+    "Signer plus de contrats maintenant pour constituer une bonne réserve de trésorerie"
    ],
-   "e": "Ça marche tant que vous tenez le coup. Une maladie ou une période de fatigue fait chuter la trésorerie avec vous. La structuration existe pour que l'entreprise reste debout même quand vous devez vous absenter.",
+   "e": "Écrire en procédure standard les livraisons les plus répétées sort le savoir de la tête du patron et laisse l'entreprise avancer quand il doit s'arrêter. Embaucher un gérant semble naturel, mais sans procédure écrite le gérant tend à dépendre du patron de la même façon.",
    "d": "Le chiffre d'affaires dépend peut-être presque entièrement de vous, et la moindre pause de votre part fait chuter la trésorerie."
   },
   {
-   "q": "Vous ne pouvez pas prendre quelques jours sans que le téléphone sonne, parce que tout dépend de votre mémoire. Quelle stratégie rend la gestion indépendante de votre mémoire ?",
+   "q": "La propriétaire d'une clinique d'esthétique ne se repose jamais vraiment, car objectifs et échéances vivent dans sa seule mémoire et le téléphone ne s'arrête pas. Quelle est la prochaine étape la plus sûre ?",
    "o": [
-    "Tout noter sur le téléphone au fil de la journée",
-    "Objectifs, indicateurs et réunions courtes, au rythme adapté",
-    "Une longue réunion par mois avec tout le monde",
-    "Avoir un associé qui se souvient de tout ce que vous oubliez"
+    "Convenir d'objectifs par écrit, de chiffres de la semaine et d'une réunion courte avec ordre du jour",
+    "Installer une appli de rappels pour noter tout ce qui lui passe par la tête",
+    "Demander à la réceptionniste de lui rappeler chaque tâche en suspens pendant la journée",
+    "Faire une retraite de planification d'une journée entière pour fixer tous les objectifs"
    ],
-   "e": "C'est la routine de gestion qui tient l'entreprise : un objectif clair, des chiffres suivis et des échanges courts. La norme est un suivi chaque semaine ; quand le moment l'exige, comme un objectif élevé avec un gros investissement, le suivi devient quotidien.",
+   "e": "Un objectif écrit, un chiffre suivi et une conversation courte avec ordre du jour font reposer la gestion sur la routine, et non sur la mémoire d'une seule personne. L'appli semble aider, mais ne fait que garder des rappels et ne crée pas de suivi avec l'équipe.",
    "d": "La gestion repose peut-être sur votre mémoire, sans objectifs ni chiffres suivis avec l'équipe."
   },
   {
@@ -276,15 +306,15 @@ window.JOGO_I18N["fr"] = {
    "d": "L'offre arrive peut-être avant le lien, et le contact disparaît avant que la conversation commence."
   },
   {
-   "q": "Quel est le meilleur premier message pour un client potentiel ?",
+   "q": "Une psychologue qui consulte en ligne a reçu le premier message d'une personne intéressée, venue d'Instagram. Quelle est la meilleure décision pour répondre ?",
    "o": [
-    "Complet, avec toute votre formation et votre expérience",
-    "Un message vocal qui explique calmement comment vous fonctionnez",
-    "Court, 3 lignes maximum, avec une question à deux choix à la fin",
-    "Direct, avec le prix et les modes de paiement"
+    "Envoyer une présentation avec formation, approche et expérience pour rassurer",
+    "Envoyer un message vocal de 40 secondes expliquant comment fonctionne le suivi en ligne",
+    "Envoyer 3 lignes au plus et demander si elle préfère échanger par message ou par appel",
+    "Envoyer les créneaux libres et le tarif de la séance pour qu'elle puisse déjà réserver"
    ],
-   "e": "Un message court est lu. Et une question à deux choix, comme « vous préférez mardi ou jeudi ? », facilite la réponse et ouvre la conversation au lien.",
-   "d": "Vos premiers messages sont peut-être trop longs ou sans question, et la personne ne répond pas."
+   "e": "Un message court est souvent lu jusqu'au bout, et la question à deux choix est facile à répondre, ce qui ouvre la conversation. Le vocal explicatif semble attentionné, mais la personne n'a pas encore dit ce qui l'amène.",
+   "d": "Votre premier message est peut-être long ou sans question, et la personne n'a pas de façon facile de répondre."
   },
   {
    "q": "Prospection, conclusion et fidélisation sont des étapes différentes. Quelle stratégie soutient les trois ?",
@@ -298,37 +328,37 @@ window.JOGO_I18N["fr"] = {
    "d": "Une étape de la vente manque peut-être de lien, et c'est là que vous perdez des clients."
   },
   {
-   "q": "Dans la conversation de vente, qu'est-ce qui vient en premier ?",
+   "q": "Une consultante en gestion est en visioconférence avec la propriétaire d'un magasin qui a demandé des informations. La conversation vient de commencer. Qu'est-ce qui vient d'abord ?",
    "o": [
-    "Présenter tout de suite l'investissement pour ne pas perdre de temps",
-    "Raconter votre histoire et vos résultats",
-    "Montrer les témoignages d'autres clients",
-    "Écouter la difficulté de la personne sans l'interrompre"
+    "Demander où elle en est aujourd'hui et écouter sans interrompre jusqu'à ce qu'elle ait fini",
+    "Montrer le cas d'une cliente similaire pour qu'elle gagne confiance dans la démarche",
+    "Expliquer la méthode par étapes pour qu'elle comprenne comment se déroule l'accompagnement",
+    "Présenter les formules et demander laquelle a le plus de sens pour elle en ce moment"
    ],
-   "e": "D'abord écouter : c'est là que naît le lien. Ensuite, trouver ce qui fait vraiment bouger la personne. Seulement après, montrer la valeur. La valeur n'est pas le prix.",
-   "d": "La conversation de vente commence peut-être par vous et votre produit, et non par la difficulté de la personne en face."
+   "e": "Écouter d'abord, c'est là que naît le lien, et c'est la difficulté racontée par la personne elle-même qui donne ensuite du sens à la valeur. Montrer un cas similaire fait professionnel, mais parle de vous avant de comprendre qui est en face.",
+   "d": "Votre conversation de vente commence peut-être par votre offre, et non par la situation de la personne en face."
   },
   {
-   "q": "C'est le moment de parler de l'investissement. Quelle est la meilleure façon ?",
+   "q": "Dans une clinique d'esthétique, la cliente a aimé la conversation et a demandé combien coûte le traitement. Quelle est la prochaine étape la plus sûre ?",
    "o": [
-    "Donner d'abord le prix en mensualités et attendre sa réponse",
-    "Expliquer tout de suite pourquoi le prix est fixé à ce niveau",
-    "Proposer une remise avant que la personne la demande",
-    "Envoyer le prix par message après la conversation"
+    "Expliquer ce que le traitement comprend, point par point, avant de donner le chiffre",
+    "Annoncer le prix en plusieurs fois et attendre sa réponse, sans combler le silence",
+    "Annoncer le prix comptant avec une remise pour qu'elle signe le jour même",
+    "Dire qu'on enverra la proposition par message pour que la cliente voie le prix à tête reposée"
    ],
-   "e": "Le paiement en plusieurs fois rapproche le chiffre de la réalité de la personne. Et le silence lui laisse le temps de réfléchir, sans que vous ayez à vous justifier.",
-   "d": "Le prix est peut-être présenté dans la précipitation ou en s'excusant, et cela affaiblit sa valeur."
+   "e": "Le prix en plusieurs fois rapproche le chiffre de la réalité de la cliente, et attendre la réponse lui laisse de l'espace pour réfléchir. Tout expliquer avant semble transparent, mais sonne souvent comme une justification et affaiblit la valeur.",
+   "d": "Vous présentez peut-être l'investissement dans la précipitation ou en vous justifiant, et cela tend à affaiblir la valeur."
   },
   {
-   "q": "Le client trouve que c'est cher, qu'il s'agisse d'un service ou d'un produit. Quelle est la meilleure réponse ?",
+   "q": "Dans une école de langues, la mère d'un futur élève dit que le prix dépasse ce qu'elle attendait. Quelle est la meilleure décision ?",
    "o": [
-    "Faire une remise sur-le-champ pour ne pas perdre la vente",
-    "Revenir à la valeur : vérifier s'il a vu ce que cela résout pour lui",
-    "Insister sur les qualités jusqu'à ce qu'il accepte",
-    "Clore la conversation et passer au suivant"
+    "Offrir une condition spéciale d'inscription pour qu'elle signe dès aujourd'hui",
+    "Comparer avec le prix d'autres écoles pour montrer que le tarif est juste",
+    "Envoyer la liste des atouts de l'école pour qu'elle la relise tranquillement",
+    "Reprendre ce qu'elle a dit de son fils et demander ce qui n'est pas encore clair"
    ],
-   "e": "« Cher » veut presque toujours dire « je n'ai pas encore vu assez de valeur ». Reprenez ce que la personne a raconté et montrez ce qui change pour elle. Si ça ne rentre toujours pas, proposez une autre option, comme un article ou une formule plus simple, sans baisser votre valeur.",
-   "d": "Les objections sur le prix se transforment peut-être en remises, et la marge s'en va sans que la vente soit plus sûre."
+   "e": "« Cher » signifie souvent que la valeur n'est pas encore claire pour celui qui écoute. Revenir à ce qu'elle a raconté et demander montre ce qui change pour son fils. La remise sur le moment semble sauver la vente, mais enseigne que le prix se négocie et rogne la marge.",
+   "d": "Votre contact trouve peut-être cela cher faute de valeur perçue, et vous répondez peut-être par une remise."
   },
   {
    "q": "Certains clients abandonnent en cours d'accompagnement. Quelle est la meilleure stratégie pour qu'ils restent ?",
@@ -353,47 +383,47 @@ window.JOGO_I18N["fr"] = {
    "d": "Votre prospection attire peut-être des curieux plutôt que des personnes qui savent déjà qu'elles ont besoin de ce que vous faites."
   },
   {
-   "q": "Vous payez une agence et de la publicité, mais vous ne savez pas ce qui devient vente. Quelle est la meilleure décision ?",
+   "q": "Une clinique paie chaque mois une agence et de la publicité et reçoit un rapport de portée et de likes, mais personne ne sait combien de contacts sont devenus patients. Quelle est la meilleure décision ?",
    "o": [
-    "Augmenter le montant investi chaque mois",
-    "Changer d'agence jusqu'à trouver la bonne",
-    "Fixer objectifs et indicateurs : coût par contact, conversion, vente",
-    "Tout mettre en pause jusqu'à ce que le marché s'améliore"
+    "Engager une seconde agence pour comparer la performance des deux sur la même période",
+    "Doubler le budget pendant deux mois pour que l'agence ait plus de données à exploiter",
+    "Demander à l'agence des rapports plus complets de portée, likes et engagement",
+    "Convenir du coût par contact, de la conversion et de la vente, en notant l'origine de chaque patient"
    ],
-   "e": "Sans indicateurs, impossible de savoir si le problème vient de la publicité, de l'accueil ou du prix. Avec eux, chaque euro investi a une réponse.",
-   "d": "L'argent du marketing sort peut-être sans indicateur, et alors impossible de savoir ce qui revient."
+   "e": "Sans ces chiffres, personne ne sait si le problème vient de la publicité, de l'accueil ou du prix, et chaque montant investi reste sans réponse. Un plus beau rapport ou une seconde agence semblent aider, mais ne mesurent que la portée, pas ce qui est devenu patient.",
+   "d": "L'argent du marketing sort peut-être sans indicateur de vente, et l'on ne peut pas savoir ce qui revient."
   },
   {
-   "q": "La trésorerie est serrée et vous devez vendre plus, mais vous avez peu pour la publicité. Quel est le chemin le plus sûr ?",
+   "q": "Une psychologue dont l'agenda de forfaits est à moitié vide a peu de trésorerie pour la publicité. Une agence propose une campagne de trois mois, avec remise en cas de paiement anticipé. Quel est le chemin le plus sûr ?",
    "o": [
-    "Attendre d'avoir mis de côté une somme plus grosse pour commencer",
-    "Commencer petit, mesurer le résultat et seulement ensuite augmenter",
-    "Tout miser sur une seule campagne",
-    "Copier la campagne d'un concurrent"
+    "Signer la campagne de trois mois pour profiter de la remise du paiement anticipé",
+    "Commencer petit, noter d'où vient chaque contact et n'augmenter qu'ensuite",
+    "Étaler la grande campagne en de nombreuses mensualités pour qu'elle tienne dans la trésorerie du mois",
+    "Attendre que la trésorerie s'améliore pour ensuite faire de la publicité en force d'un seul coup"
    ],
-   "e": "Un petit investissement mesuré apprend vite ce qui marche. Augmenter avant de mesurer, c'est augmenter le gaspillage en même temps.",
-   "d": "Les investissements se font peut-être d'un coup, sans tester petit et mesurer avant d'augmenter."
+   "e": "Un petit investissement mesuré apprend vite ce qui marche sans risquer le souffle de la trésorerie. La remise du paiement anticipé semble avantageuse, mais augmente la dépense avant de savoir ce qui rapporte.",
+   "d": "Les investissements se font peut-être d'un seul coup, sans commencer petit ni mesurer avant d'augmenter."
   },
   {
-   "q": "Vous voulez doubler votre investissement publicitaire. Qu'est-ce qui doit être clair avant ?",
+   "q": "Les publicités d'une école de langues ont amené un mois fort d'inscriptions et le patron veut doubler le budget. Il n'a pas encore noté d'où vient chaque élève. Qu'est-ce qui vient d'abord ?",
    "o": [
-    "Combien coûte chaque contact et combien deviennent clients",
-    "Combien de « j'aime » reçoivent les publications",
-    "Combien investit le concurrent",
-    "Quel réseau social est le plus à la mode"
+    "Établir combien coûte chaque contact et combien deviennent des inscriptions",
+    "Doubler le budget dès ce mois, tant que la publicité est en forme",
+    "Augmenter le budget petit à petit, chaque semaine, jusqu'à ce que le résultat baisse",
+    "Copier le budget et les formats qu'utilise la plus grande école de la ville"
    ],
-   "e": "Si vous ne savez pas combien coûte un client, vous ne savez pas si doubler la publicité doublera le bénéfice ou seulement la dépense.",
-   "d": "Le coût de chaque client est peut-être inconnu, et augmenter la publicité risque d'augmenter seulement la dépense."
+   "e": "Sans savoir combien coûte chaque nouvel élève, impossible de savoir si doubler la publicité tend à augmenter le bénéfice ou seulement la dépense. Un bon mois semble la preuve que cela marche, mais ce peut être la chance de la saison.",
+   "d": "Le coût de chaque client est peut-être inconnu, et augmenter la publicité peut n'augmenter que la dépense."
   },
   {
-   "q": "Beaucoup de contacts arrivent, mais arrêtent de répondre. Où vaut-il mieux investir d'abord ?",
+   "q": "Une clinique d'esthétique reçoit beaucoup de contacts par la publicité, mais une bonne partie disparaît après avoir demandé le devis. La propriétaire pense élargir la portée. Quelle est la meilleure décision ?",
    "o": [
-    "Dans plus de publicité, pour compenser ceux qui disparaissent",
-    "Dans un nouveau site",
-    "Dans des cadeaux pour ceux qui répondent",
-    "Dans un suivi organisé : reprendre la conversation avec ceux qui ont arrêté"
+    "Augmenter le budget publicitaire pour compenser ceux qui disparaissent en chemin",
+    "Refaire le site et les photos de la clinique pour inspirer plus de confiance",
+    "Offrir une remise sur le devis à ceux qui répondent vite, pour conclure rapidement",
+    "Organiser la liste des contacts et reprendre la conversation avec du lien, sans pression"
    ],
-   "e": "Un contact qui disparaît demande presque toujours une relance avec du lien, pas plus de publicité : se souvenir de ce que la personne a raconté, sans pression. Un CRM, c'est-à-dire la liste organisée des contacts et des conversations, évite de perdre ceux qui ont déjà levé la main.",
+   "e": "Celui qui disparaît demande presque toujours une relance avec du lien : se souvenir de ce que la personne a raconté, sans pression. Plus de publicité semble le chemin naturel, mais n'amène que plus de monde qui se perd au même endroit.",
    "d": "Des contacts qui ont déjà levé la main se perdent peut-être faute de relance organisée."
   },
   {
@@ -408,15 +438,15 @@ window.JOGO_I18N["fr"] = {
    "d": "Des engagements coûteux sont peut-être pris sans tenir dans la trésorerie, et la dette pèse sur les décisions."
   },
   {
-   "q": "Il reste de l'argent ce mois-ci. Quelle est la meilleure étape avant de réinvestir ?",
+   "q": "Une thérapeute a vendu beaucoup de forfaits de séances payés d'avance et le solde bancaire est élevé. Elle veut réinvestir en publicité tout de suite. Quelle est la prochaine étape la plus sûre ?",
    "o": [
-    "Confirmer le bénéfice réel au compte de résultat, votre part séparée",
-    "Acheter tout de suite un équipement plus performant",
-    "Regarder combien les concurrents dépensent en ce moment",
-    "Vérifier simplement que le relevé bancaire est positif"
+    "Réinvestir la somme en publicité pour garder le rythme de ventes acquis",
+    "Déduire du compte de résultat les séances à fournir et la basse saison pour voir le vrai bénéfice",
+    "Embaucher une assistante pour recevoir plus de patients dès ce mois-ci",
+    "Répartir la somme entre publicité et nouvelle formation pour croître sur deux fronts"
    ],
-   "e": "Le solde en banque n'est pas du bénéfice. Le compte de résultat montre s'il reste vraiment quelque chose, et seulement alors vous pouvez décider combien réinvestir.",
-   "d": "Le solde bancaire est peut-être lu comme du bénéfice, et le réinvestissement sort d'un argent qui avait déjà une destination."
+   "e": "L'argent d'un forfait payé d'avance a encore un propriétaire : ce sont des séances à fournir et des mois de faible activité. Réinvestir le solde semble audacieux, mais peut compromettre la trésorerie quand l'activité baissera.",
+   "d": "Le solde bancaire est peut-être lu comme du bénéfice, et le réinvestissement vient d'un argent qui avait déjà un propriétaire."
   },
   {
    "q": "Quel investissement dans l'équipe enlève le plus de poids des épaules du dirigeant ?",
@@ -441,26 +471,26 @@ window.JOGO_I18N["fr"] = {
    "d": "Votre fatigue entre peut-être dans les décisions de l'entreprise, et cela coûte souvent cher."
   },
   {
-   "q": "Le patron d'une boulangerie a confié à sa gérante la commande aux fournisseurs. La première semaine, elle a oublié deux articles, et il a pensé reprendre la tâche. Quelle est la meilleure décision ?",
+   "q": "Le patron d'une boulangerie a confié la commande aux fournisseurs à sa gérante, et la première semaine elle a oublié deux articles. Il pense la reprendre. Quelle est la meilleure décision ?",
    "o": [
-    "Reprendre la tâche, car une erreur avec un fournisseur coûte trop cher",
-    "Faire avec elle une liste de contrôle de la commande et vérifier ensemble au début",
-    "La laisser se débrouiller seule, car c'est en se trompant qu'on apprend",
-    "Confier la tâche à une autre personne de l'équipe"
+    "Établir avec elle une liste de contrôle de la commande et vérifier ensemble les premières semaines",
+    "Reprendre la commande jusqu'à ce qu'elle ait plus d'expérience avec les fournisseurs",
+    "Refaire sa commande chaque jour avant l'envoi, sans rien changer au processus",
+    "Confier la commande à l'employé le plus ancien, réputé pour son soin"
    ],
-   "e": "Déléguer, ce n'est pas abandonner : c'est transmettre la tâche avec un pas-à-pas et vérifier au début. Quand la gérante aide à écrire la liste de contrôle, elle comprend le pourquoi de chaque point et se sent partie prenante de la solution.",
-   "d": "Des tâches reviennent peut-être entre vos mains à la première erreur, et l'équipe ne gagne pas en autonomie."
+   "e": "Déléguer n'est ni lâcher ni refaire : c'est confier la tâche avec un pas-à-pas et vérifier tôt. Quand la gérante aide à écrire la liste, elle comprend le pourquoi de chaque point, alors que refaire ce qu'elle a fait tend à maintenir la dépendance.",
+   "d": "Des tâches reviennent peut-être dans vos mains dès la première erreur, et l'équipe ne gagne pas en autonomie."
   },
   {
-   "q": "Un couple tient ensemble une boutique de vêtements. Le sujet de la boutique s'invite au dîner, le week-end et même au coucher, et les disputes augmentent. Quelle stratégie règle le problème à la racine ?",
+   "q": "Un couple gère ensemble un magasin de vêtements, et le sujet du magasin envahit les dîners, les week-ends et l'heure du coucher. Les disputes se multiplient. Quelle est la prochaine étape la plus sûre ?",
    "o": [
-    "Convenir d'un horaire fixe réservé aux sujets de l'entreprise",
-    "Que l'un des deux quitte la boutique pour préserver le couple",
-    "Éviter de parler de la boutique à la maison, sans prévoir d'autre moment",
-    "Que chacun décide seul dans son domaine, sans en parler"
+    "Fixer un créneau hebdomadaire pour parler seulement du magasin et libérer le reste du temps",
+    "Interdire le sujet du magasin à la maison et tout régler par message pendant les heures d'ouverture",
+    "Partager le magasin en deux domaines, chacun décidant du sien sans toujours consulter l'autre",
+    "Embaucher un gérant pour que l'un des deux quitte l'opérationnel et que le couple soit préservé"
    ],
-   "e": "Avec un horaire fixé, les deux savent qu'ils seront écoutés, et le sujet n'envahit pas tout. C'est l'un des accords que la Radiographie d'entreprise examine dans toute association entre conjoints.",
-   "d": "L'entreprise entre peut-être à la maison à toute heure, et les décisions se prennent en plein conflit."
+   "e": "Avec un horaire fixé, les deux savent qu'ils seront écoutés et le sujet cesse de tout envahir. Interdire le thème paraît sensé, mais sans moment convenu, les décisions finissent par se prendre au milieu de nouveaux conflits.",
+   "d": "L'entreprise entre peut-être à la maison à toute heure, et les décisions se prennent au milieu du conflit."
   },
   {
    "q": "Deux associés d'un garage se disputent sans arrêt pour savoir si l'entreprise va bien ou mal. L'un regarde les ventes, l'autre les factures à payer. Qu'est-ce qui vient en premier ?",
@@ -485,48 +515,48 @@ window.JOGO_I18N["fr"] = {
    "d": "Des décisions importantes sont peut-être prises à la hâte puis oubliées, ce qui crée des frictions entre associés."
   },
   {
-   "q": "Le patron d'un restaurant ne découvre les problèmes que quand le client se plaint. L'équipe savait, mais n'a rien dit. Quelle est la meilleure décision ?",
+   "q": "Le patron d'un restaurant n'apprend les problèmes que lorsque le client se plaint. L'équipe savait et n'a rien dit, et il veut régler cela. Quelle est la meilleure décision ?",
    "o": [
-    "Remplacer peu à peu ceux qui ont caché le problème",
-    "Créer une amende pour qui ne prévient pas",
-    "Écouter sans exploser et demander « que feriez-vous ? »",
-    "Tout vérifier en personne, tous les jours"
+    "Organiser une réunion pour exiger que tous signalent tout problème dès qu'il apparaît",
+    "Créer un rapport quotidien obligatoire où chaque équipe de service note les incidents de la journée",
+    "Remercier pour l'alerte et demander « qu'est-ce que vous feriez ? » à chaque problème apporté",
+    "Contrôler lui-même cuisine et salle avant chaque service pour tout voir d'avance"
    ],
-   "e": "Quand signaler un problème vaut un savon, l'équipe apprend à cacher. Le patron qui écoute sans exploser et demande « que feriez-vous ? » apprend les choses avant le client.",
-   "d": "L'équipe cache peut-être des problèmes par crainte de votre réaction, et vous ne l'apprenez que quand cela a déjà coûté cher."
+   "e": "Quand signaler un problème vaut un savon, l'équipe apprend à cacher. Écouter calmement et demander ce que la personne ferait tend à faire remonter les problèmes avant le client, alors qu'exiger en réunion ne fait souvent qu'augmenter la peur.",
+   "d": "L'équipe cache peut-être des problèmes par crainte de votre réaction, et vous ne l'apprenez que lorsque cela coûte déjà cher."
   },
   {
-   "q": "Une prestataire de services a une prestation qui rapporte peu, lui prend toute la semaine et l'épuise. Elle le garde par peur de perdre des clients. Quelle est la prochaine étape la plus sûre ?",
+   "q": "Une thérapeute en cabinet garde une prestation qui rapporte peu, occupe une bonne partie de sa semaine et l'épuise. Elle craint de perdre ces clients. Quelle est la prochaine étape la plus sûre ?",
    "o": [
-    "Tout garder tel quel, car chaque client compte et on ne peut pas en perdre",
-    "Arrêter de le proposer d'un coup, sans prévenir personne",
-    "Faire le service plus vite, même avec moins de soin",
-    "Décider s'il s'arrête, change de prix ou passe à quelqu'un d'autre"
+    "Garder la prestation 3 mois de plus pour ne pas perdre les clients, puis revoir la décision",
+    "Lancer un forfait moins cher pour remplir l'agenda et couvrir les heures vides",
+    "Accepter plus de clients pour cette prestation afin de compenser la faible marge par le volume",
+    "Comparer ce que la prestation rapporte et épuise, puis décider : arrêter, changer le prix ou la déléguer"
    ],
-   "e": "Un service qui fatigue plus qu'il ne paie vole l'énergie de ce qui donne des résultats. La méthode regarde combien chaque service rapporte et combien il fatigue, puis décide entre l'arrêter, changer le prix ou le confier à quelqu'un d'autre.",
-   "d": "Un service consomme peut-être votre temps et votre énergie sans rapporter l'argent qui le justifie."
+   "e": "Une prestation qui fatigue plus qu'elle ne paie consomme l'énergie qui irait à ce qui donne des résultats. Regarder ce que chaque prestation rapporte et coûte en énergie permet de décider clairement, alors que le forfait bon marché ne fait souvent que remplir l'agenda sans marge.",
+   "d": "Une prestation consomme peut-être votre temps et votre énergie sans apporter le retour qui justifie de la garder."
   },
   {
-   "q": "La patronne d'un salon enchaîne les clientes de 8 h à 20 h. Elle veut organiser l'entreprise, mais ne trouve jamais le temps. Qu'est-ce qui vient en premier ?",
+   "q": "La propriétaire d'un salon enchaîne les clientes et veut organiser l'entreprise, mais dit ne jamais trouver le temps. Elle pense allonger ses horaires pour cela. Qu'est-ce qui vient d'abord ?",
    "o": [
-    "Réserver des créneaux fixes de gestion dans l'agenda",
-    "Engager un cabinet de conseil et le laisser tout organiser seul",
-    "Tout organiser le dimanche, quand le salon est fermé",
-    "Attendre la période la plus calme de l'année pour commencer"
+    "Réserver chaque semaine un créneau fixe de gestion dans l'agenda, traité comme une cliente attendue",
+    "Allonger les horaires du salon et utiliser la fin de journée pour organiser l'entreprise",
+    "Prendre une appli de gestion pour tout organiser avant de toucher à l'agenda",
+    "Embaucher une réceptionniste pour s'occuper de l'administratif et libérer la propriétaire"
    ],
-   "e": "La gestion qui se fait « quand il reste du temps » ne se fait pas. Le créneau de gestion, c'est du temps fixé pour regarder les chiffres et planifier, et la méthode le demande dès la première semaine.",
-   "d": "Votre agenda est peut-être plein de rendez-vous et sans espace pour penser à l'entreprise."
+   "e": "La gestion qui se fait quand il reste du temps tend à ne pas se faire. Un créneau fixe dans l'agenda, dès la première semaine, protège le temps de regarder les chiffres et de planifier, alors qu'allonger les horaires ne fait qu'ajouter de la fatigue sans créer cette habitude.",
+   "d": "Votre agenda est peut-être plein de rendez-vous, sans place fixe pour penser à l'entreprise."
   },
   {
-   "q": "Chaque fois qu'un client demande une remise, le patron d'un magasin de matériaux de construction cède tout de suite et le regrette ensuite. Il sait déjà que cela arrive. Qu'est-ce qui change souvent ce schéma ?",
+   "q": "Quand un client demande une remise, le patron d'un magasin de matériaux de construction cède aussitôt et le regrette ensuite. Il le sait déjà. Quelle est la meilleure décision ?",
    "o": [
-    "Se promettre d'être ferme la prochaine fois",
-    "Interdire à l'équipe de parler de remise",
-    "Traiter la réaction automatique et répéter la nouvelle réponse",
-    "Retirer les prix de la vitrine pour éviter la question"
+    "Suivre une formation en négociation pour apprendre des techniques de vente et de réponse aux objections",
+    "Répéter la nouvelle réponse à la remise face à quelqu'un qui joue le client et s'exercer à la pause",
+    "Confier la négociation des prix à un vendeur, pour ne plus céder au comptoir du magasin",
+    "Créer un barème de remises maximales et le consulter à chaque commande avant de répondre"
    ],
-   "e": "Savoir quoi faire ne suffit pas quand la réaction est automatique. Dans l'accompagnement, changer le schéma, c'est remplacer des réponses automatiques par des choix et répéter la nouvelle attitude avant de la mettre en pratique.",
-   "d": "Certaines décisions de prix se prennent peut-être en automatique, et le regret vient après."
+   "e": "Savoir quoi faire ne suffit pas quand la réaction est automatique. Répéter la nouvelle réponse avant l'heure remplace l'impulsion par un choix, alors que formation et barème échouent souvent justement au moment de la pression.",
+   "d": "Certaines décisions de prix se prennent peut-être en pilote automatique, et le regret n'arrive qu'ensuite."
   },
   {
    "q": "Une diététicienne en sait beaucoup, mais ne tourne pas de vidéos et ne publie rien, parce qu'elle sent qu'elle « n'est pas encore prête ». Quelle est la meilleure décision ?",
@@ -562,26 +592,26 @@ window.JOGO_I18N["fr"] = {
    "d": "Vos changements dépendent peut-être de quelqu'un d'extérieur pour tenir, et ils reculent quand ce soutien s'en va."
   },
   {
-   "q": "Un père veut que son fils, qui l'a rejoint dans l'entreprise, change sa façon de diriger. Il pense réserver les séances sans en parler à son fils. Quelle est la meilleure décision ?",
+   "q": "Le patron d'un garage veut que son fils, gérant du garage, change sa façon de diriger. Il pense l'inscrire à un accompagnement en leadership. Quelle est la meilleure décision ?",
    "o": [
-    "Réserver et ne prévenir le fils que le jour même, pour qu'il ne puisse pas fuir",
-    "Demander à un autre employé de convaincre le fils",
-    "En parler avant et laisser le fils décider s'il le veut",
-    "Exiger le changement et demander des résultats à la fin du mois"
+    "Inscrire son fils en présentant l'accompagnement comme une évaluation générale du garage",
+    "Convenir d'objectifs de leadership avec échéance et en demander le résultat lors de l'entretien mensuel",
+    "D'abord parler avec son fils, écouter son avis et le laisser décider s'il veut commencer",
+    "Demander à un mentor extérieur de mener une réunion de résultats et de mettre la pression sur le fils"
    ],
-   "e": "Le processus ne fonctionne que quand la personne elle-même décide de le vouloir. Écouter le fils avant, et comprendre ce qu'il pense, le fait venir par choix, pas par obligation.",
-   "d": "Des changements imposés dans la famille ou l'entreprise créent peut-être de la résistance au lieu de résultats."
+   "e": "Le processus ne marche que lorsque la personne décide elle-même de vouloir changer. Écouter le fils d'abord le fait venir par choix, alors que déguiser l'accompagnement ou exiger des objectifs tend à créer de la résistance.",
+   "d": "Les changements imposés dans la famille ou dans l'entreprise peuvent créer de la résistance plutôt que des résultats."
   },
   {
-   "q": "Une cheffe d'entreprise a déjà suivi trois formations en gestion et n'en a appliqué aucune. Elle pense maintenant en acheter une quatrième. Qu'est-ce qui règle souvent ce schéma ?",
+   "q": "La directrice d'une école de langues a déjà suivi trois formations en gestion sans en appliquer aucune. Elle lorgne maintenant sur une quatrième, plus complète. Quelle est la meilleure décision ?",
    "o": [
-    "Choisir une formation plus complète et plus chère que les précédentes",
-    "Se faire accompagner, avec quelque chose de prêt dès la première semaine",
-    "Revoir les anciennes formations, cette fois avec plus de discipline",
-    "Laisser la gestion de côté et se concentrer sur les ventes"
+    "Suivre la quatrième formation, la plus complète, avec certificat, mentorat et groupe de soutien",
+    "Construire seule, le week-end, un plan de 90 jours avec tout ce qu'elle a appris en formation",
+    "Prendre un logiciel de gestion avec modèles et rapports prêts à l'emploi pour l'équipe",
+    "Demander à quelqu'un d'appliquer le contenu avec elle, avec une procédure prête dès la première semaine"
    ],
-   "e": "Le problème est rarement un manque de contenu. Quand la méthode repère ce schéma, elle fait avec la personne dès la première semaine et livre quelque chose de prêt, pas seulement des conseils.",
-   "d": "Il y a peut-être beaucoup de connaissances stockées et peu de choses appliquées dans la routine de l'entreprise."
+   "e": "Le problème est rarement le manque de contenu, mais l'application dans la routine. Avoir quelqu'un qui le fait avec elle et livre du concret dès la première semaine l'emporte souvent sur la quatrième formation, qui tend à répéter le même chemin.",
+   "d": "Il y a peut-être beaucoup de connaissances en réserve et peu d'appliqué dans la routine de l'entreprise."
   },
   {
    "q": "Un patron hésite : est-ce le moment de changer sa façon de mener l'entreprise ? Un mauvais jour, il pense tout décider d'un coup, juste pour se débarrasser de l'angoisse. Quelle est la meilleure décision ?",
@@ -628,26 +658,26 @@ window.JOGO_I18N["fr"] = {
    "d": "Vos chiffres arrivent peut-être trop tard pour aider aux décisions du mois."
   },
   {
-   "q": "Une pâtisserie vend beaucoup de gâteaux en pot et dit que c'est son produit phare. Mais, en fin de mois, il reste peu. Qu'est-ce qui vient en premier ?",
+   "q": "Une hamburgerie vend beaucoup le menu promo, mais la trésorerie reste tendue. Le patron veut investir dans la publicité pour vendre encore plus ce menu. Qu'est-ce qui vient d'abord ?",
    "o": [
-    "Calculer ce qui reste de chaque produit après les coûts",
-    "Vendre encore plus de gâteaux en pot, le produit phare",
-    "Augmenter le prix de tous les produits de la même façon",
-    "Retirer de la carte les produits qui se vendent moins"
+    "Faire de la publicité pour le menu afin d'en vendre encore plus, puisqu'il mène les commandes",
+    "Réduire la taille de toutes les portions de la carte pour baisser les coûts",
+    "Renégocier le prix avec tous les fournisseurs avant de regarder la carte",
+    "Calculer ce qu'il reste de chaque article après les coûts, en commençant par le menu"
    ],
-   "e": "Vendre beaucoup n'est pas la même chose que gagner de l'argent. La marge, c'est ce qui reste de chaque produit après avoir payé ce qu'il coûte. Parfois, le champion des ventes est celui qui laisse le moins d'argent.",
-   "d": "Un produit se vend peut-être beaucoup en laissant peu, sans que personne l'ait remarqué."
+   "e": "Vendre beaucoup n'est pas gagner : la marge de chaque produit montre ce qui laisse réellement de l'argent. Faire de la publicité pour le champion des ventes semble logique, mais s'il laisse peu, la pub ne fait qu'augmenter l'effort sans augmenter ce qui reste.",
+   "d": "Un produit se vend peut-être beaucoup en laissant peu, sans que personne s'en soit aperçu."
   },
   {
-   "q": "Chaque année, en janvier, les ventes d'une papeterie baissent et le patron est pris par surprise. Quelle stratégie règle le problème à la racine ?",
+   "q": "Chaque année en juillet, les inscriptions d'une école de langues chutent, et la directrice ne réagit que quand la baisse apparaît, avec une remise de dernière minute. Quelle est la meilleure décision ?",
    "o": [
-    "Espérer que le prochain janvier sera meilleur",
-    "Préparer à l'avance le plan de la période creuse",
-    "Faire de grosses soldes dès que la baisse apparaît",
-    "Se séparer de personnel en janvier et réembaucher ensuite"
+    "Lancer une forte remise dès que les inscriptions commencent à baisser",
+    "Utiliser les chiffres des années précédentes pour monter le plan de la période creuse",
+    "Embaucher plus de vendeurs pour compenser la baisse d'inscriptions à cette période",
+    "Couper le budget de communication pendant les mois creux pour économiser la trésorerie"
    ],
-   "e": "Une baisse qui revient chaque année n'est pas une surprise : c'est le calendrier. Avec les chiffres des années précédentes, on peut mettre de la trésorerie de côté et préparer des actions avant que la période arrive.",
-   "d": "L'entreprise répète peut-être la même baisse chaque année sans plan pour y faire face."
+   "e": "Une baisse qui se répète chaque année est un calendrier, pas une surprise. Avec les chiffres des années précédentes, on peut garder de la trésorerie et préparer des actions avant l'arrivée de la période ; la remise de dernière minute semble rapide, mais coûte souvent de la marge et arrive trop tard.",
+   "d": "L'entreprise répète peut-être la même baisse chaque année sans plan préparé pour elle."
   },
   {
    "q": "Dans une boutique de vêtements, le logiciel affiche des articles qui ne sont pas en rayon, et personne ne sait dire quand l'écart a commencé. Quelle est la prochaine étape la plus sûre ?",
@@ -661,37 +691,37 @@ window.JOGO_I18N["fr"] = {
    "d": "De l'argent dort peut-être ou disparaît dans le stock sans que les chiffres le montrent."
   },
   {
-   "q": "Les prix convenus, les commandes et les contacts d'une menuiserie sont dans la tête du patron et dans ses conversations WhatsApp. Quand il est absent, personne ne sait répondre. Quelle est la meilleure décision ?",
+   "q": "Dans une société de distribution, prix négociés, délais et contacts clients restent chez le patron et sur son WhatsApp. Quand il voyage, les vendeurs ne peuvent rien conclure. Quelle est la meilleure décision ?",
    "o": [
-    "Demander à l'équipe de l'appeler à chaque doute",
-    "Créer un site avec le catalogue avant toute chose",
-    "Tout mettre dans un tableur ou un logiciel utilisé par l'équipe",
-    "Tout noter dans un carnet personnel que lui seul consulte"
+    "Réunir prix, délais et contacts dans un tableur ou un système que l'équipe utilise",
+    "Créer un groupe WhatsApp pour que les vendeurs l'interrogent pendant ses voyages",
+    "Acheter un système complet avant de décider quelles informations y entrent",
+    "Lui demander de tout noter dans un cahier et d'en laisser une copie au gérant"
    ],
-   "e": "Une information qui n'existe que dans la tête du patron s'arrête quand il s'arrête. Avec les prix, les commandes et les contacts dans un tableur organisé ou un logiciel que l'équipe utilise, l'entreprise continue même sans lui.",
-   "d": "Des informations importantes ne sont peut-être qu'entre vos mains, et l'équipe doit tout demander."
+   "e": "L'information qui vit dans la tête du patron s'arrête quand il s'arrête. Avec tout dans un tableur ou un système que l'équipe utilise, les vendeurs répondent seuls ; le groupe WhatsApp semble pratique, mais garde tout le monde dépendant de sa réponse.",
+   "d": "Des informations importantes sont peut-être seulement chez vous, et l'équipe doit tout demander."
   },
   {
-   "q": "Dans la cuisine d'un restaurant, le même plat revient avec une réclamation chaque semaine. Le chef parle à l'équipe, mais l'erreur se répète. Qu'est-ce qui manque ?",
+   "q": "Dans un garage, la même réparation est à refaire chaque semaine à cause d'une pièce mal changée. Le patron a déjà parlé deux fois à l'équipe. Quelle est la prochaine étape la plus sûre ?",
    "o": [
-    "Noter, trouver la cause, corriger et vérifier ensuite",
-    "Un savon plus ferme à l'équipe, pour montrer que c'est sérieux",
-    "Retirer le plat de la carte",
-    "Changer le cuisinier responsable"
+    "Réunir de nouveau l'équipe pour rappeler l'importance de vérifier la pièce",
+    "Vérifier lui-même chaque pièce avant son montage",
+    "Adresser un avertissement formel au mécanicien lié aux dernières reprises",
+    "Noter chaque cas, trouver la cause, corriger le processus et vérifier ensuite"
    ],
-   "e": "Parler sans changer le processus fait revenir l'erreur. Noter, trouver la cause et vérifier ensuite, c'est ce qui sépare éteindre des incendies et régler vraiment le problème.",
-   "d": "Les mêmes problèmes reviennent peut-être parce que la cause n'a jamais été recherchée."
+   "e": "Parler sans changer le processus fait revenir l'erreur. Noter, trouver la cause et vérifier ensuite est ce qui traite le problème à la racine ; tout vérifier seul semble soigneux, mais retient le patron dans l'opérationnel et ne corrige pas la raison.",
+   "d": "Les mêmes problèmes reviennent peut-être parce que la cause n'a jamais été examinée ni corrigée."
   },
   {
-   "q": "Dans une agence immobilière, quand un client reste sans réponse, chaque agent pense que c'était le rôle d'un autre. Quelle est la meilleure décision ?",
+   "q": "Dans une clinique de cinq thérapeutes, les nouveaux patients restent sans réponse car chacun croit que l'accueil ou le collègue s'en charge. La coordinatrice veut régler cela. Quelle est la meilleure décision ?",
    "o": [
-    "Faire une réunion pour trouver le coupable",
-    "Fixer par écrit et ensemble le rôle et l'objectif de chacun",
-    "Laisser le patron répondre à tous les clients",
-    "Donner une commission plus élevée à qui répond en premier"
+    "Organiser une réunion pour exiger plus d'attention de tous envers les nouveaux patients",
+    "Répondre elle-même à tous les premiers contacts de patients",
+    "Écrire le rôle et l'objectif de chacun et les convenir avec chaque personne",
+    "Récompenser par une prime celui qui répond le premier aux nouveaux patients"
    ],
-   "e": "Quand personne ne sait ce qui lui revient, tout devient l'affaire de personne. Des rôles et des objectifs écrits, convenus les yeux dans les yeux, font que chacun sait ce qu'on attend de lui et se sent responsable de sa part.",
-   "d": "Des tâches n'ont peut-être pas de responsable dans l'équipe, et elles retombent sur vous ou dans l'oubli."
+   "e": "Quand personne ne sait ce qui est à lui, tout devient à personne. Un rôle et un objectif écrits, convenus en parlant avec chacun, disent clairement qui fait quoi ; la réunion de rappel à l'ordre semble ferme, mais demande de l'attention sans dire à qui revient la tâche.",
+   "d": "Il y a peut-être des tâches sans responsable dans l'équipe, et elles retombent sur vous ou dans l'oubli."
   },
   {
    "q": "Le patron d'une pharmacie ne fait le point avec ses employés que quand quelque chose va mal. L'équipe s'est mise à l'éviter. Quelle est la meilleure décision ?",
@@ -716,48 +746,48 @@ window.JOGO_I18N["fr"] = {
    "d": "L'entreprise est peut-être soutenue par le revenu du foyer sans que cela apparaisse dans les chiffres."
   },
   {
-   "q": "Un coach sportif réclame les paiements à ses élèves un par un sur WhatsApp, et beaucoup sont en retard. Il passe des heures à relancer. Lequel de ces choix protège la trésorerie ?",
+   "q": "Une psychologue en cabinet perd du temps chaque semaine à relancer des patients pour des séances impayées et trouve gênant de mêler recouvrement et thérapie. Quelle est la meilleure décision ?",
    "o": [
-    "Relancer plus souvent et plus fermement sur WhatsApp",
-    "Arrêter de suivre ceux qui sont en retard, sans prévenir",
-    "Faire une remise à ceux qui paient à l'heure",
-    "Proposer forfait payé d'avance ou prélèvement automatique avec rappel"
+    "Convenir du paiement avant la séance ou d'un prélèvement automatique avec rappel",
+    "Embaucher une secrétaire seulement pour relancer les patients en retard de paiement",
+    "Suspendre le suivi de ceux qui sont en retard, en expliquant la règle sur le moment",
+    "Offrir une remise à ceux qui paient la séance le jour même de la consultation"
    ],
-   "e": "Relancer à la main fatigue et use la relation. Le paiement d'avance ou automatique enlève ce poids de la conversation et laisse la séance avec l'élève libre pour l'essentiel : écouter et suivre son évolution.",
-   "d": "Vos encaissements dépendent peut-être de relances une par une, et le retard devient une habitude."
+   "e": "Payer avant la séance ou un prélèvement automatique avec rappel sort le recouvrement de la conversation et laisse la rencontre libre pour le soin. Une secrétaire juste pour relancer semble professionnel, mais ne fait que changer qui fait la tâche manuelle, et le retard tend à continuer.",
+   "d": "Vos encaissements dépendent peut-être de relances une à une, et le retard devient routine."
   },
   {
-   "q": "Un patron veut déléguer, mais ne sait pas par où commencer. Selon le plan de 90 jours de la Radiographie d'entreprise, quelle est la première étape ?",
+   "q": "La propriétaire d'une boutique de vêtements est toujours surchargée et veut déléguer. Elle pense déjà embaucher une gérante. Selon le plan de 90 jours, quelle est la prochaine étape la plus sûre ?",
    "o": [
-    "Embaucher un gérant et tout lui confier d'un coup",
-    "Lister ce que lui seul fait et transformer la première tâche en procédure standard",
-    "Suivre une formation en leadership avant de toucher à quoi que ce soit",
-    "Déléguer les tâches les plus faciles et garder les difficiles"
+    "Embaucher une gérante et lui confier tout ce qui est possible immédiatement",
+    "Lister ce qu'elle seule fait et écrire la première procédure standard de cette liste",
+    "Suivre une formation en leadership avant de commencer à déléguer quoi que ce soit",
+    "Confier à l'équipe les tâches les plus simples et garder les plus sensibles"
    ],
-   "e": "D'abord, voir ce que vous seul faites. Ensuite, écrire la première tâche en procédure standard (mode opératoire) : un pas-à-pas de qui fait, comment on fait et comment on vérifie.",
+   "e": "D'abord, il faut voir ce que la propriétaire seule fait ; ensuite, la première tâche devient une procédure standard, avec qui fait, comment on fait et comment on vérifie. Embaucher tout de suite une gérante semble la solution, mais sans processus écrit, elle ne sait pas quoi prendre en charge.",
    "d": "Vous ne savez peut-être pas clairement quelles tâches vous seul faites, et c'est pour cela que tout reste avec vous."
   },
   {
-   "q": "Un week-end, le patron d'un cabinet a écrit seul toutes les procédures de l'accueil et les a remises à l'équipe le lundi. Un mois plus tard, personne ne les suit. Qu'est-ce qui a manqué ?",
+   "q": "La directrice d'une école a écrit seule, un week-end, les procédures du secrétariat et les a remises à l'équipe. Un mois plus tard, personne ne les suit. Quelle est la prochaine étape la plus sûre ?",
    "o": [
-    "Valider chaque procédure avec ceux qui font la tâche",
-    "Imprimer les procédures et les afficher au mur",
-    "Exiger plus fermement l'usage des procédures",
-    "Écrire des procédures plus longues et détaillées, sans failles"
+    "Remplacer le papier par un système numérique qui oblige à suivre les étapes",
+    "Réécrire les procédures avec plus de détails, pour ne laisser aucune faille",
+    "Fixer une réunion pour rappeler que l'usage des procédures est obligatoire",
+    "Revoir chaque procédure avec celui qui fait la tâche et ajuster avec l'équipe"
    ],
-   "e": "Dans la phase de structuration, l'équipe valide chaque procédure. Ceux qui font la tâche connaissent des détails que le patron ne voit pas, et ils se sentent écoutés. Une procédure que l'équipe a aidé à écrire est une procédure qu'elle utilise.",
-   "d": "Vos processus sont peut-être écrits sans l'équipe, et alors ils restent sur le papier."
+   "e": "À l'étape de structuration, l'équipe valide chaque procédure, car celui qui fait la tâche connaît des détails que la direction ne voit pas. Un nouveau système semble fort, mais une procédure écrite sans l'équipe tend à être abandonnée dans n'importe quel outil.",
+   "d": "Les processus sont peut-être écrits sans l'équipe, et ils restent alors souvent sur le papier."
   },
   {
-   "q": "Dans la phase de lâcher prise, l'équipe règle déjà le quotidien, mais le patron a encore envie de tout vérifier. Quelle est la meilleure décision ?",
+   "q": "À l'étape de lâcher prise, l'équipe d'une agence livre déjà bien, mais le patron a envie de tout relire avant l'envoi au client. Quelle est la meilleure décision ?",
    "o": [
-    "Refaire les tâches de l'équipe à sa façon, pour être sûr",
-    "Suivre par les chiffres de la semaine et la réunion avec ordre du jour",
-    "Vérifier en personne chaque tâche avant qu'elle parte",
-    "Partir pour de bon et ne plus rien regarder de l'opérationnel"
+    "Relire lui-même seulement les livraisons des plus gros clients avant l'envoi",
+    "Demander à l'équipe d'envoyer chaque livraison à sa validation avant l'envoi",
+    "Suivre par les chiffres de la semaine et par la réunion hebdomadaire avec ordre du jour",
+    "Refaire lui-même les livraisons qui ne sortent pas comme il les ferait"
    ],
-   "e": "Lâcher prise, c'est laisser l'équipe régler les choses et suivre par les chiffres et la réunion hebdomadaire. Tout refaire ou tout vérifier remet les tâches entre vos mains et apprend à l'équipe à vous attendre.",
-   "d": "Vous lâchez peut-être des tâches puis les reprenez, et l'équipe apprend à attendre."
+   "e": "Lâcher prise, c'est laisser l'équipe régler et suivre par les chiffres et la réunion hebdomadaire avec ordre du jour. Relire seulement les gros clients semble un compromis prudent, mais garde le patron comme passage obligé et l'équipe apprend à l'attendre.",
+   "d": "Vous lâchez peut-être des tâches pour les reprendre, et l'équipe apprend à vous attendre."
   },
   {
    "q": "Une esthéticienne publie pour « toutes les femmes qui veulent prendre soin d'elles ». Beaucoup aiment, peu écrivent. Quelle stratégie règle le problème à la racine ?",
@@ -793,26 +823,26 @@ window.JOGO_I18N["fr"] = {
    "d": "Votre contenu est peut-être trop long pour ceux qui commencent à vous connaître."
   },
   {
-   "q": "Un magasin d'articles de fête ne vend que grâce à Instagram. Quand la portée baisse, les ventes baissent aussi. Quelle stratégie protège l'entreprise ?",
+   "q": "Une boutique de vêtements pour enfants vend presque uniquement via Instagram, et la portée a baissé ce mois-ci. Quelle est la meilleure décision pour ne pas dépendre d'un seul canal ?",
    "o": [
-    "Publier plus sur Instagram jusqu'à ce que la portée revienne",
-    "Remplacer Instagram par un autre réseau à la mode",
-    "Attendre que l'algorithme d'Instagram s'améliore tout seul",
-    "Utiliser aussi la base clients, les recommandations et les partenariats"
+    "Investir davantage en publicités sur le réseau pour retrouver la portée perdue",
+    "Publier plus souvent par semaine et revoir horaires et formats jusqu'au retour de la portée",
+    "Relancer d'anciens clients, demander des recommandations et chercher des partenariats hors réseaux",
+    "Ouvrir un compte sur un autre réseau et y répéter le même contenu qu'Instagram"
    ],
-   "e": "Dépendre d'un seul canal, c'est être à sa merci. La méthode développe trois canaux en plus des réseaux : ceux qui sont déjà clients, ceux qui recommandent et des partenaires qui parlent au même public.",
-   "d": "Vos ventes dépendent peut-être d'un seul canal, et le moindre changement fait chuter le mois."
+   "e": "Dépendre d'un seul canal, c'est être à sa merci. La méthode s'appuie sur les canaux au-delà des réseaux : la base clients, les recommandations et les partenariats. Publier plus semble un effort bien dirigé, mais laisse la boutique otage du même canal.",
+   "d": "Vos ventes dépendent peut-être d'un seul canal, et le moindre changement peut faire chuter le mois."
   },
   {
-   "q": "Une orthophoniste pour enfants veut plus de patients dans son secteur. Lequel de ces partenariats a le plus de chances d'apporter des contacts qualifiés ?",
+   "q": "Une orthophoniste pour enfants veut plus de patients dans son secteur et va choisir un partenaire de promotion. Quelle est la meilleure décision ?",
    "o": [
-    "Une école maternelle du quartier, qui parle aux mêmes parents",
-    "Un magasin d'électronique du centre, très fréquenté tous les jours",
-    "Un compte humoristique avec beaucoup d'abonnés",
-    "Un tirage au sort avec plusieurs marques de la ville"
+    "Signer avec un profil d'humour pour mamans, qui a beaucoup d'abonnés",
+    "Organiser un tirage au sort avec plusieurs marques connues de la ville",
+    "Laisser des documents au comptoir d'un supermarché, qui reçoit beaucoup de monde",
+    "Proposer à l'école maternelle du quartier une conférence gratuite pour les parents"
    ],
-   "e": "Un bon partenariat parle au même public que vous. L'école a déjà la confiance des parents, et la recommandation arrive avec cette confiance.",
-   "d": "Vos partenariats cherchent peut-être du volume plutôt que des gens qui ont vraiment besoin de vous."
+   "e": "Un bon partenariat parle au même public que vous. L'école a déjà la confiance des parents, et la recommandation arrive avec cette confiance. Une grande portée semble avantageuse, mais tend à apporter des contacts qui n'ont pas besoin de votre service.",
+   "d": "Vos partenariats cherchent peut-être du volume de portée plutôt que des gens qui ont vraiment besoin de vous."
   },
   {
    "q": "Un institut de beauté a posé des affiches dans tout le quartier, mais ne sait pas si l'une d'elles a amené un client. Qu'est-ce qui a manqué ?",
@@ -826,37 +856,37 @@ window.JOGO_I18N["fr"] = {
    "d": "Vos actions de communication ne sont peut-être pas mesurées, et alors impossible de savoir ce qui marche."
   },
   {
-   "q": "Une personne a répondu à l'évaluation gratuite d'un cabinet et a pris rendez-vous pour en parler. Qu'est-ce qui vient en premier ?",
+   "q": "Une personne a répondu à l'évaluation gratuite d'une clinique et a fixé une conversation pour demain. Qu'est-ce qui vient d'abord ?",
    "o": [
-    "Préparer une présentation type du cabinet",
-    "Sortir la grille tarifaire et les modes de paiement",
-    "Lire ses réponses avant la conversation",
-    "Penser à une remise à proposer à la fin de la conversation"
+    "Étudier attentivement ses réponses et noter ce qui semble peser dans sa situation",
+    "Préparer une présentation de la clinique avec résultats et cas de réussite",
+    "Organiser la grille de prix et les conditions de paiement pour les avoir sous la main",
+    "Définir jusqu'où aller en remise au cas où elle en demanderait"
    ],
-   "e": "Lire les réponses avant montre que vous avez prêté attention. La personne se sent écoutée dès la première minute, et la conversation part de sa réalité, pas de votre présentation.",
+   "e": "Lire les réponses avant montre que vous avez été attentif, et la personne se sent écoutée dès la première minute. La présentation avec cas semble de la préparation, mais mène la conversation vers la clinique plutôt que vers sa réalité.",
    "d": "Vos conversations de vente commencent peut-être sans que vous sachiez qui est en face."
   },
   {
-   "q": "Après une évaluation gratuite, un consultant dit seulement « le résultat est bon, vous voulez signer ? ». Peu signent. Quelle stratégie change cela ?",
+   "q": "Un conseiller financier fait un diagnostic gratuit, en résume le résultat en quelques mots, et peu de clients signent. Quelle est la meilleure décision lors de la restitution ?",
    "o": [
-    "Faire des évaluations plus longues, avec plus de questions",
-    "Envoyer le résultat par e-mail et attendre la réponse",
-    "Proposer une remise à ceux qui signent le jour même",
-    "Montrer où en est la personne et le chemin vers son objectif"
+    "Monter un rapport technique avec tous les chiffres et l'envoyer par e-mail",
+    "Montrer où en est la personne aujourd'hui et le chemin jusqu'à son objectif",
+    "Offrir une remise à ceux qui signent le jour même de la restitution",
+    "Élargir le diagnostic avec plus de questions pour obtenir un résultat complet"
    ],
-   "e": "Le compte rendu est le moment où la personne voit son propre cas. Quand elle voit le chemin, l'offre devient une suite logique, pas une pression.",
-   "d": "Vos évaluations se terminent peut-être sans montrer la prochaine étape au client."
+   "e": "La restitution est le moment où la personne voit son propre cas. Quand elle voit le chemin, la signature tend à devenir une conséquence, et non une pression. Le rapport complet semble rigoureux, mais livre de l'information sans montrer la prochaine étape.",
+   "d": "Vos évaluations se terminent peut-être sans montrer le chemin, et le client ne voit pas la prochaine étape."
   },
   {
    "q": "À la fin de la conversation, la cliente d'un magasin de meubles sur mesure dit « je vais réfléchir ». Quelle est la meilleure décision ?",
    "o": [
-    "Accepter et attendre qu'elle revienne",
-    "Demander calmement ce qui pèse encore dans sa décision",
-    "Proposer une remise sur-le-champ",
-    "Lui écrire tous les jours jusqu'à ce qu'elle décide, pour ne pas la perdre"
+    "Offrir une remise pour qu'elle décide aujourd'hui, avant que le doute ne grandisse",
+    "Convenir d'envoyer un message par jour pour rappeler la proposition",
+    "Envoyer le catalogue des projets livrés pour renforcer la confiance",
+    "Demander calmement ce qui pèse encore : prix, délai ou quelqu'un de la famille"
    ],
-   "e": "« Je vais réfléchir » cache souvent un doute non exprimé : le prix, le délai, quelqu'un de la famille. Demander avec un intérêt sincère aide à comprendre ce qui pèse et à répondre à ce qui compte.",
-   "d": "Les objections sont peut-être acceptées sans comprendre la vraie raison, et la vente se perd en silence."
+   "e": "« Je vais réfléchir » cache souvent un doute qui n'a pas été dit. Demander avec un vrai intérêt montre ce qui pèse et permet de répondre à ce qui compte. La remise sur le moment semble accélérer, mais répond à un doute qui n'est peut-être même pas le prix.",
+   "d": "Vous acceptez peut-être le « je vais réfléchir » sans comprendre la vraie raison, et la vente se perd en silence."
   },
   {
    "q": "Un magasin de matelas ne note que ceux qui ont acheté. De ceux qui n'ont pas acheté, personne ne connaît même le nom. Quelle est la meilleure décision ?",
@@ -870,26 +900,26 @@ window.JOGO_I18N["fr"] = {
    "d": "Beaucoup de personnes intéressées sont peut-être oubliées, sans que vous sachiez pourquoi elles n'ont pas acheté."
   },
   {
-   "q": "Un prestataire de services ne relance ceux qui n'ont pas signé que quand il y pense, et chaque fois d'une façon différente. Quelle stratégie règle le problème à la racine ?",
+   "q": "Une petite agence ne relance ceux qui n'ont pas signé que quand elle a du temps, et chaque fois différemment. Quelle est la meilleure décision ?",
    "o": [
-    "Relancer avec délai et script, en rappelant ce que la personne a dit",
-    "Envoyer la même promotion à tout le monde d'un coup",
-    "Attendre que le client revienne quand il voudra acheter",
-    "N'appeler que ceux qui semblaient les plus intéressés"
+    "Envoyer la même promotion à tous les contacts qui n'ont pas signé",
+    "Appeler de temps en temps seulement ceux qui ont paru les plus intéressés",
+    "Définir un délai et un script de relance, en rappelant ce que chacun a raconté",
+    "Réserver un après-midi par mois pour appeler tous ceux qui n'ont pas signé"
    ],
-   "e": "Une relance qui dépend de la mémoire n'a pas lieu. Un délai et un script garantissent que personne n'est oublié, et rappeler ce que la personne a raconté montre qu'elle a été écoutée, sans que cela sonne comme une réclamation.",
-   "d": "La relance de ceux qui n'ont pas signé dépend peut-être de votre mémoire, et beaucoup de ventes restent en route."
+   "e": "Une relance qui dépend de la mémoire n'a pas lieu. Avec délai et script, personne n'est oublié, et rappeler ce que la personne a raconté montre qu'elle a été écoutée. L'après-midi mensuel semble organisé, mais laisse la plupart refroidir avant le contact.",
+   "d": "Votre relance de ceux qui n'ont pas signé dépend peut-être de la mémoire ou du temps libre, et beaucoup de ventes restent en chemin."
   },
   {
-   "q": "Chez un opticien, chaque vendeur accorde la remise qu'il juge bonne pour conclure la vente. Lequel de ces choix protège la marge ?",
+   "q": "Dans une boutique d'optique, chaque vendeur accorde la remise qu'il juge bonne pour conclure, et la marge baisse. Quelle est la meilleure décision ?",
    "o": [
-    "Interdire toute forme de remise",
-    "Laisser la remise libre, car l'important est de conclure",
-    "Fixer une règle de remise avec un plafond, calculé selon la marge",
-    "Accorder la même remise à tous les clients"
+    "Interdire toute remise pour que l'équipe cesse de baisser la marge",
+    "Définir une règle de remise plafonnée, calculée selon la marge du produit",
+    "Fixer un objectif de ventes et laisser chaque vendeur décider de la remise pour l'atteindre",
+    "Fixer la même remise sur tous les produits pour que personne n'ait de doute"
    ],
-   "e": "Une remise sans règle mange le bénéfice sans que personne le voie. La marge, c'est ce qui reste de chaque vente après les coûts ; avec un plafond calculé à partir d'elle, l'équipe négocie sans mettre l'entreprise en perte.",
-   "d": "Les remises se font peut-être à l'improviste et emportent une partie du bénéfice."
+   "e": "Une remise sans règle retire du bénéfice sans que personne le voie. Avec un plafond calculé selon la marge, l'équipe négocie en confiance et l'entreprise ne vend pas à perte. Tout interdire semble protéger la marge, mais retire la souplesse qui aide à conclure.",
+   "d": "Vos remises se font peut-être à l'improviste et emportent une partie du bénéfice avec elles."
   },
   {
    "q": "Une pizzeria dépense pour attirer de nouveaux clients, mais ne parle jamais à ceux qui ont déjà commandé. Quelle est la meilleure décision ?",
@@ -925,26 +955,26 @@ window.JOGO_I18N["fr"] = {
    "d": "Vos demandes de recommandation arrivent peut-être avant que le client voie le résultat."
   },
   {
-   "q": "Un studio de Pilates veut que ses élèves restent plus longtemps. Une élève annonce qu'elle va partir. Quelle est la meilleure décision ?",
+   "q": "Dans un studio de pilates, une ancienne élève annonce qu'elle part. Le studio veut que les élèves restent plus longtemps. Quelle est la meilleure décision ?",
    "o": [
-    "Proposer une remise tout de suite, sans demander la raison",
-    "Comprendre la raison et construire avec elle un plan avec des objectifs",
-    "Accepter sans discuter, car insister fait mauvais effet",
-    "Lui envoyer la liste des nouveaux cours pour qu'elle reconsidère"
+    "Demander la raison et monter avec elle un plan avec objectifs et suivi",
+    "Offrir une remise sur l'abonnement pour qu'elle reste au studio",
+    "Envoyer la grille des nouveaux cours et l'inviter à essayer un autre horaire",
+    "Montrer des témoignages d'élèves qui sont restées et ont eu de bons résultats"
    ],
-   "e": "Une remise sans comprendre la raison soigne le symptôme et apprend que menacer de partir donne droit à une remise. Comprendre la raison, construire un plan avec des objectifs et montrer l'évolution de temps en temps donnent à l'élève le sentiment d'être accompagnée, et c'est cela qui la retient.",
-   "d": "La fidélisation dépend peut-être des remises, et la vraie raison de ceux qui partent reste cachée."
+   "e": "Comprendre la raison et monter un plan avec objectifs fait sentir à l'élève qu'elle est accompagnée, et c'est ce qui retient en général. La remise semble une sortie rapide, mais enseigne qu'annoncer son départ rapporte un rabais et laisse la vraie raison cachée.",
+   "d": "Votre fidélisation dépend peut-être de remises, et la vraie raison de ceux qui partent reste cachée."
   },
   {
-   "q": "Une salle de sport a eu un bon mois et le patron veut changer tous les appareils. Aujourd'hui, si les ventes s'arrêtaient, la trésorerie tiendrait quelques jours. Qu'est-ce qui vient en premier ?",
+   "q": "Une salle de sport a eu un mois record d'inscriptions et le patron veut changer les appareils par un financement dont la mensualité passe dans le mois. La trésorerie tiendrait peu de jours sans ventes. Qu'est-ce qui vient d'abord ?",
    "o": [
-    "Changer tous les appareils maintenant, en profitant du bon mois",
-    "Étaler le paiement des appareils sur la plus longue durée possible",
-    "Changer la moitié des appareils maintenant et le reste plus tard",
-    "Constituer une réserve de trésorerie avant la grosse dépense"
+    "Signer le financement, puisque la mensualité passe dans le bon mois",
+    "Ne changer que les appareils les plus utilisés et laisser le reste pour plus tard",
+    "Demander au fournisseur un délai plus long pour que la mensualité soit plus petite",
+    "Constituer une réserve de trésorerie, puis seulement décider du remplacement des appareils"
    ],
-   "e": "Un bon mois ne garantit pas le suivant. La Radiographie d'entreprise demande si la trésorerie tiendrait 60 jours sans ventes. Sans cette marge, le moindre imprévu devient un coup dur.",
-   "d": "L'entreprise est peut-être sans réserve, et un mois faible devient tout de suite un coup dur."
+   "e": "Un bon mois peut ne pas se répéter, et la Radiographie d'entreprise demande si la trésorerie tiendrait 60 jours sans ventes. Une mensualité qui passe dans le mois semble sûre, mais devient un étranglement si l'activité baisse.",
+   "d": "L'entreprise est peut-être sans réserve de trésorerie, et un mois faible avec une mensualité fixe devient vite tendu."
   },
   {
    "q": "Une entreprise d'événementiel vend huit services différents et veut commencer à faire de la publicité. Quelle est la meilleure décision avant de mettre de l'argent dans la publicité ?",
@@ -980,48 +1010,48 @@ window.JOGO_I18N["fr"] = {
    "d": "Vous faites peut-être des tâches de marketing qu'une autre personne pourrait faire, suivie sur le bon chiffre."
   },
   {
-   "q": "La publicité d'un cabinet de kinésithérapie a commencé à amener beaucoup de contacts, mais la réceptionniste n'arrive pas à répondre. Où investir d'abord ?",
+   "q": "La publicité d'une clinique de kinésithérapie amène beaucoup de contacts, mais la réceptionniste n'y arrive pas et beaucoup refroidissent. La propriétaire pense doubler le budget. Quelle est la meilleure décision ?",
    "o": [
-    "Dans plus de publicité, puisqu'elle fonctionne",
-    "Dans l'organisation de l'accueil, avec un tunnel et de l'automatisation",
-    "Dans des locaux plus grands pour recevoir plus de monde",
-    "Dans une pause de la publicité jusqu'à ce que l'accueil réponde à tous"
+    "Organiser l'accueil avec un tunnel de vente et une assistante IA qui répond",
+    "Doubler le budget pour qu'il reste plus de contacts malgré les pertes en chemin",
+    "Embaucher une réceptionniste de plus et garder l'accueil tel qu'il est",
+    "Changer d'agence pour amener des contacts plus qualifiés et qui répondent"
    ],
-   "e": "Plus de contacts sans accueil, c'est de la publicité gaspillée. Le tunnel de vente, c'est le chemin du contact jusqu'à la vente ; avec lui et avec l'automatisation, comme une assistante IA qui répond et prend les rendez-vous, chaque personne est servie vite, sans dépendre seulement de l'accueil.",
+   "e": "Plus de contacts sans accueil, c'est de la publicité gaspillée. Avec un tunnel de vente et une assistante IA, suivie sur les points sensibles, chaque personne tend à être servie vite ; ajouter des gens à l'accueil semble régler le problème, mais garde l'accueil dépendant de quelques personnes.",
    "d": "La publicité amène peut-être des contacts qui refroidissent avant que quelqu'un réponde."
   },
   {
-   "q": "Un cabinet paie le loyer de quatre salles, mais elles restent vides une bonne partie de la semaine. Le patron pense en louer une cinquième. Lequel de ces choix protège la trésorerie ?",
+   "q": "Une clinique paie le loyer de quatre salles qui restent vides une bonne partie de la semaine. Le patron pense en louer une cinquième, plus grande, pour attirer plus de professionnels. Quelle est la meilleure décision ?",
    "o": [
-    "Mieux utiliser les salles, avec de nouveaux horaires ou de la sous-location",
-    "Louer la cinquième salle pour grandir vite",
-    "Rendre trois salles d'un coup",
-    "Baisser le prix des séances pour remplir les salles plus vite"
+    "Louer la cinquième salle maintenant, tant qu'il y a de la demande d'espace chez les professionnels",
+    "Baisser le prix des séances pour remplir les salles plus vite ce trimestre",
+    "Mesurer l'occupation et remplir les créneaux vides avec de nouveaux services ou la sous-location",
+    "Rendre deux salles d'un coup pour réduire le loyer et soulager la trésorerie tout de suite"
    ],
-   "e": "Avant de payer plus d'espace, mieux vaut remplir ce qui existe déjà. La Radiographie d'entreprise mesure quelle part de l'espace est occupée, et de nouveaux horaires ou la sous-location peuvent payer une partie du loyer.",
-   "d": "Il y a peut-être de l'espace payé et inutilisé dans l'entreprise pendant que vous pensez à vous agrandir."
+   "e": "Avant de payer plus d'espace, mieux vaut remplir ce qui existe : de nouveaux horaires ou la sous-location peuvent couvrir une partie du loyer. Rendre des salles semble couper un coût, mais jette un espace qui peut rapporter.",
+   "d": "Il y a peut-être de l'espace payé et inutilisé dans l'entreprise pendant que vous pensez à agrandir."
   },
   {
-   "q": "Le patron d'un salon de barbier veut ouvrir un deuxième établissement. Aujourd'hui, s'il disparaît une semaine, le premier s'arrête. Qu'est-ce qui vient en premier ?",
+   "q": "Le patron d'un salon de barbier veut ouvrir un second établissement, car un bon emplacement est apparu. Aujourd'hui, s'il restait une semaine sans venir, le premier s'arrêterait. Qu'est-ce qui vient d'abord ?",
    "o": [
-    "Ouvrir vite, avant qu'un concurrent prenne l'emplacement",
-    "Embaucher un gérant seulement pour le nouvel établissement",
-    "Faire tourner le premier sans lui, avec processus et responsable",
-    "Ouvrir le deuxième avec un associé qui s'en occupe"
+    "Ouvrir le second et partager son temps entre les deux au début",
+    "Embaucher un gérant expérimenté seulement pour le nouvel établissement",
+    "Conclure une association avec un barbier pour tenir le second établissement",
+    "Faire fonctionner le premier sans lui, avec des processus et un responsable"
    ],
-   "e": "Si le premier établissement dépend du patron, le deuxième divise l'attention et les deux souffrent. La structuration existe pour que l'entreprise tienne debout sans vous, et c'est cela qui permet de grandir.",
+   "e": "Si le premier établissement dépend du patron, le second se partage son attention et les deux tendent à souffrir. Un associé ou un gérant dans le nouveau semble une solution, mais emporte le problème de structure dans deux endroits.",
    "d": "L'entreprise grandit peut-être en taille avant de grandir en structure."
   },
   {
-   "q": "Une marque de cosmétiques artisanaux va investir dans la publicité. Le prix a été fixé en regardant le concurrent. Avant de faire de la publicité, quelle est la meilleure décision ?",
+   "q": "Une marque de cosmétiques artisanaux va commencer à faire de la publicité. Le prix a été fixé en regardant le concurrent, et personne n'a calculé combien coûte chaque vente amenée. Quelle est la meilleure décision ?",
    "o": [
-    "Calculer si le prix laisse une marge pour payer la publicité",
-    "Changer l'emballage pour un plus sophistiqué",
-    "Faire des photos professionnelles en studio pour la publicité",
-    "Baisser le prix pour être sous le concurrent"
+    "Calculer la marge et voir si, une fois la publicité payée, il reste du bénéfice",
+    "Baisser le prix pour passer sous le concurrent et vendre plus",
+    "Investir dans des photos de studio et un nouvel emballage pour justifier le prix",
+    "Commencer avec un budget élevé pour gagner en échelle et diluer le coût ensuite"
    ],
-   "e": "Si le prix ne couvre pas le coût avec de la marge, chaque vente amenée par la publicité laisse peu ou rien. Calculer la marge avant de faire de la publicité aide à faire en sorte que vendre plus veuille dire gagner plus.",
-   "d": "Vos prix ont peut-être été copiés sur le marché sans vérifier qu'ils laissent du bénéfice."
+   "e": "Si le prix ne couvre pas coût et publicité avec de la marge, chaque vente amenée laisse peu ou rien. Baisser le prix semble attirer des clients, mais réduit encore plus ce qui reste de chaque vente.",
+   "d": "Vos prix ont peut-être été copiés du marché sans vérifier qu'ils laissent du bénéfice après la publicité."
   },
   {
    "q": "Un supermarché a promu son meilleur employé de rayon au poste de chef d'équipe. Deux mois plus tard, l'équipe se plaint de lui et il est perdu. Quel investissement fait le plus de différence ?",
@@ -1046,15 +1076,15 @@ window.JOGO_I18N["fr"] = {
    "d": "Les informations des clients sont peut-être dispersées, et de l'argent et de l'attention s'y perdent."
   },
   {
-   "q": "Un chef d'entreprise va engager un cabinet de conseil et a peur de payer sans rien voir changer. Quelle est la meilleure décision avant de signer ?",
+   "q": "La propriétaire d'un restaurant va engager un cabinet de conseil, mais elle a déjà payé une fois sans que rien ne change. Les propositions ont des prix et des délais différents. Quelle est la meilleure décision avant de signer ?",
    "o": [
-    "Choisir celui qui promet de doubler le chiffre d'affaires",
-    "Choisir selon le nombre d'abonnés du consultant",
-    "Fixer des livrables datés, comme le compte de résultat sous 30 jours",
-    "Signer le contrat le plus long, qui revient moins cher"
+    "Choisir celle qui montre le plus de cas clients et promet le plus de résultats",
+    "Convenir de livrables avec échéance, comme le compte de résultat sous 30 jours",
+    "Signer le contrat le plus long, qui revient moins cher par mois",
+    "Choisir le cabinet le plus connu du secteur de la restauration"
    ],
-   "e": "Des livrables avec des délais rendent clair ce que vous recevez et quand. Dans la méthode, la Radiographie d'entreprise est prête la semaine 1, et le compte de résultat (le résumé de ce qui est entré, sorti et resté) ainsi que le flux de trésorerie, sous 30 jours.",
-   "d": "L'aide extérieure est peut-être achetée sans savoir ce qui sera livré et quand."
+   "e": "Des livrables avec échéance rendent clair ce que vous recevez et quand, et donnent une base pour exiger. Un contrat long ou un nom connu semblent rassurants, mais ne disent pas ce qui arrivera entre vos mains.",
+   "d": "Vous investissez peut-être dans une aide extérieure sans savoir ce qui sera livré ni quand."
   },
   {
    "q": "Un chef d'entreprise veut investir dans une nouvelle gamme de produits, et sa femme, qui est son associée, est contre. Ils se disputent depuis des semaines. Quelle est la prochaine étape la plus sûre ?",
@@ -1156,37 +1186,37 @@ window.JOGO_I18N["fr"] = {
    "d": "Les nouveaux découvrent peut-être les règles de l'entreprise seulement après avoir été embauchés."
   },
   {
-   "q": "Dans une boutique, les augmentations tombent quand le patron trouve que la personne le mérite. L'équipe ne sait pas quoi faire pour évoluer. Quel investissement règle le problème à la racine ?",
+   "q": "Dans un magasin, les augmentations tombent quand le patron juge que la personne les mérite, et l'équipe ne sait pas comment évoluer. Il craint de perdre ses meilleurs vendeurs. Quelle est la meilleure décision ?",
    "o": [
-    "Donner la même augmentation à tous, pour que personne ne se plaigne",
-    "Augmenter le salaire de ceux qui sont là depuis le plus longtemps",
-    "Construire un plan de carrière avec niveaux, montants et résultats attendus",
-    "Donner une prime en fin d'année à celui qui s'est le plus distingué"
+    "Accorder une augmentation à celui qui la demande en premier, pour retenir les meilleurs vendeurs",
+    "Créer une prime de fin d'année pour celui qui se distingue le plus durant la période",
+    "Monter un plan de carrière avec niveaux, montants et livrables de chaque niveau",
+    "Aligner les salaires de toute l'équipe pour éviter jalousies et plaintes"
    ],
-   "e": "Dans le plan de carrière, chaque niveau a un montant et un résultat attendu : pour passer de Responsable 1 à Responsable 2, la personne sait quel résultat elle doit obtenir. L'évolution ne dépend plus de l'avis du patron et devient un chemin que tout le monde voit.",
+   "e": "Dans le plan de carrière, chaque niveau a une valeur et un livrable, et la personne sait quel résultat donner pour monter. La prime semble récompenser le mérite, mais dépend toujours de l'avis du patron.",
    "d": "Les augmentations tombent peut-être sans critère clair, et l'équipe ne sait pas comment évoluer."
   },
   {
-   "q": "L'employée la plus serviable d'une boulangerie aide tout le monde et ne dit jamais non. Le patron veut la promouvoir responsable pour cette raison. Quelle est la meilleure décision ?",
+   "q": "Dans une agence de publicité, l'employée la plus serviable aide tout le monde et ne dit jamais non. Le patron veut la promouvoir cheffe d'équipe pour cette raison. Quelle est la meilleure décision ?",
    "o": [
-    "La promouvoir maintenant, car c'est la plus appréciée de l'équipe",
-    "La promouvoir et la laisser apprendre seule sur le poste",
-    "Ne pas la promouvoir, car qui est trop gentil ne sait pas exiger",
-    "Montrer ce que le poste exige et la promouvoir quand elle y arrive"
+    "Montrer ce que le poste exige et promouvoir quand elle l'assume",
+    "Promouvoir maintenant et payer une formation en leadership pour qu'elle apprenne en poste",
+    "Promouvoir en reconnaissance de son dévouement et réexaminer le poste dans 1 an",
+    "Choisir une autre personne plus ferme pour le poste et laisser la serviable où elle est"
    ],
-   "e": "Promouvoir quelqu'un seulement parce qu'il est gentil et fait tout dessert la personne elle-même : elle arrive au poste sans savoir ce qu'on attend d'elle. Montrer ce que le poste demande et l'y préparer, c'est ce qui l'aide vraiment à grandir.",
-   "d": "Les promotions se décident peut-être par affection, sans critère de résultat."
+   "e": "Promouvoir quelqu'un seulement parce qu'il est apprécié et fait tout peut lui nuire, car elle arrive au poste sans savoir ce qu'on attend d'elle. Montrer ce que le poste demande et préparer la personne l'aide à grandir, alors que la formation seule tend à ne pas changer la routine.",
+   "d": "Les promotions se décident peut-être à l'affection, sans critère de résultat clair."
   },
   {
-   "q": "Un cabinet a promu responsable d'équipe une employée appliquée, qui voulait évoluer. Mais ses collègues continuent de tout apporter directement au patron. Quelle est la meilleure décision ?",
+   "q": "Une clinique a promu cheffe d'équipe une employée appliquée, qui voulait évoluer. Pourtant, ses collègues continuent de tout porter directement au patron. Quelle est la meilleure décision ?",
    "o": [
-    "Annoncer à l'équipe qu'elle est responsable et la guider de près",
-    "La laisser gagner sa place seule, avec le temps",
-    "Annuler la promotion, puisque l'équipe ne l'a pas acceptée",
-    "Continuer à tout régler, pour ne pas créer de friction"
+    "Continuer à répondre aux questions de l'équipe et prévenir la nouvelle cheffe ensuite, pour gagner du temps",
+    "Annoncer à l'équipe que les décisions passent désormais par elle et l'accompagner de près les premières semaines",
+    "Envoyer la cheffe en formation de leadership avant d'annoncer le changement à l'équipe",
+    "Imposer des objectifs plus stricts à la cheffe pour que l'équipe voie qu'elle exige et la respecte"
    ],
-   "e": "Une nouvelle responsable a besoin que le patron lui transmette l'autorité ouvertement : dire à l'équipe que c'est désormais elle qui gère et demander qu'on l'aide. Ensuite, liberté de décider et accompagnement de près, jusqu'à ce qu'elle prenne le pli.",
-   "d": "Il y a peut-être des responsables qui ont le poste mais pas l'autorité, et tout continue de passer par le patron."
+   "e": "La nouvelle cheffe a besoin que le patron lui transmette l'autorité ouvertement : dire que c'est désormais elle et demander qu'on l'aide. Viennent ensuite la liberté de décider et un accompagnement de près, alors que continuer à tout répondre à sa place entretient la vieille habitude.",
+   "d": "Il y a peut-être des cheffes de nom, sans l'autorité, et tout continue de passer par le patron."
   },
   {
    "q": "Le patron d'un magasin doit animer la formation de vente de la semaine, mais il arrive épuisé après une journée difficile. Quelle est la meilleure décision ?",
@@ -1200,15 +1230,15 @@ window.JOGO_I18N["fr"] = {
    "d": "Vos formations de vente ont peut-être lieu dans la fatigue, sans l'énergie que la vente demande."
   },
   {
-   "q": "Un proche fait partie de l'équipe et, depuis des mois, ne livre pas ce qui a été convenu. La patronne repousse la conversation par peur de blesser la famille. Quelle est la meilleure décision ?",
+   "q": "Une parente de la patronne fait partie de son équipe et ne livre pas ce qui est convenu depuis des mois. La patronne repousse la conversation par peur de blesser la famille. Quelle est la meilleure décision ?",
    "o": [
-    "Attendre encore quelques mois pour voir s'il change de lui-même",
-    "Passer ses tâches aux autres, sans rien dire",
-    "Parler avec des faits et, si rien ne change, décider de se séparer de lui",
-    "Demander à un autre membre de la famille de lui parler"
+    "Muter la parente vers un poste plus léger, sans conversation directe sur ses livrables",
+    "Embaucher une personne de plus pour couvrir ce que la parente ne livre pas et garder la paix familiale",
+    "Discuter avec des faits, convenir d'un délai et, si rien ne change, décider du départ",
+    "Demander à un autre parent de lui parler d'abord et de préparer le terrain de la décision"
    ],
-   "e": "L'attachement émotionnel fait repousser la décision, et le problème grandit. Une conversation avec des faits, sur ce qui a été convenu et ce qui a été livré, enlève le poids personnel. Quand la décision est prise avec clarté et respect, la relation continue souvent et chacun suit son chemin.",
-   "d": "Quelqu'un de proche ne livre peut-être pas ce qui est attendu, et la décision est repoussée à cause du lien affectif."
+   "e": "L'attachement émotionnel repousse la décision, et le problème tend à grandir. Une conversation avec des faits ôte le poids personnel, et quand la décision est prise avec clarté et respect, la relation continue souvent, alors que changer de poste ne fait que repousser le sujet.",
+   "d": "Il y a peut-être un proche qui ne livre pas, et la décision est repoussée à cause du lien affectif."
   }
  ]
 };
