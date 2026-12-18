@@ -23,3 +23,8 @@ Depois de cada publicação: registrar em instagram/REGISTRO.md e no Doc 1Zg09KT
 - Vale para todos os posts e stories de 14 a 18/12 desta agenda. Continuam valendo: story-01 só sai se o post do dia saiu; segunda depende da liberação do Reel de teste no app; falha = sem nova tentativa, avisar.
 - Sábado 19/12 não está incluído (aguarda mídia).
 - Semanas seguintes: ainda exigem aprovação própria.
+
+## Sexta 18/12 — plano novo (Mauricio, 18/12 ~00h35)
+
+- 12h15: Reel de TESTE "Treinando equipe" (trial manual). Precisa do OK final do Mauricio depois de ver a capa e as telas de POP desfocadas (até 11h45).
+- 18h30: 5 stories novos do tema "Treinando equipe" (1/5–5/5), APROVADOS pelo Mauricio ("ok", 18/12 ~01h). Os stories antigos de 18/12 foram substituídos.
