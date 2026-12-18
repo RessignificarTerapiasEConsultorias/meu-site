@@ -16,3 +16,9 @@ As mídias precisam estar em URL pública (ex.: pasta `midia/` do site).
 ## Token
 O workflow **Instagram - verificar e renovar token** roda toda segunda e falha (o GitHub avisa por e-mail)
 se o token estiver inválido. Se acontecer, gere um novo token no painel do app e atualize `IG_ACCESS_TOKEN`.
+
+## Documento de acompanhamento
+Tudo (situação, plano, regras, registro e histórico) é espelhado e atualizado no Google Docs
+"Instagram @mauriciopinhooficial — automação e planejamento":
+https://docs.google.com/document/d/1Zg09KThPo0pz6WfXokMTF1jGqpKdsZrUXXOeJRDEVQ4/edit
+Atualize esse documento a cada decisão, plano ou publicação.
