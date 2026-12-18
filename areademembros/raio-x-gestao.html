@@ -43,7 +43,7 @@
   </header>
   <main class="conteudo-painel largo">
     <h1>Raio-X Empresarial</h1>
-    <p class="sub">Diagnóstico dos clientes de consultoria. Você cria o Raio-X, escolhe o tipo (Completo, para a consultoria, ou Express, com 12 perguntas para a Pré-Sessão Estratégica), libera para o cliente responder e decide quando ele vê o resultado e baixa o PDF. Ao abrir um Raio-X você vê o direcionamento confidencial (só você vê) e, se houver sócio na mesma empresa, a comparação entre os dois.</p>
+    <p class="sub">Diagnóstico dos clientes de consultoria. Você cria o Raio-X, escolhe o tipo (Completo, para a consultoria, ou Express, com cerca de 15 perguntas e 3 a 5 minutos, para o lead que vai para a Sessão Estratégica: ele vê o resultado assim que envia), libera para o cliente responder e decide quando ele vê o resultado e baixa o PDF. Ao abrir um Raio-X você vê o direcionamento confidencial (só você vê) e, se houver sócio na mesma empresa, a comparação entre os dois.</p>
     <div id="aviso" class="aviso" hidden></div>
 
     <h2 style="margin-top:22px">Clientes</h2>
@@ -79,17 +79,18 @@
   const PODE = { responder: perm.pode_liberar_responder, resultado: perm.pode_liberar_resultado, pdf: perm.pode_liberar_pdf };
 
   // modo (Completo ou Express): só aparece quando o banco já tem a coluna raiox_rodadas.modo
-  let TEM_MODO = false;
+  let TEM_MODO = false, TEM_CTX = false;   // TEM_CTX: o banco já tem raiox_rodadas.contexto e .versao (raio-x-refino.sql)
   const NOME_MODO = { completo: "Raio-X Completo (Consultoria)", express: "Raio-X Express (Pré-Sessão Estratégica)" };
   async function carregar() {
     const SEL = "id,perfil_id,numero,status,criado_em,concluido_em,raiox_liberacoes(pode_responder,pode_ver_resultado,pode_baixar_pdf)";
     const [rc, rk, rr0] = await Promise.all([
       supa().from("perfis").select("id,nome,email,papel,ativo").eq("papel", "cliente").order("nome"),
       supa().from("contratos").select("perfil_id,servico,ativo,suspenso_em").eq("ativo", true).in("servico", ["consultoria_empresarial", "mentoria"]),
-      supa().from("raiox_rodadas").select(SEL + ",modo").order("numero", { ascending: false })
+      supa().from("raiox_rodadas").select(SEL + ",modo,contexto,versao").order("numero", { ascending: false })
     ]);
-    let rr = rr0; TEM_MODO = !rr0.error;
-    if (rr0.error) rr = await supa().from("raiox_rodadas").select(SEL).order("numero", { ascending: false });
+    let rr = rr0; TEM_CTX = TEM_MODO = !rr0.error;
+    if (rr0.error) { rr = await supa().from("raiox_rodadas").select(SEL + ",modo").order("numero", { ascending: false }); TEM_MODO = !rr.error; }
+    if (rr.error) rr = await supa().from("raiox_rodadas").select(SEL).order("numero", { ascending: false });
     $("selModo").hidden = !TEM_MODO;
     const clientes = (rc.data || []).filter(function (p) { return p.ativo !== false; });
     const consult = new Set((rk.data || []).map(function (k) { return k.perfil_id; }));
@@ -109,7 +110,7 @@
         : r.status === "concluida" ? '<span class="selo ok">Respondido em ' + dt(r.concluido_em) + "</span>"
         : lib.pode_responder ? '<span class="selo pendente">Liberado para responder</span>' : '<span class="selo">Criado, ainda não liberado</span>';
       card.innerHTML = '<div class="rx-topo"><div><b>' + esc(c.nome) + "</b>" + (consult.has(c.id) ? ' <span class="selo ouro">Consultoria</span>' : "") + (susp.has(c.id) ? ' <span class="selo off">Suspenso por atraso</span>' : "") +
-        '<p class="rx-sub">' + esc(c.email || "") + (r ? " · Raio-X " + r.numero + (r.modo === "express" ? " (Express)" : "") + " criado em " + dt(r.criado_em) : "") + "</p></div><div>" + st + "</div></div>";
+        '<p class="rx-sub">' + esc(c.email || "") + (r ? " · Raio-X " + r.numero + (r.modo === "express" ? " (Express)" : "") + (r.contexto === "captacao" ? " · lead, pré-sessão" : "") + " criado em " + dt(r.criado_em) : "") + "</p></div><div>" + st + "</div></div>";
       if (r) {
         const ch = document.createElement("div"); ch.className = "rx-chaves";
         [["responder", "pode_responder", "Pode responder"], ["resultado", "pode_ver_resultado", "Vê o resultado"], ["pdf", "pode_baixar_pdf", "Baixa o PDF"]].forEach(function (k) {
@@ -158,9 +159,12 @@
     if (b) b.disabled = true;
     modo = TEM_MODO && modo === "express" ? "express" : "completo";
     const args = { p_perfil: pid }; if (modo === "express") args.p_modo = "express";
+    if (TEM_CTX) args.p_contexto = modo === "express" ? "captacao" : "cliente";   // Express = lead indo para a Sessão Estratégica
     const { data, error } = await supa().rpc("raiox_criar_rodada", args);
     if (error) { if (b) b.disabled = false; aviso(error.message || "Não foi possível criar.", true); return; }
     if (PODE.responder) await supa().rpc("raiox_definir_chave", { p_rodada: data, p_chave: "responder", p_valor: true });
+    // o lead do Express vê o diagnóstico assim que envia (com o banco novo, a própria função já libera)
+    if (modo === "express" && !TEM_CTX && PODE.resultado) await supa().rpc("raiox_definir_chave", { p_rodada: data, p_chave: "resultado", p_valor: true });
     const nm = modo === "express" ? "Raio-X Express" : "Raio-X";
     aviso(PODE.responder ? nm + " criado e liberado para o cliente responder." : nm + " criado. Falta liberar para responder.");
     await carregar();
