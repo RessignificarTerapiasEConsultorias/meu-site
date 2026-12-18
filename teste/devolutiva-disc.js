@@ -133,6 +133,7 @@ function dcRoteiroPaginas(r){
   return [1, 2, 3].map(m => `<section class="dc-pag">${rtHTML(j, { print:true, meses:[m], semCabecalho:m > 1 })}</section>`).join('');
 }
 function dcHtmlRelatorio(r, img){
+  const lc = typeof lcDeDisc === 'function' ? lcDeDisc(r.calc, r.nome) : null;
   const s = dcSecoes(r.calc), graf = img && img.adaptado ? `<div class="dc-graf-img"><img src="${img.adaptado}" alt="Perfil Adaptado"><img src="${img.natural}" alt="Perfil Natural"><img src="${img.resultante}" alt="Perfil Resultante"><img src="${img.radar}" alt="Radar dos 4 fatores"></div>` : '';
   return `<div class="dc-rel">
     <section class="dc-pag dc-capa"><div><span class="dc-capa-sigla">DISC</span><h1>Análise Comportamental</h1>
@@ -140,7 +141,8 @@ function dcHtmlRelatorio(r, img){
       <p style="margin-top:26px">${escV((window.T_NOME || '') + (window.T_NOME ? ' · ' : '') + 'Ressignificar')}</p></div></section>
     <section class="dc-pag">${s.topo}${s.tabela}</section>
     <section class="dc-pag"><h2>Gráficos</h2>${graf}</section>
-    <section class="dc-pag">${s.laudo}<p class="dc-nota-peq">${escV(DC.AVISO)}</p></section>${dcRoteiroPaginas(r)}</div>`;
+    <section class="dc-pag">${s.laudo}<p class="dc-nota-peq">${escV(DC.AVISO)}</p></section>
+    ${lc ? `<section class="dc-pag">${lcPessoaHTML(lc, { pdf:true, semPasso:!!r.terapeuta })}</section>` : ''}${lc && r.terapeuta ? `<section class="dc-pag">${lcProfissionalHTML(lc)}</section>` : ''}${dcRoteiroPaginas(r)}</div>`;
 }
 /* PDF baixado direto (pdf-baixar.js): modo "cliente" sem o roteiro das sessões; modo "terapeuta" com a Jornada 12 Encontros.
    Arquivo: "DISC - <cliente>.pdf" (ou "... (terapeuta).pdf") */
@@ -341,14 +343,15 @@ function dcResultadoPessoa(r){
   const s = dcSecoes(r.calc), prim = dcPrim(r.nome), resumo = dcResumoTexto(r.nome, r.calc);
   const msg = ['Olá, ' + (typeof T_PRIM !== 'undefined' ? T_PRIM : '') + '! Sou ' + r.nome + ' e terminei o DISC (código ' + r.codigo + ').', '', resumo, '', 'Quero conversar sobre o meu perfil.'].join('\n');
   const zapProprio = typeof dvZapNum === 'function' ? dvZapNum(r.whatsapp) : dcDig(r.whatsapp);
+  const lc = typeof lcDeDisc === 'function' ? lcDeDisc(r.calc, r.nome) : null;   // leitura cruzada
   document.getElementById('dc-resultado').innerHTML = `<div class="dc-cliente">
     <span class="selo dc-selo">DISC · Análise Comportamental</span>
     <h1 class="tc-h1">${escV(prim)}, este é o seu perfil comportamental</h1>
     <div class="dc-secao">${s.topo}</div>
     <div class="dc-secao"><h2>Seus 3 perfis</h2><div id="dc-grafs-pessoa"></div>${s.tabela}</div>
     <div class="dc-secao">${s.laudo}</div>
-    <div class="dc-secao"><h2>Próximo passo</h2><p>Na devolutiva, ${escV(dcAp())} mostra como usar o seu perfil a seu favor: na sua função, na comunicação com a equipe e no seu desenvolvimento profissional.</p>
-      <a class="btn btn-zap dc-zap" href="${dcZapTer(msg)}" target="_blank" rel="noopener"><span class="duas">Quero a minha devolutiva<small>conversa pelo WhatsApp com a mensagem pronta</small></span></a></div>
+    ${lc ? lcPessoaHTML(lc, { codigo:r.codigo }) + lcDemoHTML(lc) : `<div class="dc-secao"><h2>Próximo passo</h2><p>Na devolutiva, ${escV(dcAp())} mostra como usar o seu perfil a seu favor: na sua função, na comunicação com a equipe e no seu desenvolvimento profissional.</p>
+      <a class="btn btn-zap dc-zap" href="${dcZapTer(msg)}" target="_blank" rel="noopener"><span class="duas">Quero a minha devolutiva<small>conversa pelo WhatsApp com a mensagem pronta</small></span></a></div>`}
     <div class="dc-secao"><h2>Guardar o seu resultado</h2><div class="dc-acoes">
       <button type="button" class="btn btn-argila" data-dc-pdf><span class="duas">Baixar relatório em PDF<small>capa, perfis, gráficos e laudo</small></span></button>
       ${zapProprio ? `<a class="btn btn-contorno" href="https://wa.me/${zapProprio}?text=${encodeURIComponent(resumo)}" target="_blank" rel="noopener"><span class="duas">Enviar para o meu WhatsApp<small>o resumo do perfil</small></span></a>` : ''}
@@ -545,6 +548,7 @@ function dcAbrirDetalhe(x){
       <button type="button" class="btn btn-contorno" data-dc-copiar>Copiar a ficha completa</button>
     </div>
     <div class="dc-rel-tela"><div class="dc-secao">${s.topo}</div><div class="dc-secao"><h2>Os 3 perfis</h2><div id="dc-grafs-det"></div>${s.tabela}</div><div class="dc-secao">${s.laudo}</div></div>
+    ${typeof lcDeDisc === 'function' ? lcProfissionalHTML(lcDeDisc(calc, x.nome)) : ''}
     ${typeof rtHTML === 'function' ? rtHTML(dcRoteiro(r)) : ''}
     ${Array.isArray(d.respostas) && d.respostas[0] && d.respostas[0].mais_texto ? `<details class="dc-resp tc-respostas"><summary>As 24 respostas</summary><table><thead><tr><th>Bloco</th><th>+ MAIS</th><th>− MENOS</th></tr></thead><tbody>
       ${d.respostas.map(z => `<tr><td>${z.bloco}</td><td>${escV(z.mais_texto)} <small>(${z.mais_fator})</small></td><td>${escV(z.menos_texto)} <small>(${z.menos_fator})</small></td></tr>`).join('')}</tbody></table></details>` : ''}`;

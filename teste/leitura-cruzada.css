@@ -1,0 +1,39 @@
+/* Leitura cruzada dos Mapas (leitura-cruzada.js): 3 blocos da pessoa, análise de quem atende e prévia nas páginas de demonstração */
+.lc{margin:14px 0}
+.lc-bloco{background:#fff;border:1px solid var(--borda,#DDE4E2);border-left:5px solid var(--argila,#4E756D);border-radius:16px;padding:16px 18px;margin:14px 0}
+.lc-bloco h2{font-size:21px;margin:0 0 8px}
+.lc-bloco p{margin:0 0 10px;line-height:1.55}
+.lc-bloco p:last-child{margin-bottom:0}
+.lc-sub{color:var(--tinta-suave,#55706C);font-size:15px}
+.lc-dia ul{margin:6px 0 0;padding-left:20px}
+.lc-dia li{margin:6px 0;line-height:1.5}
+.lc-passo{border-left-color:var(--verde-zap,#2F7A52)}
+.lc-passo .lc-zap{margin-top:12px;width:100%}
+.lc-zap-txt{background:var(--argila-clara,#E4EEEB);border-radius:10px;padding:8px 10px}
+/* quem atende */
+.lc-pro{background:#fff;border:1px solid var(--borda,#DDE4E2);border-top:5px solid var(--ardosia,#152D2E);border-radius:16px;padding:16px 18px;margin:14px 0}
+.lc-pro h2{font-size:21px;margin:0 0 4px}
+.lc-pro h3{font-size:15.5px;margin:14px 0 6px;letter-spacing:.01em}
+.lc-pro ul,.lc-pro ol{margin:0;padding-left:20px}
+.lc-pro li{margin:5px 0;line-height:1.5}
+.lc-pro-nota{font-size:13.5px;color:var(--tinta-suave,#55706C);margin:0 0 6px}
+.lc-cuidado{list-style:none;padding-left:0!important}
+.lc-cuidado li{border-radius:10px;padding:8px 10px;background:#F4F6F5}
+.lc-cuidado li.lc-prioridade{background:var(--alta-clara,#F7E2DE);color:#7A1E15;font-weight:600}
+.lc-cuidado li.lc-atencao{background:var(--media-clara,#FBF0D0)}
+.lc-cuidado li.lc-info{background:var(--argila-clara,#E4EEEB)}
+.lc-cuidado li.lc-ok{background:var(--baixa-clara,#E2EFE5)}
+/* prévia nas páginas de demonstração */
+.lc-demo{border:1.5px dashed var(--argila,#4E756D);border-radius:16px;margin:16px 0;background:rgba(255,255,255,.6)}
+.lc-demo summary{cursor:pointer;font-weight:700;padding:14px 16px;line-height:1.4}
+.lc-demo-corpo{padding:0 14px 14px}
+.lc-demo-intro{font-size:14.5px;color:var(--tinta-suave,#55706C);margin:0}
+.lc-demo-btn{width:100%;margin-top:6px}
+/* tema premium (fundo escuro) */
+html.tp .tela:not(#tela-admin) .lc-bloco,html.tp .tela:not(#tela-admin) .lc-pro,html.tp.p3d #tela-admin .lc-pro{background:linear-gradient(180deg,rgba(25,44,78,.78),rgba(12,24,45,.82));border-color:rgba(201,162,74,.32);color:#F2EBDD}
+html.tp .tela:not(#tela-admin) .lc-bloco{border-left-color:var(--ouro2,#C9A24A)}
+html.tp .tela:not(#tela-admin) .lc-sub,html.tp .tela:not(#tela-admin) .lc-pro-nota,html.tp .tela:not(#tela-admin) .lc-demo-intro{color:rgba(242,235,221,.75)}
+html.tp .tela:not(#tela-admin) .lc-zap-txt,html.tp .tela:not(#tela-admin) .lc-cuidado li{background:rgba(201,162,74,.12);color:#F2EBDD}
+html.tp .tela:not(#tela-admin) .lc-demo{background:rgba(12,24,45,.5);border-color:rgba(201,162,74,.5);color:#F2EBDD}
+/* PDF */
+@media print{.lc-bloco,.lc-pro{break-inside:avoid}.lc-demo{display:none}}

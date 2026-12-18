@@ -394,6 +394,9 @@ function fmResultadoHTML(calc, cad, opts){
   const areas = FM.AREAS.map(a => fmBarra(a.nome, calc.areas[a.k], calc.areas_faixa[a.k], calc.areas[a.k] == null ? '' : a.txt[calc.areas_faixa[a.k]])).join('');
   const k1forte = calc.k1 === 'muitas' || calc.k1 === 'recuperacao';
   const elos = fmElosHTML(calc.elos, calc, opts.todos ? 6 : 3);
+  const lc = typeof lcDeFamilia === 'function' ? lcDeFamilia(calc, cad) : null;   // leitura cruzada
+  const lcTop = lc ? lc.areas.filter(a => a.faixa !== 'leve').slice(0, 3).map(a => a.nome + ' (' + lcNum(a.nota) + ')') : [];
+  const lcResumo = lcTop.length ? '\nO que mais pesa hoje: ' + lcTop.join(', ') + '.' : '';
   return `<div class="fm-res">
     <header class="fm-res-cab"><span class="selo fm-selo">${fmEsc(fmNome())}</span>
       <h1 class="fm-h1">${fmEsc(nome)}, obrigado por olhar para você e para ${fmEsc(filho)}.</h1>
@@ -408,11 +411,12 @@ function fmResultadoHTML(calc, cad, opts){
     ${calc.parte2 ? `<section class="fm-secao"><h2>Sua história</h2>${fmHistoriaTexto(calc, cad.quem)}</section>` : ''}
     <section class="fm-secao"><h2>Conexão entre vocês</h2>${fmBarra('Conexão', calc.conexao, calc.conexao_faixa, FM.CONEXAO[calc.conexao_faixa])}
       ${calc.nao_sei >= 3 ? `<div class="fm-ns-card"><h3>Você conhece a rotina do seu filho?</h3><p>Algumas respostas ficaram em "Não sei". Isso não é um erro: é um convite para chegar mais perto.</p></div>` : ''}</section>
+    ${lc ? `<section class="fm-secao">${lcPessoaHTML(lc, { pdf:!!opts.semAcoes, semPasso:!opts.semAcoes })}</section>` : ''}
     ${opts.semAcoes ? '' : `<section class="fm-secao fm-passo"><h2>Próximo passo</h2>
-      <p>${fmEsc(window.T_A ? (window.T_A.charAt(0).toUpperCase() + window.T_A.slice(1)) : 'A terapeuta')} pode olhar com você, com calma, por onde começar.</p>
-      <a class="btn btn-primario fm-btn" data-fm-zap href="${fmZap('Olá, fiz o ' + fmNome() + ' e quero agendar o Acolhimento Avaliativo do ' + filho + '.')}" target="_blank" rel="noopener">Quero o Acolhimento Avaliativo do ${fmEsc(filho)}</a>
+      <p>${lc ? lcPassoTexto(lc) : fmEsc(window.T_A ? (window.T_A.charAt(0).toUpperCase() + window.T_A.slice(1)) : 'A terapeuta') + ' pode olhar com você, com calma, por onde começar.'}</p>
+      <a class="btn btn-primario fm-btn" data-fm-zap href="${fmZap('Olá, fiz o ' + fmNome() + ' e quero agendar o Acolhimento Avaliativo do ' + filho + '.' + lcResumo + (lc ? '\nQuero entender a raiz do resultado e conversar sobre o acompanhamento.' : ''))}" target="_blank" rel="noopener">Quero o Acolhimento Avaliativo do ${fmEsc(filho)}</a>
       <a class="btn btn-contorno fm-btn" data-fm-zap href="${fmZap('Olá, fiz o ' + fmNome() + ' e quero saber da orientação para pais.')}" target="_blank" rel="noopener">Quero saber da orientação para pais</a>
-      <div class="fm-acoes"><button type="button" class="btn btn-contorno" data-fm-pdf>Baixar o resultado em PDF</button>${opts.outro ? '<button type="button" class="btn btn-contorno" data-fm-outro>Fazer para outro filho</button>' : ''}</div></section>`}
+      <div class="fm-acoes"><button type="button" class="btn btn-contorno" data-fm-pdf>Baixar o resultado em PDF</button>${opts.outro ? '<button type="button" class="btn btn-contorno" data-fm-outro>Fazer para outro filho</button>' : ''}</div></section>${lc ? lcDemoHTML(lc) : ''}`}
   </div>`;
 }
 function fmMostrarResultado(calc, cad, feito){
@@ -702,6 +706,7 @@ function fmAbrirFicha(id){
       </div>
       <div class="cartao">${fmPlano(c)}</div>
     </div>
+    ${typeof lcDeFamilia === 'function' ? lcProfissionalHTML(lcDeFamilia(c, Object.assign({}, cad, { nome:cad.nome || x.nome, filho:cad.filho || x.filho }))) : ''}
     ${typeof rtHTML === 'function' ? rtHTML(fmRoteiro(x)) : ''}
     ${x.texto_livre ? `<div class="cartao fm-livre"><h3>Nas palavras de ${fmEsc(fmPrim(x.nome))} <span class="tag-vis">só você vê · nunca vai para a escola</span></h3><p>${fmEsc(x.texto_livre)}</p></div>` : ''}
     <div class="cartao"><h3>Todos os elos (${(c.elos || []).length})</h3>${(c.elos || []).length ? fmElosHTML(c.elos, c, 6) : '<p>Nenhum elo ativo.</p>'}</div>
@@ -731,7 +736,7 @@ function fmAbrirFicha(id){
   const notas = () => (String(x.observacao || '').trim() ? `<h3>Anotações</h3><p style="white-space:pre-wrap">${fmEsc(x.observacao)}</p>` : '')
     + (String(x.texto_livre || '').trim() ? `<h3>Nas palavras de ${fmEsc(fmPrim(x.nome))}</h3><p style="white-space:pre-wrap">${fmEsc(x.texto_livre)}</p>` : '');
   dc.querySelectorAll('[data-fm-pdf-ficha]').forEach(b => b.addEventListener('click', () => b.dataset.pdfModo === 'terapeuta'
-    ? fmImprimir(`<h2 class="fm-doc-tit">Ficha de ${fmEsc(x.nome)} · ${fmEsc(x.filho)}</h2>${fmPlano(c)}${notas()}<h3>Todos os elos</h3>${fmElosHTML(c.elos, c, 6) || '<p>Nenhum elo ativo.</p>'}${fmResultadoHTML(c, cadP, { semAcoes:true })}${rtPdf()}`, cadP, 'Ficha da terapeuta', pdfNomeArquivo('Raízes em Família', x.nome, true), b)
+    ? fmImprimir(`<h2 class="fm-doc-tit">Ficha de ${fmEsc(x.nome)} · ${fmEsc(x.filho)}</h2>${fmPlano(c)}${notas()}<h3>Todos os elos</h3>${fmElosHTML(c.elos, c, 6) || '<p>Nenhum elo ativo.</p>'}${fmResultadoHTML(c, cadP, { semAcoes:true })}${typeof lcDeFamilia === 'function' ? lcProfissionalHTML(lcDeFamilia(c, cadP)) : ''}${rtPdf()}`, cadP, 'Ficha da terapeuta', pdfNomeArquivo('Raízes em Família', x.nome, true), b)
     : fmImprimir(fmResultadoHTML(c, cadP, { semAcoes:true }), cadP, '', pdfNomeArquivo('Raízes em Família', x.nome, false), b)));
   const mg = document.getElementById('fm-mom-gerar'); if(mg) mg.addEventListener('click', () => fmNovoMomento(x, document.getElementById('fm-mom').value));
   const ap = document.getElementById('fm-apres'); if(ap) ap.addEventListener('click', () => fmApresentar(x));
