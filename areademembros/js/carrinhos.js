@@ -14,6 +14,7 @@
     indisponivel: { rot: "Pagamento estava fora do ar", cls: "off" },
     cancelado: { rot: "Cancelado", cls: "" },
     sem_ativar: { rot: "Pagou e não ativou", cls: "pendente" },
+    assinatura: { rot: "Assinatura no cartão: conferir no app", cls: "pendente" },
     venda: { rot: "Venda concluída", cls: "ok" }
   };
   const PASSO = {
@@ -54,7 +55,13 @@
     return p.capture_method === "pix" ? "Pix" : p.capture_method === "credit_card" ? "Cartão" : "";
   };
 
+  /* [14/12] mensal no cartão: o cliente foi para a assinatura do app da InfinitePay, que não avisa o site. O master confere no app e libera aqui. */
+  const assinaturaApp = function (p) {
+    return p.status === "aguardando" && p.plano === "mensal" && (eventos[p.id] || []).some(function (e) { return e.tipo === "dados_preenchidos" && /app InfinitePay/i.test(e.detalhe || ""); });
+  };
+
   function situacao(p) {
+    if (assinaturaApp(p)) return "assinatura";
     if (p.status === "ativado") return "venda";
     if (p.status === "pago" || p.status === "ativando") return "sem_ativar";
     if (p.status === "cancelado") return p.checkout_url ? "cancelado" : "indisponivel";
@@ -63,7 +70,7 @@
 
   async function carregar() {
     const [rp, re] = await Promise.all([
-      supa().from("travas_pedidos").select("id,token,produto,nome,email,whatsapp,valor_centavos,valor_pago_centavos,status,checkout_url,capture_method,criado_em,pago_em,ativado_em,contato_status,anotacao,contatado_em,grupo_entrou_em,produto_chave").order("criado_em", { ascending: false }).limit(1000),
+      supa().from("travas_pedidos").select("id,token,produto,nome,email,whatsapp,valor_centavos,valor_pago_centavos,status,checkout_url,capture_method,criado_em,pago_em,ativado_em,contato_status,anotacao,contatado_em,grupo_entrou_em,produto_chave,plano").order("criado_em", { ascending: false }).limit(1000),
       supa().from("travas_pedidos_eventos").select("pedido_id,tipo,detalhe,criado_em").order("criado_em").limit(5000)
     ]);
     if (rp.error) { document.getElementById("lista").innerHTML = '<p class="aviso erro">Não foi possível carregar: ' + esc(rp.error.message) + "</p>"; return; }
@@ -79,7 +86,7 @@
       p._comprouDepois = sit !== "venda" && sit !== "sem_ativar" && !!c && c > p.criado_em;
       p._evs = eventos[p.id] || [];
       p._teste = p.valor_centavos < 1000;
-      p._contato = (sit === "abandonado" || sit === "indisponivel" || sit === "sem_ativar") && !p._comprouDepois && (p.contato_status === "novo" || p.contato_status === "contatado");
+      p._contato = sit === "assinatura" || (sit === "abandonado" || sit === "indisponivel" || sit === "sem_ativar") && !p._comprouDepois && (p.contato_status === "novo" || p.contato_status === "contatado");
       return p;
     });
     desenharKpis(); desenhar();
@@ -118,6 +125,7 @@
         break;
       case "indisponivel": t = "Em " + quando + ", tentou comprar, mas o pagamento estava fora do ar (a InfinitePay não gerou o link). A pessoa viu o aviso para chamar no WhatsApp."; break;
       case "cancelado": t = "Pedido de " + quando + " cancelado."; break;
+      case "assinatura": t = "Em " + quando + ", escolheu o mensal no cartão (" + v + "/mês) e foi para a assinatura no app da InfinitePay. O app não avisa o site: confira em Planos e Assinaturas se a assinatura de " + (p.nome || "").split(" ")[0] + " entrou e, se entrou, clique em Liberar o acesso. Se não entrou, chame a pessoa."; break;
       case "sem_ativar":
         t = "Pagou " + v + (forma(p, evs) ? " (" + forma(p, evs) + ")" : "") + " em " + dataHora(p.pago_em) + (/travas/i.test(p.produto || "") ? ", mas ainda não terminou de montar o teste." : ", mas o acesso ainda não foi liberado. Libere pelo painel ou fale com a pessoa.");
         if (erro) t += " Último erro que apareceu para a pessoa: “" + erro.detalhe + "”.";
@@ -171,6 +179,7 @@
       '<div class="acoes">' +
         (zap ? '<a class="btn auto wa-btn" href="' + esc(zap) + '" target="_blank" rel="noopener" data-chamar="' + p.id + '">Chamar no WhatsApp</a>' : "") +
         '<a class="btn auto contorno" href="mailto:' + esc(p.email) + "?subject=" + assunto + "&body=" + encodeURIComponent(mensagem(p)) + '" data-chamar="' + p.id + '">Enviar e-mail</a>' +
+        (p._sit === "assinatura" ? '<button class="btn auto" type="button" data-liberar="' + p.id + '">Liberar o acesso (assinatura conferida)</button>' : "") +
         (p._sit === "venda" && linkDoTeste(p) ? '<a class="btn auto contorno" href="' + esc(linkDoTeste(p)) + '" target="_blank" rel="noopener">Ver o teste</a>' : "") +
       "</div>" +
       '<div class="carrinho-retorno f">' +
@@ -204,9 +213,24 @@
     const { error } = await supa().from("travas_pedidos").update(reg).eq("id", id);
     if (error) { aviso("Não foi possível salvar: " + error.message, true); return; }
     Object.assign(p, reg);
-    p._contato = (p._sit === "abandonado" || p._sit === "indisponivel" || p._sit === "sem_ativar") && !p._comprouDepois && (p.contato_status === "novo" || p.contato_status === "contatado");
+    p._contato = p._sit === "assinatura" || (p._sit === "abandonado" || p._sit === "indisponivel" || p._sit === "sem_ativar") && !p._comprouDepois && (p.contato_status === "novo" || p.contato_status === "contatado");
     if (!silencioso) aviso("Retorno salvo.");
     desenharKpis(); desenhar();
+  }
+
+  /* [14/12] conferiu no app da InfinitePay que a assinatura entrou: marca como pago e libera o acesso (o cliente recebe o e-mail) */
+  async function liberar(bt) {
+    const p = pedidos.find(function (x) { return x.id === bt.dataset.liberar; }); if (!p) return;
+    if (!confirm("Você conferiu no app da InfinitePay (Planos e Assinaturas) que a assinatura de " + p.nome + " entrou?\n\nAo confirmar, o pedido fica como pago e o acesso é liberado (ela recebe o e-mail).")) return;
+    bt.disabled = true; bt.textContent = "Liberando…";
+    try {
+      const { data } = await supa().auth.getSession();
+      const r = await fetch(SUPABASE_URL + "/functions/v1/loja", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + (data && data.session ? data.session.access_token : "") }, body: JSON.stringify({ acao: "liberar_assinatura", pedido_id: p.id }) });
+      const j = await r.json().catch(function () { return {}; });
+      if (!r.ok || !j.ok) throw new Error(j.erro || "erro " + r.status);
+      aviso(j.montar ? "Marcado como pago. Falta a pessoa montar a página do teste (ela recebeu o e-mail com o link)." : "Acesso liberado. A pessoa recebeu o e-mail.");
+      await carregar();
+    } catch (err) { bt.disabled = false; bt.textContent = "Liberar o acesso (assinatura conferida)"; aviso("Não foi possível liberar: " + err.message, true); }
   }
 
   document.getElementById("abas").addEventListener("click", function (e) {
@@ -217,8 +241,9 @@
   });
   document.getElementById("busca").addEventListener("input", function () { busca = this.value; desenhar(); });
   document.getElementById("lista").addEventListener("click", function (e) {
-    const t = e.target.closest("[data-salvar],[data-passos],[data-recolher],[data-chamar]"); if (!t) return;
-    if (t.dataset.salvar) {
+    const t = e.target.closest("[data-salvar],[data-passos],[data-recolher],[data-chamar],[data-liberar]"); if (!t) return;
+    if (t.dataset.liberar) liberar(t);
+    else if (t.dataset.salvar) {
       const id = t.dataset.salvar;
       salvar(id, document.querySelector('[data-status="' + id + '"]').value, document.querySelector('[data-nota="' + id + '"]').value);
     } else if (t.dataset.passos || t.dataset.recolher) {
