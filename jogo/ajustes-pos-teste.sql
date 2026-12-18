@@ -1,14 +1,13 @@
--- Jogo do Empreendedor · ajustes pós-teste (18/12/2026) · PRÉVIA, ainda NÃO aplicada no banco.
--- Aplicar só com o OK do Mauricio e ANTES de publicar o jogo novo. Sem esta parte o jogo novo continua gravando
--- (ele tenta mandar o nome completo e, se o banco ainda não aceitar, grava como antes, só com o primeiro nome).
+-- Jogo do Empreendedor · ajustes pós-teste (18/12/2026) · APLICADO no banco em 18/12/2026, com o OK do Mauricio,
+-- antes de publicar o jogo novo (migração jogo_ajustes_pos_teste_20261218). O nome completo é opcional: o jogo antigo
+-- continua gravando só com o primeiro nome.
 --
 -- 1) Cadastro: o contato fica com o PRIMEIRO nome (é ele que a Lia usa na saudação) e a nota do CRM guarda o nome
 --    completo que o autopreenchimento colocou (ex.: "MAURICIO ANTONIO MELO PINHO JUNIOR").
 -- 2) Resultado: a nota do CRM leva o placar X/8 e a rotina real de cada área (urgente, pede atenção, firme).
 -- 3) Lia, regra 117: lê o placar X/8 e a linha "Minha rotina real"; com 8/8, parabeniza e liga à rotina.
 -- 4) Lia, regra 133: quem joga em outro idioma e não fala português ganha a etiqueta lead-internacional-sem-pt.
---    A etiqueta só é gravada de fato quando a função crm-ia também aceitar o campo "etiqueta" (alteração preparada
---    à parte, sem publicar). Até lá, a regra funciona igual à de hoje.
+--    A etiqueta é gravada pela função crm-ia (campo "etiqueta", publicado junto com este ajuste).
 begin;
 
 -- 1) cadastro com o nome completo na nota --------------------------------------------------------------------------
