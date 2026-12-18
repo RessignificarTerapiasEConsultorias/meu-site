@@ -55,11 +55,11 @@ window.JOGO_PERGUNTAS_NOVAS = [
 
   {t:"mente", n:2, f:"Raio-X, Produto e Oferta e Gestão: serviço que cansa mais do que compensa e horário de gestão; armadilha de estender o horário ou baratear (pedido do Mauricio, 17/12/2026) · dilema nível 2",
    q:"Uma terapeuta atende da manhã à noite, mas um dos serviços rende pouco, lota a agenda e a deixa esgotada. Ela não tem horário para cuidar da gestão. Qual é a melhor decisão?",
-   o:["Estender o horário de atendimento para encaixar mais clientes e aumentar a renda",
-      "Lançar um pacote mais barato desse serviço para garantir a agenda sempre cheia",
-      "Fixar um horário semanal de gestão e cortar ou rever o serviço que não dá lucro",
-      "Contratar uma assistente para dar conta da agenda cheia e manter todos os serviços"], c:2,
-   e:"Mais horas e preço mais baixo enchem a agenda, mas não deixam margem e aumentam o cansaço. Com um horário fixo de gestão, ela consegue olhar o que cada serviço rende e decidir cortar, mudar o preço ou passar adiante o que esgota sem dar lucro.",
+   o:["Estender o horário de atendimento até mais tarde para encaixar mais clientes desse serviço e aumentar a renda do mês",
+      "Lançar um pacote mais barato desse serviço, com sessões mais curtas, para garantir a agenda sempre cheia e previsível",
+      "Reservar um horário fixo de gestão para analisar tempo, entrega e margem desse serviço e reestruturar formato, limites e valor",
+      "Contratar uma assistente para dar conta da agenda cheia e manter todos os serviços do jeito que estão hoje"], c:2,
+   e:"Quando um serviço lota a agenda, esgota e deixa pouco retorno, o que faltou foi estrutura: regra clara e cálculo de margem por parte de quem lidera. Por isso o método começa reservando um horário fixo de gestão para analisar tempo, entrega e margem e reestruturar a proposta, o escopo e o valor desse serviço. Assim ela recupera qualidade de vida e lucratividade, sem simplesmente cortar e parar de atender. Mais horas ou preço mais baixo só aumentam o cansaço.",
    d:"Sua agenda pode estar cheia de atendimento que rende pouco, sem um horário fixo para cuidar da gestão."},
 
   {t:"mente", n:2, f:"Raio-X, Gestão: agenda e pausas; alerta \"reserve horários de gestão já na primeira semana\" · dilema nível 2 (parecer do estrategista, 17/12/2026)",
@@ -545,13 +545,13 @@ window.JOGO_PERGUNTAS_NOVAS = [
    d:"O esforço de organizar a empresa pode não estar sendo medido, e aí fica difícil saber se valeu."},
 
 
-  {t:"investir", f:"site, Tecnologia e IA: a Lia responde e agenda; o Bob revisa os pontos sensíveis (preço, garantia, reclamação, lead quente e fechamento); casos sensíveis vão para a equipe",
+  {t:"investir", f:"site, Tecnologia e IA: a assistente de IA responde e agenda; uma camada de revisão acompanha os pontos sensíveis (preço, garantia, reclamação, lead quente e fechamento); casos sensíveis vão para a equipe",
    q:"Uma loja vai colocar uma assistente com IA para responder clientes no WhatsApp. Qual é a melhor decisão para manter a conexão com o cliente?",
    o:["Deixar a IA responder tudo sozinha, sem ninguém acompanhar",
       "Acompanhar os pontos sensíveis e passar casos delicados à equipe",
       "Usar a IA só para mandar promoções para a lista inteira",
       "Desligar a IA de vez na primeira reclamação de cliente"], c:1,
-   e:"Tecnologia tira o operacional das suas costas, mas precisa de acompanhamento. No método, a Lia responde e agenda, e o Bob acompanha os pontos sensíveis: preço, garantia, reclamação, cliente pronto para comprar e fechamento. Os casos delicados vão para uma pessoa da equipe.",
+   e:"Tecnologia tira o operacional das suas costas, mas precisa de acompanhamento. No método, a assistente de IA responde rápido e conduz o agendamento, enquanto uma camada de revisão acompanha os momentos sensíveis (preço, garantia, reclamação, cliente pronto para comprar e fechamento) para acionar a equipe humana.",
    d:"Ferramentas automáticas podem estar falando com seus clientes sem ninguém acompanhar os momentos delicados."},
 
   {t:"investir", f:"site, O problema: fadiga de decisão e compras por impulso; Mente de quem decide",
@@ -654,7 +654,7 @@ window.JOGO_PERGUNTAS_NOVAS = [
       "Contratar mais uma pessoa para cobrir o que a parente não entrega e manter a paz na família",
       "Conversar com fatos, combinar um prazo e, se nada mudar, decidir o desligamento",
       "Pedir a outro parente que converse com ela antes e prepare o terreno da decisão"], c:2,
-   e:"O apego emocional adia a decisão, e o problema tende a crescer. Uma conversa com fatos tira o peso pessoal, e quando a decisão é tomada com clareza e respeito a relação costuma continuar, enquanto trocar de função só empurra o assunto.",
+   e:"O apego emocional adia a decisão, e o problema tende a crescer. O método começa pela estrutura: uma conversa com fatos, entregas e prazo combinados por escrito e acompanhamento nesse período. Se nada mudar, a decisão é tomada com clareza e respeito, e a relação costuma continuar; trocar de função sem essa conversa só empurra o assunto.",
    d:"Pode haver alguém próximo que não entrega, e a decisão está sendo adiada pelo vínculo afetivo."}
 ];
 

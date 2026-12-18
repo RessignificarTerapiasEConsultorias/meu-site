@@ -217,6 +217,27 @@ h2{font-size:clamp(32px,9vw,44px)}
 .rodape{margin-top:28px;font-size:12px;color:rgba(245,241,232,.55);text-align:center;line-height:1.5}
 #t-fim h2{margin-top:14px}
 @media(max-height:720px) and (max-width:640px){#t-jogo .guia{width:62px}.guia-linha{margin:4px 0 8px}.balao{margin-bottom:14px;font-size:14.5px}}
+/* WhatsApp: país (DDI com bandeira) + DDD e número */
+.fone{display:flex;gap:8px;align-items:stretch}
+.ddi{position:relative;flex:0 0 auto;width:118px}
+.ddi-ver{display:flex;align-items:center;gap:7px;height:100%;min-height:54px;border-radius:12px;border:1.5px solid var(--linha);background:rgba(15,23,42,.85);color:var(--creme);font:600 17px var(--txt);padding:0 26px 0 12px;white-space:nowrap;background-image:linear-gradient(45deg,transparent 50%,var(--creme) 50%),linear-gradient(135deg,var(--creme) 50%,transparent 50%);background-position:calc(100% - 17px) 50%,calc(100% - 11px) 50%;background-size:6px 6px;background-repeat:no-repeat}
+.ddi-ver i{font-style:normal}
+.ddi-ver .bd{font-size:21px;line-height:1}
+.ddi select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;border:0}
+.ddi:focus-within .ddi-ver{border-color:var(--creme)}
+.campo .fone input{flex:1;width:auto;min-width:0}
+/* rotina real: voltar e trava curta entre as telas */
+.voltar-q{margin:10px 0 0;padding:10px 2px;text-align:left}
+.opcoes.espera{pointer-events:none}
+/* placar do quiz no topo do resultado */
+.placar{margin:14px 0 16px;padding:16px;border-radius:16px;border:1.5px solid var(--ouro);background:color-mix(in srgb,var(--ouro) 12%,rgba(26,41,66,.96));animation:entra .35s ease}
+.placar b{display:block;font-family:var(--tit);font-size:25px;text-transform:uppercase;line-height:1.08;margin-bottom:8px;color:var(--ouro)}
+.placar p{margin:0;font-size:16px;line-height:1.5}
+.pq .rot,.pq .cen{margin:8px 0 0;font-size:14.5px;line-height:1.45}
+.pq .rot b,.pq .cen b{display:inline;font-size:inherit;margin:0}
+.pq .rot b{color:var(--ouro)}
+.pq ul.pontos{margin:4px 0 0}
+.mapa .regra{font-size:13.5px;color:var(--creme2);margin:12px 0 0}
 [hidden]{display:none!important}
 .tela{animation:entra .35s ease}
 
@@ -294,8 +315,13 @@ h2{font-size:clamp(32px,9vw,44px)}
     </div>
     <form id="c-form" novalidate>
       <label class="campo"><span data-t="idioma">Idioma</span><select id="c-idioma" name="idioma" autocomplete="language"></select></label>
-      <label class="campo"><span data-t="nome">Seu nome</span><input id="c-nome" name="nome" autocomplete="name" autocapitalize="words" maxlength="80" placeholder="Ex.: Ana" data-t-ph="nome_exemplo"></label>
-      <label class="campo"><span data-t="telefone">WhatsApp com DDI e DDD</span><input id="c-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="+55 81 99999-0000" data-t-ph="telefone_exemplo"></label>
+      <label class="campo"><span data-t="nome">Seu primeiro nome</span><input id="c-nome" name="nome" autocomplete="given-name" autocapitalize="words" maxlength="80" placeholder="Ex.: Ana" data-t-ph="nome_exemplo"></label>
+      <div class="campo"><span id="c-tel-rot" data-t="telefone">Seu WhatsApp</span>
+        <div class="fone">
+          <div class="ddi"><div class="ddi-ver" id="c-ddi-ver" aria-hidden="true"><i class="bd">🇧🇷</i><i>+55</i></div><select id="c-ddi" name="ddi" aria-label="País e código do país (DDI)" data-t-aria="ddi_aria"></select></div>
+          <input id="c-tel" name="tel" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" placeholder="(00) 00000-0000" aria-labelledby="c-tel-rot">
+        </div>
+      </div>
       <input class="isca" id="c-isca" name="site" tabindex="-1" autocomplete="off" aria-hidden="true">
       <p class="erro" id="c-erro" role="alert" hidden></p>
       <button class="btn btn-ouro" id="c-ir" type="submit" data-t="comecar">Começar o jogo</button>
@@ -316,14 +342,15 @@ h2{font-size:clamp(32px,9vw,44px)}
     <div class="opcoes" id="p-opcoes"></div>
     <div class="explica" id="p-exp" hidden></div>
     <button class="btn btn-linha seguir" id="p-seguir" hidden data-t="proxima">Próxima pergunta</button>
+    <button class="link voltar-q" id="p-voltar" type="button" hidden data-t="esp_voltar">← Pergunta anterior</button>
   </section>
 
   <!-- 3. RESULTADO -->
   <section id="t-fim" class="tela" hidden>
     <h2 data-t="mapa_tit">O mapa da sua empresa</h2>
-    <div class="visreal" id="f-visreal" hidden><b id="f-visreal-tit"></b><p id="f-visreal-txt"></p></div>
-    <div class="mapa" id="f-mapa"><div class="titulo" data-t="onde_esta">Onde você está</div><div id="f-areas"></div></div>
-    <div class="porque" id="f-porque"><h3 data-t="porque_tit">O que o seu mapa quer dizer</h3><p class="regra" data-t="regra">Cada trilha teve 2 perguntas de decisão. As 2 na melhor escolha: verde. Uma: amarelo. Nenhuma: vermelho.</p><div id="f-porque-l"></div><p class="acertos" id="f-acertos"></p></div>
+    <div class="placar" id="f-placar"><b id="f-placar-n"></b><p id="f-placar-txt"></p></div>
+    <div class="porque" id="f-porque"><div id="f-porque-l"></div></div>
+    <div class="mapa" id="f-mapa"><div class="titulo" data-t="onde_esta">Onde você está</div><div id="f-areas"></div><p class="regra" data-t="regra"></p></div>
     <p class="alerta" id="f-alerta"></p>
     <div class="fim-guia">
       <div class="guia grande" data-guia="jogo"></div>
@@ -347,10 +374,10 @@ h2{font-size:clamp(32px,9vw,44px)}
   <p class="rodape"><span data-t="rodape_1">Jogo educativo de Mauricio Pinho · Ressignificar Terapias &amp; Consultorias.</span><br><span data-t="rodape_2">Não substitui acompanhamento médico, psicológico ou psiquiátrico. Em crise, ligue 188 (CVV).</span></p>
 </div>
 
-<script src="perguntas.js"></script>
+<script src="perguntas.js?v=3"></script>
 <!-- 70 perguntas novas: V2 aprovada pelo Muse e OK do Mauricio em 15/12/2026 (banco de 100, 25 por trilha) -->
-<script src="perguntas-novas.js"></script>
-<script src="idiomas.js"></script>
+<script src="perguntas-novas.js?v=3"></script>
+<script src="idiomas.js?v=3"></script>
 <script>
 (function(){
 "use strict";
@@ -390,6 +417,7 @@ function STATUS_(n){ return t("status_"+n); }
 /* ================= ESTADO ================= */
 var $ = function(id){return document.getElementById(id)};
 var rodada=[], idx=0, porTrilha={}, real={}, espIdx=0, erros=[], codigo="", origem="", boneco="", cadastrado=false, tCad=0;
+var modo="quiz", trava=false, nomeTela="", nomeCompleto="", ddiIso="BR", ddiManual=false;
 
 /* ================= MEDIÇÃO ================= */
 function medir(evento, dados){
@@ -431,6 +459,19 @@ function embaralhar(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floo
 function icone(id){return '<svg aria-hidden="true"><use href="#i-'+id+'"/></svg>'}
 function sorteia(a){return a[Math.floor(Math.random()*a.length)]}
 function mostrar(id){["t-inicio","t-cadastro","t-jogo","t-fim"].forEach(function(s){$(s).hidden=s!==id});window.scrollTo(0,0)}
+function escH(x){return String(x).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+/* trava curta (400 ms) a cada tela nova: um toque duplo não responde a pergunta seguinte sem leitura */
+function travarOpcoes(){
+  var box=$("p-opcoes"); trava=true; box.classList.add("espera");
+  clearTimeout(travarOpcoes.t); travarOpcoes.t=setTimeout(function(){ trava=false; box.classList.remove("espera"); },400);
+}
+/* tipo de negócio da pergunta (pelo texto em português): o sorteio evita dois iguais seguidos na mesma rodada */
+var TIPOS=[["educacao",/escola|curso de inglês/i],["estetica",/estética|esteticista/i],
+  ["saude",/psicólog|terapeuta|psicopedagog|fonoaudiólog|nutricionist|fisioterap|consultório|odontológ|clínica/i],
+  ["salao",/salão|barbearia/i],["moda",/loja de roupas|loja de moda|calçados|roupas infantis/i],["agencia",/agência/i],
+  ["oficina",/oficina/i],["comida",/padaria|restaurante|hamburgueria|lanchonete|pizzaria|mercado/i],["distribuidora",/distribuidora/i],
+  ["academia",/academia|pilates/i],["loja",/\bloja\b|ótica|farmácia|gráfica/i]];
+function tipoDe(p){ if(p._tipo!=null) return p._tipo; var s=p.q||""; p._tipo=""; for(var i=0;i<TIPOS.length;i++) if(TIPOS[i][1].test(s)){ p._tipo=TIPOS[i][0]; break; } return p._tipo; }
 
 /* ================= TELAS ================= */
 function inicio(){
@@ -443,20 +484,27 @@ function comecar(qual){
   if(qual){ boneco=qual; montarGuias(); }
   var banco = (window.JOGO_PERGUNTAS || []).concat(window.JOGO_PERGUNTAS_NOVAS || []);
   banco.forEach(function(p,i){ p._i=i; });                                   // posição no banco = posição nas traduções
-  /* em cada trilha: 1 pergunta de nível 1 (base) + 1 de nível 2 (dilema); a de base vem primeiro */
-  var grupos = TRILHAS.map(function(tr){
-    var da=function(nivel){ return embaralhar(banco.filter(function(p){return p.t===tr.id && (p.n||1)===nivel}))[0]; };
-    var par=[da(1),da(2)].filter(Boolean);
-    if(par.length<POR_TRILHA){                                              // faltou um nível: completa com outra da trilha
-      var resto=embaralhar(banco.filter(function(p){return p.t===tr.id && par.indexOf(p)<0}));
-      while(par.length<POR_TRILHA && resto.length) par.push(resto.shift());
-    }
-    return par;
-  });
-  rodada=[];
-  for(var r=0;r<POR_TRILHA;r++){ embaralhar(grupos).forEach(function(g){ if(g[r]) rodada.push(g[r]) }) }
-  rodada = rodada.map(function(p){ return {p:p, ordem:embaralhar(p.o.map(function(x,i){return {i:i,ok:i===p.c}}))} });
-  idx=0; erros=[]; porTrilha={}; real={}; espIdx=0; TRILHAS.forEach(function(tr){porTrilha[tr.id]=0});
+  /* em cada trilha: 1 pergunta de nível 1 (base) + 1 de nível 2 (dilema); a de base vem primeiro.
+     Sorteia algumas vezes e fica com a rodada sem dois negócios iguais seguidos (e, se der, sem repetir o tipo). */
+  function sortear(){
+    var grupos = TRILHAS.map(function(tr){
+      var da=function(nivel){ return embaralhar(banco.filter(function(p){return p.t===tr.id && (p.n||1)===nivel}))[0]; };
+      var par=[da(1),da(2)].filter(Boolean);
+      if(par.length<POR_TRILHA){                                            // faltou um nível: completa com outra da trilha
+        var resto=embaralhar(banco.filter(function(p){return p.t===tr.id && par.indexOf(p)<0}));
+        while(par.length<POR_TRILHA && resto.length) par.push(resto.shift());
+      }
+      return par;
+    });
+    var r=[];
+    for(var k=0;k<POR_TRILHA;k++){ embaralhar(grupos).forEach(function(g){ if(g[k]) r.push(g[k]) }) }
+    return r;
+  }
+  function pena(r){ var p=0, vistos={}; r.forEach(function(q,i){ var tp=tipoDe(q); if(!tp) return; if(i>0 && tipoDe(r[i-1])===tp) p+=100; if(vistos[tp]) p+=1; vistos[tp]=1; }); return p; }
+  var melhor=null, menor=1e9;
+  for(var tent=0; tent<80 && menor>0; tent++){ var r=sortear(), pn=pena(r); if(pn<menor){ melhor=r; menor=pn; } }
+  rodada = melhor.map(function(p){ return {p:p, ordem:embaralhar(p.o.map(function(x,i){return {i:i,ok:i===p.c}}))} });
+  modo="quiz"; idx=0; erros=[]; porTrilha={}; real={}; espIdx=0; TRILHAS.forEach(function(tr){porTrilha[tr.id]=0});
   medir("jogo_inicio");
   mostrar("t-jogo"); pergunta();
 }
@@ -479,27 +527,97 @@ function rpc(nome,corpo){
   return fetch(LEAD.url+nome,{method:"POST",keepalive:true,signal:ctl?ctl.signal:undefined,
     headers:{"Content-Type":"application/json",apikey:CONTADOR.chave,Authorization:"Bearer "+CONTADOR.chave},body:JSON.stringify(corpo)});
 }
+/* ---- nome: na tela e na saudação, só o primeiro nome formatado; o nome completo vai para a nota do CRM ---- */
+function locale(){ return LANG==="zh" ? "zh-CN" : LANG; }
+function primeiroNome(s){
+  s=String(s||"").replace(/\s+/g," ").trim(); if(!s) return "";
+  var p=s.split(" ")[0]; if(/[\u3000-\u9fff\uac00-\ud7af]/.test(p)) return p;     // chinês: sem maiúsculas
+  return p.split(/([-'’])/).map(function(x){ return /^[-'’]$/.test(x) ? x : x.charAt(0).toLocaleUpperCase(locale())+x.slice(1).toLocaleLowerCase(locale()); }).join("");
+}
+function nomeFormatar(){
+  var el=$("c-nome"), bruto=el.value.replace(/\s+/g," ").trim(); if(!bruto) return;
+  if(bruto.indexOf(" ")>=0) nomeCompleto=bruto;            // ex.: autopreenchimento "MAURICIO ANTONIO MELO PINHO JUNIOR"
+  var p=primeiroNome(bruto); if(p && p!==el.value) el.value=p;
+}
+/* ---- WhatsApp: país (DDI) + DDD e número ---- */
+var PAISES=[["BR","55"],["PT","351"],["US","1"],["CA","1"],["SE","46"],["ES","34"],["FR","33"],["DE","49"],["CN","86"],
+  ["AR","54"],["PY","595"],["UY","598"],["CL","56"],["CO","57"],["PE","51"],["BO","591"],["EC","593"],["VE","58"],["MX","52"],["PA","507"],["CR","506"],
+  ["IT","39"],["GB","44"],["IE","353"],["CH","41"],["NL","31"],["BE","32"],["LU","352"],["AT","43"],["NO","47"],["DK","45"],["FI","358"],["PL","48"],
+  ["AO","244"],["MZ","258"],["CV","238"],["GW","245"],["ST","239"],["TL","670"],["JP","81"],["HK","852"],["TW","886"],["SG","65"],["IN","91"],
+  ["AU","61"],["NZ","64"],["AE","971"],["IL","972"],["ZA","27"]];
+var DDI_PADRAO={"pt-BR":"BR","pt-PT":"PT","sv":"SE","en":"US","es":"ES","fr":"FR","de":"DE","zh":"CN"};
+function ddiDe(iso){ for(var i=0;i<PAISES.length;i++) if(PAISES[i][0]===iso) return PAISES[i][1]; return "55"; }
+function bandeira(iso){ try{ return String.fromCodePoint.apply(null, iso.split("").map(function(c){ return 127397+c.charCodeAt(0); })); }catch(e){ return iso; } }
+function nomePais(iso){ try{ return new Intl.DisplayNames([locale()],{type:"region"}).of(iso)||iso; }catch(e){ return iso; } }
+function montarDDI(){
+  var sel=$("c-ddi"), pad=DDI_PADRAO[LANG]||"BR", col;
+  try{ col=new Intl.Collator(locale()); }catch(e){ col={compare:function(a,b){return a<b?-1:a>b?1:0}}; }
+  var lista=PAISES.map(function(p){ return {iso:p[0],ddi:p[1],nome:nomePais(p[0])}; })
+    .sort(function(a,b){ return (a.iso===pad?-1:b.iso===pad?1:0) || col.compare(a.nome,b.nome); });
+  sel.innerHTML=lista.map(function(p){ return '<option value="'+p.iso+'">'+bandeira(p.iso)+" "+escH(p.nome)+" (+"+p.ddi+")</option>"; }).join("");
+  if(!ddiManual) ddiIso=pad;                     // trocar o idioma muda o país padrão, a não ser que a pessoa já tenha escolhido
+  sel.value=ddiIso; mostrarDDI();
+}
+function mostrarDDI(){
+  $("c-ddi-ver").innerHTML='<i class="bd">'+bandeira(ddiIso)+'</i><i>+'+ddiDe(ddiIso)+'</i>';
+  $("c-tel").placeholder = ddiDe(ddiIso)==="55" ? "(00) 00000-0000" : t("telefone_exemplo_intl");
+  telFormatar();
+}
+function paisDoNumero(dig){                      // número colado com + : acha o país pelo começo (o código mais longo primeiro)
+  var achou=null;
+  PAISES.forEach(function(p){ if(dig.indexOf(p[1])===0 && (!achou || p[1].length>achou[1].length || (p[1]===achou[1] && p[0]===ddiIso))) achou=p; });
+  return achou;
+}
+function mascaraBR(d){
+  if(!d) return ""; if(d.length<=2) return "("+d;
+  if(d.length<=6) return "("+d.slice(0,2)+") "+d.slice(2);
+  var m=d.length>10?7:6; return "("+d.slice(0,2)+") "+d.slice(2,m)+"-"+d.slice(m);
+}
+function telFormatar(){
+  var el=$("c-tel"), v=el.value, dig=v.replace(/\D/g,"");
+  if(/^\s*(\+|00)/.test(v)){                    // colou o número completo, com o código do país
+    dig=dig.replace(/^00/,""); var p=paisDoNumero(dig);
+    if(p){ if(p[0]!==ddiIso){ ddiIso=p[0]; ddiManual=true; $("c-ddi").value=ddiIso; $("c-ddi-ver").innerHTML='<i class="bd">'+bandeira(ddiIso)+'</i><i>+'+p[1]+'</i>'; } dig=dig.slice(p[1].length); }
+  }
+  var ddi=ddiDe(ddiIso);
+  if(ddi==="55"){
+    while(dig.length>11 && dig.indexOf("55")===0) dig=dig.slice(2);   // autopreenchimento com +55 (ou 55) repetido
+    dig=dig.replace(/^0+/,"").slice(0,11);
+    el.value=mascaraBR(dig); el.placeholder="(00) 00000-0000";
+  } else {
+    if(dig.indexOf(ddi)===0 && dig.length-ddi.length>=7 && !/^\s*0/.test(v)) dig=dig.slice(ddi.length);
+    el.value=dig.slice(0,15); el.placeholder=t("telefone_exemplo_intl");
+  }
+}
 function enviarCadastro(ev){
   ev.preventDefault();
-  var nome=$("c-nome").value.replace(/\s+/g," ").trim(), tel=$("c-tel").value.trim(), dig=tel.replace(/\D/g,"");
+  nomeFormatar();
+  var nome=$("c-nome").value.replace(/\s+/g," ").trim();
   /* nome: o primeiro nome sozinho já basta */
-  if(nome.length<2 || !/[A-Za-zÀ-ÿ]/.test(nome) || /[0-9<>]/.test(nome)) return erroCad("c-nome",t("erro_nome"));
-  /* WhatsApp com DDI: +55 81 99999-9999, 5581999999999, +1…, +351…, +46… (00 vale como +) */
-  var comMais=/^(\+|00)/.test(tel); if(/^00/.test(tel)) dig=dig.replace(/^00/,"");
-  if(!comMais && dig.length>=10 && dig.length<=11) return erroCad("c-tel",t("erro_ddi"));
-  var br = dig.indexOf("55")===0;
-  var ok = br ? (dig.length===12||dig.length===13) : (comMais ? dig.length>=8&&dig.length<=15 : dig.length>=12&&dig.length<=15);
-  if(!ok) return erroCad("c-tel", comMais||dig.length>11 ? t("erro_numero") : t("erro_ddi"));
-  tel="+"+dig;                                   // vai para o CRM só com dígitos e DDI
+  if(nome.length<2 || !/[A-Za-zÀ-ÿ\u3000-\u9fff]/.test(nome) || /[0-9<>]/.test(nome)) return erroCad("c-nome",t("erro_nome"));
+  var completo=(nomeCompleto && primeiroNome(nomeCompleto).toLowerCase()===nome.toLowerCase()) ? nomeCompleto : nome;
+  /* WhatsApp: DDI do seletor + DDD e número (Brasil: 10 ou 11 dígitos) */
+  telFormatar();
+  var ddi=ddiDe(ddiIso), loc=$("c-tel").value.replace(/\D/g,"");
+  if(ddi==="55"){ if(loc.length<10 || loc.length>11) return erroCad("c-tel",t("erro_numero_br")); }
+  else { if(ddi!=="39") loc=loc.replace(/^0+/,""); if(loc.length<6 || (ddi+loc).length>15) return erroCad("c-tel",t("erro_numero")); }
+  var tel="+"+ddi+loc;                          // vai para o CRM só com dígitos e DDI
+  nomeTela=nome;
   erroCad(null,"");
   var btn=$("c-ir"); btn.disabled=true; btn.textContent=t("um_instante");
   function seguir(){ cadastrado=true; btn.disabled=false; btn.textContent=t("comecar"); medir("jogo_cadastro"); comecar(); }
   if(!LEAD.ativo){ setTimeout(seguir,400); return; }
-  rpc("jogo_lead_registrar",{p_nome:nome,p_telefone:tel,p_codigo:codigo,p_origem:origem,p_boneco:boneco,p_ms:Date.now()-tCad,p_isca:$("c-isca").value,p_idioma:LANG})
+  var corpo={p_nome:nome,p_telefone:tel,p_codigo:codigo,p_origem:origem,p_boneco:boneco,p_ms:Date.now()-tCad,p_isca:$("c-isca").value,p_idioma:LANG};
+  if(completo!==nome) corpo.p_nome_completo=completo;
+  rpc("jogo_lead_registrar",corpo)
+    .then(function(r){                           // banco ainda sem o campo do nome completo: grava como antes
+      if(r.status===404 && corpo.p_nome_completo){ delete corpo.p_nome_completo; return rpc("jogo_lead_registrar",corpo); }
+      return r;
+    })
     .then(function(r){return r.json()}).then(function(d){
       if(d && d.ok===false && (d.codigo==="nome"||d.codigo==="telefone")){
         btn.disabled=false; btn.textContent=t("comecar");
-        return erroCad(d.codigo==="nome"?"c-nome":"c-tel", LANG==="pt-BR"&&d.erro ? d.erro : t(d.codigo==="nome"?"erro_nome":"erro_numero"));
+        return erroCad(d.codigo==="nome"?"c-nome":"c-tel", t(d.codigo==="nome"?"erro_nome":(ddi==="55"?"erro_numero_br":"erro_numero")));
       }
       seguir();
     }).catch(seguir);   // se a rede falhar, a pessoa joga do mesmo jeito
@@ -514,7 +632,7 @@ function pergunta(){
   $("p-balao").classList.remove("pulsa");
   $("p-chip").innerHTML = icone(p.t)+'<span></span>'; $("p-chip").lastChild.textContent=t("trilha_"+p.t);
   $("p-q").textContent=tp.q;
-  $("p-exp").hidden=true; $("p-seguir").hidden=true;
+  $("p-exp").hidden=true; $("p-seguir").hidden=true; $("p-seguir").disabled=false; $("p-voltar").hidden=true;
   var box=$("p-opcoes"); box.innerHTML="";
   item.ordem.forEach(function(op,i){
     var b=document.createElement("button"); b.className="opcao"; b.type="button"; b.style.animationDelay=(i*50)+"ms";
@@ -522,10 +640,12 @@ function pergunta(){
     b.onclick=function(){responder(b,op.ok)};
     box.appendChild(b);
   });
+  travarOpcoes();
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
 function responder(btn, ok){
+  if(trava || btn.disabled) return;
   var item=rodada[idx], p=item.p, tp=txt(p), guia=document.querySelector("#t-jogo [data-guia]");
   Array.prototype.forEach.call($("p-opcoes").children,function(b,i){b.disabled=true;if(item.ordem[i].ok)b.classList.add("certa")});
   if(ok){ porTrilha[p.t]++; humor(guia,"feliz"); }
@@ -539,10 +659,12 @@ function responder(btn, ok){
 }
 
 /* ================= PERGUNTAS-ESPELHO: a rotina REAL nos últimos 30 dias =================
-   4 toques (1 por trilha), em 1ª pessoa, sem certo ou errado: 0 = urgente, 1 = pede atenção, 2 = firme. */
-function espelho(){ espIdx=0; real={}; mostrar("t-jogo"); espPergunta(); }
+   4 toques (1 por trilha), em 1ª pessoa, sem certo ou errado: 0 = urgente, 1 = pede atenção, 2 = firme.
+   Ordem fixa das opções: A = mais sobrecarregado, B = em organização, C = estruturado.
+   "← Pergunta anterior" volta só dentro destas 4 (com a resposta marcada); na 4ª, o resultado só abre no botão. */
+function espelho(){ modo="rotina"; espIdx=0; real={}; mostrar("t-jogo"); espPergunta(); }
 function espPergunta(){
-  var tr=TRILHAS[espIdx], guia=document.querySelector("#t-jogo [data-guia]");
+  var tr=TRILHAS[espIdx], guia=document.querySelector("#t-jogo [data-guia]"), ult=espIdx===TRILHAS.length-1;
   $("p-cont").textContent=t("esp_cont",{n:espIdx+1,t:TRILHAS.length});
   $("p-barra").style.width=(espIdx/TRILHAS.length*100)+"%";
   humor(guia,null);
@@ -550,23 +672,33 @@ function espPergunta(){
   $("p-balao").classList.remove("pulsa");
   $("p-chip").innerHTML = icone(tr.id)+'<span></span>'; $("p-chip").lastChild.textContent=t("esp_chip",{area:tr.nome});
   $("p-q").textContent=t("esp_"+tr.id+"_q");
-  $("p-exp").hidden=true; $("p-seguir").hidden=true;
+  $("p-exp").hidden=true;
   var box=$("p-opcoes"); box.innerHTML="";
-  embaralhar([0,1,2]).forEach(function(nv,i){
+  [0,1,2].forEach(function(nv,i){
     var b=document.createElement("button"); b.className="opcao"; b.type="button"; b.style.animationDelay=(i*50)+"ms";
     b.innerHTML='<span class="l">'+"ABC"[i]+'</span><span></span>'; b.lastChild.textContent=t("esp_"+tr.id+"_"+nv);
+    if(real[tr.id]===nv) b.classList.add("escolhida");
     b.onclick=function(){ espResponder(b,tr,nv); };
     box.appendChild(b);
   });
+  var s=$("p-seguir"); s.textContent=t("esp_ver_resultado"); s.disabled=false; s.hidden=!(ult && real[tr.id]!=null);
+  $("p-voltar").hidden = espIdx===0;
+  travarOpcoes();
   window.scrollTo({top:0,behavior:"smooth"});
 }
 function espResponder(btn,tr,nv){
-  if(real[tr.id]!=null) return;
+  if(trava) return;
   real[tr.id]=nv;
-  Array.prototype.forEach.call($("p-opcoes").children,function(b){b.disabled=true});
-  btn.classList.add("escolhida");
+  Array.prototype.forEach.call($("p-opcoes").children,function(b){ b.classList.toggle("escolhida", b===btn); });
   $("p-barra").style.width=((espIdx+1)/TRILHAS.length*100)+"%";
-  setTimeout(function(){ espIdx++; if(espIdx<TRILHAS.length) espPergunta(); else resultado(); },420);
+  if(espIdx<TRILHAS.length-1){                  // 1ª a 3ª: segue sozinho, com a trava curta
+    trava=true; $("p-opcoes").classList.add("espera");
+    setTimeout(function(){ espIdx++; espPergunta(); },400);
+    return;
+  }
+  var s=$("p-seguir"); s.hidden=false; s.disabled=true;        // 4ª: o resultado só abre no botão "Ver meu resultado"
+  setTimeout(function(){ s.disabled=false; },400);
+  setTimeout(function(){ s.scrollIntoView({behavior:"smooth",block:"nearest"}) },120);
 }
 
 function resultado(){
@@ -589,54 +721,46 @@ function resultado(){
   var garg = menorReal<2 ? porReal.filter(function(x){return rl[x.id]===menorReal}).slice(0,2) : [];     // "gargalo real"
   var nomeDe=function(x){return x.nome}, baixo=function(x){return minuscula(x.nome)};
   function juntar(l){return l.length<2?l.join(""):l.slice(0,-1).join(LANG==="zh"?"、":", ")+t("e_final")+l[l.length-1]}
-  var alta = acertos>=7;
+  function comNome(s){                          // saudação com o primeiro nome; sem nome, a frase continua certa
+    if(nomeTela) return s.split("{nome}").join(nomeTela);
+    s=s.replace(/[,，]\s*\{nome\}/g,"").replace(/\{nome\}\s*[,，]\s*/g,"").replace(/\{nome\}/g,"").trim();
+    return s.charAt(0).toLocaleUpperCase(locale())+s.slice(1);
+  }
 
-  $("f-acertos").textContent = acertos ? t("acertos_n",{n:acertos,t:total}) : t("acertos_0",{t:total});
+  /* placar do quiz no topo + ponte com a rotina real (4 casos) */
+  var pesa = TRILHAS.some(function(tr){ return rl[tr.id]<2; });          // rotina com Urgente ou Pede atenção
+  var caso = acertos<=5 ? 4 : (acertos===total && pesa) ? 1 : !pesa ? 3 : 2;   // 6 de 8 com rotina firme usa o caso 3
+  $("f-placar-n").textContent = t("placar",{n:acertos,t:total});
+  $("f-placar-txt").textContent = comNome(t("caso_"+caso,{n:acertos,t:total}));
   $("f-areas").innerHTML = TRILHAS.map(function(tr){
     var n=fin[tr.id], pts="";
     for(var i=0;i<POR_TRILHA;i++) pts+='<i class="'+(i<n?"on":"")+'"></i>';
     return '<div class="area s'+n+'">'+icone(tr.id)+'<span class="nome">'+esc(tr.nome)+'</span><span class="st">'+esc(STATUS_(n))+'</span><span class="pts">'+pts+'</span></div>';
   }).join("")+'<div class="legenda"><span style="--c:#ef4444">'+esc(STATUS_(0))+'</span><span style="--c:#facc15">'+esc(STATUS_(1))+'</span><span style="--c:#22c55e">'+esc(STATUS_(2))+'</span></div>';
 
-  /* bloco no topo: Visão x Realidade */
-  var vr=$("f-visreal");
-  if(alta){
-    vr.hidden=false;
-    if(garg.length){
-      $("f-visreal-tit").textContent=t("visreal_a_tit");
-      $("f-visreal-txt").textContent=t("visreal_a_txt")+" "+t("visreal_a_onde",{areas:juntar(garg.map(nomeDe))});
-    } else {
-      $("f-visreal-tit").textContent=t("visreal_b_tit");
-      $("f-visreal-txt").textContent=t("visreal_b_txt");
-    }
-  } else vr.hidden=true;
+  /* rodapé: cenários (decisões) x 4 perguntas finais (o dia a dia), com as trilhas prioritárias */
+  var foco = focos.length ? esc(t("rodape_foco")).split("{areas}").join("<strong>"+esc(juntar(focos.map(baixo)))+"</strong>") : "";
+  $("f-alerta").innerHTML = esc(t("rodape_fim")).split("{foco}").join(foco);
 
-  var alerta;
-  if(!alta){
-    alerta=esc(t("alerta_parcial")).split("{foco}").join(focos.length ? t("alerta_foco").split("{areas}").join(esc(juntar(focos.map(baixo)))) : "");
-  } else {
-    alerta=esc(t("alerta_total"));
-  }
-  $("f-alerta").innerHTML=alerta;
-
-  /* por que cada trilha ficou com a sua cor: o que a rotina mostrou + o que os cenários apontaram */
+  /* cartões das 4 trilhas: o retrato da rotina que a pessoa marcou fica separado do que foi ponto de atenção
+     nos cenários hipotéticos do quiz (sem afirmar nada sobre a empresa dela por causa de um cenário) */
   var ordem=TRILHAS.slice().sort(function(a,b){return fin[a.id]-fin[b.id]});
   $("f-porque-l").innerHTML = ordem.map(function(tr){
     var n=fin[tr.id], rr=real[tr.id], perdidas=erros.filter(function(p){return p.t===tr.id});
-    var sinais=perdidas.map(function(p){return '<li>'+esc(txt(p).d||"")+'</li>'}).join("");
-    var marcou = rr==null ? "" : '<b>'+esc(t("real_marcou"))+'</b> '+esc(t("esp_"+tr.id+"_"+rr));
-    var linhaReal = (rr!=null && rr<2) ? '<li class="real">'+marcou+'</li>' : "";
-    var corpo;
-    if(n===0) corpo='<p>'+esc(t("pq_"+tr.id+"_0"))+'</p><ul>'+linhaReal+sinais+'</ul><p class="dia">'+esc(t("pq_dia",{dor:minuscula(t("dor_"+tr.id))}))+'</p>';
-    else if(n===1) corpo='<p>'+esc(t("pq_"+tr.id+"_1"))+'</p><ul>'+linhaReal+sinais+'</ul>';
-    else corpo='<p>'+esc(t("pq_"+tr.id+"_2"))+'</p>'+(rr!=null?'<p class="real">'+marcou+'</p>':'');
-    return '<div class="pq s'+n+'"><b>'+esc(tr.nome)+'<em>'+esc(STATUS_(n))+'</em></b>'+corpo+'</div>';
+    var rot = rr==null ? "" : '<p class="rot"><b>'+esc(t("real_tit"))+'</b> '+esc(t("esp_"+tr.id+"_"+rr))+'</p>';
+    var cen = '<p class="cen"><b>'+esc(t("cen_tit"))+'</b> '+esc(t("cen_n",{n:vis[tr.id],t:POR_TRILHA}))+'</p>';
+    var pontos = perdidas.map(function(p){ return '<li>'+esc(t("cen_ponto",{op:txt(p).o[p.c]}))+'</li>'; }).join("");
+    var dia = n===0 ? '<p class="dia">'+esc(t("pq_dia",{dor:minuscula(t("dor_"+tr.id))}))+'</p>' : "";
+    return '<div class="pq s'+n+'"><b>'+esc(tr.nome)+'<em>'+esc(STATUS_(n))+'</em></b><p>'+esc(t("pq_"+tr.id+"_"+n))+'</p>'+rot+cen+
+      (pontos ? '<ul class="pontos">'+pontos+'</ul>' : '')+dia+'</div>';
   }).join("");
 
   var linhas=TRILHAS.map(function(tr){return "• "+tr.nome+": "+fin[tr.id]+"/"+POR_TRILHA+" ("+minuscula(STATUS_(fin[tr.id]))+")"});
   var linhaReal=garg.length ? t("msg_real",{areas:juntar(garg.map(nomeDe))}) : t("msg_real_ok");
-  /* "Código do jogo" fica sempre em português: é por ele que o CRM reconhece o jogo e o idioma */
-  var msg=t("msg_ola",{n:acertos,t:total})+"\n"+t("msg_visao",{n:acertos,t:total})+" "+linhaReal+"\n\n"+t("msg_mapa")+"\n"+linhas.join("\n")+
+  var rotina=TRILHAS.map(function(tr){ return tr.nome+" ("+minuscula(STATUS_(rl[tr.id]))+")"; }).join(" · ");
+  /* "Código do jogo" fica sempre em português: é por ele que o CRM reconhece o jogo e o idioma.
+     A 1ª linha leva o placar (X/8) e a 2ª e a 3ª, a rotina real: a Lia parabeniza quem fez 8/8 e liga com a rotina. */
+  var msg=t("msg_ola",{n:acertos,t:total})+"\n"+t("msg_visao",{n:acertos,t:total})+" "+linhaReal+"\n"+t("msg_rotina",{lista:rotina})+"\n\n"+t("msg_mapa")+"\n"+linhas.join("\n")+
     (focos.length?"\n\n"+t("msg_foco",{areas:juntar(focos.map(nomeDe))}):"")+
     "\n\n"+t("msg_agendar")+"\n(Código do jogo: "+codigo+(LANG!=="pt-BR"?" · Idioma: "+nomeIdioma(LANG):"")+")";
   $("f-wa").href="https://wa.me/"+WHATSAPP+"?text="+encodeURIComponent(msg);
@@ -779,10 +903,18 @@ var Musica = (function(){
 document.querySelectorAll("[data-boneco]").forEach(function(b){ b.onclick=function(){ escolher(b.getAttribute("data-boneco")); }; });
 $("c-form").addEventListener("submit",enviarCadastro);
 ["c-nome","c-tel"].forEach(function(id){ $(id).addEventListener("input",function(){ if($(id).getAttribute("aria-invalid")==="true") erroCad(null,""); }); });
+$("c-nome").addEventListener("blur",nomeFormatar);
+$("c-tel").addEventListener("input",telFormatar);
+$("c-ddi").addEventListener("change",function(){ ddiIso=this.value; ddiManual=true; mostrarDDI(); erroCad(null,""); try{ $("c-tel").focus({preventScroll:true}); }catch(e){} });
 $("c-voltar").onclick=function(){ mostrar("t-inicio"); };
 function linkIndicar(){ $("f-indicar").href="https://wa.me/?text="+encodeURIComponent(t("indica_msg")+" "+LINK_INDICA+(LANG!=="pt-BR"?"&lang="+LANG:"")); }
 $("f-indicar").addEventListener("click",function(){ medir("jogo_indicar"); });
-$("p-seguir").onclick=function(){ idx++; idx<rodada.length?pergunta():espelho(); };
+$("p-seguir").onclick=function(){
+  if(this.disabled) return;
+  if(modo==="rotina"){ if(real[TRILHAS[TRILHAS.length-1].id]!=null) resultado(); return; }
+  idx++; idx<rodada.length?pergunta():espelho();
+};
+$("p-voltar").onclick=function(){ if(modo==="rotina" && espIdx>0){ espIdx--; espPergunta(); } };
 $("f-denovo").onclick=function(){ comecar(); };
 $("f-compartilhar").onclick=compartilhar;
 $("f-wa").addEventListener("click",function(){
@@ -800,12 +932,12 @@ function aplicarIdioma(){
   document.querySelectorAll("[data-t-aria]").forEach(function(el){ el.setAttribute("aria-label",t(el.getAttribute("data-t-aria"))); });
   document.querySelectorAll("[data-t-title]").forEach(function(el){ el.title=t(el.getAttribute("data-t-title")); });
   Array.prototype.forEach.call($("cartas").children,function(el,i){ el.lastChild.textContent=TRILHAS[i].nome; });
-  Musica.botao(); linkIndicar();
+  Musica.botao(); linkIndicar(); montarDDI();
   if($("c-idioma").value!==LANG) $("c-idioma").value=LANG;
 }
 function carregarIdioma(cod, pronto){
   if(cod==="pt-BR" || (I18N[cod] && I18N[cod].perguntas)) return pronto(true);
-  var s=document.createElement("script"); s.src="idiomas/"+cod+".js?v=2";
+  var s=document.createElement("script"); s.src="idiomas/"+cod+".js?v=3";
   s.onload=function(){ I18N=window.JOGO_I18N||I18N; pronto(!!(I18N[cod]&&I18N[cod].perguntas)); };
   s.onerror=function(){ pronto(false); };
   document.head.appendChild(s);
