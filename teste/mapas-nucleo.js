@@ -252,7 +252,7 @@ function maTrilha(teste, calc, op){
   const areas = maTrilhaAreas(c), alertas = (Array.isArray(c.alertas) ? c.alertas : []).map(a => a && a.id), tem = id => alertas.indexOf(id) > -1;
   const cu = Object.assign({}, op.cuidado || {}, teste === 'vida' ? c.cuidado || {} : {});
   const nomeMapa = MA_TRILHA_NOME[teste];
-  let A = null, B = null, base = '', resumo = '', prox = '', avisos = [], nota10 = [];
+  let A = null, B = null, base = '', resumo = '', prox = '', avisos = [], nota10 = [], falar1 = '';
   const nt = v => maNum(v);
   if(teste === 'vida'){
     const porId = id => areas.find(a => a.id === id);
@@ -263,6 +263,16 @@ function maTrilha(teste, calc, op){
     A = Object.assign({ id:a1.id }, T[a1.id]); B = a2 ? Object.assign({ id:a2.id }, T[a2.id]) : null;
     base = (c.foco ? 'Área que a pessoa mais quer resolver: ' : 'Área mais alta: ') + a1.nome + ' (' + nt(a1.nota) + ')' + (a2 ? ' · 2ª área mais alta usada na sessão 7: ' + a2.nome + ' (' + nt(a2.nota) + ')' : '');
     resumo = (c.foco ? 'que a área que você mais quer resolver agora é ' : 'que a área que mais pesa hoje é ') + a1.nome + ' (' + nt(a1.nota) + ' de 10)' + (a2 ? ', seguida de ' + a2.nome : '');
+    /* sessão 1 com foco: separa a queixa escolhida da nota medida */
+    if(c.foco && porId(c.foco)){
+      const alta = areas[0], seg2 = areas.find(a => alta && a.id !== alta.id && a.id !== a1.id);
+      const imp = c.impacto != null && c.impacto !== '' && !isNaN(+c.impacto) ? ' (e disse que isso atrapalha ' + nt(+c.impacto) + ' de 10 a sua vida hoje)' : '';
+      falar1 = 'Este resultado não é um diagnóstico e não define quem você é: é um retrato de agora. Você trouxe ' + a1.nome + ' como prioridade para resolver agora' + imp + '. '
+        + (alta && alta.id !== a1.id
+          ? 'No Mapa, a área que apareceu mais alta foi ' + alta.nome + ' (' + nt(alta.nota) + ' de 10)' + (seg2 ? ', seguida de ' + seg2.nome + ' (' + nt(seg2.nota) + ')' : '') + ', e ' + a1.nome + ' ficou em ' + nt(a1.nota) + ' de 10. Vamos entender juntos como essas áreas se ligam.'
+          : 'No Mapa, ela também apareceu como a área mais alta (' + nt(a1.nota) + ' de 10)' + (a2 ? ', seguida de ' + a2.nome + ' (' + nt(a2.nota) + ')' : '') + '.')
+        + ' Faz sentido para você?';
+    }
     const seg = top.concat(areas).filter(a => a && a.id !== a1.id), n1 = seg[0], n2 = seg[1];
     const mapaDe = a => !a ? '' : !a.mapa ? '' : /^Plano/.test(a.mapa) ? 'sem Mapa próprio: entra no Plano como planejamento por área' : a.mapa;
     prox = n1 ? n1.nome + (mapaDe(n1) ? ' (' + mapaDe(n1) + ')' : '') + (n2 ? '; depois, ' + n2.nome + (mapaDe(n2) ? ' (' + mapaDe(n2) + ')' : '') : '') : 'a próxima área do Mapa da Vida';
@@ -332,7 +342,7 @@ function maTrilha(teste, calc, op){
         tecnica:'Ponte afetiva a partir da emoção de hoje; cruzar com a análise de Traços de Caráter (dor central) e Raízes em Família.', tarefa:'Escrever, sem julgar, a lembrança ou a frase que apareceu na sessão e como ela ecoa hoje.', nota:'' };
   const reteste = teste === 'vida' ? 'o Mapa da Vida' : 'o ' + nomeMapa + (op.vida ? ' e o Mapa da Vida' : '');
   const j = rtJornada({ id:teste, nome:nomeMapa, nomeCurto:nomeMapa, fem:false, curto:'o Mapa', base, resumo, alerta, avisos, semRegressao,
-    virada:{ obj:'Ler o ' + nomeMapa + ' com a pessoa: a nota de impacto vira o indicador.' },
+    virada:Object.assign({ obj:'Ler o ' + nomeMapa + ' com a pessoa: a nota de impacto vira o indicador.' }, falar1 ? { falar:falar1 } : {}),
     destino:{ ponto:'Cuidar ' + maDe(tema) + '.' + (A.obj ? ' Aqui o objetivo claro já é parte da intervenção.' : ''), exemplo:A.meta, medida:'a nota de impacto do Mapa (0 a 10)' },
     mapa:[
       { titulo:'O que pesa: bloqueios e ganhos secundários', objetivo:'Mapear o que bloqueia (Passo 3): ' + A.bloq + ', e o que esse padrão protege ou garante.',

@@ -19,8 +19,15 @@ const lcEsc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&':'&
 const lcNum = v => v == null || v === '' || isNaN(+v) ? '–' : (+v).toLocaleString('pt-BR', { maximumFractionDigits:1 });
 const lcLista = l => { l = (l || []).filter(Boolean); return l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1] : (l[0] || ''); };
 const lcMin = t => String(t || '').charAt(0).toLowerCase() + String(t || '').slice(1);
-const lcEhDemo = () => LC_DEMO.indexOf(String(typeof T_SLUG !== 'undefined' ? T_SLUG : (window.T_SLUG || '')).toLowerCase()) > -1;
-const lcAp = () => typeof T_A !== 'undefined' && T_A ? T_A : 'quem te atende';
+/* ?paciente=1 no link (ex.: Mapa enviado da página "mauricio" a um paciente particular): esconde a prévia de quem atende.
+   Guardado na sessão porque a página pode trocar o endereço durante o Mapa. */
+const LC_PACIENTE = (() => { let v = false;
+  try{ v = new URLSearchParams(location.search).get('paciente') === '1'; }catch(e){}
+  try{ if(v) sessionStorage.setItem('lc-paciente', '1'); else v = sessionStorage.getItem('lc-paciente') === '1'; }catch(e){}
+  return v; })();
+const lcEhDemo = () => !LC_PACIENTE && LC_DEMO.indexOf(String(typeof T_SLUG !== 'undefined' ? T_SLUG : (window.T_SLUG || '')).toLowerCase()) > -1;
+/* nome de quem atende SEM artigo ("na conversa com Mauricio", "com Ana", "com Clínica Viver"): serve para qualquer nome */
+const lcAp = () => (typeof T_PRIM !== 'undefined' && T_PRIM) || window.T_NOME || 'quem te atende';
 const lcFaixaRot = { leve:'faixa tranquila', atencao:'em atenção', prioridade:'em prioridade' };
 /* a faixa de cada Mapa no mesmo vocabulário: leve, atencao, prioridade */
 const lcFaixa = f => ({ tranquilo:'leve', leve:'leve', baixo:'leve', atencao:'atencao', moderado:'atencao', medio:'atencao', prioridade:'prioridade', alto:'prioridade' }[f] || 'leve');
