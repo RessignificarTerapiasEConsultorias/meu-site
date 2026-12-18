@@ -335,12 +335,14 @@ function mpRoteiro(r, d){
 }
 function mpHtmlRelatorio(r, img, href){
   const calc = r.calc, s = mpSecoes(calc, img), pag = h => `<section class="mp-pag">${h}</section>`;
+  const lc = typeof lcDeMpcc === 'function' ? lcDeMpcc(calc, r.nome) : null;   // leitura cruzada
   const brand = mpEhMeire() ? MP.AUTORIA : MP.AUTORIA + ' · aplicação de ' + (window.T_NOME || '');
   return `<div class="mp-rel" data-mp-rel>
     <section class="mp-pag mp-capa"><div class="mp-capa-in"><span class="mp-capa-sigla">${MP.SIGLA}</span><h1>${MP.NOME}</h1>
       <div class="mp-capa-linha"></div><p class="mp-capa-nome">${escV(r.nome)}</p><p class="mp-capa-data">Data da avaliação: ${escV(r.dataTxt)}</p><p class="mp-capa-marca">${escV(brand)}</p></div></section>
     ${pag(s.visao)}${pag(s.grafico)}${pag(s.destaques)}${pag(s.desen)}
-    ${pag(s.reco + `<div class="mp-final"><h3>Seu mapa de perfil</h3><p>${escV(MP_TEXTO_FINAL)}</p></div>` + mpBlocoDevolutiva(href) + `<p class="mp-nota-peq">${escV(MP_OBS)}</p>`)}
+    ${pag(s.reco + `<div class="mp-final"><h3>Seu mapa de perfil</h3><p>${escV(MP_TEXTO_FINAL)}</p></div>` + (lc ? '' : mpBlocoDevolutiva(href)) + `<p class="mp-nota-peq">${escV(MP_OBS)}</p>`)}
+    ${lc ? pag(lcPessoaHTML(lc, { pdf:true, semPasso:!!r.terapeuta })) : ''}${lc && r.terapeuta ? pag(lcProfissionalHTML(lc)) : ''}
     ${r.terapeuta && typeof rtHTML === 'function' ? pag(rtHTML(mpRoteiro(r, r.dados), { print:true })) : ''}
   </div>`;
 }
@@ -531,6 +533,7 @@ function mpResultadoCliente(r){
   const msgDev = ['Oi, ' + T_PRIM + '! Sou ' + r.nome + ' e terminei o ' + MP.SIGLA + ' (código ' + r.codigo + ').', '', mpResumoTexto(r.nome, r.calc), '', 'Quero agendar a minha devolutiva.'].join('\n');
   const zapProprio = mpZapTerNum(r.whatsapp), resumo = mpResumoTexto(r.nome, r.calc);
   const href = mpZapTer(msgDev);
+  const lc = typeof lcDeMpcc === 'function' ? lcDeMpcc(r.calc, r.nome) : null;   // leitura cruzada
   document.getElementById('mp-resultado').innerHTML = `<div class="mp-cliente">
     <span class="selo mp-selo">${MP.SIGLA} · ${escV(MP.AUTORIA)}</span>
     <h1 class="tc-h1">Seu mapa de perfil</h1>
@@ -538,7 +541,7 @@ function mpResultadoCliente(r){
     <div class="mp-barra-acoes mp-sem-print"><button type="button" class="mini-btn" data-mp-pdf>Baixar relatório em PDF</button></div>
     <div class="mp-secao">${s.visao}</div><div class="mp-secao">${s.grafico}</div><div class="mp-secao">${s.destaques}</div><div class="mp-secao">${s.desen}</div><div class="mp-secao">${s.reco}</div>
     <div class="mp-secao mp-final"><h2>Seu mapa de perfil</h2><p>${escV(MP_TEXTO_FINAL)}</p></div>
-    ${mpBlocoDevolutiva(href)}
+    ${lc ? lcPessoaHTML(lc, { codigo:r.codigo }) + lcDemoHTML(lc) : mpBlocoDevolutiva(href)}
     <div class="mp-secao mp-compartilhar mp-sem-print"><h2>Guardar o seu resultado</h2>
       <div class="mp-acoes">
         <button type="button" class="btn btn-argila" data-mp-pdf><span class="duas">Baixar relatório em PDF<small>6 páginas, para guardar ou imprimir</small></span></button>
@@ -753,6 +756,7 @@ function mpAbrirDetalhe(x){
       ${pdfBotoes('btn btn-contorno', 'data-mp-pdf', { cliente:'relatório com capa e 5 páginas, para enviar ao cliente', terapeuta:'o relatório e a Jornada 12 Encontros, sessão por sessão' })}
     </div>
     <div class="mp-rel-tela">${(() => { const s = mpSecoes(calc); return `<div class="mp-secao">${s.visao}</div><div class="mp-secao">${s.grafico}</div><div class="mp-secao">${s.destaques}</div><div class="mp-secao">${s.desen}</div><div class="mp-secao">${s.reco}</div>`; })()}</div>
+    ${typeof lcDeMpcc === 'function' ? lcProfissionalHTML(lcDeMpcc(calc, x.nome)) : ''}
     ${typeof rtHTML === 'function' ? rtHTML(mpRoteiro(r, d)) : ''}
     ${hist}
     <details class="tc-respostas"><summary>As 40 respostas</summary><table><thead><tr><th>Nº</th><th>Afirmação</th><th>Dimensão</th><th>Resposta</th><th>Pontos</th></tr></thead><tbody>

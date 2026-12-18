@@ -351,6 +351,7 @@ function maProximoPdf(){
 function maImprimir(cfg, r, modo, botao){
   r = Object.assign({}, r, { terapeuta:modo === 'terapeuta' && !!r.terapeuta });
   const s = maSecoes(cfg, r.calc, r.hist, r.terapeuta);
+  const lc = typeof lcDeMapa === 'function' ? lcDeMapa(cfg, r.calc, r.nome) : null;
   /* o PDF de quem atende leva a Jornada 12 Encontros (o roteiro sessão por sessão); o da pessoa, não */
   const tr = r.terapeuta && typeof maTrilha === 'function' ? maTrilha(cfg.id, r.calc) : null, trilha = tr ? `<section class="ma-pag">${maTrilhaHTML(tr, { print:true })}</section>` : '';
   const html = `<div class="ma-rel">
@@ -360,7 +361,8 @@ function maImprimir(cfg, r, modo, botao){
     <section class="ma-pag">${s.cuidado}${s.mapa}${s.leitura}</section>
     <section class="ma-pag">${s.foco}${s.terap || ''}${s.evol}</section>
     ${s.areas ? `<section class="ma-pag" style="break-before:page">${s.areas}</section>` : ''}
-    <section class="ma-pag">${r.terapeuta ? '' : maProximoPdf()}<p class="ma-nota-peq">${MA_NAO_DIAG}</p></section>${trilha}</div>`;
+    <section class="ma-pag">${lc ? lcPessoaHTML(lc, { pdf:true, semPasso:r.terapeuta }) : (r.terapeuta ? '' : maProximoPdf())}<p class="ma-nota-peq">${MA_NAO_DIAG}</p></section>
+    ${lc && r.terapeuta ? `<section class="ma-pag">${lcProfissionalHTML(lc)}</section>` : ''}${trilha}</div>`;
   pdfBaixar({ nome:pdfNomeArquivo(cfg.NOME, r.nome, r.terapeuta), id:'ma-impressao', classe:'ma-imprimindo', html, botao });
 }
 
@@ -655,6 +657,7 @@ function maResultadoPessoa(r){
   const msg = ['Olá, ' + (typeof T_PRIM !== 'undefined' ? T_PRIM : '') + '! Sou ' + r.nome + ' e acabei de responder o ' + c.NOME + ' (código ' + r.codigo + ').', '', resumo, '', 'Quero conversar sobre o meu resultado.'].join('\n');
   const zapProprio = typeof dvZapNum === 'function' ? dvZapNum(r.whatsapp) : maDig(r.whatsapp);
   const link = maLink(ma.teste, r.codigo);
+  const lc = typeof lcDeMapa === 'function' ? lcDeMapa(c, r.calc, r.nome) : null;   // leitura cruzada (leitura-cruzada.js)
   document.getElementById('ma-resultado').innerHTML = `<div class="ma-cliente">
     <span class="selo ma-selo">${maEsc(c.NOME)} · ${r.apl}ª aplicação</span>
     <h1 class="tc-h1">${maEsc(prim)}, este é o seu momento</h1>
@@ -663,9 +666,10 @@ function maResultadoPessoa(r){
     <div class="ma-secao">${s.foco}</div>
     ${s.areas ? `<div class="ma-secao">${s.areas}</div>` : ''}
     ${s.evol ? `<div class="ma-secao">${s.evol}</div>` : ''}
-    <div class="ma-secao"><h2>Próximo passo</h2><p>Na conversa, ${maEsc(maAp())} olha com você o que está por trás deste resultado e qual o melhor caminho para começar.</p>
-      <a class="btn btn-zap ma-zap" href="${maZapTer(msg)}" target="_blank" rel="noopener"><span class="duas">Quero conversar sobre o meu resultado<small>conversa pelo WhatsApp com a mensagem pronta</small></span></a>
-      ${r.proxima ? `<div class="ma-proxima" style="margin-top:12px">A sua próxima aplicação libera em <b>${maData(r.proxima)}</b>, por este mesmo link. É assim que você enxerga o que mudou.</div>` : ''}</div>
+    ${lc ? lcPessoaHTML(lc, { codigo:r.codigo }) : `<div class="ma-secao"><h2>Próximo passo</h2><p>Na conversa, ${maEsc(maAp())} olha com você o que está por trás deste resultado e qual o melhor caminho para começar.</p>
+      <a class="btn btn-zap ma-zap" href="${maZapTer(msg)}" target="_blank" rel="noopener"><span class="duas">Quero conversar sobre o meu resultado<small>conversa pelo WhatsApp com a mensagem pronta</small></span></a></div>`}
+      ${r.proxima ? `<div class="ma-secao"><div class="ma-proxima">A sua próxima aplicação libera em <b>${maData(r.proxima)}</b>, por este mesmo link. É assim que você enxerga o que mudou.</div></div>` : ''}
+    ${lc ? lcDemoHTML(lc) : ''}
     <div class="ma-secao"><h2>Guardar o seu resultado</h2><div class="ma-acoes">
       <button type="button" class="btn btn-argila" data-ma-pdf><span class="duas">Baixar em PDF<small>${c.SIGNIFICA ? 'o seu mapa, as 6 áreas e o primeiro passo' : 'o seu mapa e o que você quer resolver'}</small></span></button>
       ${zapProprio ? `<a class="btn btn-contorno" href="https://wa.me/${zapProprio}?text=${encodeURIComponent(resumo + (r.proxima ? '\n\nPróxima aplicação: ' + maData(r.proxima) : '') + '\n' + link)}" target="_blank" rel="noopener"><span class="duas">Enviar para o meu WhatsApp<small>o resumo e o link da próxima aplicação</small></span></a>` : ''}
@@ -883,7 +887,7 @@ function maAbrirDetalhe(codigo, idApl){
       ${typeof plNovo === 'function' ? `<button type="button" class="btn btn-argila" data-ma-plano><span class="duas">Criar Plano de Ressignificação<small>já preenchido com este ${maEsc(cfg.NOME)}, com as 12 sessões</small></span></button>` : ''}
     </div>
     <p style="text-align:right;margin:0 0 8px"><button type="button" class="mini-btn" data-ma-excluir>Excluir esta aplicação (${x.aplicacao}ª)</button></p>
-    <div class="ma-rel-tela">${s.terap ? `<div class="ma-secao ma-terap">${s.terap}</div>` : ''}${s.cuidado ? `<div class="ma-secao">${s.cuidado}</div>` : ''}<div class="ma-secao">${s.mapa}${s.leitura}</div><div class="ma-secao">${s.foco}</div>${s.areas ? `<div class="ma-secao">${s.areas}</div>` : ''}${s.evol ? `<div class="ma-secao">${s.evol}</div>` : ''}</div>
+    <div class="ma-rel-tela">${typeof lcDeMapa === 'function' ? lcProfissionalHTML(lcDeMapa(cfg, calc, x.nome)) : ''}${s.terap ? `<div class="ma-secao ma-terap">${s.terap}</div>` : ''}${s.cuidado ? `<div class="ma-secao">${s.cuidado}</div>` : ''}<div class="ma-secao">${s.mapa}${s.leitura}</div><div class="ma-secao">${s.foco}</div>${s.areas ? `<div class="ma-secao">${s.areas}</div>` : ''}${s.evol ? `<div class="ma-secao">${s.evol}</div>` : ''}</div>
     ${typeof maTrilha === 'function' ? `<div class="ma-trilha-sec">${maTrilhaHTML(maTrilha(cfg.id, calc))}</div>` : ''}
     <p class="ma-nota-peq">${MA_NAO_DIAG}</p>
     <details class="ma-resp tc-respostas"><summary>As respostas desta aplicação</summary><table><thead><tr><th>Pergunta</th><th>Resposta</th></tr></thead><tbody>${respostas}</tbody></table>

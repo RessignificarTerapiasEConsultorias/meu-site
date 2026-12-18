@@ -142,7 +142,7 @@
 
   function mensagem(p) {
     const prim = (p.nome || "").split(" ")[0];
-    const prod = p.produto || "Teste de Travas Mentais";
+    const prod = p.produto || "Mapas Ressignificar";
     switch (p._sit) {
       case "sem_ativar": return "Oi, " + prim + "! Aqui é o Mauricio, da Ressignificar. Seu pagamento do " + prod + " foi confirmado, obrigado! Falta só montar o seu teste, leva uns 2 minutos: " + SITE + "/teste-de-travas/ativar/?p=" + p.token + " . Se tiver qualquer dificuldade, me chama aqui.";
       case "indisponivel": return "Oi, " + prim + "! Aqui é o Mauricio, da Ressignificar. Você tentou comprar o " + prod + " e o nosso pagamento ficou fora do ar naquele momento, me desculpe! Já está funcionando: " + LOJA + " . Se preferir, te ajudo por aqui.";
@@ -161,11 +161,11 @@
   function cartao(p) {
     const s = SIT[p._sit];
     const zap = p.whatsapp ? "https://wa.me/" + p.whatsapp + "?text=" + encodeURIComponent(mensagem(p)) : "";
-    const assunto = encodeURIComponent((p._sit === "venda" ? "Obrigado pela compra" : "Sobre a sua compra") + " · " + (p.produto || "Teste de Travas Mentais"));
+    const assunto = encodeURIComponent((p._sit === "venda" ? "Obrigado pela compra" : "Sobre a sua compra") + " · " + (p.produto || "Mapas Ressignificar"));
     return '<article class="carrinho" data-id="' + p.id + '">' +
       '<div class="carrinho-topo"><div><h3>' + esc(p.nome) + '</h3><span class="vazio" style="padding:0">' + esc(dataHora(p.criado_em)) + " · " + esc(ha(p.criado_em)) + "</span></div>" +
       '<div class="carrinho-selos"><span class="selo ' + s.cls + '">' + s.rot + "</span>" + (p._comprouDepois ? '<span class="selo ok">Comprou depois ✓</span>' : "") + (p._teste ? '<span class="selo">teste R$ 1</span>' : "") + "</div></div>" +
-      '<p class="carrinho-prod">' + esc(p.produto || "Teste de Travas Mentais") + " · <b>" + brl(valorDe(p)) + "</b></p>" +
+      '<p class="carrinho-prod">' + esc(p.produto || "Mapas Ressignificar") + " · <b>" + brl(valorDe(p)) + "</b></p>" +
       '<p class="carrinho-resumo"><b>O que aconteceu:</b> ' + esc(resumo(p)) + "</p>" +
       '<p class="carrinho-contato">' + (p.whatsapp ? "WhatsApp " + esc(zapVisivel(p.whatsapp)) + " · " : "") + '<a href="mailto:' + esc(p.email) + '">' + esc(p.email) + "</a></p>" +
       '<div class="acoes">' +

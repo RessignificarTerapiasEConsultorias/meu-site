@@ -53,7 +53,7 @@ function rtJornada(o){
   S[3] = mp[0]; S[4] = mp[1];
   for(let i = 0; i < 6; i++) S[5 + i] = cm[i];
   S[11] = { titulo:'Compromissos e continuidade',
-    objetivo:'Rever a meta de 90 dias, reconhecer o que mudou e combinar o que a pessoa segue praticando. Apresentar as opções de continuidade: um novo ciclo (novo pacote), encontros de manutenção ou alta.' + (o.proximo ? ' Para o próximo ciclo, considerar: ' + o.proximo + '.' : ''),
+    objetivo:'Rever a meta de 90 dias, reconhecer o que mudou e combinar o que a pessoa segue praticando. Apresentar as opções de continuidade: um novo ciclo (novo plano de acompanhamento), encontros de manutenção ou alta.' + (o.proximo ? ' Para o próximo ciclo, considerar: ' + o.proximo + '.' : ''),
     falar:'Estamos chegando ao fim desta jornada. Vamos olhar o que você conquistou e decidir, juntos, como seguir.',
     perguntas:['Olhando para a sua meta, de 0 a 10, onde você está hoje?', 'Quais práticas você quer manter, e com que frequência?', 'O que ainda pede atenção na sua vida?'],
     tarefa:'Escrever 3 compromissos para depois da jornada e ' + (o.reaplicar12 ? o.reaplicar12 : 'reaplicar ' + art + nome) + ' antes da sessão 12.' };

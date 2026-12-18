@@ -519,6 +519,7 @@ function _dvIndividual(o){
   <div class="dv-final"><p><b>${dvQuerido(g)} ${escV(prim)},</b> você possui ${V(d1.talento)} e ${V(d2.talento)}. Lembre-se de que ${V(d1.lembrete)}. Permita-se ${V(d2.permissao)}, confie no valor da sua presença e aproveite a sua jornada com equilíbrio, orgulho e leveza!</p>
     <p class="dv-ass">${escV(dvAssinatura())}</p></div>
   ${dvCta('Esta devolutiva é propositalmente resumida.')}
+  ${typeof lcDeCarater === 'function' && lcDeCarater(o) ? (o.terapeuta ? lcProfissionalHTML(lcDeCarater(o)) : lcDemoHTML(lcDeCarater(o))) : ''}
   ${o.terapeuta ? tcRoteiroSecao(tcRoteiro(o)) : ''}
   ${o.terapeuta ? dvLeituraClinica(o.respostas, o.nome, c) : ''}
 </article>`;
@@ -636,11 +637,12 @@ function dvImprimir(raiz, modo, botao){
   const orig = dv.querySelectorAll('canvas'), cop = copia.querySelectorAll('canvas');
   cop.forEach((cv, i) => { try{ const img = new Image(); img.src = dvTeiaPng(orig[i]); img.className = 'dv-teia-img'; cv.replaceWith(img); }catch(e){} });
   copia.removeAttribute('contenteditable'); copia.classList.remove('dv-editando'); copia.querySelectorAll('[contenteditable]').forEach(x => x.removeAttribute('contenteditable'));
+  copia.querySelectorAll('.lc-demo').forEach(x => x.remove());
   if(ter){
     if(typeof rtParaImpressao === 'function') rtParaImpressao(copia);   // o roteiro das sessões vai todo aberto
     copia.querySelectorAll('.dv-clinica').forEach(x => { x.classList.remove('dv-sem-print'); const p = x.parentElement; if(p && p !== copia && p.classList.contains('dv-2col')) p.classList.remove('dv-sem-print'); });
   } else {
-    copia.querySelectorAll('.dv-roteiro, .rt-roteiro, .dv-clinica').forEach(x => x.remove());
+    copia.querySelectorAll('.dv-roteiro, .rt-roteiro, .dv-clinica, .lc-pro, .lc-demo').forEach(x => x.remove());
     copia.querySelectorAll('.dv-2col').forEach(x => { if(!x.children.length) x.remove(); });
     const al = copia.querySelector('.tc-alerta');
     if(al && /terapeuta/i.test(al.querySelector('.tc-alerta-tit') ? al.querySelector('.tc-alerta-tit').textContent : '') && typeof tcAlertaHtml === 'function') al.outerHTML = tcAlertaHtml(false);

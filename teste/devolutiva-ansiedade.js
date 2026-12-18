@@ -257,6 +257,7 @@ function anImprimir(r, modo, botao){
   const ter = modo === 'terapeuta' && !!r.terapeuta;
   r = Object.assign({}, r, { terapeuta:ter });
   const s = anSecoes(r.calc, r.hist), d = r.dados || {}, ab = d.abertas || {};
+  const lc = typeof lcDeAnsiedade === 'function' ? lcDeAnsiedade(r.calc, r.nome, d, AN.AREAS) : null;
   const abertas = AN.ABERTAS.filter(([k]) => ab[k]).map(([k, q]) => `<p><b>${escV(q)}</b>${escV(ab[k])}</p>`).join('');
   const html = `<div class="an-rel">
     <section class="an-pag an-capa"><div><p style="letter-spacing:.12em;font-weight:700">ACOMPANHAMENTO</p><h1>${AN.NOME}</h1>
@@ -266,6 +267,7 @@ function anImprimir(r, modo, botao){
     <section class="an-pag">${s.mapa}</section>
     ${s.evol ? `<section class="an-pag">${s.evol}</section>` : ''}
     <section class="an-pag">${s.leitura}${abertas ? '<h2 style="margin-top:16px">Nas suas palavras</h2><div class="an-abertas">' + abertas + '</div>' : ''}<p class="an-nota-peq">${escV(AN.AVISO)}</p></section>
+    ${lc ? `<section class="an-pag">${lcPessoaHTML(lc, { pdf:true, semPasso:ter })}</section>` : ''}${lc && ter ? `<section class="an-pag">${lcProfissionalHTML(lc)}</section>` : ''}
     ${r.terapeuta && typeof rtHTML === 'function' ? `<section class="an-pag">${rtHTML(anRoteiro(r), { print:true })}</section>` : ''}</div>`;
   pdfBaixar({ nome:pdfNomeArquivo('Ansiedade', r.nome, ter), id:'an-impressao', classe:'an-imprimindo', html, botao });
 }
@@ -490,6 +492,7 @@ function anResultadoPessoa(r){
   const s = anSecoes(r.calc, r.hist), prim = anPrim(r.nome), resumo = anResumoTexto(r.nome, r.calc, r.hist, r.apl);
   const msg = ['Olá, ' + (typeof T_PRIM !== 'undefined' ? T_PRIM : '') + '! Sou ' + r.nome + ' e acabei de responder o Teste de Ansiedade (código ' + r.codigo + ').', '', resumo, '', 'Quero conversar sobre o meu resultado.'].join('\n');
   const zapProprio = typeof dvZapNum === 'function' ? dvZapNum(r.whatsapp) : anDig(r.whatsapp);
+  const lc = typeof lcDeAnsiedade === 'function' ? lcDeAnsiedade(r.calc, r.nome, r.dados || { abertas:an.abertas || {} }, AN.AREAS) : null;   // leitura cruzada
   document.getElementById('an-resultado').innerHTML = `<div class="an-cliente">
     <span class="selo an-selo">Teste de Ansiedade · ${r.apl}ª aplicação</span>
     <h1 class="tc-h1">${escV(prim)}, este é o seu momento</h1>
@@ -497,9 +500,10 @@ function anResultadoPessoa(r){
     ${s.evol ? `<div class="an-secao">${s.evol}</div>` : ''}
     <div class="an-secao">${s.mapa}</div>
     <div class="an-secao">${s.leitura}</div>
-    <div class="an-secao"><h2>Próximo passo</h2><p>Na conversa, ${escV(anAp())} mostra o que está por trás da sua ansiedade e o caminho para ela perder força, uma área de cada vez.</p>
-      <a class="btn btn-zap an-zap" href="${anZapTer(msg)}" target="_blank" rel="noopener"><span class="duas">Quero conversar sobre o meu resultado<small>conversa pelo WhatsApp com a mensagem pronta</small></span></a>
-      ${r.proxima ? `<div class="an-proxima" style="margin-top:12px">A sua próxima aplicação libera em <b>${anData(r.proxima)}</b>, por este mesmo link. É assim que você enxerga a sua evolução.</div>` : ''}</div>
+    ${lc ? lcPessoaHTML(lc, { codigo:r.codigo }) : `<div class="an-secao"><h2>Próximo passo</h2><p>Na conversa, ${escV(anAp())} mostra o que está por trás da sua ansiedade e o caminho para ela perder força, uma área de cada vez.</p>
+      <a class="btn btn-zap an-zap" href="${anZapTer(msg)}" target="_blank" rel="noopener"><span class="duas">Quero conversar sobre o meu resultado<small>conversa pelo WhatsApp com a mensagem pronta</small></span></a></div>`}
+      ${r.proxima ? `<div class="an-secao"><div class="an-proxima">A sua próxima aplicação libera em <b>${anData(r.proxima)}</b>, por este mesmo link. É assim que você enxerga a sua evolução.</div></div>` : ''}
+    ${lc ? lcDemoHTML(lc) : ''}
     <div class="an-secao"><h2>Guardar o seu resultado</h2><div class="an-acoes">
       <button type="button" class="btn btn-argila" data-an-pdf><span class="duas">Baixar relatório em PDF<small>nível, mapa, evolução e o que cada área mostra</small></span></button>
       ${zapProprio ? `<a class="btn btn-contorno" href="https://wa.me/${zapProprio}?text=${encodeURIComponent(resumo + (r.proxima ? '\n\nPróxima aplicação: ' + anData(r.proxima) : '') + '\n' + anLink(r.codigo))}" target="_blank" rel="noopener"><span class="duas">Enviar para o meu WhatsApp<small>o resumo e o link da próxima aplicação</small></span></a>` : ''}
@@ -738,6 +742,7 @@ function anAbrirDetalhe(codigo, idApl){
     <p style="text-align:right;margin:0 0 8px"><button type="button" class="mini-btn" data-an-excluir>Excluir esta aplicação (${x.aplicacao}ª)</button></p>
     <div class="an-rel-tela"><div class="an-secao">${s.gad}${s.sos}</div>${s.evol ? `<div class="an-secao">${s.evol}</div>` : ''}<div class="an-secao">${s.mapa}</div><div class="an-secao">${s.leitura}</div>
       ${abertas ? `<div class="an-secao an-abertas"><h2>Nas palavras de ${escV(prim)}</h2>${abertas}</div>` : ''}</div>
+    ${typeof lcDeAnsiedade === 'function' ? lcProfissionalHTML(lcDeAnsiedade(calc, x.nome, d, AN.AREAS)) : ''}
     ${typeof rtHTML === 'function' ? rtHTML(anRoteiro(r)) : ''}
     <details class="an-resp tc-respostas"><summary>As 37 respostas desta aplicação</summary><table><thead><tr><th>Pergunta</th><th>Resposta</th></tr></thead><tbody>
       ${AN.GAD.map((q, i) => `<tr><td><small>GAD-7</small> ${escV(q)}</td><td>${Array.isArray(d.gad) && d.gad[i] != null ? escV(AN.GAD_OP[d.gad[i]]) : ''}</td></tr>`).join('')}
