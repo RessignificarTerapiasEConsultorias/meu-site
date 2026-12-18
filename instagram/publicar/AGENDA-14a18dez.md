@@ -28,3 +28,4 @@ Depois de cada publicação: registrar em instagram/REGISTRO.md e no Doc 1Zg09KT
 
 - 12h15: Reel de TESTE "Treinando equipe" (trial manual). Precisa do OK final do Mauricio depois de ver a capa e as telas de POP desfocadas (até 11h45).
 - 18h30: 5 stories novos do tema "Treinando equipe" (1/5–5/5), APROVADOS pelo Mauricio ("ok", 18/12 ~01h). Os stories antigos de 18/12 foram substituídos.
+- 18/12 ~09h50: Mauricio deu OK final ("Sim") para o Reel de TESTE "Treinando equipe" às 12h15, capa = primeiro quadro do vídeo, mídia da branch do editor (fa44bcc).
