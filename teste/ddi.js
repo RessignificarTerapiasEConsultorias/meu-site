@@ -85,10 +85,12 @@
   function atualizaDica(el) {
     var br = el.dataset.ddi === "55";
     if (el.__phOrig == null) el.__phOrig = el.getAttribute("placeholder") || "";
-    el.setAttribute("placeholder", br ? (el.__phOrig && !/^\+/.test(el.__phOrig) ? el.__phOrig : "(00) 00000-0000") : "Número com o código da cidade");
+    el.setAttribute("placeholder", br ? (el.__phOrig && !/^\+/.test(el.__phOrig) ? el.__phOrig : "(00) 00000-0000") : (typeof window.maT === "function" ? window.maT("Número com o código da cidade") : "Número com o código da cidade"));
     el.setAttribute("inputmode", "tel");
   }
 
+  var PADRAO = "BR";
+  var SEM_ZERO = ["39", "378", "379", "225"];   // países em que o 0 da frente faz parte do número (Itália, San Marino, Vaticano, Costa do Marfim)   // o país que já vem marcado (os Mapas trocam pelo país do idioma: ddiPadrao)
   function ddiAtivar(el) {
     if (!el || el.__ddiSel || el.hasAttribute("data-sem-ddi") || !el.parentNode) return;
     var cs = getComputedStyle(el);
@@ -104,7 +106,7 @@
     cx.appendChild(sel);
     el.parentNode.insertBefore(wrap, el); wrap.appendChild(cx); wrap.appendChild(el);
     el.style.flex = "1 1 auto"; el.style.minWidth = "0"; el.style.width = "auto";
-    el.__ddiSel = sel; el.__ddiCaixa = cx; el.dataset.ddi = "55"; el.dataset.pais = "BR"; sel.value = "BR";
+    el.__ddiSel = sel; el.__ddiCaixa = cx; el.dataset.ddi = CODIGO[PADRAO] || "55"; el.dataset.pais = CODIGO[PADRAO] ? PADRAO : "BR"; sel.value = el.dataset.pais;
     mostrar(el); atualizaDica(el);
 
     /* o resto do sistema lê .value: no Brasil continua igual; em outro país devolve "+código número" */
@@ -112,6 +114,7 @@
       configurable: true,
       get: function () {
         var r = cru(el).trim(); if (el.dataset.ddi === "55" || !r) return el.dataset.ddi === "55" ? cru(el) : "";
+        if (SEM_ZERO.indexOf(el.dataset.ddi) < 0) r = r.replace(/^0/, "");   // 070-123 45 67 na Suécia vira +46 70-123 45 67 (o 0 da frente não vai no número internacional)
         return "+" + el.dataset.ddi + " " + r;
       },
       set: function (v) {
@@ -121,7 +124,7 @@
       }
     });
     sel.addEventListener("change", function () {
-      var iso = sel.value, antes = cru(el);
+      var iso = sel.value, antes = cru(el); el.__ddiMexeu = true;
       escolher(el, CODIGO[iso] || "55", iso);
       setCru(el, el.dataset.ddi === "55" ? numBR(antes) : soDig(antes));
       el.dispatchEvent(new Event("input", { bubbles: true })); el.focus();
@@ -163,6 +166,25 @@
   window.ddiAtivar = ddiAtivar;
   window.ddiEstrangeiro = function (el) { return !!(el && el.dataset && el.dataset.ddi && el.dataset.ddi !== "55"); };
   window.ddiMascaraBR = mascaraBR;
+  /* país de um campo (ex.: a terapeuta escolheu o idioma sueco para a pessoa: 🇸🇪 +46) */
+  window.ddiPais = function (el, iso) { if (el && el.__ddiSel && CODIGO[iso]) escolher(el, CODIGO[iso], iso); };
+  /* país que já vem marcado nos campos novos; os campos vazios em que a pessoa ainda não escolheu o país também mudam */
+  /* nomes dos países no idioma da pessoa (os Mapas em sueco mostram "Sverige", "Brasilien"…); o país marcado vem primeiro */
+  window.ddiIdioma = function (loc) {
+    var dn = null; try { dn = new Intl.DisplayNames([loc || "pt-BR"], { type: "region" }); } catch (e) {}
+    LISTA.forEach(function (p) { try { p.nome = (dn && dn.of(p.iso)) || p.nome; } catch (e) {} });
+    var pri = loc && loc !== "pt-BR" ? PADRAO : "BR";
+    LISTA.sort(function (a, b) { return (a.iso === pri ? -1 : b.iso === pri ? 1 : 0) || a.nome.localeCompare(b.nome, loc || "pt-BR"); });
+    Array.prototype.forEach.call(document.querySelectorAll('input[type="tel"]'), function (el) {
+      var sel = el.__ddiSel; if (!sel) return; var v = sel.value; sel.innerHTML = "";
+      LISTA.forEach(function (p) { var o = document.createElement("option"); o.value = p.iso; o.textContent = bandeira(p.iso) + " " + p.nome + " (+" + p.ddi + ")"; sel.appendChild(o); });
+      sel.value = v; atualizaDica(el);
+    });
+  };
+  window.ddiPadrao = function (iso) {
+    if (!CODIGO[iso] || iso === PADRAO) return; PADRAO = iso;
+    Array.prototype.forEach.call(document.querySelectorAll('input[type="tel"]'), function (el) { if (el.__ddiSel && !el.__ddiMexeu && !cru(el).trim()) escolher(el, CODIGO[iso], iso); });
+  };
   /* só os números, já com o código do país. "+351 912345678" -> 351912345678 · "(81) 99999-9999" -> 5581999999999 */
   window.ddiDigitos = function (v) {
     var t = String(v || "").trim(), d = soDig(t);

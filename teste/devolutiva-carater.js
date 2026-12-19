@@ -5,7 +5,7 @@
 window.TX_FRASES = [[0, 'Responda pensando em como você está hoje.'], [.1, 'Ótimo começo! Vá no primeiro impulso.'], [.2, 'Você está indo muito bem.'],
   [.3, 'Isso, sem pensar demais.'], [.4, 'Já passou de um terço!'], [.5, 'Metade feita! 🎉'], [.6, 'Mais da metade. Continue assim.'],
   [.7, 'Faltam poucas.'], [.8, 'Reta final!'], [.9, 'Últimas, você está quase lá.']];
-window.TX_FRASE = function(i, total){ const f = total ? i / total : 0; let t = TX_FRASES[0][1]; TX_FRASES.forEach(x => { if(f >= x[0] - 1e-9) t = x[1]; }); return t; };
+window.TX_FRASE = function(i, total){ const f = total ? i / total : 0; let t = TX_FRASES[0][1]; TX_FRASES.forEach(x => { if(f >= x[0] - 1e-9) t = x[1]; }); return typeof maT === 'function' ? maT(t) : t; };
 window.TX_TOAST = function(t){
   let el = document.getElementById('tx-toast');
   if(!el){ el = document.createElement('div'); el.id = 'tx-toast'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); document.body.appendChild(el); }

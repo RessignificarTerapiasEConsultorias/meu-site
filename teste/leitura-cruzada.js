@@ -16,8 +16,14 @@
 const LC_DEMO = ['ana-demonstracao', 'mauricio'];          /* links demonstrativos/padrão da Ressignificar */
 const LC_PLANOS = 'https://ressignificarterapiaseconsultorias.com/produtos/mapas/';
 const lcEsc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
-const lcNum = v => v == null || v === '' || isNaN(+v) ? '–' : (+v).toLocaleString('pt-BR', { maximumFractionDigits:1 });
-const lcLista = l => { l = (l || []).filter(Boolean); return l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1] : (l[0] || ''); };
+/* [19/12] idiomas da tela da pessoa (mapas-idioma.js): em português, tudo sai exatamente como antes */
+const lcT = (s, v) => typeof maT === 'function' ? maT(s, v) : (v ? String(s).replace(/\{(\w+)\}/g, (m, k) => v[k] != null ? v[k] : m) : s);
+const lcLoc = () => typeof maLoc === 'function' ? maLoc() : 'pt-BR';
+const lcOutro = () => typeof MA_LANG !== 'undefined' && MA_LANG !== 'pt-BR';
+const lcJunta = (a, b) => b ? a + (typeof MA_LANG !== 'undefined' && MA_LANG === 'zh' ? '' : ' ') + b : a;
+const lcNum = v => v == null || v === '' || isNaN(+v) ? '–' : (+v).toLocaleString(lcLoc(), { maximumFractionDigits:1 });
+const lcDe10 = v => lcT('{n} de 10', { n:lcNum(v) });
+const lcLista = l => { if(typeof maListaTxt === 'function') return maListaTxt(l); l = (l || []).filter(Boolean); return l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1] : (l[0] || ''); };
 const lcMin = t => String(t || '').charAt(0).toLowerCase() + String(t || '').slice(1);
 /* ?paciente=1 no link (ex.: Mapa enviado da página "mauricio" a um paciente particular): esconde a prévia de quem atende.
    Guardado na sessão porque a página pode trocar o endereço durante o Mapa. */
@@ -122,7 +128,7 @@ const LC = {
    --------------------------------------------------------------------------- */
 function lcArea(mapa, a){
   const t = (LC[mapa] && LC[mapa].areas[a.id]) || {};
-  return { id:a.id, nome:a.nome, nota:+a.nota || 0, rot:a.rot, faixa:a.faixa ? lcFaixa(a.faixa) : lcFaixaNota(+a.nota || 0), dia:t.dia || '', quando:t.quando || '', perg:t.perg || '' };
+  return { id:a.id, nome:lcT(a.nome), nota:+a.nota || 0, rot:a.rot, faixa:a.faixa ? lcFaixa(a.faixa) : lcFaixaNota(+a.nota || 0), dia:lcT(t.dia || ''), quando:lcT(t.quando || ''), perg:t.perg || '' };
 }
 const lcOrdena = l => l.slice().sort((a, b) => b.nota - a.nota);
 /* Mapas de devolutiva-mapas.js (Vida, Procrastinação, Profissional, Autoestima, Dinheiro) */
@@ -132,7 +138,7 @@ function lcDeMapa(cfg, calc, pessoa, extra){
   d.reaplicar = 'Reaplicar o ' + cfg.NOME + ' na 6ª e na 12ª sessão, pelo mesmo link (o acompanhamento libera a nova aplicação), e comparar o antes e o agora área por área.';
   if(id === 'vida'){
     const f = areas.find(a => a.id === calc.foco);
-    d.foco = f || (calc.foco_nome ? { id:calc.foco, nome:calc.foco_nome, nota:null } : null);
+    d.foco = f || (calc.foco_nome ? { id:calc.foco, nome:lcT(calc.foco_nome), nota:null } : null);
     const cu = calc.cuidado || {};
     if(cu.pensamentos) d.cuidado.push({ nivel:'prioridade', texto:'PRIORIDADE: respondeu SIM para pensamentos de não querer mais viver ou de se machucar nas últimas duas semanas. Contato no mesmo dia, avaliar a segurança, reforçar o CVV (188) e a rede de apoio e encaminhar para avaliação psiquiátrica. As sessões seguem junto com esse cuidado, nunca no lugar dele.' });
     if(cu.substancias) d.cuidado.push({ nivel:'atencao', texto:'Uso de álcool, remédios ou outras substâncias saindo do controle: considerar encaminhamento médico e incluir a rede de apoio antes de metas de mudança.' });
@@ -283,7 +289,7 @@ const lcB = t => '<b>' + lcEsc(t) + '</b>';
 const lcComNota = a => lcB(a.nome) + ' (' + lcNum(a.nota) + ')';
 function lcImpactoFrase(imp){
   if(imp == null) return '';
-  return 'Você disse que isso atrapalha ' + lcB(lcNum(imp) + ' de 10') + ' a sua vida hoje' + (imp >= 7 ? ': um incômodo alto, que já pede cuidado com método.' : imp >= 4 ? ': um incômodo que já merece atenção.' : '.');
+  return lcT(imp >= 7 ? 'Você disse que isso atrapalha {x} a sua vida hoje: um incômodo alto, que já pede cuidado com método.' : imp >= 4 ? 'Você disse que isso atrapalha {x} a sua vida hoje: um incômodo que já merece atenção.' : 'Você disse que isso atrapalha {x} a sua vida hoje.', { x:lcB(lcDe10(imp)) });
 }
 function lcLeitura(d){
   if(d.leitura) return d.leitura;
@@ -316,20 +322,22 @@ function lcLeitura(d){
     const acima = A.filter(a => a.id !== f.id && a.faixa !== 'leve' && fa.nota != null && a.nota > fa.nota);
     const contraste = acima.length && (fa.faixa === 'leve' || acima[0].nota - fa.nota >= 1);
     if(contraste){
-      ps.push('Você escolheu ' + lcB(f.nome) + ' como o que mais quer resolver agora' + (d.impacto != null ? ' e disse que isso atrapalha ' + lcB(lcNum(d.impacto) + ' de 10') + ' a sua vida hoje' : '') + '. No seu mapa, porém, ' + lcEsc(f.nome) + ' ficou em ' + lcB(lcNum(fa.nota)) + ', enquanto ' + lcLista(acima.slice(0, 4).map(lcComNota)) + (acima.length > 1 ? ' pedem' : ' pede') + ' mais atenção.');
-      ps.push('Isso é mais comum do que parece: o incômodo aparece onde dói mais, mas o peso pode estar vindo de outras áreas. Quando ' + lcLista(acima.slice(0, 3).map(a => a.quando).filter(Boolean)) + ', sobra menos energia, foco e segurança para cuidar da área de ' + lcEsc(f.nome) + '. O incômodo com ela é real, e parte dele pode estar sendo alimentada por essas áreas de base.');
+      ps.push(lcJunta(lcT('Você escolheu {f} como o que mais quer resolver agora{imp}.', { f:lcB(f.nome), imp:d.impacto != null ? lcT(' e disse que isso atrapalha {x} a sua vida hoje', { x:lcB(lcDe10(d.impacto)) }) : '' }),
+        lcT(acima.length > 1 ? 'No seu mapa, porém, {fn} ficou em {nota}, enquanto {lista} pedem mais atenção.' : 'No seu mapa, porém, {fn} ficou em {nota}, enquanto {lista} pede mais atenção.', { fn:lcEsc(f.nome), nota:lcB(lcNum(fa.nota)), lista:lcLista(acima.slice(0, 4).map(lcComNota)) })));
+      ps.push(lcT('Isso é mais comum do que parece: o incômodo aparece onde dói mais, mas o peso pode estar vindo de outras áreas. Quando {q}, sobra menos energia, foco e segurança para cuidar da área de {fn}. O incômodo com ela é real, e parte dele pode estar sendo alimentada por essas áreas de base.', { q:lcLista(acima.slice(0, 3).map(a => a.quando).filter(Boolean)), fn:lcEsc(f.nome) }));
     } else {
       const outros = top.filter(a => a.id !== f.id).slice(0, 2);
-      ps.push('Você escolheu ' + lcB(f.nome) + ' como o que mais quer resolver agora' + (d.impacto != null ? ' (atrapalha ' + lcB(lcNum(d.impacto) + ' de 10') + ')' : '') + ', e o seu mapa confirma: ' + lcEsc(f.nome) + ' está entre as áreas que mais pesam hoje (' + lcB(lcNum(fa.nota)) + ').' + (outros.length ? ' Junto dela aparecem ' + lcLista(outros.map(lcComNota)) + '.' : ''));
-      if(outros.length && fa.quando) ps.push('Essas áreas costumam se alimentar: quando ' + fa.quando + ' e ' + outros[0].quando + ', um peso puxa o outro, e cuidar de uma só costuma não bastar.');
+      ps.push(lcJunta(lcT('Você escolheu {f} como o que mais quer resolver agora{imp}, e o seu mapa confirma: {fn} está entre as áreas que mais pesam hoje ({nota}).', { f:lcB(f.nome), imp:d.impacto != null ? lcT(' (atrapalha {x})', { x:lcB(lcDe10(d.impacto)) }) : '', fn:lcEsc(f.nome), nota:lcB(lcNum(fa.nota)) }),
+        outros.length ? lcT('Junto dela aparecem {lista}.', { lista:lcLista(outros.map(lcComNota)) }) : ''));
+      if(outros.length && fa.quando) ps.push(lcT('Essas áreas costumam se alimentar: quando {q1} e {q2}, um peso puxa o outro, e cuidar de uma só costuma não bastar.', { q1:fa.quando, q2:outros[0].quando }));
     }
     return ps;
   }
   if(!pesam.length){
-    ps.push('Hoje nenhuma área passou da faixa tranquila. A mais alta é ' + lcComNota(A[0] || { nome:'', nota:0 }) + '. É um bom momento para cuidar de forma preventiva e manter o que já funciona.');
+    ps.push(lcT('Hoje nenhuma área passou da faixa tranquila. A mais alta é {a}. É um bom momento para cuidar de forma preventiva e manter o que já funciona.', { a:lcComNota(A[0] || { nome:'', nota:0 }) }));
   } else {
-    ps.push((top.length > 1 ? 'As áreas que mais pesam hoje são ' : 'A área que mais pesa hoje é ') + lcLista(top.map(lcComNota)) + '.' + (d.perfis && d.perfis.length ? ' O seu perfil predominante: ' + lcLista(d.perfis.map(lcB)) + '.' : '') + (d.interesses && d.interesses.length ? ' E os seus interesses mais altos são ' + lcLista(d.interesses.map(lcB)) + '.' : ''));
-    if(top.length > 1 && top[0].quando && top[1].quando) ps.push('Elas costumam andar juntas: quando ' + top[0].quando + ' e ' + top[1].quando + ', uma reforça a outra, e o peso aparece em mais de um lugar ao mesmo tempo.');
+    ps.push(lcT(top.length > 1 ? 'As áreas que mais pesam hoje são {lista}.' : 'A área que mais pesa hoje é {lista}.', { lista:lcLista(top.map(lcComNota)) }) + (d.perfis && d.perfis.length ? ' O seu perfil predominante: ' + lcLista(d.perfis.map(lcB)) + '.' : '') + (d.interesses && d.interesses.length ? ' E os seus interesses mais altos são ' + lcLista(d.interesses.map(lcB)) + '.' : ''));
+    if(top.length > 1 && top[0].quando && top[1].quando) ps.push(lcT('Elas costumam andar juntas: quando {q1} e {q2}, uma reforça a outra, e o peso aparece em mais de um lugar ao mesmo tempo.', { q1:top[0].quando, q2:top[1].quando }));
     else if(d.mapa === 'profissional' && top[0]) ps.push('Quando ' + top[0].quando + ', até o trabalho que combina com você perde o brilho: o problema nem sempre é a profissão, e sim a energia com que você chega a ela.');
   }
   if(d.mapa === 'ansiedade' && d.gad) ps.push('Nas últimas 2 semanas, os sinais de ansiedade ficaram em ' + lcB(d.gad.total + ' de 21') + '. ' + (d.gad.total >= 10 ? 'É uma faixa que pede cuidado, e as áreas acima mostram por onde ela mais aparece.' : 'As áreas acima mostram onde ela mais aparece hoje.'));
@@ -348,19 +356,18 @@ function lcDia(d){
 }
 /* BLOCO 3 · PRÓXIMO PASSO (texto) e a mensagem do WhatsApp */
 function lcPassoTexto(d){
-  return 'O seu Mapa mostra <b>onde</b> o peso aparece hoje. O que ele sozinho não mostra é a <b>raiz</b>: o que sustenta esse ciclo e por que ele se repete. É na conversa com ' + lcEsc(lcAp()) +
-    ' que vocês entendem isso com calma e organizam um acompanhamento por etapas, no seu ritmo, refazendo o Mapa ao longo do caminho para enxergar o que mudou.';
+  return lcT('O seu Mapa mostra <b>onde</b> o peso aparece hoje. O que ele sozinho não mostra é a <b>raiz</b>: o que sustenta esse ciclo e por que ele se repete. É na conversa com {ap} que vocês entendem isso com calma e organizam um acompanhamento por etapas, no seu ritmo, refazendo o Mapa ao longo do caminho para enxergar o que mudou.', { ap:lcEsc(lcAp()) });
 }
 function lcMsgZap(d, codigo){
   const A = d.areas || [], top = A.filter(a => a.faixa !== 'leve').slice(0, 3);
-  const L = ['Olá, ' + (typeof T_PRIM !== 'undefined' ? T_PRIM : '') + '! Sou ' + (d.pessoa || '') + ' e acabei de responder ' + (LC[d.mapa] ? LC[d.mapa].curto : d.nomeMapa) + (codigo ? ' (código ' + codigo + ')' : '') + '.', ''];
+  const L = [lcT('Olá, {t}! Sou {p} e acabei de responder {mapa}{cod}.', { t:typeof T_PRIM !== 'undefined' ? T_PRIM : '', p:d.pessoa || '', mapa:lcT(LC[d.mapa] ? LC[d.mapa].curto : d.nomeMapa), cod:codigo ? lcT(' (código {c})', { c:codigo }) : '' }), ''];
   if(d.mapa === 'disc' && d.disc) L.push('Perfil no trabalho: ' + d.disc.nomeAdaptado + ' · na essência: ' + d.disc.nomeNatural + '.');
   else if(d.mapa === 'mpcc') L.push('Meus maiores recursos: ' + lcLista(d.fortes || []) + '.', 'Para desenvolver: ' + lcLista(A.filter(a => a.faixa !== 'leve').slice(0, 2).map(a => a.nome)) + '.');
-  else L.push((top.length ? 'Áreas que mais pesam: ' + top.map(a => a.nome + ' (' + lcNum(a.nota) + ')').join(', ') : 'Nenhuma área passou da faixa tranquila') + '.');
-  if(d.foco && d.foco.nome) L.push('O que quero resolver agora: ' + d.foco.nome + (d.impacto != null ? ' (atrapalha ' + lcNum(d.impacto) + ' de 10)' : '') + '.');
-  else if(d.impacto != null) L.push('O quanto isso atrapalha hoje: ' + lcNum(d.impacto) + ' de 10.');
+  else L.push(top.length ? lcT('Áreas que mais pesam: {l}.', { l:top.map(a => a.nome + ' (' + lcNum(a.nota) + ')').join(', ') }) : lcT('Nenhuma área passou da faixa tranquila.'));
+  if(d.foco && d.foco.nome) L.push(lcT('O que quero resolver agora: {f}{imp}.', { f:d.foco.nome, imp:d.impacto != null ? lcT(' (atrapalha {x})', { x:lcDe10(d.impacto) }) : '' }));
+  else if(d.impacto != null) L.push(lcT('O quanto isso atrapalha hoje: {x}.', { x:lcDe10(d.impacto) }));
   if(d.mapa === 'ansiedade' && d.gad) L.push('GAD-7: ' + d.gad.total + ' de 21.');
-  L.push('', 'Quero entender a raiz do meu resultado e conversar sobre o acompanhamento.');
+  L.push('', lcT('Quero entender a raiz do meu resultado e conversar sobre o acompanhamento.'));
   return L.join('\n');
 }
 function lcZapLink(texto){
@@ -376,13 +383,13 @@ function lcPessoaHTML(d, op){
   const lei = lcLeitura(d), dia = lcDia(d);
   const zap = (typeof CONFIG !== 'undefined' && CONFIG.whatsappVisivel) || '';
   const link = op.pdf ? '' : lcZapLink(lcMsgZap(d, op.codigo));
-  const passo = op.semPasso ? '' : `<section class="lc-bloco lc-passo"><h2>Próximo passo</h2><p>${lcPassoTexto(d)}</p>
-    ${op.pdf ? (zap ? `<p class="lc-zap-txt"><b>Fale com ${lcEsc(window.T_NOME || lcAp())} pelo WhatsApp:</b> ${lcEsc(zap)}</p>` : '')
-      : link ? `<a class="btn btn-zap lc-zap ${op.botaoClasse || ''}" href="${link}" target="_blank" rel="noopener"><span class="duas">Quero entender a raiz do meu resultado<small>conversa pelo WhatsApp com ${lcEsc(window.T_NOME || lcAp())}, com a mensagem pronta</small></span></a>` : ''}</section>`;
+  const passo = op.semPasso ? '' : `<section class="lc-bloco lc-passo"><h2>${lcT('Próximo passo')}</h2><p>${lcPassoTexto(d)}</p>
+    ${op.pdf ? (zap ? `<p class="lc-zap-txt"><b>${lcT('Fale com {n} pelo WhatsApp:', { n:lcEsc(window.T_NOME || lcAp()) })}</b> ${lcEsc(zap)}</p>` : '')
+      : link ? `<a class="btn btn-zap lc-zap ${op.botaoClasse || ''}" href="${link}" target="_blank" rel="noopener"><span class="duas">${lcT('Quero entender a raiz do meu resultado')}<small>${lcT('conversa pelo WhatsApp com {n}, com a mensagem pronta', { n:lcEsc(window.T_NOME || lcAp()) })}</small></span></a>` : ''}</section>`;
   return `<div class="lc">
-  <section class="lc-bloco lc-leitura"><h2>O que está por trás deste resultado</h2>${lei.map(p => '<p>' + p + '</p>').join('')}</section>
-  ${dia.length ? `<section class="lc-bloco lc-dia"><h2>Como isso costuma aparecer no dia a dia</h2>
-    <p class="lc-sub">${(d.areas || []).some(a => a.faixa !== 'leve') ? 'Quando essa combinação segue sem um cuidado estruturado, é comum que ela apareça assim:' : 'Mesmo com as áreas tranquilas, vale observar:'}</p>
+  <section class="lc-bloco lc-leitura"><h2>${lcT('O que está por trás deste resultado')}</h2>${lei.map(p => '<p>' + p + '</p>').join('')}</section>
+  ${dia.length ? `<section class="lc-bloco lc-dia"><h2>${lcT('Como isso costuma aparecer no dia a dia')}</h2>
+    <p class="lc-sub">${(d.areas || []).some(a => a.faixa !== 'leve') ? lcT('Quando essa combinação segue sem um cuidado estruturado, é comum que ela apareça assim:') : lcT('Mesmo com as áreas tranquilas, vale observar:')}</p>
     <ul>${dia.map(x => `<li><b>${lcEsc(x.area)}:</b> ${lcEsc(x.texto)}</li>`).join('')}</ul></section>` : ''}
   ${passo}</div>`;
 }
@@ -472,7 +479,7 @@ function lcProfissionalHTML(d, op){
 }
 /* páginas de demonstração da Ressignificar: prévia recolhida da visão de quem atende */
 function lcDemoHTML(d){
-  if(!lcEhDemo()) return '';
+  if(!lcEhDemo() || lcOutro()) return '';   // em outro idioma, a prévia de quem atende (em português) não aparece
   return `<details class="lc-demo"><summary>Você é terapeuta ou psicólogo(a)? Toque aqui para ver a análise clínica que chega pronta no seu painel</summary>
     <div class="lc-demo-corpo"><p class="lc-demo-intro">Esta é a análise que a terapeuta recebe no painel com este mesmo resultado que você acabou de responder, junto com o roteiro das 12 sessões.</p>
     ${lcProfissionalHTML(d, { semJornada:true, titulo:'Prévia: a análise no painel de quem atende' })}
