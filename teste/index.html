@@ -601,14 +601,15 @@ html.t-erro .t-girar{display:none}
 .ri-grade{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 
 </style>
-<script src="ddi.js"></script>
+<script src="ddi.js?v=20261219b"></script>
 <script src="pdf-baixar.js?v=20261204c"></script>
-<link rel="stylesheet" href="roteiro.css?v=20261218b">
-<script src="roteiro-nucleo.js?v=20261218b"></script>
-<link rel="stylesheet" href="leitura-cruzada.css?v=20261218b">
-<script src="leitura-cruzada.js?v=20261218b"></script>
+<link rel="stylesheet" href="roteiro.css?v=20261219a">
+<script src="roteiro-nucleo.js?v=20261219a"></script>
+<link rel="stylesheet" href="leitura-cruzada.css?v=20261219a">
+<script src="mapas-idioma.js?v=20261219a"></script>
+<script src="leitura-cruzada.js?v=20261219b"></script>
 <link rel="stylesheet" href="devolutiva-carater.css?v=20261208c">
-<script src="devolutiva-carater.js?v=20261214m"></script>
+<script src="devolutiva-carater.js?v=20261219a"></script>
 <link rel="stylesheet" href="codigo-opcoes.css?v=20261202a">
 <script src="codigo-opcoes.js?v=20261202a"></script>
 <link rel="stylesheet" href="devolutiva-mpcc.css">
@@ -626,7 +627,7 @@ html.t-erro .t-girar{display:none}
 <script src="painel-3d.js"></script>
 <script src="links-testes.js"></script>
 <script src="senha-olho.js" defer></script>
-<script src="guia.js?v=20261214m" defer></script>
+<script src="guia.js?v=20261219a" defer></script>
 </head>
 <body>
 <div id="t-estado" role="status"><div class="t-girar" aria-hidden="true"></div><p>Carregando o teste…</p></div>
@@ -1221,7 +1222,7 @@ html.t-erro .t-girar{display:none}
     if (!mods.length) ligar();
     else {
       var faltam = mods.length, foi = false, fim = function () { if (!foi && --faltam <= 0) { foi = true; ligar(); } };
-      mods.forEach(function (src) { var s = document.createElement("script"); s.src = src + "?v=20261218b"; s.async = false; s.onload = fim; s.onerror = fim; document.head.appendChild(s); });
+      mods.forEach(function (src) { var s = document.createElement("script"); s.src = src + "?v=20261219b"; s.async = false; s.onload = fim; s.onerror = fim; document.head.appendChild(s); });
       setTimeout(function () { if (!foi) { foi = true; ligar(); } }, 20000);
     }
   }).catch(function () { falha("Não foi possível abrir o teste agora. Verifique a internet e tente de novo."); });

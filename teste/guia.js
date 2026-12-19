@@ -26,7 +26,7 @@
   var Q = new URLSearchParams(location.search);
   var SLUG = (Q.get('t') || '').toLowerCase();
   var COM_FLAG = Q.get('guia') === '1';
-  var SO_PACIENTE = Q.get('guia') === 'paciente' && !COM_FLAG;          // link de campanha ou do robô: só o roteiro do paciente
+  var SO_PACIENTE = Q.get('guia') === 'paciente' && !COM_FLAG && !(Q.get('lang') && Q.get('lang') !== 'pt-BR');   // [19/12] link em outro idioma: a orientação (em português) não abre sozinha          // link de campanha ou do robô: só o roteiro do paciente
   /* MPCC, DISC e Raízes em Família usam os mesmos arquivos (o endereço traz mp, dc ou f): lá não há orientação */
   if (['mp', 'dc', 'f'].some(function (k) { return Q.get(k); })) return;
   var MA_PARAMS = ['vi', 'pc', 'pf', 'ae', 'mf'];          // ?vi= Mapa da Vida · ?pc= Procrastinação · ?pf= Profissional · ?ae= Autoestima · ?mf= Dinheiro
