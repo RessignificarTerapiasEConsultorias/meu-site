@@ -16,6 +16,19 @@ var MA_IDIOMAS = [
 ];
 var MA_IDIOMA_PAIS = { 'pt-BR':'BR', 'pt-PT':'PT', sv:'SE', en:'US', es:'ES', fr:'FR', de:'DE', zh:'CN' };   // igual ao Jogo
 var MA_IDIOMA_MAPAS = ['vida'];          // os Mapas que já têm tradução
+/* [19/12] país do WhatsApp -> idioma: quando a terapeuta escolhe o país de quem vai receber o link (🇸🇪 +46),
+   o "Idioma do Mapa para a pessoa" acompanha (Svenska) e continua podendo ser trocado na mão.
+   País que não está aqui (ou onde se fala mais de uma língua, como Suíça e Bélgica) não mexe no idioma. */
+var MA_PAIS_IDIOMA = {
+  BR:'pt-BR',
+  PT:'pt-PT', AO:'pt-PT', MZ:'pt-PT', CV:'pt-PT', GW:'pt-PT', ST:'pt-PT', TL:'pt-PT',
+  SE:'sv',
+  US:'en', GB:'en', IE:'en', AU:'en', NZ:'en', CA:'en',
+  ES:'es', MX:'es', AR:'es', CO:'es', CL:'es', PE:'es', VE:'es', EC:'es', BO:'es', PY:'es', UY:'es', CR:'es', PA:'es', GT:'es', HN:'es', SV:'es', NI:'es', DO:'es', CU:'es', PR:'es',
+  FR:'fr', MC:'fr',
+  DE:'de', AT:'de', LI:'de',
+  CN:'zh'
+};
 var MA_I18N = window.MA_I18N || {};
 var MA_LANG = 'pt-BR';                   // o idioma em uso agora na tela da pessoa
 var MA_LANG_PEDIDO = (function(){        // o idioma pedido pelo link (?lang=sv)
