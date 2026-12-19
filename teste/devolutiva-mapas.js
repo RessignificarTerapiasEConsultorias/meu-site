@@ -505,6 +505,16 @@ function maZapDdi(texto){
   if(!ok) return { erro:comMais || dig.length > 11 ? 'Confira o número: DDI, DDD e número. Exemplo: +55 81 99999-0000.' : MA_SEM_DDI };
   return { numero:'+' + dig };
 }
+/* [19/12] com a caixa do país (teste/ddi.js): Brasil (+55) já vem marcado; a pessoa só digita DDD e número.
+   Outro país: escolhe na lista. Vai salvo como "+" e só os números (ex.: +5581999990000). */
+function maZapSel(el){
+  if(!el || !el.__ddiSel || !window.ddiDigitos) return maZapDdi(el ? el.value : '');
+  const dig = window.ddiDigitos(el.value), br = !(window.ddiEstrangeiro && window.ddiEstrangeiro(el));
+  if(!dig) return { erro:'Escreva o seu WhatsApp com DDD.' };
+  if(br ? !(dig.length === 12 || dig.length === 13) : !(dig.length >= 8 && dig.length <= 15))
+    return { erro:br ? 'Confira o seu WhatsApp: DDD e número. Exemplo: (81) 99999-0000.' : 'Confira o número com o código da cidade.' };
+  return { numero:'+' + dig };
+}
 function maTelaCadastro(nomeSugerido){
   const c = ma.cfg, salvo = ler(maChaveCad(ma.teste, ma.codigo), null) || {}, volta = (ma.status && ma.status.aplicacoes) || 0, ddi = maDdiObrig();
   maMostrar(`
@@ -519,8 +529,7 @@ function maTelaCadastro(nomeSugerido){
     <div class="cartao">
       <div class="campo"><label for="mk-nome">Nome completo</label><input id="mk-nome" type="text" autocomplete="name" value="${maEsc(salvo.nome || nomeSugerido || '')}" placeholder="Nome e sobrenome"></div>
       <div class="campo"><label for="mk-email">E-mail${ddi ? ' <span class="opc">(opcional)</span>' : ''}</label><input id="mk-email" type="email" inputmode="email" autocomplete="email" value="${maEsc(salvo.email || '')}" placeholder="voce@email.com"></div>
-      ${ddi ? `<div class="campo"><label for="mk-tel">WhatsApp com DDI e DDD</label><input id="mk-tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" data-sem-ddi value="${maEsc(salvo.whatsapp || '')}" placeholder="+55 81 99999-0000"></div>`
-        : `<div class="campo"><label for="mk-tel">WhatsApp (com DDD)</label><input id="mk-tel" type="tel" inputmode="tel" autocomplete="tel" value="${maEsc(salvo.whatsapp || '')}" placeholder="(00) 00000-0000"></div>`}
+      <div class="campo"><label for="mk-tel">WhatsApp (com DDD)</label><input id="mk-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000"></div>
       <div class="campo"><label for="mk-idade">Idade${ddi ? ' <span class="opc">(opcional)</span>' : ''}</label><input id="mk-idade" type="number" inputmode="numeric" min="10" max="110" value="${maEsc(salvo.idade || '')}" placeholder="Ex.: 34"></div>
       <div class="campo campo-check"><label class="check" for="mk-lgpd"><input id="mk-lgpd" type="checkbox">
         <span>Li e concordo com os <a href="/politica-de-privacidade.html" target="_blank" rel="noopener">termos de utilização e privacidade</a>. Concordo que as minhas respostas sejam usadas para gerar o meu resultado e enviadas para ${maEsc(maAp())}, que vai mantê-las em sigilo.</span></label></div>
@@ -529,10 +538,13 @@ function maTelaCadastro(nomeSugerido){
       <div class="aviso" id="mk-aviso"></div>
       <button class="btn btn-primario" id="mk-ir">Começar</button>
     </div>`);
-  if(!ddi && typeof mascaraTelefone === 'function') mascaraTelefone(document.getElementById('mk-tel'));
+  const mkTel = document.getElementById('mk-tel');
+  if(window.ddiAtivar) window.ddiAtivar(mkTel);                       // caixa do país (Brasil +55 marcado)
+  if(salvo.whatsapp) mkTel.value = salvo.whatsapp;                    // "+55…" volta como Brasil com a máscara; "+351…" escolhe o país
+  if(typeof mascaraTelefone === 'function') mascaraTelefone(mkTel);
   document.getElementById('mk-ir').addEventListener('click', () => {
     const v = id => document.getElementById(id).value.trim().replace(/\s+/g, ' ');
-    const n = v('mk-nome'), em = v('mk-email'), idade = v('mk-idade'), zd = ddi ? maZapDdi(document.getElementById('mk-tel').value) : null;
+    const n = v('mk-nome'), em = v('mk-email'), idade = v('mk-idade'), zd = ddi ? maZapSel(document.getElementById('mk-tel')) : null;
     const t = zd ? (zd.numero || '') : document.getElementById('mk-tel').value;
     const erro = n.split(' ').length < 2 || n.length < 5 ? 'Escreva o seu nome completo (nome e sobrenome).'
       : (ddi ? em && !maEmail(em) : !maEmail(em)) ? 'Escreva um e-mail válido.' : zd && zd.erro ? zd.erro : maDig(t).length < 10 ? 'Escreva o seu WhatsApp com DDD.'
