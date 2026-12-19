@@ -764,7 +764,8 @@ function maAdminMontar(){
           <div class="campo"><label for="ma-cod-nome">Nome da pessoa <span class="opc">(opcional)</span></label><input id="ma-cod-nome" type="text" placeholder="Ex.: Maria Souza"></div>
           <div class="campo"><label for="ma-cod-whats">WhatsApp de quem vai receber o link <span class="opc">(opcional)</span></label><input id="ma-cod-whats" type="tel" inputmode="tel" placeholder="(00) 00000-0000"></div>
           <div class="campo" id="ma-cod-idioma-campo"><label for="ma-cod-idioma">Idioma do Mapa para a pessoa</label><select id="ma-cod-idioma">${maIdiomaOpcoes('pt-BR')}</select>
-            <div class="dica">O link e a mensagem vão neste idioma. A pessoa também pode trocar na primeira tela do Mapa. O seu painel continua em português.</div></div>
+            <div class="dica">O link e a mensagem vão neste idioma. A pessoa também pode trocar na primeira tela do Mapa. O seu painel continua em português.</div>
+            <div class="dica" id="ma-cod-idioma-auto" role="status" hidden></div></div>
           <div class="campo"><label for="ma-cod-int">De quanto em quanto tempo a pessoa refaz?</label>
             <select id="ma-cod-int"><option value="15">A cada 15 dias</option><option value="30" selected>A cada 30 dias (recomendado)</option><option value="60">A cada 60 dias</option><option value="90">A cada 90 dias</option><option value="0">Nenhum (faz uma vez só)</option></select></div>
           <div class="campo"><label id="rot-ma-mostrar">A pessoa vê o resultado no final?</label>
@@ -792,7 +793,16 @@ function maAdminMontar(){
   document.getElementById('ma-gerar').addEventListener('click', () => maGerar(mostrarSel));
   document.getElementById('ma-cod-idioma').addEventListener('change', e => {   // já deixa o idioma carregado e o país do WhatsApp no país do idioma
     const lang = e.target.value, z = document.getElementById('ma-cod-whats'); maIdiomaCarregar(lang);
-    if(z && window.ddiPais && !String(z.value || '').trim()) window.ddiPais(z, MA_IDIOMA_PAIS[lang] || 'BR'); });
+    if(z && window.ddiPais && !String(z.value || '').trim()) window.ddiPais(z, MA_IDIOMA_PAIS[lang] || 'BR');
+    const av = document.getElementById('ma-cod-idioma-auto'); if(av) av.hidden = true; });
+  /* [19/12] e o contrário: o país do WhatsApp (🇸🇪 +46) já escolhe o idioma do Mapa (Svenska); a terapeuta ainda pode trocar na caixa do idioma */
+  document.getElementById('ma-cod-whats').addEventListener('ddi:pais', e => {
+    const c = document.getElementById('ma-cod-idioma-campo'), s = document.getElementById('ma-cod-idioma'), av = document.getElementById('ma-cod-idioma-auto');
+    const lang = typeof MA_PAIS_IDIOMA !== 'undefined' && e.detail ? MA_PAIS_IDIOMA[e.detail.iso] : null;
+    if(!lang || !c || c.hidden || !s || s.value === lang || !maIdiomaValido(lang)) return;   // só nos Mapas já traduzidos
+    s.value = lang; maIdiomaCarregar(lang);
+    if(av){ av.textContent = 'Idioma trocado para ' + (MA_IDIOMAS.find(x => x[0] === lang) || [0, lang])[1] + ' por causa do país (+' + e.detail.ddi + '). Se preferir outro, é só escolher aqui.'; av.hidden = false; }
+  });
   if(typeof plMontar === 'function') plMontar();   // aba Planos (devolutiva-plano.js)
   if(window.CO) CO.montar({ p:'ma', btn:'ma-gerar', caixa:'ma-caixa-codigo', teste:() => maAdm.teste, nome:'ma-cod-nome', zap:'ma-cod-whats', esconderNoComp:['ma-cod-int'],
     dicaQtd:'Cada código é de uma pessoa: ela refaz pelo mesmo link, no intervalo escolhido. Em “Nenhum”, ela responde uma vez só.' });   // mesmas opções do teste principal (codigo-opcoes.js)
