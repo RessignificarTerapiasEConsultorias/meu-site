@@ -27,3 +27,4 @@ Arquivos finais aprovados (Mauricio sobe na pasta privada "Prova Social dez26" d
 4. "4 - Ceissa Viana.mp4": 58,958 s, 18.067.745 bytes (áudio −14 LUFS estéreo)
 5. "5 - Kelly Oliveira.mp4": 37,726 s, 13.940.867 bytes
 Todos 1080x1920, 24 fps, H.264, AAC estéreo 48 kHz.
+- Bia Barros: o depoimento (resultados-11-bia-final-v2.mp4, 15,94 s) só entra na campanha QUANDO a Bia autorizar e o Mauricio confirmar nesta conversa. Até lá, fica fora. O vídeo do bolo de 1 ano é outro projeto e nunca entra.
