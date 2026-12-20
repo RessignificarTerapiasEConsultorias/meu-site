@@ -4,7 +4,7 @@ Sequência diária: Story 1 card de contexto → +2 min Story 2 vídeo do depoim
 
 | Dia | Hora | Depoimento | Vídeo final (agente de edição) |
 |---|---|---|---|
-| Seg 21/12 | 12h15 card / 12h17 parte 1 / 12h18 parte 2 / 12h20 CTA | Bárbara Vieira | resultados-13-barbara-final-v3.mp4 dividido em 2 partes (corte natural entre 35 e 48 s) |
+| Seg 21/12 | 12h15 / 12h17 / 12h20 | Bárbara Vieira | story único (59,458 s, sem o trecho 47–56 s) |
 | Ter 22/12 | 12h15 / 12h17 / 12h20 | Cida Miquilino | resultados-09-cida-final.mp4 (35,28 s) |
 | Qua 23/12 | 12h15 / 12h17 / 12h20 | Márcia Rosa | resultados-10-marcia-final-v2.mp4 (20,61 s) |
 | Qui 24/12 | 10h30 / 10h32 / 10h35 | Ceissa Viana | resultados-05-ceissa.mp4 (58,96 s) normalizado a −14 LUFS, TP ≤ −1 dBTP, AAC estéreo (dual-mono) |
@@ -19,3 +19,11 @@ Decisões do Mauricio (20/12, 2ª rodada):
 - Bárbara 48–56 s: se for hesitação dispensável, corte limpo e vídeo único ≤ 59,5 s (1 story); senão, P1+P2 com quebra antes de 48 s e legenda corrigida, ou recorte de 45–60 s para ele ouvir.
 - Drive: PRÉ-APROVADO abrir "qualquer pessoa com o link" em cada vídeo só perto do disparo do dia; todos numa pasta única da campanha; ele volta a pasta para Restrito após 26/12. Antes de publicar: `curl -I -L` na URL de download direto tem que devolver Content-Type video/mp4 (sem página HTML do Drive).
 - Agendamento só após "OK agendar".
+
+Arquivos finais aprovados (Mauricio sobe na pasta privada "Prova Social dez26" do Drive; conferir tamanho exato):
+1. "1 - Barbara Vieira.mp4": 59,458 s, 24.195.964 bytes
+2. "2 - Cida Miquilino.mp4": 35,284 s, 14.884.138 bytes
+3. "3 - Marcia Rosa.mp4": 20,614 s, 7.702.681 bytes
+4. "4 - Ceissa Viana.mp4": 58,958 s, 18.067.745 bytes (áudio −14 LUFS estéreo)
+5. "5 - Kelly Oliveira.mp4": 37,726 s, 13.940.867 bytes
+Todos 1080x1920, 24 fps, H.264, AAC estéreo 48 kHz.
