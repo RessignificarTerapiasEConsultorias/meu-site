@@ -11,6 +11,7 @@
 //   COVER_URL        opcional: capa do Reel (JPEG https)
 //   THUMB_OFFSET     opcional: ms do vídeo usado como capa se não houver COVER_URL
 //   TRIAL            opcional, só reel: "manual" ou "automatico" = Reel de teste (só não seguidores)
+//   FIRST_COMMENT    opcional: comentário do autor postado logo após publicar (falha não desfaz o post)
 //   ALLOW_REPEAT     "true" libera publicar legenda idêntica a um post recente (padrão: bloqueia)
 //   IG_API_BASE      opcional (testes)
 
@@ -26,6 +27,7 @@ const COVER = (process.env.COVER_URL || '').trim();
 const THUMB = (process.env.THUMB_OFFSET || '').trim();
 const TRIAL_IN = (process.env.TRIAL || '').trim().toLowerCase();
 const TRIAL = { '': '', nao: '', 'não': '', manual: 'MANUAL', automatico: 'SS_PERFORMANCE', 'automático': 'SS_PERFORMANCE' }[TRIAL_IN];
+const FIRST_COMMENT = (process.env.FIRST_COMMENT || '').trim();
 const ALLOW_REPEAT = (process.env.ALLOW_REPEAT || '').toLowerCase() === 'true';
 const MEDIA = (process.env.MEDIA_URLS || '')
   .split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
@@ -48,6 +50,8 @@ if ((COVER || THUMB) && TYPE !== 'reel') fail('COVER_URL/THUMB_OFFSET só valem 
 if (TRIAL === undefined) fail(`TRIAL inválido: "${TRIAL_IN}" (use nao, manual ou automatico)`);
 if (TRIAL && TYPE !== 'reel') fail('Reel de teste (TRIAL) só vale para reel');
 if (THUMB && !/^\d+$/.test(THUMB)) fail('THUMB_OFFSET deve ser um número em milissegundos');
+if (FIRST_COMMENT.length > 2200) fail('Comentário acima de 2200 caracteres');
+if (FIRST_COMMENT && TYPE === 'story') fail('Story não aceita comentário do autor');
 if (CAPTION.length > 2200) fail('Legenda acima de 2200 caracteres');
 if ((CAPTION.match(/#[\p{L}\p{N}_]+/gu) || []).length > 30) fail('Mais de 30 hashtags');
 if ((CAPTION.match(/@[\w.]+/g) || []).length > 20) fail('Mais de 20 marcações (@)');
@@ -139,6 +143,7 @@ const [step] = plan();
 console.log(`Tipo: ${TYPE} | mídias: ${MEDIA.length} | legenda: ${CAPTION.length} caracteres | modo: ${DRY ? 'SIMULAÇÃO (nada será publicado)' : 'PUBLICAÇÃO REAL'}`);
 MEDIA.forEach((u, i) => console.log(`  mídia ${i + 1}: ${u}`));
 if (COVER) console.log(`  capa: ${COVER}`);
+if (FIRST_COMMENT) console.log(`  comentário do autor: ${FIRST_COMMENT.length} caracteres`);
 if (TRIAL) console.log(`  REEL DE TESTE: só para não seguidores (liberação ${TRIAL === 'MANUAL' ? 'manual, no app' : 'automática pelo Instagram'})`);
 
 const role = TYPE === 'story' ? 'story' : 'feed';
@@ -174,3 +179,12 @@ const pub = await call('POST', `${USER}/media_publish`, { creation_id: container
 const info = await call('GET', pub.id, { fields: 'permalink' }).catch(() => ({}));
 const quando = new Date().toLocaleString('pt-BR', { timeZone: 'America/Recife' });
 console.log(`\nPUBLICADO. id=${pub.id}${info.permalink ? ' ' + info.permalink : ''} | ${quando} (Recife)`);
+if (FIRST_COMMENT) {
+  try {
+    const body = new URLSearchParams({ message: FIRST_COMMENT, access_token: TOKEN });
+    const r = await fetch(`${API}/${pub.id}/comments`, { method: 'POST', body });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok && d.id) console.log(`COMENTARIO OK. id=${d.id} (fixar é manual no app: a API não fixa comentário)`);
+    else console.log(`COMENTARIO FALHOU (post continua publicado): ${r.status} ${(d.error && (d.error.code + ' ' + d.error.message)) || ''}`);
+  } catch (e) { console.log(`COMENTARIO FALHOU (post continua publicado): ${e.message}`); }
+}

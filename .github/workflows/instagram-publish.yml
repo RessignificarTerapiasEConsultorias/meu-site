@@ -27,6 +27,10 @@ on:
         default: "nao"
         type: choice
         options: ["nao", "manual", "automatico"]
+      first_comment:
+        description: "Comentário do autor logo após publicar (opcional)"
+        required: false
+        type: string
       dry_run:
         description: "true = só simula; false = publica de verdade"
         required: true
@@ -59,5 +63,6 @@ jobs:
           CAPTION: ${{ inputs.caption }}
           COVER_URL: ${{ inputs.cover_url }}
           TRIAL: ${{ inputs.trial }}
+          FIRST_COMMENT: ${{ inputs.first_comment }}
           DRY_RUN: ${{ inputs.dry_run }}
         run: node instagram/publish.mjs
