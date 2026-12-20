@@ -12,7 +12,7 @@ now(){ TZ=America/Recife date +%H%M; }
 esperar(){ while [ "$(now)" -lt "$1" ]; do sleep 5; done; }
 ct=$(curl -sIL -m 30 "$V" | grep -i '^content-type' | tail -1 | tr -d '\r')
 echo "video: $ct"; echo "$ct" | grep -qi 'video/mp4' || { echo "PAROU: link do Drive não entrega video/mp4 (está aberto?)"; exit 1; }
-for u in "$RAW/$K-1-contexto.png" "$RAW/$K-3-cta.png"; do c=$(curl -s -o /dev/null -w '%{http_code}' -I "$u"); [ "$c" = 200 ] || { echo "PAROU: card $u -> $c"; exit 1; }; done
+for u in "$RAW/$K-1-contexto.jpg" "$RAW/$K-3-cta.jpg"; do c=$(curl -s -o /dev/null -w '%{http_code}' -I "$u"); [ "$c" = 200 ] || { echo "PAROU: card $u -> $c"; exit 1; }; done
 TYPE=story MEDIA_URLS="$V" DRY_RUN=true node "$(dirname "$0")/../../publish.mjs" | tail -1 | grep -q 'Simulação concluída' || { echo "PAROU: simulação do vídeo falhou"; exit 1; }
 pub(){ # $1=url $2=rotulo
   prev=$(gh api "$R/actions/workflows/instagram-publish.yml/runs?per_page=1" --jq '.workflow_runs[0].id')
@@ -23,7 +23,7 @@ pub(){ # $1=url $2=rotulo
   echo "[$2] run=$id $st | $line"
   [[ $st == "completed success" && -n $line ]] || { echo "PAROU em $2"; exit 1; }
 }
-esperar $T1; pub "$RAW/$K-1-contexto.png" "1 contexto"
+esperar $T1; pub "$RAW/$K-1-contexto.jpg" "1 contexto"
 esperar $T2; pub "$V" "2 video"
-esperar $T3; pub "$RAW/$K-3-cta.png" "3 cta"
+esperar $T3; pub "$RAW/$K-3-cta.jpg" "3 cta"
 echo FIM
