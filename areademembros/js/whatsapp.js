@@ -2168,7 +2168,14 @@
     if (!ok.length) return aviso("Ainda não há template aprovado. Crie um na aba Templates e espere a aprovação do Meta.", true);
     $("jtPara").textContent = "Para: " + nomeDe(c) + (c.telefone && (c.nome || c.username) ? " · " + foneDe(c) : "");
     $("jtSel").innerHTML = ok.map(function (t) { return '<option value="' + esc(t.nome) + '|' + esc(t.idioma) + '">' + esc(t.nome) + " (" + esc(ROT_CAT[t.categoria] || "") + ")</option>"; }).join("");
-    $("jtRes").textContent = "";
+    /* trava de modelo (Etapa 1): quem saiu da lista, está na lista de não enviar ou não tem prova de opt-in não recebe modelo.
+       O painel mostra o motivo e segura o botão; o servidor confere de novo na hora do envio. Se o banco ainda não tiver a
+       função da trava, o painel segue como antes. */
+    let trava = null;
+    try { trava = await ler(supa().rpc("wa_modelo_pode_enviar", { p_contato: c.id, p_modo: "modelo" })); } catch (e) { trava = null; }
+    const travado = !!(trava && trava.pode === false);
+    $("jtRes").textContent = travado ? "Envio bloqueado. " + (trava.motivo || "") : "";
+    $("jtEnviar").disabled = travado;
     function trocar() {
       const [n, i] = $("jtSel").value.split("|");
       const t = ok.find(function (x) { return x.nome === n && x.idioma === i; });
@@ -2180,6 +2187,7 @@
     $("jtEnviar").onclick = async function () {
       const [n, i] = $("jtSel").value.split("|"), v = lerVarsJt();
       if (v.vars.some(function (x) { return !x; })) return ($("jtRes").textContent = "Preencha todas as variáveis.");
+      if (travado) return;
       this.disabled = true;
       const r = await wa({ acao: "enviar_template", contato_id: c.id, template_nome: n, idioma: i, variaveis: v.vars, midia: v.midia });
       this.disabled = false;
