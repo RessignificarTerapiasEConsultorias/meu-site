@@ -12,7 +12,7 @@ h1{font-family:Osw;font-weight:700;font-size:96px;line-height:1.06;text-transfor
 .box b{font-family:Osw;font-weight:700;font-size:54px;letter-spacing:.04em;text-transform:uppercase}
 .sig{position:absolute;left:96px;right:96px;bottom:270px;display:flex;align-items:center;gap:16px;font-size:24px;letter-spacing:.28em;color:#64748b;font-weight:600}.sig img{width:40px;height:40px;border-radius:50%}`;
 const D=[
-['21dez-barbara','Bastidor real · Posicionamento','Ela passou 1 ano travada nos 283 seguidores e com medo de gravar.','Quando ajustamos a leitura de dor e a direção estratégica, o perfil saltou para mais de 12 mil seguidores atraindo o público certo. Veja o relato da Bárbara no próximo Story →',
+['21dez-barbara','Bastidor real · Posicionamento','Ela passou 1 ano travada nos 283 seguidores e com medo de gravar.','Quando ajustamos a leitura de dor e a direção estratégica, o perfil saltou primeiro para mais de 12 mil seguidores — e hoje já passa de 41 mil. Veja o relato da Bárbara no próximo Story →',
  'Próximo passo · 2027 com direção','Não falta esforço no seu negócio ou consultório. Falta método e leitura certa.','DIREÇÃO'],
 ['22dez-cida','Bastidor real · Comprometimento','Cansado de promessas caras que te deixam sozinho na hora de executar?','Ouça o que fez a Cida Miquilino decidir estruturar o processo comercial dela junto conosco →',
  'Acompanhamento de verdade','Olhamos para os números, a operação e quem lidera — até o processo rodar na prática.','ESTRUTURA'],
@@ -31,12 +31,12 @@ CLAREZA:'Me responde aqui neste Story, na DM (ou acesse o link da minha bio), e 
 '2027':'Me responde aqui neste Story, na DM (ou toque no link da minha bio), para agendarmos sua Sessão Estratégica Gratuita antes de janeiro.'};
 const sig=`<div class="sig"><img src="${LOGO}">MAURICIO PINHO · RESSIGNIFICAR</div>`;
 const br=await chromium.launch();const p=await br.newPage({viewport:{width:1080,height:1920}});
-fs.mkdirSync('cards',{recursive:true});
+const OUT=process.argv[2]||'cards';fs.mkdirSync(OUT,{recursive:true});
 for(const [k,t1,h1,sub,t3,h3,kw] of D){
  const fit=async()=>p.evaluate(()=>{const w=document.querySelector('.wrap');const h=document.querySelector('h1');let f=96;while(w.scrollHeight>w.clientHeight+2&&f>60){f-=4;h.style.fontSize=f+'px'}return f});
  await p.setContent(`<html><head><style>${css}</style></head><body><div class="wrap"><div class="tag">${t1}</div><h1>${h1}</h1><div class="box">${sub}</div></div>${sig}</body></html>`);await p.evaluate(()=>document.fonts.ready);console.log(k,'1',await fit());
- await p.screenshot({path:`cards/${k}-1-contexto.png`});
+ await p.screenshot({path:`${OUT}/${k}-1-contexto.png`});
  await p.setContent(`<html><head><style>${css}</style></head><body><div class="wrap"><div class="tag">${t3}</div><h1>${h3}</h1><div class="box">${CTA[kw]}</div></div>${sig}</body></html>`);await p.evaluate(()=>document.fonts.ready);console.log(k,'3',await fit());
- await p.screenshot({path:`cards/${k}-3-cta.png`});
+ await p.screenshot({path:`${OUT}/${k}-3-cta.png`});
 }
 await br.close();
