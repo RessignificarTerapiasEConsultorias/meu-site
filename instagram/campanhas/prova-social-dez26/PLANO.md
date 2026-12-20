@@ -28,3 +28,7 @@ Arquivos finais aprovados (Mauricio sobe na pasta privada "Prova Social dez26" d
 5. "5 - Kelly Oliveira.mp4": 37,726 s, 13.940.867 bytes
 Todos 1080x1920, 24 fps, H.264, AAC estéreo 48 kHz.
 - Bia Barros: o depoimento (resultados-11-bia-final-v2.mp4, 15,94 s) só entra na campanha QUANDO a Bia autorizar e o Mauricio confirmar nesta conversa. Até lá, fica fora. O vídeo do bolo de 1 ano é outro projeto e nunca entra.
+
+OK agendar do Mauricio (20/12 ~18h). Gatilhos: 21/12 12h05, 22/12 12h05, 23/12 12h05, 24/12 10h20, 26/12 12h05 → abrem o link do vídeo do dia e rodam publicar-dia.sh.
+URL de vídeo validada (Bárbara aberta em 20/12 para teste): https://drive.usercontent.google.com/download?id=<ID>&export=download&confirm=t → 200 video/mp4 direto, sem redirect. (drive.google.com/uc?export=download dá 303 para o mesmo endereço.)
+Sem stories extras às 18h30 de 21 a 26/12 (decisão do Mauricio). 25/12: card institucional de Natal às 10h00 (cards/natal-25dez.jpg), aguardando OK da prévia.
