@@ -4,8 +4,9 @@
    triagem), triagem iniciada, formulário enviado, clique no WhatsApp, clique em
    "É terapeuta? Ver a trilha" e chegada à seção da trilha.
    Nada pessoal: sem nome, telefone ou IP. Só conta no site publicado.
-   Teste: abra qualquer link com ?origem=teste — a visita inteira fica marcada
-   como teste e não entra nos números de cliente.
+   Teste: abra qualquer link com ?origem=teste — este aparelho fica marcado
+   como da equipe (para sempre, até abrir com ?interno=0) e não entra nos
+   números de cliente.
    Grava pela função site_registrar (ver site-medicao.sql).
    ============================================================================ */
 (function () {
@@ -31,7 +32,14 @@
       } catch (e) {}
     }
     var antes = sessao("rs_origem");
-    if (antes === "teste") return "teste";
+    /* aparelho da equipe: abrir uma vez com ?origem=teste deixa este aparelho marcado para sempre (até abrir com ?interno=0) */
+    var interno = false;
+    try {
+      if (o === "teste") localStorage.setItem("rs_interno", "1");
+      if (/[?&]interno=0(&|$)/.test(location.search)) localStorage.removeItem("rs_interno");
+      interno = localStorage.getItem("rs_interno") === "1";
+    } catch (e) {}
+    if (interno || antes === "teste") { sessao("rs_origem", "teste"); return "teste"; }
     if (o) { sessao("rs_origem", o); return o; }
     return antes || "direto";
   })();
