@@ -405,6 +405,7 @@ img{max-width:100%;display:block}
 .resp-lin.alto .rn{background:#FFF1BF;color:#7A5B00;border:1.4px solid #E8C24A}
 .escolha-pdf{border:1.4px dashed var(--borda);border-radius:14px;padding:14px 14px 4px;margin:0 0 12px}
 .escolha-pdf[hidden]{display:none}
+#campo-outro-email-caixa[hidden]{display:none}
 .escolha-pdf p{margin:0 0 10px;font-weight:700}
 @media print{
   .det-50{display:none!important}
@@ -960,6 +961,11 @@ html.t-erro .t-girar{display:none}
         <label for="campo-senha">Senha</label>
         <input id="campo-senha" type="password" autocomplete="current-password" placeholder="••••••••">
       </div>
+      <div class="campo" id="campo-outro-email-caixa" hidden>
+        <label for="campo-outro-email">Seu e-mail de acesso</label>
+        <input id="campo-outro-email" type="email" inputmode="email" autocomplete="username" placeholder="voce@email.com">
+      </div>
+      <p style="margin:0 0 10px;font-size:14px"><a href="#" id="link-outro-email">Entrar com outro e-mail</a></p>
       <div class="aviso" id="aviso-senha"></div>
       <button class="btn btn-primario" id="btn-senha" disabled>Digite a senha</button>
     </div>
@@ -1241,18 +1247,28 @@ function clienteMembros() {
   });
   return window.__membros;
 }
-async function validarComMembros(senha) {
-  const { error } = await clienteMembros().auth.signInWithPassword({ email: EMAIL_MEMBROS, password: senha });
-  if (error) throw new Error("Senha incorreta.");
+/* [22/12] a dona da página é reconhecida pela CONTA (travas_paginas.terapeuta_id), não só pelo e-mail de contato:
+   quem tem o e-mail de acesso diferente do e-mail de contato da página entra por "Entrar com outro e-mail"
+   ou chegando já logada da Área de Membros. */
+async function donaDestaPagina() {
+  try {
+    const c = clienteMembros(), { data } = await c.auth.getSession(), u = data && data.session && data.session.user;
+    if (!u) return false;
+    if (EMAIL_MEMBROS && String(u.email || "").toLowerCase() === String(EMAIL_MEMBROS).toLowerCase()) return true;
+    const r = await c.from("travas_paginas").select("slug").eq("terapeuta_id", u.id).eq("slug", (window.__T && window.__T.slug) || "").limit(1);
+    return !!(r.data && r.data.length);
+  } catch (e) { return false; }
+}
+async function validarComMembros(senha, outroEmail) {
+  const email = String(outroEmail || "").trim().toLowerCase() || EMAIL_MEMBROS;
+  const { error } = await clienteMembros().auth.signInWithPassword({ email: email, password: senha });
+  if (error) throw new Error(outroEmail ? "E-mail ou senha incorretos." : "Senha incorreta. Se o seu e-mail de acesso é outro, toque em “Entrar com outro e-mail”.");
+  if (!(await donaDestaPagina())) { try { await clienteMembros().auth.signOut(); } catch (e) {} throw new Error("Esta conta não é a dona desta página."); }
   carregarVitrine();
 }
 /* Quem chega da Área de Membros do site, na mesma aba, já está logada: só confere se é a dona deste teste */
 async function sessaoDaAreaDeMembros() {
-  try {
-    const { data } = await clienteMembros().auth.getSession();
-    const em = (data && data.session && data.session.user && data.session.user.email || "").toLowerCase();
-    return !!em && em === String(EMAIL_MEMBROS || "").toLowerCase();
-  } catch (e) { return false; }
+  return donaDestaPagina();
 }
 async function sairMembros() {
   try { await clienteMembros().auth.signOut(); } catch (e) {}
@@ -2505,7 +2521,9 @@ function desenharTeia(canvas, linhas){
 /* ============================================================================
    13. ÁREA DA TERAPEUTA
    ============================================================================ */
-$('#link-admin').addEventListener('click', e=>{ e.preventDefault(); mostrarTela('#tela-admin'); });
+$('#link-admin').addEventListener('click', async e=>{ e.preventDefault(); mostrarTela('#tela-admin');
+  /* já logada nesta aba (veio da Área de Membros) e dona desta página: entra direto, sem pedir a senha de novo */
+  if(!$('#painel-admin').classList.contains('ver') && location.hash !== '#admin' && await sessaoDaAreaDeMembros()){ entrarNoPainel(); carregarVitrine(); } });
 $('#voltar-site').addEventListener('click', ()=> mostrarTela('#tela-capa'));
 $('#campo-senha').addEventListener('input', e=>{
   const b = $('#btn-senha');
@@ -2513,12 +2531,15 @@ $('#campo-senha').addEventListener('input', e=>{
   b.textContent = b.disabled ? 'Digite a senha' : 'Entrar';
   avisar('#aviso-senha','');
 });
+$('#link-outro-email').addEventListener('click', e=>{ e.preventDefault(); const cx = $('#campo-outro-email-caixa'); cx.hidden = !cx.hidden; e.target.textContent = cx.hidden ? 'Entrar com outro e-mail' : 'Usar o e-mail desta página'; avisar('#aviso-senha',''); if(!cx.hidden) $('#campo-outro-email').focus(); });
 $('#campo-senha').addEventListener('keydown', e=>{ if(e.key==='Enter' && !$('#btn-senha').disabled) $('#btn-senha').click(); });
 
 $('#btn-senha').addEventListener('click', async ()=>{
   const b = $('#btn-senha'); b.disabled = true; const txtOriginal = b.textContent; b.textContent = 'Entrando…';
-  try{ await validarComMembros($('#campo-senha').value); }
-  catch(e){ avisar('#aviso-senha','Senha incorreta.'); b.disabled = false; b.textContent = txtOriginal; return; }
+  const cx = $('#campo-outro-email-caixa'), outro = cx.hidden ? '' : $('#campo-outro-email').value.trim();
+  if(!cx.hidden && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(outro)){ avisar('#aviso-senha','Escreva o seu e-mail de acesso.'); b.disabled = false; b.textContent = txtOriginal; return; }
+  try{ await validarComMembros($('#campo-senha').value, outro); }
+  catch(e){ avisar('#aviso-senha', (e && e.message) || 'Senha incorreta.'); b.disabled = false; b.textContent = txtOriginal; return; }
   entrarNoPainel();
 });
 function entrarNoPainel(){
