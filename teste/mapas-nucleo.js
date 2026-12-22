@@ -364,4 +364,4 @@ function maTrilha(teste, calc, op){
 }
 const maTrilhaHTML = (tr, op) => tr && typeof rtHTML === 'function' ? rtHTML(tr, op) : '';
 /* para o Plano: as 12 sessões no formato do campo 7 (o aviso de cuidado vai junto da técnica) */
-const maTrilhaPlano = tr => tr ? tr.sessoes.map(s => ({ titulo:RT_ETAPA_NOME[s.etapa] + ' · ' + s.titulo, objetivo:s.objetivo, tecnica:(s.tecnica || '') + (s.nota ? ' ' + s.nota : ''), falar:s.falar, pergunta:s.perguntas.join(' / '), tarefa:s.tarefa })) : null;
+const maTrilhaPlano = tr => tr ? tr.sessoes.map(s => ({ titulo:RT_ETAPA_NOME[s.etapa] + ' · ' + s.titulo, objetivo:s.objetivo + (s.levar && s.levar.length ? ' Levar para esta sessão: ' + s.levar.join('; ') + '.' : ''), tecnica:(s.tecnica || '') + (s.nota ? ' ' + s.nota : ''), falar:s.falar, pergunta:s.perguntas.join(' / '), tarefa:s.tarefa })) : null;

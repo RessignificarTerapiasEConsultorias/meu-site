@@ -98,7 +98,10 @@ function plTrilhaFonte(){
 function plTrilha(){
   const t = plTrilhaFonte(); if(!t || typeof maTrilha !== 'function') return null;
   const v = (pl.U || {}).vida;
-  return maTrilha(t, pl.U[t], t === 'vida' ? {} : { cuidado:v && v.cuidado, vida:v || null });
+  const tr = maTrilha(t, pl.U[t], t === 'vida' ? {} : { cuidado:v && v.cuidado, vida:v || null });
+  /* [22/12] prévia: o que levar em cada sessão, a partir do Mapa da Vida vinculado (só nos códigos da prévia) */
+  if(tr && v && typeof maLevarSessoes === 'function' && maPreviaUsar((pl.codigos || {}).vida)) maLevarSessoes(tr, maCalcDe(MA_TESTES.vida, v));
+  return tr;
 }
 /* as 12 sessões ainda são as do modelo (nada escrito além dos títulos padrão)? */
 const plSessoesVazias = ss => !Array.isArray(ss) || ss.length !== 12 || ss.every((x, i) => !['objetivo', 'tecnica', 'falar', 'pergunta', 'tarefa'].some(k => String(x[k] || '').trim()) && (!String(x.titulo || '').trim() || x.titulo === PL_SESSOES[i]));

@@ -238,6 +238,64 @@ function maFrasesDaArea(cfg, calc, id){
   if(!fr.length) return '';
   return `<div class="ma-dq-bloco ma-dq-frases"><span class="ma-dq-rot">O que você respondeu</span>${fr.map(x => `<p class="${x.n >= 7 ? 'alta' : ''}"><b>${maNum(x.n)}<small> de 10</small></b><span>“${maEsc(x.t)}”</span></p>`).join('')}</div>`;
 }
+/* [22/12] o que levar em cada uma das 12 sessões, a partir do Mapa da Vida da pessoa:
+   1 a 4 (mapeamento): o resultado, as frases mais altas e a área que ela quer resolver;
+   5 a 10 (caminho): um ponto de cuidado por sessão, alternando as áreas que pedem atenção e a área escolhida;
+   11 e 12 (acordo): os próximos mapas indicados e as notas de hoje para comparar. */
+function maLevarSessoes(tr, calc){
+  const cfg = MA_TESTES.vida, ordem = (calc.areas || []).slice().sort((a, b) => b.nota - a.nota), G = cfg.GANCHO;
+  const esc = ordem.find(a => a.id === calc.foco), pedem = ordem.filter(a => a.nota >= 4);
+  const alvo = []; [esc].concat(pedem).forEach(a => { if(a && alvo.indexOf(a) < 0) alvo.push(a); }); if(!alvo.length) ordem.slice(0, 2).forEach(a => alvo.push(a));
+  let k = 0; const frases = [];
+  cfg.AREAS.forEach(a => { a.itens.forEach((t, j) => { const n = calc.itens ? +calc.itens[k + j] : NaN; if(!isNaN(n) && n > 0) frases.push({ t, n, area:a.nome }); }); k += a.itens.length; });
+  frases.sort((a, b) => b.n - a.n);
+  const nota = a => a.nome + ' (' + maNum(a.nota) + ' de 10)';
+  const fila = []; for(let i = 0; i < 3; i++) alvo.forEach(a => { const it = (G[a.id] || [0, 0, []])[2][i]; if(it) fila.push('Ponto de cuidado em ' + a.nome + ': ' + it); });
+  const prox = []; alvo.forEach(a => { const m = maMapaDaArea(a.mapa); if(m && prox.indexOf(m) < 0) prox.push(m); });
+  const L = {
+    1:['O PDF do Mapa da Vida, para ler junto com a pessoa', 'As áreas que pedem atenção: ' + (pedem.length ? pedem.map(nota).join(' e ') : 'nenhuma passou da faixa tranquila; as mais altas são ' + ordem.slice(0, 2).map(nota).join(' e ')), frases.length ? 'As frases em que ela marcou mais alto: ' + frases.slice(0, 3).map(f => '“' + f.t + '” (' + maNum(f.n) + ')').join(' ') : ''],
+    2:[esc ? 'A área que ela quer resolver: ' + nota(esc) + (calc.impacto != null ? ', com incômodo ' + maNum(calc.impacto) + ' de 10' : '') : '', esc && G[esc.id] ? 'Do que ela precisa nessa área: ' + G[esc.id][1] : '', 'A nota de incômodo de hoje vira o indicador da meta de 90 dias'],
+    3:[esc && G[esc.id] ? 'Os pontos de cuidado de ' + esc.nome + ': ' + G[esc.id][2].join('; ') : '', pedem.filter(a => a !== esc).length ? 'Como ' + pedem.filter(a => a !== esc).map(a => a.nome).join(' e ') + ' ' + (pedem.filter(a => a !== esc).length > 1 ? 'alimentam' : 'alimenta') + ' esse bloqueio' : ''],
+    4:[alvo[0] && G[alvo[0].id] ? 'A frase-gancho para abrir a conversa: “' + G[alvo[0].id][0] + '”' : '', frases[0] ? 'A frase mais alta do mapa, para investigar a origem: “' + frases[0].t + '”' : ''],
+    11:[prox.length ? 'Os próximos mapas indicados: ' + prox.join(', ') : '', 'O que mudou em cada área trabalhada: ' + alvo.map(a => a.nome).join(', ')],
+    12:['As notas de hoje, para comparar com a nova aplicação: ' + alvo.map(nota).join(', ') + (calc.impacto != null ? ' e incômodo ' + maNum(calc.impacto) + ' de 10' : '')]
+  };
+  [5, 6, 7, 8, 9, 10].forEach((n, i) => { L[n] = fila[i] ? [fila[i]] : []; });
+  tr.sessoes.forEach(s => { const l = (L[s.n] || []).filter(Boolean); if(l.length) s.levar = l; });
+  return tr;
+}
+/* [22/12] "Gerar apresentação" no Mapa da Vida: o mesmo gerador do Teste de Travas, com as 12 áreas da vida */
+const MA_APRES_VOC = { teste:'Mapa da Vida', obs:'O Mapa da Vida é uma ferramenta de autoconhecimento e acompanhamento. Não é diagnóstico e não substitui avaliação médica ou psicológica.', item:'área', itens:'áreas',
+  capaTit:'como está cada área da sua vida hoje e o plano para cuidar do que mais pesa.', capaSub:'Plano de acompanhamento a partir do seu Mapa da Vida.',
+  mapaTit:'O peso de cada área da sua vida hoje', caminhoTit:'Como vamos cuidar do que mais pesa',
+  fase1:'Começamos pela área que você mais quer resolver e pelas que mais pesam hoje, para você sentir a diferença logo nas primeiras semanas. Como trabalhamos: ', fase2:'Depois, cuidamos das outras áreas que pedem atenção, para a mudança se sustentar. Como trabalhamos: ',
+  evol:'Ao longo do acompanhamento você refaz o Mapa da Vida e vê, em números, o que mudou em cada área.',
+  altoTxt:'áreas que mais pesam: é por elas que começamos.', baixoTxt:'áreas mais tranquilas: os seus pontos de apoio.',
+  destaque:'É a área que mais pesa hoje.',
+  dica:'Tudo o que aparece na apresentação (as áreas e o peso de cada uma) vem do Mapa da Vida desta pessoa.',
+  objDinheiro:'O que pesa sem cuidado custa caro: energia, foco, saúde e relações que se desgastam aos poucos.',
+  objTentei:'Aqui você não fica no escuro: você refaz o Mapa e vê, em números, o que está mudando.',
+  picoRot:'mais peso', suporteRot:'pontos de apoio', legPico:'Mais peso: 4 ou mais', legSuporte:'Pontos de apoio: abaixo de 4' };
+const MA_APRES_XY = { emocoes:['emoções no comando', 'equilíbrio', 'Dias decididos pela ansiedade, pela irritação ou pela tristeza.'], autoestima:['autocobrança', 'segurança', 'Calar o que pensa e nunca se achar suficiente.'],
+  amor:['padrões repetidos', 'vínculo saudável', 'Relações que consomem a tranquilidade e repetem a mesma história.'], familia:['clima pesado', 'convivência leve', 'Conflitos e cobranças que desgastam quem você ama.'],
+  carreira:['dúvida', 'clareza', 'Trabalhar sem se sentir no lugar certo e adiar decisões importantes.'], energia:['esgotamento', 'fôlego', 'Carregar tudo sem dividir e terminar a semana sem energia.'],
+  foco:['adiamento', 'realização', 'Começar muito, terminar pouco e conviver com a culpa das pendências.'], dinheiro:['ansiedade com dinheiro', 'tranquilidade', 'Cobrar menos do que vale e sentir culpa ou ansiedade com cada conta.'],
+  saude:['descuido', 'cuidado possível', 'Sono, corpo e hábitos pedindo atenção e ficando para depois.'], relacoes:['dizer sim para tudo', 'limites', 'Dizer sim querendo dizer não e se sentir só entre as pessoas.'],
+  sentido:['piloto automático', 'propósito', 'Dias que passam sem um porquê.'], perdas:['peso do passado', 'recomeço', 'Algo que terminou lá fora e ainda pesa aí dentro.'] };
+function maApresentar(x, codigo){
+  if(typeof apresAbrir !== 'function') return alert('A apresentação não está disponível nesta página.');
+  const cfg = MA_TESTES.vida, d = x.dados || {}, calc = maCalcDe(cfg, d), G = cfg.GANCHO;
+  const lista = (calc.areas || []).map(a => ({ id:a.id, nome:a.nome, nota:+a.nota, nivel:a.nota >= 7 ? 'alta' : a.nota >= 4 ? 'media' : 'baixa' })).sort((a, b) => b.nota - a.nota);
+  const lib = {}, tec = {};
+  cfg.AREAS.forEach(a => { const g = G[a.id] || ['', '', []], xy = MA_APRES_XY[a.id] || ['', '', ''];
+    lib[a.id] = { x:xy[0], y:xy[1], resumo:g[0], custo:xy[2], imagine:[g[1].replace(/^Você precisa (de )?/, 'Você conquista ').replace(/\.$/, '') + '.', 'Você refaz o Mapa e vê esta área pesar menos.'] };
+    tec[a.id] = g[2].join('; ') + '.'; });
+  const foto = (document.querySelector('.moldura img') || {}).src || null;
+  const insta = ((document.querySelector('a[href*="instagram.com/"]') || {}).href || '').replace(/^.*instagram\.com\//, '').replace(/[\/?#].*$/, '');
+  apresAbrir({ nome:x.nome || '', prim:maPrim(x.nome), genero:'', idade:d.idade || '', motivo:'Mapa da Vida' + (calc.foco_nome ? ' · quer resolver: ' + calc.foco_nome : ''), dor:calc.impacto != null ? 'Incômodo ' + maNum(calc.impacto) + ' de 10' : '', olhar:'', atencao:0, travas:lista },
+    { voc:MA_APRES_VOC, lib, tec, terap:{ nome:CONFIG.terapeuta, zap:CONFIG.whatsappNumero, insta, papel:'terapeuta', foto } });
+}
+const maTrilhaDe = (cfg, calc, codigo) => { const tr = maTrilha(cfg.id, calc); return tr && cfg.id === 'vida' && maPreviaUsar(codigo) ? maLevarSessoes(tr, calc) : tr; };
 /* o Mapa que aprofunda cada área (nome que o servidor devolve em a.mapa -> chave do Mapa na página de quem atende) */
 const MA_MAPA_CHAVE = [[/Procrastina/i, 'procrastinacao'], [/Autoestima/i, 'autoestima'], [/Dinheiro/i, 'dinheiro'], [/Profissional/i, 'profissional'], [/Ansiedade/i, 'ansiedade'], [/Car[aá]ter/i, 'tracos'], [/Fam[ií]lia/i, 'familia'], [/DISC/i, 'disc']];
 function maMapaChave(nomeMapa){
@@ -473,7 +531,7 @@ function maImprimir(cfg, r, modo, botao){
   const s = maSecoes(cfg, r.calc, r.hist, r.terapeuta);
   const lc = typeof lcDeMapa === 'function' ? lcDeMapa(cfg, r.calc, r.nome) : null;
   /* o PDF de quem atende leva a Jornada 12 Encontros (o roteiro sessão por sessão); o da pessoa, não */
-  const tr = r.terapeuta && typeof maTrilha === 'function' ? maTrilha(cfg.id, r.calc) : null, trilha = tr ? `<section class="ma-pag">${maTrilhaHTML(tr, { print:true })}</section>` : '';
+  const tr = r.terapeuta && typeof maTrilha === 'function' ? maTrilhaDe(cfg, r.calc, r.codigo) : null, trilha = tr ? `<section class="ma-pag">${maTrilhaHTML(tr, { print:true })}</section>` : '';
   /* [22/12] Mapa da Vida: PDF claro, com a primeira página já trazendo o resumo (sem capa vazia) */
   const claro = cfg.id === 'vida' && maPrevia.on;
   const ordemPdf = (r.calc.areas || []).slice().sort((x, y) => y.nota - x.nota), pedemPdf = ordemPdf.filter(x => x.nota >= 4);
@@ -1099,11 +1157,12 @@ function maAbrirDetalhe(codigo, idApl){
       ${zap ? `<a class="btn btn-zap" href="https://wa.me/${zap}?text=${encodeURIComponent(msgZap)}" target="_blank" rel="noopener"><span class="duas">Falar com ${maEsc(prim)} no WhatsApp<small>mensagem pronta para a conversa</small></span></a>` : ''}
       ${pdfBotoes('btn btn-contorno', 'data-ma-pdf', { cliente:'o mapa e o foco, para enviar ao cliente', terapeuta:'o mapa, o foco, a parte de quem atende e a Jornada 12 Encontros' })}
       <button type="button" class="btn btn-contorno" data-ma-copiar>Copiar a ficha completa</button>
+      ${cfg.id === 'vida' && maPrevia.on && typeof apresAbrir === 'function' ? `<button type="button" class="btn btn-argila" data-ma-apres><span class="duas">Gerar apresentação<small>plano de acompanhamento para ${maEsc(prim)}</small></span></button>` : ''}
       ${typeof plNovo === 'function' ? `<button type="button" class="btn btn-argila" data-ma-plano><span class="duas">Criar Plano de Ressignificação<small>já preenchido com este ${maEsc(cfg.NOME)}, com as 12 sessões</small></span></button>` : ''}
     </div>
     <p style="text-align:right;margin:0 0 8px"><button type="button" class="mini-btn" data-ma-excluir>Excluir esta aplicação (${x.aplicacao}ª)</button></p>
     <div class="ma-rel-tela${cfg.id === 'vida' && maPrevia.on ? ' ma-papel' : ''}">${typeof lcDeMapa === 'function' ? lcProfissionalHTML(lcDeMapa(cfg, calc, x.nome)) : ''}${s.terap ? `<div class="ma-secao ma-terap">${s.terap}</div>` : ''}${s.cuidado ? `<div class="ma-secao">${s.cuidado}</div>` : ''}<div class="ma-secao">${s.mapa}${s.leitura}</div><div class="ma-secao">${s.foco}</div>${s.areas ? `<div class="ma-secao">${s.areas}</div>` : ''}${s.evol ? `<div class="ma-secao">${s.evol}</div>` : ''}</div>
-    ${typeof maTrilha === 'function' ? `<div class="ma-trilha-sec">${maTrilhaHTML(maTrilha(cfg.id, calc))}</div>` : ''}
+    ${typeof maTrilha === 'function' ? `<div class="ma-trilha-sec">${maTrilhaHTML(maTrilhaDe(cfg, calc, codigo))}</div>` : ''}
     <p class="ma-nota-peq">${MA_NAO_DIAG}</p>
     <details class="ma-resp tc-respostas"><summary>As respostas desta aplicação</summary><table><thead><tr><th>Pergunta</th><th>Resposta</th></tr></thead><tbody>${respostas}</tbody></table>
       ${cfg.id === 'procrastinacao' ? '<p class="ma-nota-peq">Respostas como a pessoa marcou. No cálculo, as perguntas 27, 28, 29, 31, 32, 33, 34 e 35 são invertidas (10 menos a resposta).</p>' : ''}</details>`;
@@ -1117,6 +1176,7 @@ function maAbrirDetalhe(codigo, idApl){
     try{ maImprimir(cfg, lang === 'pt-BR' ? r : Object.assign({}, r, { dataTxt:new Date(x.criado_em).toLocaleDateString(maLoc()) }), b.dataset.pdfModo, b); } finally { MA_LANG = antes; }
   }));
   raiz.querySelector('[data-ma-copiar]').addEventListener('click', async e => { const b = e.currentTarget; try{ await navigator.clipboard.writeText(resumo); b.textContent = 'Ficha copiada!'; }catch(err){ b.textContent = 'Não consegui copiar'; } setTimeout(() => { b.textContent = 'Copiar a ficha completa'; }, 2200); });
+  const ba = raiz.querySelector('[data-ma-apres]'); if(ba) ba.addEventListener('click', () => maApresentar(x, codigo));
   const bp = raiz.querySelector('[data-ma-plano]'); if(bp) bp.addEventListener('click', () => plNovo({ cliente:x.nome, whatsapp:d.whatsapp || '', codigos:{ [cfg.id]:codigo } }));
   const recarregar = async () => { await maCarregarRespostas(); maAbrirDetalhe(codigo, x.id); };
   raiz.querySelector('[data-ma-excluir]').addEventListener('click', async e => {
