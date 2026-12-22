@@ -262,7 +262,42 @@ function maLevarSessoes(tr, calc){
   };
   [5, 6, 7, 8, 9, 10].forEach((n, i) => { L[n] = fila[i] ? [fila[i]] : []; });
   tr.sessoes.forEach(s => { const l = (L[s.n] || []).filter(Boolean); if(l.length) s.levar = l; });
+  /* a mesma ideia, na voz de quem lê o Plano (o cliente): o que vamos olhar em cada sessão */
+  const cuida = a => (G[a.id] || [0, 0, []])[2], lst = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1] : (l[0] || '');
+  const filaC = []; for(let i = 0; i < 3; i++) alvo.forEach(a => { const it = cuida(a)[i]; if(it) filaC.push(a.nome + ': ' + it + '.'); });
+  const C = {
+    1:'o seu Mapa da Vida, juntos. ' + (pedem.length ? lst(pedem.map(nota)) + (pedem.length > 1 ? ' pedem' : ' pede') + ' atenção' : 'Nenhuma área passou da faixa tranquila') + (esc ? ', e você quer resolver ' + esc.nome : '') + '.',
+    2:esc ? 'como transformar ' + esc.nome + ' numa meta de 90 dias que dê para medir' + (calc.impacto != null ? ' (hoje o incômodo é ' + maNum(calc.impacto) + ' de 10)' : '') + '.' : '',
+    3:esc && cuida(esc).length ? esc.nome + ': ' + lst(cuida(esc)) + '.' : '',
+    4:frases[0] ? 'de onde vem o que mais apareceu no seu mapa: “' + frases[0].t + '”' : '',
+    11:(prox.length ? 'os próximos mapas indicados para você (' + lst(prox) + ') e ' : '') + 'o que mudou em ' + lst(alvo.map(a => a.nome)) + '.',
+    12:'o antes e o agora: hoje, ' + lst(alvo.map(nota)) + (calc.impacto != null ? ', com incômodo ' + maNum(calc.impacto) + ' de 10' : '') + '.'
+  };
+  [5, 6, 7, 8, 9, 10].forEach((n, i) => { C[n] = filaC[i] || ''; });
+  tr.sessoes.forEach(s => { if(C[s.n]) s.cliente = C[s.n]; });
   return tr;
+}
+/* [22/12] o Plano de Ressignificação já preenchido, passo a passo, a partir do Mapa da Vida (só os campos ainda vazios são usados).
+   base: o que o Plano já sugeria (motivo, planejamento, indicadores). Nada aqui é diagnóstico: são pontos de partida para ajustar com a pessoa. */
+function maPlanoDoMapa(calc, base){
+  const cfg = MA_TESTES.vida, G = cfg.GANCHO, ordem = (calc.areas || []).slice().sort((a, b) => b.nota - a.nota);
+  const esc = ordem.find(a => a.id === calc.foco), pedem = ordem.filter(a => a.nota >= 4);
+  const alvo = []; [esc].concat(pedem).forEach(a => { if(a && alvo.indexOf(a) < 0) alvo.push(a); }); if(!alvo.length) ordem.slice(0, 2).forEach(a => alvo.push(a));
+  let k = 0; const frases = [];
+  cfg.AREAS.forEach(a => { a.itens.forEach((t, j) => { const n = calc.itens ? +calc.itens[k + j] : NaN; if(!isNaN(n) && n > 0) frases.push({ t, n }); }); k += a.itens.length; });
+  frases.sort((a, b) => b.n - a.n);
+  const nota = a => a.nome + ' (' + maNum(a.nota) + ' de 10)', o = {};
+  if(frases.length) o.queixa = 'No Mapa da Vida, o que você marcou mais alto foi:\n' + frases.slice(0, 4).map(f => '• “' + f.t + '” (' + maNum(f.n) + ' de 10)').join('\n') + '\n(Para completar com as suas palavras na primeira sessão.)';
+  if(esc) o.motivo = 'Você escolheu ' + esc.nome + ' como o que mais quer resolver agora' + (calc.impacto != null ? ', com incômodo ' + maNum(calc.impacto) + ' de 10' : '') + '.' + (G[esc.id] ? ' ' + G[esc.id][0] : '')
+    + (pedem.filter(a => a !== esc).length ? '\nNo mapa, ' + pedem.filter(a => a !== esc).map(nota).join(' e ') + ' também ' + (pedem.filter(a => a !== esc).length > 1 ? 'pedem' : 'pede') + ' atenção.' : '');
+  if(esc && G[esc.id]) o.objetivo = 'Ponto de partida para definirmos juntos: ' + G[esc.id][1].replace(/^Você precisa /, 'em 90 dias, ').replace(/\.$/, '') + '.' + (calc.impacto != null ? '\nMedida: o incômodo sair de ' + maNum(calc.impacto) + ' de 10 para __ de 10.' : '');
+  o.bloqueio = alvo.map(a => a.nome + ': ' + (G[a.id] ? G[a.id][0] : '')).join('\n') + (base && base.bloqueio ? '\n' + base.bloqueio : '');
+  o.causa = 'A investigar nas sessões 3 e 4, sem buscar culpados:\n' + alvo.map(a => '• ' + a.nome + ': ' + ((G[a.id] || [0, 0, []])[2][0] || '')).join('\n');
+  o.passos = alvo.map(a => '• ' + a.nome + ': ' + String(cfg.DESTAQUE[a.id] || '').replace(/^./, c => c.toUpperCase())).join('\n');
+  const prox = []; alvo.forEach(a => { const m = maMapaDaArea(a.mapa); if(m && prox.indexOf(m) < 0) prox.push(m); });
+  o.planejamento = alvo.map((a, i) => (i + 1) + '. ' + nota(a) + ': ' + ((G[a.id] || [0, 0, []])[2].join('; '))).join('\n') + (prox.length ? '\nPróximos mapas indicados: ' + prox.join(', ') + '.' : '');
+  o.indicadores = (calc.impacto != null ? 'Incômodo: ' + maNum(calc.impacto) + ' de 10 hoje · meta __ de 10.\n' : '') + alvo.map(a => a.nome + ': ' + maNum(a.nota) + ' de 10 hoje · meta __ de 10.').join('\n');
+  return o;
 }
 /* [22/12] "Gerar apresentação" no Mapa da Vida: o mesmo gerador do Teste de Travas, com as 12 áreas da vida */
 const MA_APRES_VOC = { teste:'Mapa da Vida', obs:'O Mapa da Vida é uma ferramenta de autoconhecimento e acompanhamento. Não é diagnóstico e não substitui avaliação médica ou psicológica.', item:'área', itens:'áreas',
