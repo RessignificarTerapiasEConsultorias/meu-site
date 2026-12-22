@@ -612,7 +612,7 @@ html.t-erro .t-girar{display:none}
 <script src="mapas-idioma.js?v=20261219b"></script>
 <script src="leitura-cruzada.js?v=20261219b"></script>
 <link rel="stylesheet" href="devolutiva-carater.css?v=20261208c">
-<script src="devolutiva-carater.js?v=20261222f"></script>
+<script src="devolutiva-carater.js?v=20261222g"></script>
 <link rel="stylesheet" href="codigo-opcoes.css?v=20261202a">
 <script src="codigo-opcoes.js?v=20261202a"></script>
 <link rel="stylesheet" href="devolutiva-mpcc.css">
@@ -679,7 +679,6 @@ html.t-erro .t-girar{display:none}
     <a id="link-zap-rodape" href="#" target="_blank" rel="noopener">Falar no WhatsApp</a>
     &nbsp;·&nbsp;
     <a href="#" id="link-admin">Área {{DA}}</a>
-    <div style="margin-top:12px"><a href="/areademembros/entrar.html" id="link-cliente">Já fiz um mapa: entrar na minha área</a></div>
   </div>
 </section>
 
@@ -971,6 +970,8 @@ html.t-erro .t-girar{display:none}
       <div class="aviso" id="aviso-senha"></div>
       <button class="btn btn-primario" id="btn-senha" disabled>Digite a senha</button>
     </div>
+    <!-- um login só na capa: quem já fez um mapa (cliente) entra por aqui -->
+    <p style="margin:16px 0 0;font-size:15px;color:var(--tinta-suave)">Você já fez um mapa e quer ver o seu resultado? <a href="/areademembros/entrar.html" id="link-cliente">Entrar na minha área</a></p>
   </div>
 
   <div class="painel-admin" id="painel-admin">
@@ -1232,7 +1233,7 @@ html.t-erro .t-girar{display:none}
     if (!mods.length) ligar();
     else {
       var faltam = mods.length, foi = false, fim = function () { if (!foi && --faltam <= 0) { foi = true; ligar(); } };
-      mods.forEach(function (src) { var s = document.createElement("script"); s.src = src + "?v=20261222f"; s.async = false; s.onload = fim; s.onerror = fim; document.head.appendChild(s); });
+      mods.forEach(function (src) { var s = document.createElement("script"); s.src = src + "?v=20261222h"; s.async = false; s.onload = fim; s.onerror = fim; document.head.appendChild(s); });
       setTimeout(function () { if (!foi) { foi = true; ligar(); } }, 20000);
     }
   }).catch(function () { falha("Não foi possível abrir o teste agora. Verifique a internet e tente de novo."); });
@@ -1267,7 +1268,8 @@ async function validarComMembros(senha, outroEmail) {
   const email = String(outroEmail || "").trim().toLowerCase() || EMAIL_MEMBROS;
   const { error } = await clienteMembros().auth.signInWithPassword({ email: email, password: senha });
   if (error) throw new Error(outroEmail ? "E-mail ou senha incorretos." : "Senha incorreta. Se o seu e-mail de acesso é outro, toque em “Entrar com outro e-mail”.");
-  if (!(await donaDestaPagina())) { try { await clienteMembros().auth.signOut(); } catch (e) {} throw new Error("Esta conta não é a dona desta página."); }
+  /* conta que não é a dona desta página (por exemplo, quem fez um mapa): segue logada para a Área de Membros, que abre o painel certo */
+  if (!(await donaDestaPagina())) { if (outroEmail) { location.href = AREA_MEMBROS; await new Promise(function () {}); } try { await clienteMembros().auth.signOut(); } catch (e) {} throw new Error("Esta conta não é a dona desta página."); }
   carregarVitrine();
 }
 /* Quem chega da Área de Membros do site, na mesma aba, já está logada: só confere se é a dona deste teste */

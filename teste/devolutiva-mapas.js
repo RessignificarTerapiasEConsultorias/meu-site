@@ -368,7 +368,7 @@ Object.values(MA_TESTES).forEach(c => { const n = L => L.reduce((s, a) => s + a.
   c.LISTAS = c.INTERESSES ? { interesses:n(c.INTERESSES), energia:n(c.AREAS) } : { itens:n(c.AREAS) }; });
 /* [22/12] PRÉVIA do novo resultado do Mapa da Vida (áreas em destaque, visual claro, próximos mapas):
    por enquanto só nos códigos abaixo, para o Mauricio testar. Para valer para todos: MA_PREVIA_VIDA = null. */
-const MA_PREVIA_VIDA = ['MP-3MN9'];
+const MA_PREVIA_VIDA = null;   /* [22/12] liberado para todos, a pedido do Mauricio */
 const maPrevia = { on:false };
 const maPreviaUsar = cod => (maPrevia.on = !MA_PREVIA_VIDA || MA_PREVIA_VIDA.indexOf(String(cod || '').toUpperCase()) > -1);
 const MA_IDS = Object.keys(MA_TESTES);
