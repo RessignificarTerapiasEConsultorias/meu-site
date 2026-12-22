@@ -103,7 +103,7 @@ async function protegerPagina(papelEsperado) {
   return perfil;
 }
 
-/* terapeuta com página de teste: botão "Meus testes" no topo de todas as páginas, para voltar à área do teste */
+/* terapeuta com página de teste: botão "Meus mapas" no topo de todas as páginas, para voltar à área do teste */
 async function botaoMeusTestes(perfil) {
   try {
     const caixa = document.querySelector(".topo-painel .usuario");
@@ -119,7 +119,7 @@ async function botaoMeusTestes(perfil) {
     if (!caixa || !data || !data.slug || document.getElementById("btnMeusTestes")) return;
     const a = document.createElement("a");
     a.id = "btnMeusTestes"; a.className = "btn peq"; a.href = "/teste/?t=" + encodeURIComponent(data.slug) + "#admin";
-    a.textContent = "Meus testes"; a.title = "Voltar para a área dos seus testes";
+    a.textContent = "Meus mapas"; a.title = "Voltar para a área dos seus mapas";
     a.style.cssText = "background:#C9A24A;color:#06142A;white-space:nowrap";
     caixa.insertBefore(a, caixa.firstChild);
   } catch (e) {}
