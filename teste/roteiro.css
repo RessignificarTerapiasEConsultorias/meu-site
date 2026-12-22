@@ -65,3 +65,6 @@
 }
 @media (max-width:560px){ .rt-roteiro{padding:12px 10px}.rt-roteiro .rt-lista{padding:0 6px 8px} }
 .rt-roteiro.rt-solto{background:none;border:0;padding:0;margin:8px 0}
+/* [22/12] painel no tema escuro: os títulos do roteiro ficam escuros, porque o cartão do roteiro é claro */
+html.tp #tela-admin .rt-roteiro .rt-tit,html.tp #tela-admin .rt-roteiro h3,html.tp #tela-admin .rt-roteiro h4,
+html.tp.p3d #tela-admin .rt-roteiro .rt-tit,html.tp.p3d #tela-admin .rt-roteiro h3,html.tp.p3d #tela-admin .rt-roteiro h4{color:#16203A}
