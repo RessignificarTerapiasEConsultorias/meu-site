@@ -31,7 +31,7 @@
     var h = cs.map(function (c) {
       var n = NOMES[c.id] || [texto(c.querySelector(".ce-olho")) || "Abrir", "sistema"], a = acaoUnica(c), sub = texto(c.querySelector(".ce-titulo"));
       var selo = c.querySelector(".ce-olho .selo:not([hidden])"), st = selo ? texto(selo) : "", alerta = !!c.querySelector(".ce-ruim");
-      var dentro = '<img alt="" loading="lazy" src="img/painel/' + n[1] + '.jpg?v=1">' + (st ? '<span class="pq-selo">' + esc(st) + "</span>" : alerta ? '<span class="pq-selo alerta">Atenção</span>' : "") +
+      var dentro = '<img alt="" loading="lazy" src="img/painel/' + n[1] + '.jpg?v=2">' + (st ? '<span class="pq-selo">' + esc(st) + "</span>" : alerta ? '<span class="pq-selo alerta">Atenção</span>' : "") +
         '<span class="pq-seta" aria-hidden="true">' + (a ? "→" : c === aberto ? "×" : "+") + '</span><span class="pq-txt"><span class="pq-nome">' + esc(n[0]) + "</span>" + (sub && sub !== n[0] ? '<span class="pq-sub">' + esc(sub) + "</span>" : "") + "</span>";
       return a ? '<a class="pq" data-pq="' + c.id + '" href="' + esc(a.getAttribute("href")) + '"' + (a.target ? ' target="' + esc(a.target) + '" rel="noopener"' : "") + ">" + dentro + "</a>"
         : '<button type="button" class="pq' + (c === aberto ? " aberto" : "") + '" data-pq="' + c.id + '" aria-expanded="' + (c === aberto) + '" aria-controls="' + c.id + '">' + dentro + "</button>";
