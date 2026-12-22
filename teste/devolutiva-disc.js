@@ -374,6 +374,7 @@ function dcAdminMontar(){
       <div id="dc-aba-respostas">
         <div class="campo"><input id="dc-busca" type="search" placeholder="Buscar por nome ou empresa"></div>
         <button type="button" class="mini-btn" id="dc-exportar" style="margin-bottom:12px">Exportar resultados (planilha)</button>
+        ${window.T_SLUG === 'mauricio' ? '<a class="mini-btn" href="/areademembros/disc-equipe.html" style="margin:0 0 12px 8px;text-decoration:none;display:inline-flex;align-items:center;vertical-align:top">DISC das equipes →</a>' : ''}
         <div id="dc-lista-respostas"><div class="vazio">Nenhuma avaliação por enquanto.</div></div>
       </div>
       <div id="dc-aba-codigos" style="display:none">
