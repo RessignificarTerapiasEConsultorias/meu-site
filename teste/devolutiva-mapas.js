@@ -1157,7 +1157,7 @@ function maAbrirDetalhe(codigo, idApl){
       ${zap ? `<a class="btn btn-zap" href="https://wa.me/${zap}?text=${encodeURIComponent(msgZap)}" target="_blank" rel="noopener"><span class="duas">Falar com ${maEsc(prim)} no WhatsApp<small>mensagem pronta para a conversa</small></span></a>` : ''}
       ${pdfBotoes('btn btn-contorno', 'data-ma-pdf', { cliente:'o mapa e o foco, para enviar ao cliente', terapeuta:'o mapa, o foco, a parte de quem atende e a Jornada 12 Encontros' })}
       <button type="button" class="btn btn-contorno" data-ma-copiar>Copiar a ficha completa</button>
-      ${cfg.id === 'vida' && maPrevia.on && typeof apresAbrir === 'function' ? `<button type="button" class="btn btn-argila" data-ma-apres><span class="duas">Gerar apresentação<small>plano de acompanhamento para ${maEsc(prim)}</small></span></button>` : ''}
+      ${cfg.id === 'vida' && typeof apresAbrir === 'function' ? `<button type="button" class="btn btn-argila" data-ma-apres><span class="duas">Gerar apresentação<small>plano de acompanhamento para ${maEsc(prim)}</small></span></button>` : ''}
       ${typeof plNovo === 'function' ? `<button type="button" class="btn btn-argila" data-ma-plano><span class="duas">Criar Plano de Ressignificação<small>já preenchido com este ${maEsc(cfg.NOME)}, com as 12 sessões</small></span></button>` : ''}
     </div>
     <p style="text-align:right;margin:0 0 8px"><button type="button" class="mini-btn" data-ma-excluir>Excluir esta aplicação (${x.aplicacao}ª)</button></p>
