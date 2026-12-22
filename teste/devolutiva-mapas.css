@@ -248,3 +248,31 @@ html.tp.p3d #tela-admin #pl-editor .pl-sess details summary,html.tp.p3d #tela-ad
 .ma-dq-caminho > b{display:block;font-family:'Fraunces',Georgia,serif;font-size:22px;line-height:1.2;margin:0 0 6px;color:#16203A!important}
 .ma-dq-caminho p{margin:0;font-size:15.5px;line-height:1.5;color:#16203A!important}
 .ma-dq-caminho p b{color:#16203A!important}
+
+/* [22/12] Mapa da Vida · PDF claro: topo com o resumo (no lugar da capa vazia) e cartões das áreas em papel claro */
+.ma-topo-pdf{background:#16203A!important;color:#fff;border-radius:18px;padding:22px 24px;margin:0 0 18px;display:flex;justify-content:space-between;align-items:center;gap:18px;border-bottom:6px solid #D9A93A}
+.ma-topo-olho{font-size:11px;letter-spacing:.14em;font-weight:800;color:#E7C56B}
+.ma-topo-pdf h1{font-family:'Fraunces',Georgia,serif;font-size:34px;line-height:1.1;margin:4px 0 8px;color:#fff}
+.ma-topo-nome{font-size:19px;font-weight:700;margin:0;color:#fff}
+.ma-topo-meta{font-size:12.5px;margin:4px 0 0;color:#C9CFDB}
+.ma-topo-resumo{display:flex;gap:10px;flex:0 0 auto}
+.ma-topo-resumo span{background:rgba(255,255,255,.1);border:1px solid rgba(231,197,107,.5);border-radius:12px;padding:8px 10px;text-align:center;font-size:11px;line-height:1.25;color:#E9E1D2;max-width:86px}
+.ma-topo-resumo b{display:block;font-size:24px;color:#E7C56B;line-height:1.1}
+html.pdf-claro .ma-rel-claro{color:#16203A}
+html.pdf-claro .ma-rel-claro h2{font-family:'Fraunces',Georgia,serif;font-size:22px;color:#16203A;border-bottom:3px solid #D9A93A;padding-bottom:4px;margin:18px 0 10px}
+html.pdf-claro .ma-dq{background:#fff!important;color:#16203A!important;border:1px solid #E5DCC6;border-left:8px solid #D9A93A;box-shadow:0 6px 18px -12px rgba(22,32,58,.45)}
+html.pdf-claro .ma-dq.ma-dq-prioridade{border-left-color:#C8553D}
+html.pdf-claro .ma-dq-nome{color:#16203A!important}
+html.pdf-claro .ma-dq-nota b{color:#B07A12!important}
+html.pdf-claro .ma-dq-nota small{color:#6B7486!important}
+html.pdf-claro .ma-dq p,html.pdf-claro .ma-dq-bloco p,html.pdf-claro .ma-dq-bloco li{color:#16203A!important}
+html.pdf-claro .ma-dq .ma-dq-gancho{color:#16203A!important;font-size:22px}
+html.pdf-claro .ma-dq .ma-dq-txt{color:#4C5670!important}
+html.pdf-claro .ma-dq-bloco{background:#F6F1E4}
+html.pdf-claro .ma-dq-rot{color:#B07A12!important}
+html.pdf-claro .ma-dq-passo{background:#FFF1C7;border-color:#E3BC5A}
+html.pdf-claro .ma-dq .ma-dq-mapa{color:#4C5670!important}
+html.pdf-claro .ma-dq .ma-dq-mapa b{color:#B07A12!important}
+html.pdf-claro .ma-dq-caminho{background:#16203A!important}
+html.pdf-claro .ma-dq-caminho > b{color:#E7C56B!important}
+html.pdf-claro .ma-dq-caminho p,html.pdf-claro .ma-dq-caminho p b{color:#fff!important}

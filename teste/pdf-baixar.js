@@ -71,7 +71,9 @@ const PDF_MEDIDA = 'body>div>img[src^="data:image/gif;base64,R0lGOD"]{display:in
 /* o tema escuro da página (títulos creme, cartões escuros) é para a tela: o PDF é papel branco */
 const PDF_SEM_TEMA = c => String(c || '').replace(/\S+-imprimindo/g, '').split(/\s+/).filter(x => x && !/^(tp|tp-[\w-]+|p3d)$/.test(x)).join(' ');
 /* o fundo das páginas do PDF: o azul-noite do visual premium (o mesmo do Teste de Travas) */
-const PDF_FUNDO = '#0B1628', PDF_FUNDO_RGB = [11, 22, 40];
+let PDF_FUNDO = '#0B1628', PDF_FUNDO_RGB = [11, 22, 40];
+/* [22/12] PDF claro (pdfBaixar({ claro:true })): papel creme, sem a conversão para o azul-noite. Usado no Mapa da Vida. */
+const PDF_TEMAS = { escuro:['#0B1628', [11, 22, 40]], claro:['#FBF8F1', [251, 248, 241]] };
 const PDF_CAPAS = '.ma-capa-pdf, .an-capa, .dc-capa, .mp-capa';
 const PDF_CSS = `html,body{margin:0!important;padding:0!important;min-width:0!important;background:${PDF_FUNDO}!important;overflow:visible!important}
 *,*::before,*::after{animation:none!important;transition:none!important}
@@ -247,6 +249,7 @@ async function pdfQuadro(o){
   if(h.getAttribute('style')) d.documentElement.setAttribute('style', h.getAttribute('style'));
   d.documentElement.className = PDF_SEM_TEMA(h.className);
   d.body.className = PDF_SEM_TEMA(document.body.className);
+  if(o.claro){ d.documentElement.classList.add('pdf-claro'); d.documentElement.style.setProperty('background', PDF_FUNDO, 'important'); d.body.style.setProperty('background', PDF_FUNDO, 'important'); }
   const caixa = d.getElementById('pdf-caixa'), miolo = d.createElement('div');
   miolo.id = o.id || 'pdf-miolo';
   if(o.no) miolo.appendChild(d.importNode(o.no, true)); else miolo.innerHTML = o.html || '';
@@ -254,7 +257,7 @@ async function pdfQuadro(o){
   await pdfPrazo(Promise.all(Array.from(caixa.querySelectorAll('img')).map(i => i.complete ? 1 : new Promise(ok => { i.onload = i.onerror = ok; }))), 8000).catch(() => {});
   try{ if(d.fonts && d.fonts.ready) await pdfPrazo(d.fonts.ready, 4000); }catch(e){}
   await new Promise(ok => setTimeout(ok, 60));
-  await pdfPremium(caixa);                                       // o visual premium (o mesmo do Teste de Travas)
+  if(!o.claro) await pdfPremium(caixa);                          // o visual premium (o mesmo do Teste de Travas)
   return { fr, d, caixa };
 }
 
@@ -383,6 +386,7 @@ async function pdfBaixar(o){
   try{
     if(typeof o.preparar === 'function'){ const extra = await o.preparar(); if(extra) Object.assign(o, extra); }
     await pdfLibs();
+    { const t = PDF_TEMAS[o.claro ? 'claro' : 'escuro']; PDF_FUNDO = t[0]; PDF_FUNDO_RGB = t[1]; }
     q = await pdfQuadro(o);
     const pdf = await pdfMontar(q);
     pdf.save(o.nome + '.pdf');

@@ -426,7 +426,18 @@ function maImprimir(cfg, r, modo, botao){
   const lc = typeof lcDeMapa === 'function' ? lcDeMapa(cfg, r.calc, r.nome) : null;
   /* o PDF de quem atende leva a Jornada 12 Encontros (o roteiro sessão por sessão); o da pessoa, não */
   const tr = r.terapeuta && typeof maTrilha === 'function' ? maTrilha(cfg.id, r.calc) : null, trilha = tr ? `<section class="ma-pag">${maTrilhaHTML(tr, { print:true })}</section>` : '';
-  const html = `<div class="ma-rel">
+  /* [22/12] Mapa da Vida: PDF claro, com a primeira página já trazendo o resumo (sem capa vazia) */
+  const claro = cfg.id === 'vida';
+  const ordemPdf = (r.calc.areas || []).slice().sort((x, y) => y.nota - x.nota), pedemPdf = ordemPdf.filter(x => x.nota >= 4);
+  const topo = claro ? `<div class="ma-topo-pdf"><div><span class="ma-topo-olho">${maT('AUTOCONHECIMENTO')}</span><h1>${maEsc(maT(cfg.NOME))}</h1>
+        <p class="ma-topo-nome">${maEsc(r.nome)}</p><p class="ma-topo-meta">${maEsc(r.dataTxt || '')}${r.apl ? ' · ' + maApl(r.apl) : ''} · ${maEsc((window.T_NOME || '') + (window.T_NOME ? ' · ' : '') + 'Ressignificar')}</p></div>
+      ${MA_LANG === 'pt-BR' ? `<div class="ma-topo-resumo"><span><b>${ordemPdf.length}</b>áreas avaliadas</span><span><b>${pedemPdf.length}</b>${pedemPdf.length === 1 ? 'pede atenção' : 'pedem atenção'}</span>${r.calc.impacto != null ? `<span><b>${maNum(r.calc.impacto)}</b>de 10 de incômodo</span>` : ''}</div>` : ''}</div>` : '';
+  const html = claro ? `<div class="ma-rel ma-rel-claro">
+    <section class="ma-pag">${topo}${s.cuidado}${s.mapa}${s.leitura}${s.foco}</section>
+    ${s.areas ? `<section class="ma-pag" style="break-before:page">${s.areas}</section>` : ''}
+    <section class="ma-pag">${s.terap || ''}${s.evol}</section>
+    <section class="ma-pag">${lc ? lcPessoaHTML(lc, { pdf:true, semPasso:r.terapeuta }) : (r.terapeuta ? '' : maProximoPdf())}<p class="ma-nota-peq">${maT(MA_NAO_DIAG)}</p></section>
+    ${lc && r.terapeuta ? `<section class="ma-pag">${lcProfissionalHTML(lc)}</section>` : ''}${trilha}</div>` : `<div class="ma-rel">
     <section class="ma-pag ma-capa-pdf"><div><p style="letter-spacing:.12em;font-weight:700">${maT('AUTOCONHECIMENTO')}</p><h1>${maEsc(maT(cfg.NOME))}</h1>
       <p style="font-size:20px;margin-top:18px"><b>${maEsc(r.nome)}</b></p><p>${maEsc(r.dataTxt || '')}${r.apl ? ' · ' + maApl(r.apl) : ''}</p>
       <p style="margin-top:26px">${maEsc((window.T_NOME || '') + (window.T_NOME ? ' · ' : '') + 'Ressignificar')}</p></div></section>
@@ -435,7 +446,7 @@ function maImprimir(cfg, r, modo, botao){
     ${s.areas ? `<section class="ma-pag" style="break-before:page">${s.areas}</section>` : ''}
     <section class="ma-pag">${lc ? lcPessoaHTML(lc, { pdf:true, semPasso:r.terapeuta }) : (r.terapeuta ? '' : maProximoPdf())}<p class="ma-nota-peq">${maT(MA_NAO_DIAG)}</p></section>
     ${lc && r.terapeuta ? `<section class="ma-pag">${lcProfissionalHTML(lc)}</section>` : ''}${trilha}</div>`;
-  pdfBaixar({ nome:pdfNomeArquivo(maT(cfg.NOME), r.nome, r.terapeuta), id:'ma-impressao', classe:'ma-imprimindo', html, botao });
+  pdfBaixar({ nome:pdfNomeArquivo(maT(cfg.NOME), r.nome, r.terapeuta), id:'ma-impressao', classe:'ma-imprimindo', html, botao, claro });
 }
 
 /* ---- 3. TELAS DA PESSOA ---- */
