@@ -621,6 +621,12 @@ a.cli:hover img{transform:translateY(-2px)}
 .vcard.ter-depo.vertical .vbox{aspect-ratio:9/16}
 .vcard.ter-depo.vertical .vbox video{object-fit:cover}
 .vcard.ter-depo .cap span{display:block;font-size:14px;line-height:1.45;margin-top:4px}
+.ter-depos-mais-linha{text-align:center;margin:18px 0 0}
+.ter-depos-mais{font:600 15.5px/1.2 inherit;color:var(--gold2);background:transparent;border:1.5px solid rgba(227,196,119,.6);border-radius:999px;padding:13px 24px;min-height:46px;cursor:pointer}
+.ter-depos-mais:hover,.ter-depos-mais:focus-visible{background:rgba(227,196,119,.12)}
+#depoMais{margin-top:22px}
+#depoMais .ter-depos-dica{margin:0 0 12px}
+@media(min-width:1000px){#depoMais .ter-depos-fila{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}#depoMais .vcard .cap{padding:12px 14px}#depoMais .vcard .cap b{font-size:15px}#depoMais .vcard .cap span{font-size:13.5px}#depoMais .som{transform:translateX(-50%) scale(.86);white-space:nowrap}}
 @media(min-width:761px){.ter-depos-dica{display:none}.ter-depos-fila{grid-auto-flow:row;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-columns:auto;gap:18px;overflow:visible;margin:0;padding:0}}
 @media(min-width:641px){.ter-cta .btn{width:auto}}
 @media(min-width:961px){.ter-grid{grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}.teles{gap:20px}.ter-depos{margin-top:64px}}
@@ -1321,6 +1327,47 @@ footer a.membros-rodape svg{width:18px;height:18px}
         <figcaption class="cap"><b>Mary Jane, psicóloga</b><span>Conta que usa a Lia na captação de clientes do consultório. Também agradece ao Mauricio pela cliente brasileira que atende na Suécia.</span></figcaption>
       </figure>
     </div>
+    <p class="ter-depos-mais-linha"><button type="button" class="ter-depos-mais" id="depoMaisBtn" aria-expanded="false" aria-controls="depoMais">Ver mais 5 depoimentos <span aria-hidden="true">↓</span></button></p>
+    <div id="depoMais" hidden>
+      <p class="ter-depos-dica" aria-hidden="true">Deslize para o lado para ver os 5 depoimentos</p>
+      <div class="ter-depos-fila">
+      <figure class="vcard ter-depo vertical" data-nome="kelly" data-sem-previa>
+        <div class="vbox">
+          <video playsinline muted preload="none" poster="midia/depoimento-kelly.jpg" data-src="midia/depoimento-kelly.mp4"></video>
+          <button class="som" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Assistir com som</span></button>
+        </div>
+        <figcaption class="cap"><b>Kelly Oliveira, psicóloga</b><span>“Seguindo firme e puxando cada um pra ação: isso é lindo!”</span></figcaption>
+      </figure>
+      <figure class="vcard ter-depo vertical" data-nome="marcia" data-sem-previa>
+        <div class="vbox">
+          <video playsinline muted preload="none" poster="midia/depoimento-marcia.jpg" data-src="midia/depoimento-marcia.mp4"></video>
+          <button class="som" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Assistir com som</span></button>
+        </div>
+        <figcaption class="cap"><b>Márcia Rosa, aluna da mentoria</b><span>“Já fiz várias mentorias famosas. Aqui é clareza.”</span></figcaption>
+      </figure>
+      <figure class="vcard ter-depo vertical" data-nome="cida" data-sem-previa>
+        <div class="vbox">
+          <video playsinline muted preload="none" poster="midia/depoimento-cida.jpg" data-src="midia/depoimento-cida.mp4"></video>
+          <button class="som" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Assistir com som</span></button>
+        </div>
+        <figcaption class="cap"><b>Cida Miquilino, empresária</b><span>Para quem cansou de pagar caro e não ter entrega.</span></figcaption>
+      </figure>
+      <figure class="vcard ter-depo vertical" data-nome="ceissa-mentoria" data-sem-previa>
+        <div class="vbox">
+          <video playsinline muted preload="none" poster="midia/depoimento-ceissa-mentoria.jpg" data-src="midia/depoimento-ceissa-mentoria.mp4"></video>
+          <button class="som" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Assistir com som</span></button>
+        </div>
+        <figcaption class="cap"><b>Ceissa Viana, psicoterapeuta</b><span>“Cheguei perdida. Hoje tenho um produto pronto.”</span></figcaption>
+      </figure>
+      <figure class="vcard ter-depo vertical" data-nome="barbara-instagram" data-sem-previa>
+        <div class="vbox">
+          <video playsinline muted preload="none" poster="midia/depoimento-barbara-instagram.jpg" data-src="midia/depoimento-barbara-instagram.mp4"></video>
+          <button class="som" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg><span>Assistir com som</span></button>
+        </div>
+        <figcaption class="cap"><b>Bárbara Vieira, terapeuta</b><span>1 ano parada em 283 seguidores. Hoje já são 41,7 mil.</span></figcaption>
+      </figure>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -1692,6 +1739,16 @@ var CONFIG = {
     }, {threshold: .55});
     cards.forEach(function(c){ obV.observe(c); });
   }
+
+  /* ---------- "Ver mais depoimentos": abre e fecha a segunda fila ---------- */
+  (function(){
+    var bt = document.getElementById("depoMaisBtn"), cx = document.getElementById("depoMais"); if (!bt || !cx) return;
+    bt.addEventListener("click", function(){
+      var abrir = cx.hidden; cx.hidden = !abrir; bt.setAttribute("aria-expanded", abrir);
+      bt.innerHTML = abrir ? 'Mostrar menos <span aria-hidden="true">↑</span>' : 'Ver mais 5 depoimentos <span aria-hidden="true">↓</span>';
+      if (abrir) rastrear("depoimentos_mais", {}); else cx.querySelectorAll("video").forEach(function(v){ if (!v.paused) v.pause(); });
+    });
+  })();
 
   /* ---------- abas (meses e perfis) ---------- */
   function abas(lista, aoTrocar){
