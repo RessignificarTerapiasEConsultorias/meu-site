@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<script>/* link próprio do parceiro (#p=CHAVE): guarda a chave e tira do endereço antes de carregar o Pixel */
+(function(){try{var m=/^#p=([0-9a-f-]{36})$/i.exec(location.hash||'');if(!m)return;var q=new URLSearchParams(location.search),c=(q.get('ct')||q.get('c')||'').toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,9);window.__tcConvite={c:c,k:m[1]};history.replaceState(null,'',location.pathname+location.search);localStorage.setItem('tc_convite_'+c,m[1]);}catch(e){}})();</script>
 <script src="../px.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -3326,6 +3328,9 @@ const tcLocal = cod => { const l = ler(TC_CHAVE + cod, null); return (l && l.tok
 const tcGuardar = (cod, f) => { const l = tcLocal(cod); f(l); guardar(TC_CHAVE + cod, l); };
 const tcTokenQualquer = cod => { const t = tcLocal(cod).tokens; return t[1] || t[2] || null; };
 const tcProgKey = (cod, k) => TC_CHAVE + cod + '_prog_' + k;
+/* casal: só o código não abre a parte pendente. Vale a chave do link próprio ou a de quem já respondeu neste aparelho */
+const tcConviteDe = cod => { if(window.__tcConvite && window.__tcConvite.c === cod) return window.__tcConvite.k; try{ return localStorage.getItem('tc_convite_' + cod) || null; }catch(e){ return null; } };
+const tcLinkProprio = (cod, convite) => location.origin + '/teste/?t=' + encodeURIComponent(T_SLUG) + '&ct=' + encodeURIComponent(cod) + '#p=' + convite;
 
 function tcAbrirCapa(codigo){
   const f = $('#tela-capa .moldura img'), tf = $('#tc-foto'); if(f && f.src) tf.src = f.src; else { const ini = $('#tela-capa .moldura .t-ini'); if(ini && tf) tf.replaceWith(ini.cloneNode(true)); }
@@ -3395,7 +3400,7 @@ function tcTelaDados(slot, nomeSugerido){
     if(!casal){ tc.dados = { nome:n, whatsapp:t, email:em, genero:gen }; return tcComecarIndividual(); }
     tcGuardar(tc.codigo, l => { l.generos = Object.assign({}, l.generos, { [slot]:gen }); });
     const b = $('#td-ir'); b.disabled = true; b.textContent = 'Preparando...';
-    const r = await compRpc('travas_casal_iniciar', { p_codigo:tc.codigo, p_slot:slot, p_nome:n, p_tel:t, p_email:em, p_consent:true });
+    const r = await compRpc('travas_casal_iniciar', { p_codigo:tc.codigo, p_slot:slot, p_nome:n, p_tel:t, p_email:em, p_consent:true, p_convite:tcConviteDe(tc.codigo), p_token_par:tcLocal(tc.codigo).tokens[3 - slot] || null });
     if(!r || r.ok !== true){ b.disabled = false; b.textContent = 'Continuar'; return avisar('#td-aviso', (r && r.msg) || 'Não consegui salvar agora. Confira a sua internet e tente de novo.'); }
     tcGuardar(tc.codigo, l => { l.tokens[slot] = r.token; });
     tc.nomes[slot] = tcPrim(n);
@@ -3534,7 +3539,12 @@ function tcTelaSetup(){
 function tcTelaQuem(){
   const e = tc.estado, st = { 1:e.p1.status, 2:e.p2.status }, nm = tc.nomes, pend = [1, 2].filter(s => st[s] === 'pendente');
   let html = `<span class="selo">${escV(TC_NOME)} · Casal</span>`;
-  if(pend.length === 1){
+  if(pend.length && !tcConviteDe(tc.codigo)){
+    const o = pend.length === 1 ? 3 - pend[0] : 0;
+    html += `<h1 class="tc-h1">Esta parte abre só pelo link próprio</h1>
+      <p>Para proteger as respostas de vocês, só o código não é suficiente. ${o && st[o] === 'concluido' ? `<b>${escV(nm[o])}</b> já respondeu e tem um link feito para você: peça que envie de novo.` : o ? `Quando <b>${escV(nm[o])}</b> terminar, vai aparecer para ele(a) um link feito para você.` : `Peça o seu link para ${escV(T_A)}.`}</p>
+      <p>Se não conseguir o link, <a href="${tcZapTer()}" target="_blank" rel="noopener">fale com ${escV(T_A)}</a>, que também pode enviar.</p>`;
+  }else if(pend.length === 1){
     const s = pend[0], o = 3 - s;
     html += `<h1 class="tc-h1">Olá, ${escV(nm[s])}!</h1>` + (st[o] === 'concluido'
         ? `<p><b>${escV(nm[o])}</b> já finalizou a parte dele(a), e ela está bloqueada. Agora falta só a sua.</p>`
@@ -3584,10 +3594,10 @@ function tcTelaVez(outro){ tcTelaEnviar(3 - outro, 'pendente'); }
 /* fim da parte de uma pessoa: a outra pode responder agora neste aparelho ou receber o link (o código é o mesmo) */
 function tcTelaEnviar(meu, statusOutro){
   const o = 3 - meu, nmO = tc.nomes[o], juntos = tc.modo === 'juntos', pend = statusOutro === 'pendente';
-  const msg = ['Oi, ' + nmO + '! Já fiz a minha parte do ' + TC_NOME + ' que ' + T_A + ' nos enviou.', '', 'Agora falta a sua. Toque no link abaixo; o código já vai preenchido:', tcLink(tc.codigo), '',
-    'Se o link não abrir direto, o código é: *' + tc.codigo + '*', '', 'A maioria termina em cerca de 7 minutos. Responda com sinceridade, pensando em como você é no seu dia a dia.'].join('\n');
+  const convite = pend && tc.estado ? tc.estado.convite : null, link = convite ? tcLinkProprio(tc.codigo, convite) : tcLink(tc.codigo);
+  const msg = ['Oi, ' + nmO + '! Já fiz a minha parte do ' + TC_NOME + ' que ' + T_A + ' nos enviou.', '', 'Agora falta a sua. Toque no link abaixo; ele é só seu e o código já vai preenchido:', link, '', 'A maioria termina em cerca de 7 minutos. Responda com sinceridade, pensando em como você é no seu dia a dia.'].join('\n');
   const agora = pend ? `<button class="btn btn-primario" id="tp-agora"><span class="duas">Sou ${escV(nmO)}, quero responder agora<small>neste aparelho, com o mesmo código</small></span></button>` : '';
-  const enviar = `<div class="campo" style="margin:6px 0 10px"><label for="tp-zap-num">WhatsApp de ${escV(nmO)} <span class="opc">(opcional)</span></label>
+  const enviar = pend && !convite ? '<button class="btn btn-contorno" id="te-preparar">Preparar o link para enviar</button>' : `<div class="campo" style="margin:6px 0 10px"><label for="tp-zap-num">WhatsApp de ${escV(nmO)} <span class="opc">(opcional)</span></label>
       <input id="tp-zap-num" type="tel" inputmode="tel" autocomplete="off" placeholder="(00) 00000-0000">
       <div class="dica">Com o número, a conversa já abre com ${escV(nmO)}. Sem ele, você escolhe o contato no WhatsApp.</div></div>
     <a class="btn btn-zap" id="te-zap" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener"><span class="duas">Enviar o link para ${escV(nmO)}<small>pelo WhatsApp, com a mensagem pronta</small></span></a>
@@ -3597,17 +3607,18 @@ function tcTelaEnviar(meu, statusOutro){
     : juntos ? `Agora é a vez de <b>${escV(nmO)}</b>. Se ${escV(nmO)} estiver aí, é só responder agora, neste aparelho. Se preferir, envie o link para ${escV(nmO)} responder no aparelho dele(a).`
              : `Agora falta a parte de <b>${escV(nmO)}</b>. Envie o link para ${escV(nmO)} responder no aparelho dele(a). Se ${escV(nmO)} estiver aí com você, também dá para responder agora, neste aparelho.`;
   tcMostrar(`<span class="selo">Parte concluída ✔</span><h1 class="tc-h1">Suas respostas foram salvas!</h1>
-    <p>${texto} O código é o mesmo: <b>${escV(tc.codigo)}</b>.</p>
+    <p>${texto}${convite ? ` O link é só de ${escV(nmO)}: envie apenas para ele(a).` : ''}</p>
     ${juntos ? agora + enviar : enviar + agora}
     ${tc.mostrar ? `<div class="tc-minha"><b>A sua devolutiva individual já está pronta.</b><span>Veja agora a leitura dos seus traços. A do casal aparece quando ${escV(nmO)} terminar.</span>
       <button class="btn btn-argila" id="te-minha"><span class="duas">Ver a minha devolutiva individual<small>${escV(tc.nomes[meu])}</small></span></button></div>
     <button class="btn btn-contorno" id="te-ver">${escV(nmO)} já terminou? Ver o resultado do casal</button>` : ''}
     <p class="nota-rodape">A devolutiva do casal só aparece quando os dois terminarem.</p>`);
   tcZapSvg($('#te-zap'));
-  const num = $('#tp-zap-num'); mascaraTelefone(num);
+  const prep = $('#te-preparar'); if(prep) prep.addEventListener('click', tcCasalEntrar);
+  const num = $('#tp-zap-num'); if(num){ mascaraTelefone(num);
   const atualizarZap = () => { let d = window.ddiDigitos ? window.ddiDigitos(num.value) : tcDig(num.value); if(!window.ddiDigitos && (d.length === 10 || d.length === 11)) d = '55' + d; $('#te-zap').href = 'https://wa.me/' + (d.length >= 12 ? d : '') + '?text=' + encodeURIComponent(msg); };
   num.addEventListener('input', atualizarZap); num.addEventListener('change', atualizarZap);
-  $('#te-copiar').addEventListener('click', async e => { try{ await navigator.clipboard.writeText(tcLink(tc.codigo)); e.target.textContent = 'Link copiado!'; }catch(err){ e.target.textContent = 'Não consegui copiar'; } setTimeout(() => { e.target.textContent = 'Copiar o link'; }, 2000); });
+  $('#te-copiar').addEventListener('click', async e => { try{ await navigator.clipboard.writeText(link); e.target.textContent = 'Link copiado!'; }catch(err){ e.target.textContent = 'Não consegui copiar'; } setTimeout(() => { e.target.textContent = 'Copiar o link'; }, 2000); }); }
   const ag = $('#tp-agora'); if(ag) ag.addEventListener('click', () => tcTelaDados(o, nmO));
   const minha = $('#te-minha'); if(minha) minha.addEventListener('click', () => tcMinhaDevolutiva(meu, () => tcTelaEnviar(meu, statusOutro)));
   const ver = $('#te-ver');
@@ -3746,7 +3757,7 @@ function tcConvite(primeiro, codigo, tipo, mostrar){
           : 'Separei para você o ' + TC_NOME + '. Ele mostra como o seu corpo e a sua história moldaram o seu jeito de ser, de sentir e de se relacionar.', '',
     'É só tocar no link abaixo. Ao abrir, o código já vai preenchido: é só tocar em “Fazer o mapa agora”:', tcLink(codigo), '',
     'Se o link não abrir direto, o código é: *' + codigo + '*', '',
-    casal ? 'Quem abrir primeiro informa o próprio nome e o do(a) parceiro(a) e escolhe se vocês vão responder juntos, no mesmo aparelho, ou cada um no seu. Cada parte leva cerca de 7 minutos. Respondam com sinceridade, cada um por si.'
+    casal ? 'Quem abrir primeiro informa o próprio nome e o do(a) parceiro(a) e escolhe se vocês vão responder juntos, no mesmo aparelho, ou cada um no seu. Quem responder primeiro recebe, no final, um link próprio para enviar ao outro. Cada parte leva cerca de 7 minutos. Respondam com sinceridade, cada um por si.'
           : 'A maioria termina em cerca de 7 minutos. Responda com sinceridade, pensando em como você é no seu dia a dia.',
     mostrar ? (casal ? 'Depois que os dois terminarem, esse mesmo link abre o resultado de vocês sempre que quiserem.' : 'No final, você vê o seu mapa de traços, e depois a gente conversa sobre ele.')
             : (casal ? 'Quando os dois terminarem, eu preparo a devolutiva de vocês com carinho.' : 'Quando você terminar, eu preparo a sua devolutiva com carinho.')].join('\n');
@@ -3786,7 +3797,7 @@ async function tcCarregarCodigos(){
   if(!data.length){ caixa.innerHTML = '<div class="vazio">Nenhum código ainda. Gere o primeiro acima.</div>'; return; }
   const casais = {};
   if(data.some(x => x.tipo === 'casal')){
-    const { data:cs } = await c.from('travas_casais').select('codigo_id,modo,concluido_em,travas_casal_slots(slot,nome,status)').eq('terapeuta_id', uid).limit(500);
+    const { data:cs } = await c.from('travas_casais').select('codigo_id,modo,concluido_em,travas_casal_slots(slot,nome,status,convite)').eq('terapeuta_id', uid).limit(500);
     (cs || []).forEach(k => { casais[k.codigo_id] = k; });
   }
   caixa.innerHTML = data.map(x => {
@@ -3799,14 +3810,16 @@ async function tcCarregarCodigos(){
     const k = casais[x.id], slots = k ? (k.travas_casal_slots || []).slice().sort((p, q) => p.slot - q.slot) : [], pronto = !!(k && k.concluido_em);
     const sub = !k ? 'aguardando o primeiro acesso · criado em ' + tcQuando(x.criado_em)
       : slots.map(s => escV(tcPrim(s.nome)) + ': ' + TC_STATUS[s.status]).join(' · ') + ' · ' + (k.modo === 'juntos' ? 'juntos, no mesmo aparelho' : 'cada um no seu aparelho');
-    const liberar = pronto ? '' : slots.filter(s => s.status === 'em_andamento').map(s => `<button type="button" class="mini-btn" data-tc-liberar="${x.codigo}" data-slot="${s.slot}" data-nome="${escV(tcPrim(s.nome))}">Liberar ${escV(tcPrim(s.nome))}</button>`).join('');
+    const liberar = pronto ? '' : slots.filter(s => s.status === 'em_andamento').map(s => `<button type="button" class="mini-btn" data-tc-liberar="${x.codigo}" data-slot="${s.slot}" data-nome="${escV(tcPrim(s.nome))}">Liberar ${escV(tcPrim(s.nome))}</button>`).join('')
+      + slots.filter(s => s.status === 'pendente' && s.convite).map(s => `<button type="button" class="mini-btn" data-tc-proprio="${escV(tcLinkProprio(x.codigo, s.convite))}" data-nome="${escV(tcPrim(s.nome))}">Copiar link de ${escV(tcPrim(s.nome))}</button>`).join('');
     return `<div class="linha-item" style="flex-wrap:wrap;cursor:default"><span class="esq"><span class="nome" style="white-space:normal">${x.codigo}${x.cliente ? ' · ' + escV(x.cliente) : ''}${vis}</span><span class="sub" style="white-space:normal">${sub}</span></span>
       <span class="etiqueta ${pronto ? 'usado' : 'livre'}">${pronto ? 'concluído' : k ? 'em andamento' : 'disponível'}</span>
       <span style="display:flex;gap:8px;flex-wrap:wrap;width:100%;margin-top:8px"><button type="button" class="mini-btn" data-tc-link="${x.codigo}">Copiar link</button>${pronto ? `<button type="button" class="mini-btn" data-tc-ver-casal="${x.codigo}">Ver resultado</button>` : ''}${liberar}</span></div>`;
   }).join('');
   $$('[data-tc-link]').forEach(b => b.addEventListener('click', async () => { try{ await navigator.clipboard.writeText(tcLink(b.dataset.tcLink)); b.textContent = 'Copiado!'; }catch(err){ b.textContent = 'Não consegui'; } setTimeout(() => { b.textContent = 'Copiar link'; }, 1800); }));
+  $$('[data-tc-proprio]').forEach(b => b.addEventListener('click', async () => { try{ await navigator.clipboard.writeText(b.dataset.tcProprio); b.textContent = 'Copiado!'; }catch(err){ b.textContent = 'Não consegui'; } setTimeout(() => { b.textContent = 'Copiar link de ' + b.dataset.nome; }, 1800); }));
   $$('[data-tc-liberar]').forEach(b => b.addEventListener('click', async () => {
-    if(!confirm('Liberar a parte de ' + b.dataset.nome + '?\n\nUse quando a pessoa começou e não conseguiu terminar (trocou de aparelho ou limpou o navegador). O que ela respondeu até agora não foi salvo: ela recomeça do início pelo mesmo link.')) return;
+    if(!confirm('Liberar a parte de ' + b.dataset.nome + '?\n\nUse quando a pessoa começou e não conseguiu terminar (trocou de aparelho ou limpou o navegador). O que ela respondeu até agora não foi salvo: ela recomeça do início por um link novo. Depois de liberar, toque em “Copiar link de ' + b.dataset.nome + '” e envie só para ela.')) return;
     const r = await compRpc('travas_casal_liberar', { p_codigo:b.dataset.tcLiberar, p_slot:+b.dataset.slot });
     if(!r || r.ok !== true) alert('Não consegui liberar. Talvez a pessoa tenha acabado de concluir. A lista vai ser atualizada.');
     tcCarregarCodigos();
