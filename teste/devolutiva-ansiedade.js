@@ -300,7 +300,7 @@ function anMontarTelas(){
       <div class="cartao">
         <div class="campo" style="margin-bottom:10px">
           <label for="an-codigo">Digite o código que você recebeu</label>
-          <input id="an-codigo" class="codigo-input" type="text" inputmode="text" autocomplete="off" placeholder="AB-0000" maxlength="9">
+          <input id="an-codigo" class="codigo-input" type="text" inputmode="text" autocomplete="off" placeholder="AB-0000" maxlength="11">
           <div class="dica" id="an-dica">O mesmo código vale para todas as aplicações do seu acompanhamento.</div>
         </div>
         <div class="aviso" id="an-aviso-codigo"></div>
@@ -811,7 +811,7 @@ window.CV_EXTRA = Object.assign(window.CV_EXTRA || {}, { ansiedade:{
 function anInit(){
   if(anInit.feito) return; anInit.feito = true;
   anMontarTelas(); anAdminMontar();
-  try{ const c = (new URLSearchParams(location.search).get('an') || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 9); if(c) anAbrirCapa(c); }catch(e){}
+  try{ const c = (new URLSearchParams(location.search).get('an') || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 11); if(c) anAbrirCapa(c); }catch(e){}
 }
 /* chamado pelo modelo quando a terapeuta tem o Teste de Ansiedade: ativos = lista dos testes dela */
 function anAjustarTestes(ativos){

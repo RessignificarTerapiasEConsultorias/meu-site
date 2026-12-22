@@ -391,7 +391,7 @@ async function miEntrar(codigo, r){
 /* o código digitado na capa não é do Teste de Travas: confere se é de um dos testes desta terapeuta (testes_codigos) */
 async function miValidar(codigo){
   const lista = miLista(); if(!lista.length) return null;
-  if(!/^[A-Z0-9]{2}-[A-Z0-9]{4}$/.test(codigo)) return null;
+  if(!/^[A-Z0-9]{2}-(?:[A-Z0-9]{6}|[A-Z0-9]{4})$/.test(codigo)) return null;
   const salvo = guardar.get(chaveRascunho(codigo)), token = salvo && salvo.acesso && salvo.acesso.token;
   let r; try{ r = await clienteMembros().rpc('testes_validar_codigo', token ? { p_codigo:codigo, p_token:token } : { p_codigo:codigo }); }catch(e){ return null; }
   const d = r && r.data;
@@ -797,7 +797,7 @@ const NOVOS = ['esquemas','tdah'];
 const ehNovo = c => NOVOS.indexOf(c) !== -1;
 const PREFIXO_NOVO = { esquemas:'ES', tdah:'TD', serena:'SE' };   // o Mente Serena passa a usar o mesmo molde
 const LETRAS_COD = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-const sorteio4 = () => { let s=''; for(let i=0;i<4;i++) s += LETRAS_COD.charAt(Math.floor(Math.random()*LETRAS_COD.length)); return s; };
+const sorteio6 = () => { const n = crypto.getRandomValues(new Uint8Array(6)); let s=''; for(let i=0;i<6;i++) s += LETRAS_COD.charAt(n[i] % LETRAS_COD.length); return s; };
 
 TESTES.esquemas = { chave:'esquemas', nome:'Mapeamento de Esquemas Emocionais', curto:'Mapeamento de Esquemas Emocionais', passos:[] };
 TESTES.tdah     = { chave:'tdah',     nome:'Mapeamento de Perfil Cognitivo/Comportamental',               curto:'Mapeamento de Perfil Cognitivo/Comportamental',     passos:[] };
@@ -865,7 +865,7 @@ async function apiSupabase(acao, d){
     for(let i=0;i<n;i++){
       let feito = false;
       for(let t=0; t<8 && !feito; t++){
-        const cod = PREFIXO_NOVO[d.teste] + '-' + sorteio4();
+        const cod = PREFIXO_NOVO[d.teste] + '-' + sorteio6();
         const linha = { terapeuta_id:uid, teste:d.teste, codigo:cod, cliente:d.cliente||null };
         if(d.compartilhado){ linha.compartilhado = true; linha.usos_max = d.usosMax || null; }
         const { error } = await c.from('testes_codigos').insert(linha);

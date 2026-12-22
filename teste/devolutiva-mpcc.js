@@ -385,7 +385,7 @@ function mpMontarTelas(){
       <div class="cartao">
         <div class="campo" style="margin-bottom:10px">
           <label for="mp-codigo">Digite o código que ${mpAp()} te enviou</label>
-          <input id="mp-codigo" class="codigo-input" type="text" inputmode="text" autocomplete="off" placeholder="AB-0000" maxlength="9">
+          <input id="mp-codigo" class="codigo-input" type="text" inputmode="text" autocomplete="off" placeholder="AB-0000" maxlength="11">
           <div class="dica" id="mp-dica">Cada código abre a avaliação uma única vez.</div>
         </div>
         <div class="aviso" id="mp-aviso-codigo"></div>
@@ -809,7 +809,7 @@ function mpSeletor(ativos){
 function mpInit(){
   if(mpInit.feito) return; mpInit.feito = true;
   mpMontarTelas(); mpAdminMontar();
-  try{ const c = (new URLSearchParams(location.search).get('mp') || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 9); if(c) mpAbrirCapa(c); }catch(e){}
+  try{ const c = (new URLSearchParams(location.search).get('mp') || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 11); if(c) mpAbrirCapa(c); }catch(e){}
 }
 /* chamado pelo modelo quando a terapeuta tem o MPCC: ativos = lista dos testes dela */
 function mpAjustarTestes(ativos){

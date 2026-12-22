@@ -664,7 +664,7 @@ function maMontarTelas(){
       <div class="cartao">
         <div class="campo" style="margin-bottom:10px">
           <label for="ma-codigo" data-mt>Digite o código que você recebeu</label>
-          <input id="ma-codigo" class="codigo-input" type="text" inputmode="text" autocomplete="off" placeholder="AB-0000" maxlength="9">
+          <input id="ma-codigo" class="codigo-input" type="text" inputmode="text" autocomplete="off" placeholder="AB-0000" maxlength="11">
           <div class="dica" id="ma-dica">O mesmo código vale para todas as aplicações do seu acompanhamento.</div>
         </div>
         <div class="campo ma-idioma-campo" id="ma-idioma-campo" hidden><label for="ma-idioma"><span data-mt>Idioma</span><span class="ma-lang-en"> · Language</span></label><select id="ma-idioma"></select></div>
@@ -1350,7 +1350,7 @@ window.CV_EXTRA = Object.assign(window.CV_EXTRA || {}, {
 function maInit(){
   if(maInit.feito) return; maInit.feito = true;
   maMontarTelas(); maAdminMontar();
-  try{ const q = new URLSearchParams(location.search), lim = v => (v || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 9);
+  try{ const q = new URLSearchParams(location.search), lim = v => (v || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 11);
     const t = MA_IDS.find(k => lim(q.get(MA_TESTES[k].param)));   // ?vi= ?pc= ?pf= ?ae= ?mf=
     if(t) maAbrirCapa(t, lim(q.get(MA_TESTES[t].param))); }catch(e){}
 }

@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <script>/* link próprio do parceiro (#p=CHAVE): guarda a chave e tira do endereço antes de carregar o Pixel */
-(function(){try{var m=/^#p=([0-9a-f-]{36})$/i.exec(location.hash||'');if(!m)return;var q=new URLSearchParams(location.search),c=(q.get('ct')||q.get('c')||'').toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,9);window.__tcConvite={c:c,k:m[1]};history.replaceState(null,'',location.pathname+location.search);localStorage.setItem('tc_convite_'+c,m[1]);}catch(e){}})();</script>
+(function(){try{var m=/^#p=([0-9a-f-]{36})$/i.exec(location.hash||'');if(!m)return;var q=new URLSearchParams(location.search),c=(q.get('ct')||q.get('c')||'').toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,11);window.__tcConvite={c:c,k:m[1]};history.replaceState(null,'',location.pathname+location.search);localStorage.setItem('tc_convite_'+c,m[1]);}catch(e){}})();</script>
 <script src="../px.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -612,14 +612,14 @@ html.t-erro .t-girar{display:none}
 <script src="mapas-idioma.js?v=20261219b"></script>
 <script src="leitura-cruzada.js?v=20261219b"></script>
 <link rel="stylesheet" href="devolutiva-carater.css?v=20261208c">
-<script src="devolutiva-carater.js?v=20261219a"></script>
+<script src="devolutiva-carater.js?v=20261222f"></script>
 <link rel="stylesheet" href="codigo-opcoes.css?v=20261202a">
 <script src="codigo-opcoes.js?v=20261202a"></script>
 <link rel="stylesheet" href="devolutiva-mpcc.css">
 <link rel="stylesheet" href="devolutiva-miralene.css">
 <link rel="stylesheet" href="devolutiva-disc.css?v=20261201c">
 <link rel="stylesheet" href="campanha.css">
-<script src="campanha.js"></script>
+<script src="campanha.js?v=20261222f"></script>
 <link rel="stylesheet" href="devolutiva-ansiedade.css">
 <link rel="stylesheet" href="mapas-nucleo.css">
 <link rel="stylesheet" href="devolutiva-mapas.css?v=20261222f">
@@ -627,7 +627,7 @@ html.t-erro .t-girar{display:none}
 <script src="tema-premium.js"></script>
 <link rel="stylesheet" href="painel-3d.css">
 <link rel="stylesheet" href="guia.css?v=2">
-<script src="painel-3d.js"></script>
+<script src="painel-3d.js?v=20261222f"></script>
 <script src="links-testes.js"></script>
 <script src="senha-olho.js" defer></script>
 <script src="guia.js?v=20261219a" defer></script>
@@ -661,7 +661,7 @@ html.t-erro .t-girar{display:none}
       <div class="cartao">
         <div class="campo" style="margin-bottom:10px">
           <label for="campo-codigo">Digite o código que {{A}} te enviou</label>
-          <input id="campo-codigo" class="codigo-input" type="text" inputmode="text" autocomplete="off" placeholder="AB-0000" maxlength="9">
+          <input id="campo-codigo" class="codigo-input" type="text" inputmode="text" autocomplete="off" placeholder="AB-0000" maxlength="11">
           <div class="dica" id="dica-codigo">Cada código abre o mapa uma única vez.</div>
         </div>
         <div class="aviso" id="aviso-codigo"></div>
@@ -925,7 +925,7 @@ html.t-erro .t-girar{display:none}
       <div class="cartao">
         <div class="campo" style="margin-bottom:10px">
           <label for="tc-codigo">Digite o código que {{A}} te enviou</label>
-          <input id="tc-codigo" class="codigo-input" type="text" inputmode="text" autocomplete="off" placeholder="AB-0000" maxlength="9">
+          <input id="tc-codigo" class="codigo-input" type="text" inputmode="text" autocomplete="off" placeholder="AB-0000" maxlength="11">
           <div class="dica" id="tc-dica">Cada código abre o mapa uma única vez.</div>
         </div>
         <div class="aviso" id="tc-aviso-codigo"></div>
@@ -1232,7 +1232,7 @@ html.t-erro .t-girar{display:none}
     if (!mods.length) ligar();
     else {
       var faltam = mods.length, foi = false, fim = function () { if (!foi && --faltam <= 0) { foi = true; ligar(); } };
-      mods.forEach(function (src) { var s = document.createElement("script"); s.src = src + "?v=20261222e"; s.async = false; s.onload = fim; s.onerror = fim; document.head.appendChild(s); });
+      mods.forEach(function (src) { var s = document.createElement("script"); s.src = src + "?v=20261222f"; s.async = false; s.onload = fim; s.onerror = fim; document.head.appendChild(s); });
       setTimeout(function () { if (!foi) { foi = true; ligar(); } }, 20000);
     }
   }).catch(function () { falha("Não foi possível abrir o teste agora. Verifique a internet e tente de novo."); });
@@ -1663,7 +1663,7 @@ async function api(acao, dados, token){
    ============================================================================ */
 const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function novoCodigo(){
-  let s=''; for(let i=0;i<4;i++) s += LETRAS[Math.floor(Math.random()*LETRAS.length)];
+  const n = crypto.getRandomValues(new Uint8Array(6)); let s=''; for(let i=0;i<6;i++) s += LETRAS[n[i] % LETRAS.length];
   return CONFIG.prefixoCodigo + '-' + s;
 }
 async function validarCodigo(codigo){
@@ -1736,7 +1736,7 @@ $('#voltar-dados1').addEventListener('click', ()=> mostrarTela('#tela-dados1'));
 (function(){
   try{
     const bruto = (function(q){ return q.get('c') || q.get('codigo') || q.get('code') || ''; })(new URLSearchParams(location.search));
-    const c = bruto.toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,9);
+    const c = bruto.toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,11);
     if(!c) return;
     const campo = $('#campo-codigo');
     campo.value = c;
@@ -1839,7 +1839,7 @@ function compLocalValido(c){
 (async function(){
   try{
     const bruto = (function(q){ return q.get('c') || q.get('codigo') || q.get('code') || ''; })(new URLSearchParams(location.search));
-    const c = bruto.toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,9);
+    const c = bruto.toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,11);
     if(!c) return;
     const r = await validarCodigo(c);
     if(r.ok && r.compartilhado) { $('#dica-codigo').innerHTML = '<span class="ok-pre" aria-hidden="true">✔</span> Código já preenchido. Ao tocar em <b>“Fazer o mapa agora”</b>, você terá ' + (r.duracao || 30) + ' minutos para responder, com cronômetro na tela (a maioria termina em cerca de 7 minutos). Não feche a página depois de entrar.'; $('#dica-codigo').classList.add('pronto'); }
@@ -3933,14 +3933,14 @@ async function tcDetalheCasal(codigo){
 /* ---- 9. LINK DO CLIENTE: ?t=terapeuta&ct=CÓDIGO abre a capa do Teste de Traços de Caráter ---- */
 (function(){
   try{
-    const t = (new URLSearchParams(location.search).get('ct') || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 9);
+    const t = (new URLSearchParams(location.search).get('ct') || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 11);
     if(t) tcAbrirCapa(t);
   }catch(e){}
 })();
 
 /* ---- 10. ÁREA DO CLIENTE: ?t=terapeuta&meu=CÓDIGO reabre, para quem fez login, o resultado que ele já fez (Travas e Traços) ---- */
 (function(){
-  const cod = (new URLSearchParams(location.search).get('meu') || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 12);
+  const cod = (new URLSearchParams(location.search).get('meu') || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 16);
   if(!cod) return;
   const slug = (new URLSearchParams(location.search).get('t') || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 80);
   const cobre = document.createElement('div');

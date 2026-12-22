@@ -21,7 +21,7 @@
   /* de onde veio o código: ?c= (Travas) ou o parâmetro de cada teste */
   const PARAMS = ['c', 'codigo', 'code', 'an', 'ct', 'mp', 'dc', 'vi', 'pc', 'pf', 'ae', 'mf'];
   const PAR = PARAMS.find(k => q.get(k)) || '';
-  const COD = (PAR ? q.get(PAR) : '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 9);
+  const COD = (PAR ? q.get(PAR) : '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 11);
   const PARAM_DE = { tracos:'ct', mpcc:'mp', disc:'dc', vida:'vi', procrastinacao:'pc', profissional:'pf', autoestima:'ae', dinheiro:'mf' };
   const H = document.documentElement;
   const CAMP = window.CAMP = { codigo:COD, ativo:false, info:null, sessao:null, maior:0, perfilFeito:false, comecou:false, concluiu:false };

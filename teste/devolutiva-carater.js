@@ -1462,7 +1462,7 @@ function dvExcNovo(){
 function dvExcluirCodigos(){
   if(window.__dvExc) return; window.__dvExc = true;
   const BASE = ['lista-codigos', 'tc-lista-codigos', 'mp-lista-codigos'], NOVAS = ['dc-lista-codigos', 'an-lista-codigos', 'ma-lista-codigos', 'fm-lista-links'];
-  const RE = /\b([A-Z0-9]{2}|[A-Z0-9]{4})-[A-Z0-9]{4}\b/;
+  const RE = /\b([A-Z0-9]{2}|[A-Z0-9]{4})-(?:[A-Z0-9]{6}|[A-Z0-9]{4})\b/;
   function marcar(){
     const novo = dvExcNovo(), LISTAS = novo ? BASE.concat(NOVAS) : BASE;
     LISTAS.forEach(id => {

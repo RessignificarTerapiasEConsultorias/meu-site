@@ -180,7 +180,7 @@ function dcMontarTelas(){
       <div class="cartao">
         <div class="campo" style="margin-bottom:10px">
           <label for="dc-codigo">Digite o código que você recebeu</label>
-          <input id="dc-codigo" class="codigo-input" type="text" inputmode="text" autocomplete="off" placeholder="AB-0000" maxlength="9">
+          <input id="dc-codigo" class="codigo-input" type="text" inputmode="text" autocomplete="off" placeholder="AB-0000" maxlength="11">
           <div class="dica" id="dc-dica">Cada código abre a avaliação uma única vez.</div>
         </div>
         <div class="aviso" id="dc-aviso-codigo"></div>
@@ -601,7 +601,7 @@ window.CV_EXTRA = Object.assign(window.CV_EXTRA || {}, { disc:{
 function dcInit(){
   if(dcInit.feito) return; dcInit.feito = true;
   dcMontarTelas(); dcAdminMontar();
-  try{ const c = (new URLSearchParams(location.search).get('dc') || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 9); if(c) dcAbrirCapa(c); }catch(e){}
+  try{ const c = (new URLSearchParams(location.search).get('dc') || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 11); if(c) dcAbrirCapa(c); }catch(e){}
 }
 /* chamado pelo modelo quando o dono tem o DISC: ativos = lista dos testes dele */
 function dcAjustarTestes(ativos){
