@@ -130,6 +130,8 @@ function plSugestoes(){
   if(bloq.length) o.bloqueio = bloq.join('\n');
   MA_PLANO_TESTES.filter(t => t !== 'vida').forEach(t => (((U[t] || {}).alertas) || []).forEach(a => { if(a && a.texto && !a.so_terapeuta && cuid.indexOf(a.texto) < 0) cuid.push(a.texto); }));
   if(cuid.length) o.cuidados = cuid.join('\n');
+  /* [22/12] prévia: o Plano já sai detalhado a partir do Mapa da Vida (queixa, motivo, objetivo, bloqueio, causa, passos e planejamento) */
+  if(v && typeof maPlanoDoMapa === 'function' && maPreviaUsar((pl.codigos || {}).vida)) Object.assign(o, maPlanoDoMapa(maCalcDe(MA_TESTES.vida, v), o));
   return o;
 }
 function plPreencher(){
