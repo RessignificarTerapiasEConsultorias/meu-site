@@ -19,7 +19,7 @@ pub(){ # $1=url $2=rotulo
   gh api -X POST $R/actions/workflows/instagram-publish.yml/dispatches -f ref=claude/wonderful-shannon-5myzk3 -f 'inputs[type]=story' -f "inputs[media_urls]=$1" -f 'inputs[dry_run]=false' || { echo "PAROU: dispatch $2"; exit 1; }
   id=$prev; for i in $(seq 1 30); do sleep 4; id=$(gh api "$R/actions/workflows/instagram-publish.yml/runs?per_page=1" --jq '.workflow_runs[0].id'); [ "$id" != "$prev" ] && break; done
   for i in $(seq 1 90); do st=$(gh api $R/actions/runs/$id --jq '.status+" "+(.conclusion//"")'); [[ $st == completed* ]] && break; sleep 5; done
-  line=$(gh api $R/actions/runs/$id/logs 2>/dev/null | funzip 2>/dev/null | grep -o "PUBLICADO.*" | head -1)
+  line=""; for j in 1 2 3 4 5 6; do line=$(gh api $R/actions/runs/$id/logs 2>/dev/null | funzip 2>/dev/null | grep -o "PUBLICADO.*" | head -1); [ -n "$line" ] && break; sleep 10; done
   echo "[$2] run=$id $st | $line"
   [[ $st == "completed success" && -n $line ]] || { echo "PAROU em $2"; exit 1; }
 }
