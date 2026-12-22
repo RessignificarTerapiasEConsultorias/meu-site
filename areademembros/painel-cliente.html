@@ -286,9 +286,17 @@
     if (rpg.data && rpg.data.slug) {
       const tituloT = document.querySelector("#cartaoTravas .ce-titulo");
       if (tituloT) {
-        const nomesT = [temTravasPg ? "Travas Mentais" : "", temTracosPg ? "Traços de Caráter" : "", temMpccPg ? "MPCC" : "", temDiscPg ? "DISC" : ""].filter(Boolean);
-        tituloT.textContent = nomesT.length > 1 ? "Seus testes: " + nomesT.slice(0, -1).join(", ") + " e " + nomesT[nomesT.length - 1]
-          : temTravasPg ? "Seu Teste de Travas Mentais" : temMpccPg ? "Seu MPCC · Mapa de Perfil Comportamental e Competências" : temDiscPg ? "Sua Análise Comportamental DISC" : "Seu Teste de Traços de Caráter";
+        /* todos os mapas liberados na página, não só os 4 primeiros que existiram */
+        const NOMES_T = { travas: "Travas Mentais", tracos: "Traços de Caráter", mpcc: "MPCC", disc: "DISC", ansiedade: "Mapa da Ansiedade", familia: "Raízes em Família", vida: "Mapa da Vida",
+          procrastinacao: "Mapa da Procrastinação", profissional: "Mapa Profissional", autoestima: "Mapa da Autoestima", dinheiro: "Mapa do Dinheiro" };
+        const nomesT = (testesPg || ["travas"]).filter(function (t, i, l) { return NOMES_T[t] && l.indexOf(t) === i; }).map(function (t) { return NOMES_T[t]; });
+        if (nomesT.length > 3) {
+          tituloT.textContent = "Seus mapas: " + nomesT.length + " liberados";
+          let lst = document.getElementById("travasLista");
+          if (!lst) { lst = document.createElement("p"); lst.className = "ce-info"; lst.id = "travasLista"; tituloT.insertAdjacentElement("afterend", lst); }
+          lst.textContent = nomesT.slice(0, -1).join(", ") + " e " + nomesT[nomesT.length - 1] + ".";
+        } else tituloT.textContent = nomesT.length > 1 ? "Seus testes: " + nomesT.slice(0, -1).join(", ") + " e " + nomesT[nomesT.length - 1]
+          : temTravasPg ? "Seu Teste de Travas Mentais" : temMpccPg ? "Seu MPCC · Mapa de Perfil Comportamental e Competências" : temDiscPg ? "Sua Análise Comportamental DISC" : temTracosPg || !nomesT.length ? "Seu Teste de Traços de Caráter" : nomesT[0];
       }
       const linkTeste = "https://ressignificarterapiaseconsultorias.com/teste/?t=" + encodeURIComponent(rpg.data.slug);
       document.getElementById("travasLink").value = linkTeste;
