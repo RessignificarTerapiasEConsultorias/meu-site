@@ -214,6 +214,21 @@ MA_TESTES.vida.DESTAQUE = {
   sentido:'anote, ao fim de cada dia desta semana, um momento em que você se sentiu presente. Eles mostram o que tem sentido para você.',
   perdas:'dê nome ao que foi perdido ou mudou e conte para alguém de confiança. O que é falado pesa menos do que o que é guardado.'
 };
+/* [22/12] o gancho de cada área (a frase que a pessoa reconhece), o que ela pede e o que dá para cuidar nas sessões */
+MA_TESTES.vida.GANCHO = {
+  emocoes:['As emoções estão decidindo o seu dia por você.', 'Você precisa de um jeito de perceber a emoção antes que ela tome conta, e não só depois.', ['o que dispara a ansiedade, a irritação ou a tristeza', 'como atravessar a emoção sem explodir nem engolir', 'o que fazer no dia a dia para o emocional pesar menos']],
+  autoestima:['Você se cobra como não cobraria ninguém que ama.', 'Você precisa de uma voz interna mais justa e de segurança para se posicionar.', ['de onde vem a autocobrança', 'o medo do julgamento que segura a sua voz', 'como se posicionar sem culpa']],
+  amor:['O que se repete nas suas relações não é acaso.', 'Você precisa enxergar o padrão que se repete para poder escolher diferente.', ['os padrões que voltam de uma relação para outra', 'o que você aceita e o que você evita pedir', 'como construir vínculo sem se perder']],
+  familia:['Em casa, você tem carregado mais do que diz.', 'Você precisa de limites claros e de conversas que não terminem em desgaste.', ['os conflitos que se repetem em casa', 'como colocar limites sem culpa', 'o seu lugar na família e o peso que não é seu']],
+  carreira:['Trabalhar sem se sentir no lugar certo cansa em dobro.', 'Você precisa de clareza sobre o que quer do trabalho antes de decidir o próximo passo.', ['o que no trabalho dá energia e o que tira', 'a dúvida sobre o rumo profissional', 'como decidir com segurança, sem agir por impulso']],
+  energia:['Descansar não está resolvendo: o cansaço tem outra origem.', 'Você precisa descobrir o que está drenando a sua energia e parar de carregar tudo sem dividir.', ['o que mais consome a sua energia hoje', 'a dificuldade de pedir ajuda e dividir o peso', 'como recuperar o fôlego sem largar o que importa']],
+  foco:['Você sabe o que precisa fazer. O difícil é começar e ir até o fim.', 'Você precisa entender o que está por trás do adiamento, porque raramente é preguiça.', ['o que acontece logo antes de você adiar', 'o perfeccionismo, o medo de errar e o excesso de frentes abertas', 'um jeito de planejar que você consiga manter']],
+  dinheiro:['O dinheiro mexe com a emoção antes de mexer com a conta.', 'Você precisa olhar para o dinheiro sem ansiedade e sem culpa para conseguir cobrar, guardar e organizar.', ['as crenças sobre dinheiro que vieram da sua história', 'a dificuldade de cobrar o justo e de receber', 'a ansiedade e a culpa na hora de gastar ou guardar']],
+  saude:['O corpo está avisando o que a rotina não deixa você ouvir.', 'Você precisa de hábitos pequenos que se sustentem, e não de uma mudança radical que dura uma semana.', ['o que derruba os seus hábitos sempre no mesmo ponto', 'a relação entre o emocional, o sono e a alimentação', 'uma rotina de cuidado possível na sua vida real']],
+  relacoes:['Dizer sim para todos tem custado um não para você.', 'Você precisa aprender a colocar limites sem medo de perder as pessoas.', ['o que torna tão difícil dizer não', 'a sensação de solidão mesmo entre as pessoas', 'como se aproximar sem se anular']],
+  sentido:['Os dias estão passando no automático, e você sente falta de um porquê.', 'Você precisa se reconectar com o que importa para você, e não só com o que precisa ser feito.', ['a sensação de vazio e de falta de direção', 'o que já fez sentido e ficou pelo caminho', 'escolhas mais alinhadas com quem você é hoje']],
+  perdas:['Há algo que terminou lá fora e ainda não terminou aí dentro.', 'Você precisa de espaço para elaborar o que foi perdido ou mudou, no seu tempo.', ['a perda ou a mudança que ainda pesa', 'o que do passado continua interferindo no presente', 'como seguir em frente sem apagar o que foi vivido']]
+};
 /* o Mapa que aprofunda cada área (nome que o servidor devolve em a.mapa -> chave do Mapa na página de quem atende) */
 const MA_MAPA_CHAVE = [[/Procrastina/i, 'procrastinacao'], [/Autoestima/i, 'autoestima'], [/Dinheiro/i, 'dinheiro'], [/Profissional/i, 'profissional'], [/Ansiedade/i, 'ansiedade'], [/Car[aá]ter/i, 'tracos'], [/Fam[ií]lia/i, 'familia'], [/DISC/i, 'disc']];
 function maMapaDaArea(nomeMapa){
@@ -352,14 +367,21 @@ function maSecoes(cfg, calc, hist, terapeuta){
     out.terap = '';
   }
   if(cfg.id === 'vida' && MA_LANG === 'pt-BR' && cfg.SIGNIFICA && ordem.length){
-    /* as áreas em Atenção ou Prioridade, da que mais pesa para a que menos pesa; se nenhuma passou de Tranquilo, as 2 mais altas */
-    const pedem = ordem.filter(a => a.nota >= 4), lista = pedem.length ? pedem : ordem.slice(0, 2);
-    out.areas = `<h2>${pedem.length ? (pedem.length === 1 ? 'A área que pede atenção' : 'As áreas que pedem atenção, uma por uma') : 'As suas 2 áreas mais altas'}</h2>
-      <p class="ma-nota-peq" style="margin:0 0 10px">${pedem.length ? 'Da área que mais pesa hoje para a que menos pesa.' : 'Nenhuma área passou da faixa tranquila. Estas são as que mais apareceram.'}</p>
-      <div class="ma-perfis ma-areas">${lista.map((a, i) => { const fx = maFaixaDe(cfg, a.nota), mp = terapeuta ? '' : maMapaDaArea(a.mapa); return `<div class="ma-perfil"><span class="ma-perfil-n">Área ${i + 1} · nota ${maNum(a.nota)}</span>
-        <h3>${maEsc(a.nome)} ${maChip(cfg, fx)}</h3><p>${maEsc(cfg.SIGNIFICA[a.id] || '')}</p><p><b>No seu resultado:</b> ${maEsc(MA_LEITURA_FAIXA[fx] || MA_LEITURA_FAIXA.leve)}</p>
-        ${cfg.DESTAQUE[a.id] ? `<p class="ma-perfil-foco"><b>Primeiro passo:</b> ${maEsc(cfg.DESTAQUE[a.id])}</p>` : ''}
-        ${mp ? `<p class="ma-nota-peq" style="margin:6px 0 0"><b>Para aprofundar:</b> o ${maEsc(mp)} olha esta área em detalhe. Fale com ${maEsc(maAp())}.</p>` : ''}</div>`; }).join('')}</div>`;
+    /* as áreas em Atenção ou Prioridade, da que mais pesa para a que menos pesa; se nenhuma passou de Tranquilo, as 2 mais altas.
+       Cartões com visual próprio (.ma-dq): iguais na tela, no painel e no PDF. */
+    const pedem = ordem.filter(a => a.nota >= 4), lista = pedem.length ? pedem : ordem.slice(0, 2), ap = maEsc(maAp());
+    out.areas = `<h2>${pedem.length ? (pedem.length === 1 ? 'A área que pede a sua atenção agora' : 'As áreas que pedem a sua atenção agora') : 'As suas 2 áreas mais altas'}</h2>
+      <p class="ma-nota-peq" style="margin:0 0 10px">${pedem.length ? 'Da que mais pesa hoje para a que menos pesa: o que cada uma está dizendo, do que você precisa e o que dá para cuidar.' : 'Nenhuma área passou da faixa tranquila. Estas são as que mais apareceram: vale cuidar de forma preventiva.'}</p>
+      <div class="ma-dqs">${lista.map((a, i) => { const fx = maFaixaDe(cfg, a.nota), g = cfg.GANCHO[a.id] || ['', '', []], mp = terapeuta ? '' : maMapaDaArea(a.mapa); return `<div class="ma-dq ma-dq-${fx}">
+        <div class="ma-dq-topo"><span class="ma-dq-n">${i + 1}</span><span class="ma-dq-nome">${maEsc(a.nome)}</span><span class="ma-dq-nota"><b>${maNum(a.nota)}</b><small>de 10 · ${maEsc(maFx(cfg, fx).rot)}</small></span></div>
+        <p class="ma-dq-gancho">${maEsc(g[0])}</p>
+        <p class="ma-dq-txt">${maEsc(cfg.SIGNIFICA[a.id] || '')}</p>
+        <div class="ma-dq-bloco"><span class="ma-dq-rot">Do que você precisa</span><p>${maEsc(g[1])}</p></div>
+        <div class="ma-dq-bloco"><span class="ma-dq-rot">O que dá para cuidar nas sessões</span><ul>${g[2].map(t => '<li>' + maEsc(t) + '</li>').join('')}</ul></div>
+        <div class="ma-dq-bloco ma-dq-passo"><span class="ma-dq-rot">Um primeiro passo, hoje</span><p>${maEsc((cfg.DESTAQUE[a.id] || '').replace(/^./, c => c.toUpperCase()))}</p></div>
+        ${mp ? `<p class="ma-dq-mapa"><b>Para aprofundar:</b> o ${maEsc(mp)} olha esta área em detalhe. Fale com ${ap}.</p>` : ''}</div>`; }).join('')}</div>
+      <div class="ma-dq-caminho"><b>O caminho se constrói nas sessões.</b>
+        <p>Este mapa mostra <b>onde</b> cuidar. O <b>como</b> você encontra nas sessões${terapeuta ? '' : ' com ' + ap}: área por área, no seu ritmo, com um plano de acompanhamento e este mapa refeito ao longo do caminho para você ver o que mudou.</p></div>`;
   }
   out.leitura = cfg.id === 'profissional' ? '' : ordem.length ? `<p style="margin:0 0 6px">${ordem[1] && ordem[1].nota >= 4 ? maT('A área que mais pesa hoje é <b>{a}</b>, seguida de <b>{b}</b>.', { a:maEsc(maT(ordem[0].nome)), b:maEsc(maT(ordem[1].nome)) }) : maT('A área que mais pesa hoje é <b>{a}</b>.', { a:maEsc(maT(ordem[0].nome)) })}</p>` : '';
   out.evol = hist && hist.length > 1 ? '<h2>' + maT('Antes e agora') + '</h2>' + maRetesteHTML(cfg, hist)

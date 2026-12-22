@@ -222,3 +222,29 @@ html.tp .tela:not(#tela-admin) .ma-chips span,html.tp.p3d #tela-admin .ma-chips 
 #pl-editor .pl-sess details textarea{margin-top:6px}
 #pl-editor .pl-sess label.pl-rot{font-size:12px;font-weight:700;color:#6B7486;margin:0}
 html.tp.p3d #tela-admin #pl-editor .pl-sess details summary,html.tp.p3d #tela-admin #pl-editor .pl-sess label.pl-rot{color:#A7B0C3}
+
+/* [22/12] Mapa da Vida · áreas que pedem atenção: cartões em destaque, com o mesmo visual na tela, no painel e no PDF */
+.ma-dqs{display:grid;gap:14px}
+.ma-dq{background:#0F1B33!important;color:#F4EFE3!important;border:1px solid rgba(201,162,74,.45);border-left:7px solid #D9A93A;border-radius:16px;padding:16px 16px 14px;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ma-dq.ma-dq-prioridade{border-left-color:#E0614A}
+.ma-dq.ma-dq-tranquilo,.ma-dq.ma-dq-leve{border-left-color:#5E9E7A}
+.ma-dq-topo{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.ma-dq-n{flex:0 0 30px;width:30px;height:30px;border-radius:50%;background:#D9A93A;color:#0F1B33;font-weight:800;display:grid;place-items:center;font-size:15px}
+.ma-dq-nome{flex:1 1 auto;font-weight:800;font-size:19px;line-height:1.2;color:#fff!important}
+.ma-dq-nota{flex:0 0 auto;text-align:right;line-height:1.1}
+.ma-dq-nota b{display:block;font-size:26px;color:#E7C56B!important}
+.ma-dq-nota small{font-size:11px;color:#C9CFDB!important;text-transform:uppercase;letter-spacing:.04em}
+.ma-dq p{margin:0;color:#F4EFE3!important}
+.ma-dq .ma-dq-gancho{font-family:'Fraunces',Georgia,serif;font-size:21px;line-height:1.25;font-weight:600;color:#E7C56B!important;margin:0 0 8px}
+.ma-dq .ma-dq-txt{font-size:14.5px;line-height:1.5;color:#C9CFDB!important;margin:0 0 12px}
+.ma-dq-bloco{background:rgba(255,255,255,.06);border-radius:12px;padding:10px 12px;margin:0 0 8px}
+.ma-dq-rot{display:block;font-size:11.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#E7C56B!important;margin:0 0 4px}
+.ma-dq-bloco p,.ma-dq-bloco li{font-size:15.5px;line-height:1.5;color:#F4EFE3!important}
+.ma-dq-bloco ul{margin:0;padding-left:18px}.ma-dq-bloco li{margin:2px 0}
+.ma-dq-passo{background:rgba(217,169,58,.16);border:1px solid rgba(217,169,58,.4)}
+.ma-dq .ma-dq-mapa{font-size:14px;color:#C9CFDB!important;margin:8px 0 0}
+.ma-dq .ma-dq-mapa b{color:#E7C56B!important}
+.ma-dq-caminho{margin:14px 0 0;background:#E6C263!important;color:#16203A!important;border-radius:16px;padding:16px;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ma-dq-caminho > b{display:block;font-family:'Fraunces',Georgia,serif;font-size:22px;line-height:1.2;margin:0 0 6px;color:#16203A!important}
+.ma-dq-caminho p{margin:0;font-size:15.5px;line-height:1.5;color:#16203A!important}
+.ma-dq-caminho p b{color:#16203A!important}
