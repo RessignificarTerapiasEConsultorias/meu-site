@@ -291,10 +291,12 @@
           procrastinacao: "Mapa da Procrastinação", profissional: "Mapa Profissional", autoestima: "Mapa da Autoestima", dinheiro: "Mapa do Dinheiro" };
         const nomesT = (testesPg || ["travas"]).filter(function (t, i, l) { return NOMES_T[t] && l.indexOf(t) === i; }).map(function (t) { return NOMES_T[t]; });
         if (nomesT.length > 3) {
-          tituloT.textContent = "Seus mapas: " + nomesT.length + " liberados";
+          /* Traços de Caráter vale por dois: o individual e o de casal */
+          tituloT.textContent = "Seus mapas: " + (nomesT.length + (temTracosPg ? 1 : 0)) + " liberados";
           let lst = document.getElementById("travasLista");
           if (!lst) { lst = document.createElement("p"); lst.className = "ce-info"; lst.id = "travasLista"; tituloT.insertAdjacentElement("afterend", lst); }
-          lst.textContent = nomesT.slice(0, -1).join(", ") + " e " + nomesT[nomesT.length - 1] + ".";
+          const nl = nomesT.map(function (n) { return n === NOMES_T.tracos ? "Traços de Caráter (individual e casal)" : n; });
+          lst.textContent = nl.slice(0, -1).join(", ") + " e " + nl[nl.length - 1] + ".";
         } else tituloT.textContent = nomesT.length > 1 ? "Seus testes: " + nomesT.slice(0, -1).join(", ") + " e " + nomesT[nomesT.length - 1]
           : temTravasPg ? "Seu Teste de Travas Mentais" : temMpccPg ? "Seu MPCC · Mapa de Perfil Comportamental e Competências" : temDiscPg ? "Sua Análise Comportamental DISC" : temTracosPg || !nomesT.length ? "Seu Teste de Traços de Caráter" : nomesT[0];
       }
