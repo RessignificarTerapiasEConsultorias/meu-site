@@ -269,7 +269,7 @@ html.pdf-claro .ma-dq p,html.pdf-claro .ma-dq-bloco p,html.pdf-claro .ma-dq-bloc
 html.pdf-claro .ma-dq .ma-dq-gancho,html .ma-papel .ma-dq .ma-dq-gancho{color:#16203A!important;font-size:22px}
 html.pdf-claro .ma-dq .ma-dq-txt,html .ma-papel .ma-dq .ma-dq-txt{color:#4C5670!important}
 html.pdf-claro .ma-dq-bloco,html .ma-papel .ma-dq-bloco{background:#F6F1E4}
-html.pdf-claro .ma-dq-rot,html .ma-papel .ma-dq-rot{color:#B07A12!important}
+html.pdf-claro .ma-dq-rot,html .ma-papel .ma-dq-rot{color:#8A5E0A!important}
 html.pdf-claro .ma-dq-passo,html .ma-papel .ma-dq-passo{background:#FFF1C7;border-color:#E3BC5A}
 html.pdf-claro .ma-dq .ma-dq-mapa,html .ma-papel .ma-dq .ma-dq-mapa{color:#4C5670!important}
 html.pdf-claro .ma-dq .ma-dq-mapa b,html .ma-papel .ma-dq .ma-dq-mapa b{color:#B07A12!important}
@@ -323,3 +323,17 @@ html.pdf-claro .ma-dq-frases p.alta b,html .ma-papel .ma-dq-frases p.alta b,.ma-
 .ma-prox-item .btn{margin:8px 0 0}
 .ma-so-pdf{display:none}
 #pdf-caixa .ma-so-pdf{display:block;background:#FFF1C7;border-radius:12px;padding:10px 12px;font-size:14px;color:#16203A}
+
+/* [22/12] folha clara no painel e na tela: o tema escuro não entra (análise clínica, áreas mais altas, perguntas de cuidado) */
+html.tp .tela:not(#tela-admin) .ma-papel .lc-pro,html.tp.p3d #tela-admin .ma-papel .lc-pro{background:#fff!important;border-color:#E5DCC6!important;border-top-color:#16203A!important;color:#16203A!important}
+html.tp .tela:not(#tela-admin) .ma-papel .lc-pro h2,html.tp .tela:not(#tela-admin) .ma-papel .lc-pro h3,html.tp .tela:not(#tela-admin) .ma-papel .lc-pro p,html.tp .tela:not(#tela-admin) .ma-papel .lc-pro li,html.tp .tela:not(#tela-admin) .ma-papel .lc-pro b,html.tp.p3d #tela-admin .ma-papel .lc-pro h2,html.tp.p3d #tela-admin .ma-papel .lc-pro h3,html.tp.p3d #tela-admin .ma-papel .lc-pro p,html.tp.p3d #tela-admin .ma-papel .lc-pro li,html.tp.p3d #tela-admin .ma-papel .lc-pro b{color:#16203A!important}
+html.tp .tela:not(#tela-admin) .ma-papel .lc-pro .lc-pro-nota,html.tp.p3d #tela-admin .ma-papel .lc-pro .lc-pro-nota{color:#5A6478!important}
+html.tp .tela:not(#tela-admin) .ma-papel .lc-pro .lc-cuidado li,html.tp.p3d #tela-admin .ma-papel .lc-pro .lc-cuidado li{background:#F1F4F2!important;color:#16203A!important}
+html.tp .tela:not(#tela-admin) .ma-papel .lc-pro .lc-cuidado li.lc-prioridade,html.tp.p3d #tela-admin .ma-papel .lc-pro .lc-cuidado li.lc-prioridade{background:#F7E2DE!important;color:#7A1E15!important}
+html.tp .tela:not(#tela-admin) .ma-papel .lc-pro .lc-cuidado li.lc-atencao,html.tp.p3d #tela-admin .ma-papel .lc-pro .lc-cuidado li.lc-atencao{background:#FBF0D0!important}
+html.tp .tela:not(#tela-admin) .ma-papel .lc-pro .lc-cuidado li.lc-ok,html.tp.p3d #tela-admin .ma-papel .lc-pro .lc-cuidado li.lc-ok{background:#E2EFE5!important}
+html.tp .tela:not(#tela-admin) .ma-papel .ma-top3 li,html.tp .tela:not(#tela-admin) .ma-papel .ma-cuid li,html.tp .tela:not(#tela-admin) .ma-papel .ma-perfil,html.tp.p3d #tela-admin .ma-papel .ma-top3 li,html.tp.p3d #tela-admin .ma-papel .ma-cuid li,html.tp.p3d #tela-admin .ma-papel .ma-perfil{background:#F6F1E4!important;border-color:#E5DCC6!important;color:#16203A!important}
+html.tp .tela:not(#tela-admin) .ma-papel .ma-top3 li b,html.tp .tela:not(#tela-admin) .ma-papel .ma-top3 li small,html.tp .tela:not(#tela-admin) .ma-papel .ma-cuid li span,html.tp .tela:not(#tela-admin) .ma-papel .ma-cuid li b,html.tp .tela:not(#tela-admin) .ma-papel .ma-recom li,html.tp.p3d #tela-admin .ma-papel .ma-top3 li b,html.tp.p3d #tela-admin .ma-papel .ma-top3 li small,html.tp.p3d #tela-admin .ma-papel .ma-cuid li span,html.tp.p3d #tela-admin .ma-papel .ma-cuid li b,html.tp.p3d #tela-admin .ma-papel .ma-recom li{color:#16203A!important}
+html.tp .tela:not(#tela-admin) .ma-papel .ma-top3 li small,html.tp.p3d #tela-admin .ma-papel .ma-top3 li small{color:#4C5670!important}
+html.tp .tela:not(#tela-admin) .ma-papel .ma-cuid li.sim,html.tp.p3d #tela-admin .ma-papel .ma-cuid li.sim{background:#FFF1C7!important}
+html.tp .tela:not(#tela-admin) .ma-papel .ma-cuid li.sim.forte,html.tp .tela:not(#tela-admin) .ma-papel .ma-cuid li.sim.forte span,html.tp .tela:not(#tela-admin) .ma-papel .ma-cuid li.sim.forte b,html.tp.p3d #tela-admin .ma-papel .ma-cuid li.sim.forte,html.tp.p3d #tela-admin .ma-papel .ma-cuid li.sim.forte span,html.tp.p3d #tela-admin .ma-papel .ma-cuid li.sim.forte b{background:#FBE3DE!important;color:#8A2C22!important}
