@@ -258,21 +258,51 @@ html.tp.p3d #tela-admin #pl-editor .pl-sess details summary,html.tp.p3d #tela-ad
 .ma-topo-resumo{display:flex;gap:10px;flex:0 0 auto}
 .ma-topo-resumo span{background:rgba(255,255,255,.1);border:1px solid rgba(231,197,107,.5);border-radius:12px;padding:8px 10px;text-align:center;font-size:11px;line-height:1.25;color:#E9E1D2;max-width:86px}
 .ma-topo-resumo b{display:block;font-size:24px;color:#E7C56B;line-height:1.1}
-html.pdf-claro .ma-rel-claro{color:#16203A}
-html.pdf-claro .ma-rel-claro h2{font-family:'Fraunces',Georgia,serif;font-size:22px;color:#16203A;border-bottom:3px solid #D9A93A;padding-bottom:4px;margin:18px 0 10px}
-html.pdf-claro .ma-dq{background:#fff!important;color:#16203A!important;border:1px solid #E5DCC6;border-left:8px solid #D9A93A;box-shadow:0 6px 18px -12px rgba(22,32,58,.45)}
-html.pdf-claro .ma-dq.ma-dq-prioridade{border-left-color:#C8553D}
-html.pdf-claro .ma-dq-nome{color:#16203A!important}
-html.pdf-claro .ma-dq-nota b{color:#B07A12!important}
-html.pdf-claro .ma-dq-nota small{color:#6B7486!important}
-html.pdf-claro .ma-dq p,html.pdf-claro .ma-dq-bloco p,html.pdf-claro .ma-dq-bloco li{color:#16203A!important}
-html.pdf-claro .ma-dq .ma-dq-gancho{color:#16203A!important;font-size:22px}
-html.pdf-claro .ma-dq .ma-dq-txt{color:#4C5670!important}
-html.pdf-claro .ma-dq-bloco{background:#F6F1E4}
-html.pdf-claro .ma-dq-rot{color:#B07A12!important}
-html.pdf-claro .ma-dq-passo{background:#FFF1C7;border-color:#E3BC5A}
-html.pdf-claro .ma-dq .ma-dq-mapa{color:#4C5670!important}
-html.pdf-claro .ma-dq .ma-dq-mapa b{color:#B07A12!important}
-html.pdf-claro .ma-dq-caminho{background:#16203A!important}
-html.pdf-claro .ma-dq-caminho > b{color:#E7C56B!important}
-html.pdf-claro .ma-dq-caminho p,html.pdf-claro .ma-dq-caminho p b{color:#fff!important}
+html.pdf-claro .ma-rel-claro,html .ma-papel{color:#16203A}
+html.pdf-claro .ma-rel-claro h2,html .ma-papel h2{font-family:'Fraunces',Georgia,serif;font-size:22px;color:#16203A;border-bottom:3px solid #D9A93A;padding-bottom:4px;margin:18px 0 10px}
+html.pdf-claro .ma-dq,html .ma-papel .ma-dq{background:#fff!important;color:#16203A!important;border:1px solid #E5DCC6;border-left:8px solid #D9A93A;box-shadow:0 6px 18px -12px rgba(22,32,58,.45)}
+html.pdf-claro .ma-dq.ma-dq-prioridade,html .ma-papel .ma-dq.ma-dq-prioridade{border-left-color:#C8553D}
+html.pdf-claro .ma-dq-nome,html .ma-papel .ma-dq-nome{color:#16203A!important}
+html.pdf-claro .ma-dq-nota b,html .ma-papel .ma-dq-nota b{color:#B07A12!important}
+html.pdf-claro .ma-dq-nota small,html .ma-papel .ma-dq-nota small{color:#6B7486!important}
+html.pdf-claro .ma-dq p,html.pdf-claro .ma-dq-bloco p,html.pdf-claro .ma-dq-bloco li,html .ma-papel .ma-dq p,html .ma-papel .ma-dq-bloco p,html .ma-papel .ma-dq-bloco li{color:#16203A!important}
+html.pdf-claro .ma-dq .ma-dq-gancho,html .ma-papel .ma-dq .ma-dq-gancho{color:#16203A!important;font-size:22px}
+html.pdf-claro .ma-dq .ma-dq-txt,html .ma-papel .ma-dq .ma-dq-txt{color:#4C5670!important}
+html.pdf-claro .ma-dq-bloco,html .ma-papel .ma-dq-bloco{background:#F6F1E4}
+html.pdf-claro .ma-dq-rot,html .ma-papel .ma-dq-rot{color:#B07A12!important}
+html.pdf-claro .ma-dq-passo,html .ma-papel .ma-dq-passo{background:#FFF1C7;border-color:#E3BC5A}
+html.pdf-claro .ma-dq .ma-dq-mapa,html .ma-papel .ma-dq .ma-dq-mapa{color:#4C5670!important}
+html.pdf-claro .ma-dq .ma-dq-mapa b,html .ma-papel .ma-dq .ma-dq-mapa b{color:#B07A12!important}
+html.pdf-claro .ma-dq-caminho,html .ma-papel .ma-dq-caminho{background:#16203A!important}
+html.pdf-claro .ma-dq-caminho > b,html .ma-papel .ma-dq-caminho > b{color:#E7C56B!important}
+html.pdf-claro .ma-dq-caminho p,html.pdf-claro .ma-dq-caminho p b,html .ma-papel .ma-dq-caminho p,html .ma-papel .ma-dq-caminho p b{color:#fff!important}
+/* a tela do resultado do Mapa da Vida em papel claro, igual ao PDF (vale também no tema escuro da página) */
+html .ma-papel{background:#FBF8F1!important;color:#16203A!important;border-radius:20px;padding:14px 12px 18px;font-family:Arial,Helvetica,sans-serif}
+html.tp .tela:not(#tela-admin) .ma-papel .ma-secao,html .ma-papel .ma-secao{background:#fff!important;border:1px solid #E5DCC6!important;color:#16203A!important;box-shadow:0 6px 18px -14px rgba(22,32,58,.45)}
+html.tp .tela:not(#tela-admin) .ma-papel .ma-secao h2,html.tp .tela:not(#tela-admin) .ma-papel .ma-secao h3,html .ma-papel h2,html .ma-papel h3{color:#16203A!important}
+html .ma-papel p,html .ma-papel li,html .ma-papel .ma-li b,html .ma-papel .ma-li-v,html .ma-papel .ma-impacto span{color:#16203A}
+html.tp .tela:not(#tela-admin) .ma-papel .ma-nota-peq,html.tp .tela:not(#tela-admin) .ma-papel .ma-li-v small{color:#6B7486!important}
+html.tp .tela:not(#tela-admin) .ma-papel .ma-li{border-bottom-color:#EEE7D8!important}
+html.tp .tela:not(#tela-admin) .ma-papel .ma-svg-fundo{fill:#F4F0E7!important;stroke:#fff!important}
+html.tp .tela:not(#tela-admin) .ma-papel .ma-svg-anel{stroke:#DDD5C4!important}
+html.tp .tela:not(#tela-admin) .ma-papel .ma-svg-rot{fill:#4C5670!important}
+html.tp .tela:not(#tela-admin) .ma-papel .lc-bloco{background:#fff!important;border-color:#E5DCC6!important;border-left-color:#D9A93A!important;color:#16203A!important}
+html.tp .tela:not(#tela-admin) .ma-papel .lc-bloco h2,html.tp .tela:not(#tela-admin) .ma-papel .lc-bloco p,html.tp .tela:not(#tela-admin) .ma-papel .lc-bloco li,html.tp .tela:not(#tela-admin) .ma-papel .lc-bloco b{color:#16203A!important}
+html.tp .tela:not(#tela-admin) .ma-papel .lc-sub{color:#6B7486!important}
+html.tp .tela:not(#tela-admin) .ma-papel .ma-proxima,html.tp .tela:not(#tela-admin) .ma-papel .ma-nota-diag,html.tp .tela:not(#tela-admin) .ma-papel .ma-aviso-info{background:#FFF1C7!important;color:#16203A!important;border-color:#E3BC5A!important}
+html .ma-papel .ma-nota-diag{color:#4C5670!important}
+html .ma-papel .btn-contorno{color:#16203A!important;border-color:#16203A!important;background:#fff!important}
+html .ma-papel .btn-contorno small{color:#4C5670!important}
+html .ma-papel .ma-topo-pdf{flex-wrap:wrap}
+/* pontos de atenção em vermelho, bem explícitos (tela e PDF) */
+.ma-dq-alerta{display:inline-block;background:#C62828!important;color:#fff!important;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:5px 12px;margin:0 0 10px}
+html.pdf-claro .ma-dq.ma-dq-atencao,html.pdf-claro .ma-dq.ma-dq-prioridade,html .ma-papel .ma-dq.ma-dq-atencao,html .ma-papel .ma-dq.ma-dq-prioridade{border-left-color:#C62828!important;border-color:#E9B4AE;border-left-width:9px}
+html.pdf-claro .ma-dq-atencao .ma-dq-n,html.pdf-claro .ma-dq-prioridade .ma-dq-n,html .ma-papel .ma-dq-atencao .ma-dq-n,html .ma-papel .ma-dq-prioridade .ma-dq-n{background:#C62828;color:#fff}
+html.pdf-claro .ma-dq-atencao .ma-dq-nota b,html.pdf-claro .ma-dq-prioridade .ma-dq-nota b,html .ma-papel .ma-dq-atencao .ma-dq-nota b,html .ma-papel .ma-dq-prioridade .ma-dq-nota b{color:#C62828!important}
+html.pdf-claro .ma-dq-atencao .ma-dq-gancho,html.pdf-claro .ma-dq-prioridade .ma-dq-gancho,html .ma-papel .ma-dq-atencao .ma-dq-gancho,html .ma-papel .ma-dq-prioridade .ma-dq-gancho{color:#A31F1F!important}
+.ma-topo-resumo span.ma-topo-alerta{background:#C62828!important;border-color:#F3B2AB!important;color:#fff!important}
+.ma-topo-resumo span.ma-topo-alerta b{color:#fff!important}
+html .ma-papel .ma-topo-pdf .ma-topo-nome,html .ma-papel .ma-topo-pdf h1{color:#fff!important}
+html .ma-papel .ma-topo-pdf .ma-topo-meta{color:#C9CFDB!important}
+html .ma-papel .ma-topo-pdf .ma-topo-resumo span{color:#E9E1D2}
+html.pdf-claro .ma-faixa-atencao,html.pdf-claro .ma-faixa-prioridade,html .ma-papel .ma-faixa-atencao,html .ma-papel .ma-faixa-prioridade{background:#C62828!important;color:#fff!important}

@@ -373,6 +373,7 @@ function maSecoes(cfg, calc, hist, terapeuta){
     out.areas = `<h2>${pedem.length ? (pedem.length === 1 ? 'A área que pede a sua atenção agora' : 'As áreas que pedem a sua atenção agora') : 'As suas 2 áreas mais altas'}</h2>
       <p class="ma-nota-peq" style="margin:0 0 10px">${pedem.length ? 'Da que mais pesa hoje para a que menos pesa: o que cada uma está dizendo, do que você precisa e o que dá para cuidar.' : 'Nenhuma área passou da faixa tranquila. Estas são as que mais apareceram: vale cuidar de forma preventiva.'}</p>
       <div class="ma-dqs">${lista.map((a, i) => { const fx = maFaixaDe(cfg, a.nota), g = cfg.GANCHO[a.id] || ['', '', []], mp = terapeuta ? '' : maMapaDaArea(a.mapa); return `<div class="ma-dq ma-dq-${fx}">
+        ${fx !== cfg.baixa ? `<span class="ma-dq-alerta">${fx === 'prioridade' ? '● Prioridade: pede cuidado agora' : '● Ponto de atenção'}</span>` : ''}
         <div class="ma-dq-topo"><span class="ma-dq-n">${i + 1}</span><span class="ma-dq-nome">${maEsc(a.nome)}</span><span class="ma-dq-nota"><b>${maNum(a.nota)}</b><small>de 10 · ${maEsc(maFx(cfg, fx).rot)}</small></span></div>
         <p class="ma-dq-gancho">${maEsc(g[0])}</p>
         <p class="ma-dq-txt">${maEsc(cfg.SIGNIFICA[a.id] || '')}</p>
@@ -420,6 +421,13 @@ function maProximoPdf(){
   return `<h2>${maT('Próximo passo')}</h2><div class="ma-perfil"><p>${maT('Este mapa mostra como você está hoje. Na conversa, {ap} olha com você o que está por trás deste resultado e qual o melhor caminho para começar.', { ap:maEsc(maAp()) })}</p>
     ${zap ? `<p class="ma-perfil-foco"><b>${maT('Fale com {n} pelo WhatsApp:', { n:maEsc(window.T_NOME || maAp()) })}</b> ${maEsc(zap)}</p>` : ''}</div>`;
 }
+/* [22/12] Mapa da Vida: o topo com o resumo, igual na tela e no PDF */
+function maTopoResumo(cfg, r, titulo){
+  const ordem = (r.calc.areas || []).slice().sort((x, y) => y.nota - x.nota), pedem = ordem.filter(x => x.nota >= 4);
+  return `<div class="ma-topo-pdf"><div><span class="ma-topo-olho">${maT('AUTOCONHECIMENTO')}</span><h1>${maEsc(maT(cfg.NOME))}</h1>
+      <p class="ma-topo-nome">${titulo || maEsc(r.nome)}</p><p class="ma-topo-meta">${maEsc(r.dataTxt || '')}${r.apl ? ' · ' + maApl(r.apl) : ''} · ${maEsc((window.T_NOME || '') + (window.T_NOME ? ' · ' : '') + 'Ressignificar')}</p></div>
+    ${MA_LANG === 'pt-BR' ? `<div class="ma-topo-resumo"><span><b>${ordem.length}</b>áreas avaliadas</span><span class="${pedem.length ? 'ma-topo-alerta' : ''}"><b>${pedem.length}</b>${pedem.length === 1 ? 'pede atenção' : 'pedem atenção'}</span>${r.calc.impacto != null ? `<span><b>${maNum(r.calc.impacto)}</b>de 10 de incômodo</span>` : ''}</div>` : ''}</div>`;
+}
 function maImprimir(cfg, r, modo, botao){
   r = Object.assign({}, r, { terapeuta:modo === 'terapeuta' && !!r.terapeuta });
   const s = maSecoes(cfg, r.calc, r.hist, r.terapeuta);
@@ -429,9 +437,7 @@ function maImprimir(cfg, r, modo, botao){
   /* [22/12] Mapa da Vida: PDF claro, com a primeira página já trazendo o resumo (sem capa vazia) */
   const claro = cfg.id === 'vida';
   const ordemPdf = (r.calc.areas || []).slice().sort((x, y) => y.nota - x.nota), pedemPdf = ordemPdf.filter(x => x.nota >= 4);
-  const topo = claro ? `<div class="ma-topo-pdf"><div><span class="ma-topo-olho">${maT('AUTOCONHECIMENTO')}</span><h1>${maEsc(maT(cfg.NOME))}</h1>
-        <p class="ma-topo-nome">${maEsc(r.nome)}</p><p class="ma-topo-meta">${maEsc(r.dataTxt || '')}${r.apl ? ' · ' + maApl(r.apl) : ''} · ${maEsc((window.T_NOME || '') + (window.T_NOME ? ' · ' : '') + 'Ressignificar')}</p></div>
-      ${MA_LANG === 'pt-BR' ? `<div class="ma-topo-resumo"><span><b>${ordemPdf.length}</b>áreas avaliadas</span><span><b>${pedemPdf.length}</b>${pedemPdf.length === 1 ? 'pede atenção' : 'pedem atenção'}</span>${r.calc.impacto != null ? `<span><b>${maNum(r.calc.impacto)}</b>de 10 de incômodo</span>` : ''}</div>` : ''}</div>` : '';
+  const topo = claro ? maTopoResumo(cfg, r, '') : '';
   const html = claro ? `<div class="ma-rel ma-rel-claro">
     <section class="ma-pag">${topo}${s.cuidado}${s.mapa}${s.leitura}${s.foco}</section>
     ${s.areas ? `<section class="ma-pag" style="break-before:page">${s.areas}</section>` : ''}
@@ -801,9 +807,10 @@ function maResultadoPessoa(r){
   const zapProprio = typeof dvZapNum === 'function' ? dvZapNum(r.whatsapp) : maDig(r.whatsapp);
   const link = maLink(ma.teste, r.codigo, maLinkLang());
   const lc = typeof lcDeMapa === 'function' ? lcDeMapa(c, r.calc, r.nome) : null;   // leitura cruzada (leitura-cruzada.js)
-  document.getElementById('ma-resultado').innerHTML = `<div class="ma-cliente">
-    <span class="selo ma-selo">${maEsc(maT(c.NOME))} · ${maApl(r.apl)}</span>
-    <h1 class="tc-h1">${maT('{p}, este é o seu momento', { p:maEsc(prim) })}</h1>
+  const papel = c.id === 'vida';   // [22/12] Mapa da Vida: a tela com o mesmo visual claro do PDF
+  document.getElementById('ma-resultado').innerHTML = `<div class="ma-cliente${papel ? ' ma-papel' : ''}">
+    ${papel ? maTopoResumo(c, r, maT('{p}, este é o seu momento', { p:maEsc(prim) })) : `<span class="selo ma-selo">${maEsc(maT(c.NOME))} · ${maApl(r.apl)}</span>
+    <h1 class="tc-h1">${maT('{p}, este é o seu momento', { p:maEsc(prim) })}</h1>`}
     ${s.cuidado ? `<div class="ma-secao">${s.cuidado}</div>` : ''}
     <div class="ma-secao">${s.mapa}${s.leitura}</div>
     <div class="ma-secao">${s.foco}</div>
