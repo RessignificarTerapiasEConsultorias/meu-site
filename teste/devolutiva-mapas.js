@@ -273,6 +273,11 @@ MA_TESTES.procrastinacao.impactoRot = 'O quanto a procrastinação atrapalha a s
 /* as listas de notas de cada Mapa: { itens:30 } ou, no Profissional, { interesses:26, energia:12 } */
 Object.values(MA_TESTES).forEach(c => { const n = L => L.reduce((s, a) => s + a.itens.length, 0);
   c.LISTAS = c.INTERESSES ? { interesses:n(c.INTERESSES), energia:n(c.AREAS) } : { itens:n(c.AREAS) }; });
+/* [22/12] PRÉVIA do novo resultado do Mapa da Vida (áreas em destaque, visual claro, próximos mapas):
+   por enquanto só nos códigos abaixo, para o Mauricio testar. Para valer para todos: MA_PREVIA_VIDA = null. */
+const MA_PREVIA_VIDA = ['MP-3MN9'];
+const maPrevia = { on:false };
+const maPreviaUsar = cod => (maPrevia.on = !MA_PREVIA_VIDA || MA_PREVIA_VIDA.indexOf(String(cod || '').toUpperCase()) > -1);
 const MA_IDS = Object.keys(MA_TESTES);
 const maEh = t => MA_IDS.indexOf(t) > -1;
 
@@ -399,7 +404,7 @@ function maSecoes(cfg, calc, hist, terapeuta){
       ${(calc.alertas || []).map(a => `<div class="ma-aviso-suave">${maEsc(a.texto)}</div>`).join('')}${impacto}`;
     out.terap = '';
   }
-  if(cfg.id === 'vida' && MA_LANG === 'pt-BR' && cfg.SIGNIFICA && ordem.length){
+  if(cfg.id === 'vida' && maPrevia.on && MA_LANG === 'pt-BR' && cfg.SIGNIFICA && ordem.length){
     /* as áreas em Atenção ou Prioridade, da que mais pesa para a que menos pesa; se nenhuma passou de Tranquilo, as 2 mais altas.
        Cartões com visual próprio (.ma-dq): iguais na tela, no painel e no PDF. */
     const pedem = ordem.filter(a => a.nota >= 4), lista = pedem.length ? pedem : ordem.slice(0, 2), ap = maEsc(maAp());
@@ -464,12 +469,13 @@ function maTopoResumo(cfg, r, titulo){
 }
 function maImprimir(cfg, r, modo, botao){
   r = Object.assign({}, r, { terapeuta:modo === 'terapeuta' && !!r.terapeuta });
+  maPreviaUsar(r.codigo);
   const s = maSecoes(cfg, r.calc, r.hist, r.terapeuta);
   const lc = typeof lcDeMapa === 'function' ? lcDeMapa(cfg, r.calc, r.nome) : null;
   /* o PDF de quem atende leva a Jornada 12 Encontros (o roteiro sessão por sessão); o da pessoa, não */
   const tr = r.terapeuta && typeof maTrilha === 'function' ? maTrilha(cfg.id, r.calc) : null, trilha = tr ? `<section class="ma-pag">${maTrilhaHTML(tr, { print:true })}</section>` : '';
   /* [22/12] Mapa da Vida: PDF claro, com a primeira página já trazendo o resumo (sem capa vazia) */
-  const claro = cfg.id === 'vida';
+  const claro = cfg.id === 'vida' && maPrevia.on;
   const ordemPdf = (r.calc.areas || []).slice().sort((x, y) => y.nota - x.nota), pedemPdf = ordemPdf.filter(x => x.nota >= 4);
   const topo = claro ? maTopoResumo(cfg, r, '') : '';
   const html = claro ? `<div class="ma-rel ma-rel-claro">
@@ -836,12 +842,13 @@ async function maFinalizar(){
   maResultadoPessoa({ nome:ma.cad.nome, whatsapp:ma.cad.whatsapp, email:ma.cad.email, calc:maCalcDe(c, Object.assign({}, calc, { itens:dados.itens })), hist, apl:r.aplicacao || hist.length, proxima:r.proxima_em, dataTxt:new Date().toLocaleDateString(maLoc()), codigo:ma.codigo });
 }
 function maResultadoPessoa(r){
+  maPreviaUsar(r.codigo);
   const c = ma.cfg, s = maSecoes(c, r.calc, r.hist, false), prim = maPrim(r.nome), resumo = maResumoTexto(c, r.nome, r.calc, r.hist, r.apl, false);
   const msg = [maT('Olá, {t}! Sou {p} e acabei de responder o {mapa} (código {c}).', { t:typeof T_PRIM !== 'undefined' ? T_PRIM : '', p:r.nome, mapa:maT(c.NOME), c:r.codigo }), '', resumo, '', maT('Quero conversar sobre o meu resultado.')].join('\n');
   const zapProprio = typeof dvZapNum === 'function' ? dvZapNum(r.whatsapp) : maDig(r.whatsapp);
   const link = maLink(ma.teste, r.codigo, maLinkLang());
   const lc = typeof lcDeMapa === 'function' ? lcDeMapa(c, r.calc, r.nome) : null;   // leitura cruzada (leitura-cruzada.js)
-  const papel = c.id === 'vida';   // [22/12] Mapa da Vida: a tela com o mesmo visual claro do PDF
+  const papel = c.id === 'vida' && maPrevia.on;   // [22/12] Mapa da Vida: a tela com o mesmo visual claro do PDF
   document.getElementById('ma-resultado').innerHTML = `<div class="ma-cliente${papel ? ' ma-papel' : ''}">
     ${papel ? maTopoResumo(c, r, maT('{p}, este é o seu momento', { p:maEsc(prim) })) : `<span class="selo ma-selo">${maEsc(maT(c.NOME))} · ${maApl(r.apl)}</span>
     <h1 class="tc-h1">${maT('{p}, este é o seu momento', { p:maEsc(prim) })}</h1>`}
@@ -1061,6 +1068,7 @@ function maAbrirDetalhe(codigo, idApl){
   const x = idApl ? gp.apls.find(a => a.id === idApl) || gp.ult : gp.ult, pos = gp.apls.indexOf(x);
   const d = x.dados || {}, calc = maCalcDe(cfg, d), zap = zapNumero(d.whatsapp), prim = maPrim(x.nome), info = gp.info || {};
   const hist = gp.apls.slice(0, pos + 1).map(a => { const c = maCalcDe(cfg, a.dados); return { aplicacao:a.aplicacao, em:a.criado_em, geral:c.geral, impacto:c.impacto, areas:c.areas }; });
+  maPreviaUsar(codigo);
   const r = { nome:x.nome, calc, hist, apl:x.aplicacao, dataTxt:maData(x.criado_em), codigo, terapeuta:true }, resumo = maResumoTexto(cfg, x.nome, calc, hist, x.aplicacao, true), s = maSecoes(cfg, calc, hist, true);
   const prox = info.proxima_em, liberada = prox && new Date(prox).getTime() <= Date.now(), umaVez = info.intervalo_dias === 0;
   document.getElementById('ma-aba-codigos').style.display = 'none'; document.getElementById('ma-aba-respostas').style.display = 'none';
@@ -1094,7 +1102,7 @@ function maAbrirDetalhe(codigo, idApl){
       ${typeof plNovo === 'function' ? `<button type="button" class="btn btn-argila" data-ma-plano><span class="duas">Criar Plano de Ressignificação<small>já preenchido com este ${maEsc(cfg.NOME)}, com as 12 sessões</small></span></button>` : ''}
     </div>
     <p style="text-align:right;margin:0 0 8px"><button type="button" class="mini-btn" data-ma-excluir>Excluir esta aplicação (${x.aplicacao}ª)</button></p>
-    <div class="ma-rel-tela">${typeof lcDeMapa === 'function' ? lcProfissionalHTML(lcDeMapa(cfg, calc, x.nome)) : ''}${s.terap ? `<div class="ma-secao ma-terap">${s.terap}</div>` : ''}${s.cuidado ? `<div class="ma-secao">${s.cuidado}</div>` : ''}<div class="ma-secao">${s.mapa}${s.leitura}</div><div class="ma-secao">${s.foco}</div>${s.areas ? `<div class="ma-secao">${s.areas}</div>` : ''}${s.evol ? `<div class="ma-secao">${s.evol}</div>` : ''}</div>
+    <div class="ma-rel-tela${cfg.id === 'vida' && maPrevia.on ? ' ma-papel' : ''}">${typeof lcDeMapa === 'function' ? lcProfissionalHTML(lcDeMapa(cfg, calc, x.nome)) : ''}${s.terap ? `<div class="ma-secao ma-terap">${s.terap}</div>` : ''}${s.cuidado ? `<div class="ma-secao">${s.cuidado}</div>` : ''}<div class="ma-secao">${s.mapa}${s.leitura}</div><div class="ma-secao">${s.foco}</div>${s.areas ? `<div class="ma-secao">${s.areas}</div>` : ''}${s.evol ? `<div class="ma-secao">${s.evol}</div>` : ''}</div>
     ${typeof maTrilha === 'function' ? `<div class="ma-trilha-sec">${maTrilhaHTML(maTrilha(cfg.id, calc))}</div>` : ''}
     <p class="ma-nota-peq">${MA_NAO_DIAG}</p>
     <details class="ma-resp tc-respostas"><summary>As respostas desta aplicação</summary><table><thead><tr><th>Pergunta</th><th>Resposta</th></tr></thead><tbody>${respostas}</tbody></table>

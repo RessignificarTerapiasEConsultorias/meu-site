@@ -278,18 +278,18 @@ html.pdf-claro .ma-dq-caminho > b,html .ma-papel .ma-dq-caminho > b{color:#E7C56
 html.pdf-claro .ma-dq-caminho p,html.pdf-claro .ma-dq-caminho p b,html .ma-papel .ma-dq-caminho p,html .ma-papel .ma-dq-caminho p b{color:#fff!important}
 /* a tela do resultado do Mapa da Vida em papel claro, igual ao PDF (vale também no tema escuro da página) */
 html .ma-papel{background:#FBF8F1!important;color:#16203A!important;border-radius:20px;padding:14px 12px 18px;font-family:Arial,Helvetica,sans-serif}
-html.tp .tela:not(#tela-admin) .ma-papel .ma-secao,html .ma-papel .ma-secao{background:#fff!important;border:1px solid #E5DCC6!important;color:#16203A!important;box-shadow:0 6px 18px -14px rgba(22,32,58,.45)}
-html.tp .tela:not(#tela-admin) .ma-papel .ma-secao h2,html.tp .tela:not(#tela-admin) .ma-papel .ma-secao h3,html .ma-papel h2,html .ma-papel h3{color:#16203A!important}
+html.tp .tela:not(#tela-admin) .ma-papel .ma-secao,html .ma-papel .ma-secao,html.tp.p3d #tela-admin .ma-papel .ma-secao{background:#fff!important;border:1px solid #E5DCC6!important;color:#16203A!important;box-shadow:0 6px 18px -14px rgba(22,32,58,.45)}
+html.tp .tela:not(#tela-admin) .ma-papel .ma-secao h2,html.tp .tela:not(#tela-admin) .ma-papel .ma-secao h3,html .ma-papel h2,html .ma-papel h3,html.tp.p3d #tela-admin .ma-papel .ma-secao h2,html.tp.p3d #tela-admin .ma-papel .ma-secao h3{color:#16203A!important}
 html .ma-papel p,html .ma-papel li,html .ma-papel .ma-li b,html .ma-papel .ma-li-v,html .ma-papel .ma-impacto span{color:#16203A}
-html.tp .tela:not(#tela-admin) .ma-papel .ma-nota-peq,html.tp .tela:not(#tela-admin) .ma-papel .ma-li-v small{color:#6B7486!important}
-html.tp .tela:not(#tela-admin) .ma-papel .ma-li{border-bottom-color:#EEE7D8!important}
-html.tp .tela:not(#tela-admin) .ma-papel .ma-svg-fundo{fill:#F4F0E7!important;stroke:#fff!important}
-html.tp .tela:not(#tela-admin) .ma-papel .ma-svg-anel{stroke:#DDD5C4!important}
-html.tp .tela:not(#tela-admin) .ma-papel .ma-svg-rot{fill:#4C5670!important}
-html.tp .tela:not(#tela-admin) .ma-papel .lc-bloco{background:#fff!important;border-color:#E5DCC6!important;border-left-color:#D9A93A!important;color:#16203A!important}
-html.tp .tela:not(#tela-admin) .ma-papel .lc-bloco h2,html.tp .tela:not(#tela-admin) .ma-papel .lc-bloco p,html.tp .tela:not(#tela-admin) .ma-papel .lc-bloco li,html.tp .tela:not(#tela-admin) .ma-papel .lc-bloco b{color:#16203A!important}
-html.tp .tela:not(#tela-admin) .ma-papel .lc-sub{color:#6B7486!important}
-html.tp .tela:not(#tela-admin) .ma-papel .ma-proxima,html.tp .tela:not(#tela-admin) .ma-papel .ma-nota-diag,html.tp .tela:not(#tela-admin) .ma-papel .ma-aviso-info{background:#FFF1C7!important;color:#16203A!important;border-color:#E3BC5A!important}
+html.tp .tela:not(#tela-admin) .ma-papel .ma-nota-peq,html.tp .tela:not(#tela-admin) .ma-papel .ma-li-v small,html.tp.p3d #tela-admin .ma-papel .ma-nota-peq,html.tp.p3d #tela-admin .ma-papel .ma-li-v small{color:#6B7486!important}
+html.tp .tela:not(#tela-admin) .ma-papel .ma-li,html.tp.p3d #tela-admin .ma-papel .ma-li{border-bottom-color:#EEE7D8!important}
+html.tp .tela:not(#tela-admin) .ma-papel .ma-svg-fundo,html.tp.p3d #tela-admin .ma-papel .ma-svg-fundo{fill:#F4F0E7!important;stroke:#fff!important}
+html.tp .tela:not(#tela-admin) .ma-papel .ma-svg-anel,html.tp.p3d #tela-admin .ma-papel .ma-svg-anel{stroke:#DDD5C4!important}
+html.tp .tela:not(#tela-admin) .ma-papel .ma-svg-rot,html.tp.p3d #tela-admin .ma-papel .ma-svg-rot{fill:#4C5670!important}
+html.tp .tela:not(#tela-admin) .ma-papel .lc-bloco,html.tp.p3d #tela-admin .ma-papel .lc-bloco{background:#fff!important;border-color:#E5DCC6!important;border-left-color:#D9A93A!important;color:#16203A!important}
+html.tp .tela:not(#tela-admin) .ma-papel .lc-bloco h2,html.tp .tela:not(#tela-admin) .ma-papel .lc-bloco p,html.tp .tela:not(#tela-admin) .ma-papel .lc-bloco li,html.tp .tela:not(#tela-admin) .ma-papel .lc-bloco b,html.tp.p3d #tela-admin .ma-papel .lc-bloco h2,html.tp.p3d #tela-admin .ma-papel .lc-bloco p,html.tp.p3d #tela-admin .ma-papel .lc-bloco li,html.tp.p3d #tela-admin .ma-papel .lc-bloco b{color:#16203A!important}
+html.tp .tela:not(#tela-admin) .ma-papel .lc-sub,html.tp.p3d #tela-admin .ma-papel .lc-sub{color:#6B7486!important}
+html.tp .tela:not(#tela-admin) .ma-papel .ma-proxima,html.tp .tela:not(#tela-admin) .ma-papel .ma-nota-diag,html.tp .tela:not(#tela-admin) .ma-papel .ma-aviso-info,html.tp.p3d #tela-admin .ma-papel .ma-proxima,html.tp.p3d #tela-admin .ma-papel .ma-nota-diag,html.tp.p3d #tela-admin .ma-papel .ma-aviso-info{background:#FFF1C7!important;color:#16203A!important;border-color:#E3BC5A!important}
 html .ma-papel .ma-nota-diag{color:#4C5670!important}
 html .ma-papel .btn-contorno{color:#16203A!important;border-color:#16203A!important;background:#fff!important}
 html .ma-papel .btn-contorno small{color:#4C5670!important}
