@@ -879,7 +879,7 @@ function dvBotaoArea(capa){
   const lc = document.getElementById('link-cliente'); if(lc) lc.href = dvLinkCliente();
   if(!capa || !la || document.getElementById('cv-area')) return;
   const rot = la.textContent.trim() || 'Área da terapeuta';
-  capa.insertAdjacentHTML('afterbegin', `<div class="cv-topo"><a href="${dvLinkCliente()}" class="cv-area cv-cliente" id="cv-cliente" aria-label="Já fiz um mapa: entrar na minha área"><span>Minha área</span><small>Entrar</small></a><a href="#" class="cv-area" id="cv-area" aria-label="${escV(rot)}: entrar com a senha">${CV_CADEADO}<span>${escV(rot)}</span><small>Entrar</small></a></div>`);
+  capa.insertAdjacentHTML('afterbegin', `<div class="cv-topo"><a href="#" class="cv-area" id="cv-area" aria-label="Entrar: ${escV(rot)} ou a área de quem já fez um mapa">${CV_CADEADO}<span>Entrar</span></a></div>`);
   document.getElementById('cv-area').addEventListener('click', e => { e.preventDefault(); la.click(); });
 }
 (function(){ const ligar = () => { const lc = document.getElementById('link-cliente'); if(lc) lc.href = dvLinkCliente(); }; ligar(); document.addEventListener('DOMContentLoaded', ligar); })();
