@@ -184,6 +184,43 @@ const MA_TESTES = {
 };
 const MA_PARTES = { Decidir:'Parte 2 · Decidir', Agir:'Parte 3 · Agir', Trabalhar:'Parte 4 · Trabalhar', Talentos:'Parte 5 · Talentos' };
 MA_TESTES.vida.impactoRot = 'O quanto isso atrapalha a sua vida hoje';
+/* [22/12] Mapa da Vida: as áreas que pedem atenção, uma por uma (o que a área olha e um primeiro passo).
+   Por enquanto só em português: nos outros idiomas o bloco não aparece até ser traduzido. */
+MA_TESTES.vida.SIGNIFICA = {
+  emocoes:'Olha como as emoções do dia a dia (ansiedade, irritação, tristeza) têm aparecido e o quanto elas mudam o rumo do seu dia.',
+  autoestima:'Olha a forma como você se trata: o tamanho da autocobrança e o quanto o medo do julgamento segura a sua voz.',
+  amor:'Olha o quanto a vida a dois, ou a falta dela, tem pesado, e se há padrões que se repetem nas suas relações.',
+  familia:'Olha o clima em casa: a convivência, os limites, as cobranças e os conflitos na família.',
+  carreira:'Olha se você se sente no lugar certo no trabalho e com clareza sobre o rumo profissional.',
+  energia:'Olha a sua reserva de energia: o cansaço que não passa com descanso e o peso que você carrega sem dividir.',
+  foco:'Olha a sua relação com o fazer: o hábito de adiar o que é importante e a dificuldade de levar as coisas até o fim.',
+  dinheiro:'Olha a parte emocional do dinheiro: a ansiedade ou a culpa ao pensar nele e a dificuldade de cobrar, guardar ou organizar.',
+  saude:'Olha os sinais do corpo (sono, alimentação, disposição) e a dificuldade de manter os hábitos que fazem bem.',
+  relacoes:'Olha como você se coloca com as pessoas: a dificuldade de dizer não e a sensação de solidão ou de não pertencer.',
+  sentido:'Olha o quanto os seus dias têm um porquê: a sensação de vazio ou de viver no automático.',
+  perdas:'Olha o peso de perdas, separações ou mudanças recentes e de coisas do passado que ainda interferem no presente.'
+};
+MA_TESTES.vida.DESTAQUE = {
+  emocoes:'durante uma semana, anote em que momento do dia a emoção mais forte aparece e o que aconteceu logo antes. Enxergar o padrão é o começo do cuidado.',
+  autoestima:'escolha uma situação desta semana em que você costuma se calar e diga, em uma frase, o que pensa. Depois, repare no que aconteceu de verdade.',
+  amor:'escreva o que se repete nas suas relações e o que você gostaria que fosse diferente. Leve essa lista para a conversa.',
+  familia:'escolha um único limite que precisa ser colocado em casa e pense em como dizê-lo com calma, sem esperar o momento de irritação.',
+  carreira:'liste o que no seu trabalho dá energia e o que tira. Essa lista mostra se o incômodo é com a profissão, com o lugar ou com o jeito de trabalhar.',
+  energia:'antes de mudar a agenda, descubra o que mais drena você: anote, por três dias, depois de qual atividade você se sente pior e depois de qual se sente melhor.',
+  foco:'escolha uma única tarefa importante que está parada e faça só os primeiros 10 minutos dela hoje, com o celular longe. Começar pequeno costuma abrir caminho para o resto.',
+  dinheiro:'reserve 15 minutos para olhar os seus números do mês, sem se julgar. Saber exatamente onde você está costuma diminuir a ansiedade.',
+  saude:'escolha um hábito só (hora de dormir, água ou uma caminhada curta) e mantenha por sete dias antes de acrescentar outro.',
+  relacoes:'na próxima vez em que for dizer sim sem querer, peça um tempo: “Deixa eu ver e te respondo.” Esse intervalo já é um limite.',
+  sentido:'anote, ao fim de cada dia desta semana, um momento em que você se sentiu presente. Eles mostram o que tem sentido para você.',
+  perdas:'dê nome ao que foi perdido ou mudou e conte para alguém de confiança. O que é falado pesa menos do que o que é guardado.'
+};
+/* o Mapa que aprofunda cada área (nome que o servidor devolve em a.mapa -> chave do Mapa na página de quem atende) */
+const MA_MAPA_CHAVE = [[/Procrastina/i, 'procrastinacao'], [/Autoestima/i, 'autoestima'], [/Dinheiro/i, 'dinheiro'], [/Profissional/i, 'profissional'], [/Ansiedade/i, 'ansiedade'], [/Car[aá]ter/i, 'tracos'], [/Fam[ií]lia/i, 'familia'], [/DISC/i, 'disc']];
+function maMapaDaArea(nomeMapa){
+  const k = (MA_MAPA_CHAVE.find(x => x[0].test(String(nomeMapa || ''))) || [])[1];
+  const tem = ((window.__T && window.__T.dados && window.__T.dados.testes) || []).indexOf(k) > -1;
+  return k && tem ? String(nomeMapa).replace(/\s*\(.*\)\s*$/, '') : '';   // só os Mapas que quem atende tem na página
+}
 MA_TESTES.procrastinacao.impactoRot = 'O quanto a procrastinação atrapalha a sua vida hoje';
 /* as listas de notas de cada Mapa: { itens:30 } ou, no Profissional, { interesses:26, energia:12 } */
 Object.values(MA_TESTES).forEach(c => { const n = L => L.reduce((s, a) => s + a.itens.length, 0);
@@ -313,6 +350,16 @@ function maSecoes(cfg, calc, hist, terapeuta){
     out.foco = `<h2>O seu perfil</h2>${perfis ? '<div class="ma-perfis">' + perfis + '</div>' : '<p>Nenhum perfil se destacou: a procrastinação aparece de forma mais espalhada entre as áreas. A conversa ajuda a encontrar o ponto de partida.</p>'}
       ${(calc.alertas || []).map(a => `<div class="ma-aviso-suave">${maEsc(a.texto)}</div>`).join('')}${impacto}`;
     out.terap = '';
+  }
+  if(cfg.id === 'vida' && MA_LANG === 'pt-BR' && cfg.SIGNIFICA && ordem.length){
+    /* as áreas em Atenção ou Prioridade, da que mais pesa para a que menos pesa; se nenhuma passou de Tranquilo, as 2 mais altas */
+    const pedem = ordem.filter(a => a.nota >= 4), lista = pedem.length ? pedem : ordem.slice(0, 2);
+    out.areas = `<h2>${pedem.length ? (pedem.length === 1 ? 'A área que pede atenção' : 'As áreas que pedem atenção, uma por uma') : 'As suas 2 áreas mais altas'}</h2>
+      <p class="ma-nota-peq" style="margin:0 0 10px">${pedem.length ? 'Da área que mais pesa hoje para a que menos pesa.' : 'Nenhuma área passou da faixa tranquila. Estas são as que mais apareceram.'}</p>
+      <div class="ma-perfis ma-areas">${lista.map((a, i) => { const fx = maFaixaDe(cfg, a.nota), mp = terapeuta ? '' : maMapaDaArea(a.mapa); return `<div class="ma-perfil"><span class="ma-perfil-n">Área ${i + 1} · nota ${maNum(a.nota)}</span>
+        <h3>${maEsc(a.nome)} ${maChip(cfg, fx)}</h3><p>${maEsc(cfg.SIGNIFICA[a.id] || '')}</p><p><b>No seu resultado:</b> ${maEsc(MA_LEITURA_FAIXA[fx] || MA_LEITURA_FAIXA.leve)}</p>
+        ${cfg.DESTAQUE[a.id] ? `<p class="ma-perfil-foco"><b>Primeiro passo:</b> ${maEsc(cfg.DESTAQUE[a.id])}</p>` : ''}
+        ${mp ? `<p class="ma-nota-peq" style="margin:6px 0 0"><b>Para aprofundar:</b> o ${maEsc(mp)} olha esta área em detalhe. Fale com ${maEsc(maAp())}.</p>` : ''}</div>`; }).join('')}</div>`;
   }
   out.leitura = cfg.id === 'profissional' ? '' : ordem.length ? `<p style="margin:0 0 6px">${ordem[1] && ordem[1].nota >= 4 ? maT('A área que mais pesa hoje é <b>{a}</b>, seguida de <b>{b}</b>.', { a:maEsc(maT(ordem[0].nome)), b:maEsc(maT(ordem[1].nome)) }) : maT('A área que mais pesa hoje é <b>{a}</b>.', { a:maEsc(maT(ordem[0].nome)) })}</p>` : '';
   out.evol = hist && hist.length > 1 ? '<h2>' + maT('Antes e agora') + '</h2>' + maRetesteHTML(cfg, hist)
@@ -734,7 +781,7 @@ function maResultadoPessoa(r){
       ${r.proxima ? `<div class="ma-secao"><div class="ma-proxima">${maT('A sua próxima aplicação libera em <b>{d}</b>, por este mesmo link. É assim que você enxerga o que mudou.', { d:maData(r.proxima) })}</div></div>` : ''}
     ${lc ? lcDemoHTML(lc) : ''}
     <div class="ma-secao"><h2>${maT('Guardar o seu resultado')}</h2><div class="ma-acoes">
-      <button type="button" class="btn btn-argila" data-ma-pdf><span class="duas">${maT('Baixar em PDF')}<small>${c.SIGNIFICA ? 'o seu mapa, as 6 áreas e o primeiro passo' : maT('o seu mapa e o que você quer resolver')}</small></span></button>
+      <button type="button" class="btn btn-argila" data-ma-pdf><span class="duas">${maT('Baixar em PDF')}<small>${c.SIGNIFICA && c.id !== 'vida' ? 'o seu mapa, as 6 áreas e o primeiro passo' : maT('o seu mapa e o que você quer resolver')}</small></span></button>
       ${zapProprio ? `<a class="btn btn-contorno" href="https://wa.me/${zapProprio}?text=${encodeURIComponent(resumo + (r.proxima ? '\n\n' + maT('Próxima aplicação: {d}', { d:maData(r.proxima) }) : '') + '\n' + link)}" target="_blank" rel="noopener"><span class="duas">${maT('Enviar para o meu WhatsApp')}<small>${maT('o resumo e o link da próxima aplicação')}</small></span></a>` : ''}
       ${maEmail(r.email) ? `<a class="btn btn-contorno" href="mailto:${maEsc(r.email)}?subject=${encodeURIComponent(maT(c.NOME) + ' · ' + r.nome)}&body=${encodeURIComponent(resumo + '\n\n' + link)}"><span class="duas">${maT('Enviar para o meu e-mail')}<small>${maEsc(r.email)}</small></span></a>` : ''}
     </div></div>
