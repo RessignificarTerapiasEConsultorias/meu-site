@@ -20,7 +20,7 @@ const maNum = v => v == null || v === '' || isNaN(+v) ? '–' : (Math.round(+v *
 const maFaixaDe = (cfg, v) => +v >= 7 ? 'prioridade' : +v >= 4 ? 'atencao' : cfg.baixa;
 const maFx = (cfg, k) => MA_FAIXA[k] || MA_FAIXA[cfg.baixa];
 const maEsc = t => typeof escV === 'function' ? escV(t) : String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
-const maChip = (cfg, k, extra) => `<span class="ma-faixa" style="background:${maFx(cfg, k).fundo};color:${maFx(cfg, k).tinta}">${maT(maFx(cfg, k).rot)}${extra != null ? ' · ' + extra : ''}</span>`;
+const maChip = (cfg, k, extra) => `<span class="ma-faixa ma-faixa-${MA_FAIXA[k] ? k : cfg.baixa}" style="background:${maFx(cfg, k).fundo};color:${maFx(cfg, k).tinta}">${maT(maFx(cfg, k).rot)}${extra != null ? ' · ' + extra : ''}</span>`;
 function maSeta(dif){
   dif = Math.round(dif * 10) / 10;
   if(!dif) return '<span class="ma-igual">=</span>';
