@@ -1145,6 +1145,8 @@ html.t-erro .t-girar{display:none}
     var d = T.dados, m = d.genero === "m";
     window.__T = T;
     window.T_SLUG = T.slug;
+    /* endereço antigo da terapeuta (slugs_antigos): a barra de endereço passa a mostrar o novo */
+    try { const u0 = new URL(location.href); if (u0.searchParams.get('t') && T.slug && u0.searchParams.get('t').toLowerCase() !== T.slug) { u0.searchParams.set('t', T.slug); history.replaceState(null, '', u0.pathname + u0.search + u0.hash); } } catch (e) {}
     /* venda avulsa do teste na página da terapeuta (Stripe): botão "Fazer o mapa agora" na capa */
     (function () {
       var v = d.venda, cx = document.getElementById("compra-teste"), bt = document.getElementById("btn-comprar-teste");
