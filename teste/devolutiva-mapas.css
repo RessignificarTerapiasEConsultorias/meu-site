@@ -306,3 +306,10 @@ html .ma-papel .ma-topo-pdf .ma-topo-nome,html .ma-papel .ma-topo-pdf h1{color:#
 html .ma-papel .ma-topo-pdf .ma-topo-meta{color:#C9CFDB!important}
 html .ma-papel .ma-topo-pdf .ma-topo-resumo span{color:#E9E1D2}
 html.pdf-claro .ma-faixa-atencao,html.pdf-claro .ma-faixa-prioridade,html .ma-papel .ma-faixa-atencao,html .ma-papel .ma-faixa-prioridade{background:#C62828!important;color:#fff!important}
+/* as frases da área com a nota que a pessoa deu */
+.ma-dq-frases p{display:flex;gap:10px;align-items:flex-start;margin:6px 0 0!important}
+.ma-dq-frases p b{flex:0 0 58px;font-size:20px;line-height:1.15;color:#E7C56B!important}
+.ma-dq-frases p b small{font-size:10.5px;font-weight:700;display:block;letter-spacing:.03em}
+.ma-dq-frases p span{font-style:italic}
+html.pdf-claro .ma-dq-frases p b,html .ma-papel .ma-dq-frases p b{color:#16203A!important}
+html.pdf-claro .ma-dq-frases p.alta b,html .ma-papel .ma-dq-frases p.alta b,.ma-dq-frases p.alta b{color:#C62828!important}

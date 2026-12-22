@@ -229,6 +229,15 @@ MA_TESTES.vida.GANCHO = {
   sentido:['Os dias estão passando no automático, e você sente falta de um porquê.', 'Você precisa se reconectar com o que importa para você, e não só com o que precisa ser feito.', ['a sensação de vazio e de falta de direção', 'o que já fez sentido e ficou pelo caminho', 'escolhas mais alinhadas com quem você é hoje']],
   perdas:['Há algo que terminou lá fora e ainda não terminou aí dentro.', 'Você precisa de espaço para elaborar o que foi perdido ou mudou, no seu tempo.', ['a perda ou a mudança que ainda pesa', 'o que do passado continua interferindo no presente', 'como seguir em frente sem apagar o que foi vivido']]
 };
+/* [22/12] as frases da área com a nota que a pessoa deu (0 a 10), a mais alta primeiro: a média esconde o que pesou mais */
+function maFrasesDaArea(cfg, calc, id){
+  if(!calc.itens) return '';
+  let k = 0, fr = null;
+  cfg.AREAS.forEach(a => { if(a.id === id) fr = a.itens.map((t, j) => ({ t, n:+calc.itens[k + j] })); k += a.itens.length; });
+  fr = (fr || []).filter(x => !isNaN(x.n) && x.n > 0).sort((x, y) => y.n - x.n);
+  if(!fr.length) return '';
+  return `<div class="ma-dq-bloco ma-dq-frases"><span class="ma-dq-rot">O que você respondeu</span>${fr.map(x => `<p class="${x.n >= 7 ? 'alta' : ''}"><b>${maNum(x.n)}<small> de 10</small></b><span>“${maEsc(x.t)}”</span></p>`).join('')}</div>`;
+}
 /* o Mapa que aprofunda cada área (nome que o servidor devolve em a.mapa -> chave do Mapa na página de quem atende) */
 const MA_MAPA_CHAVE = [[/Procrastina/i, 'procrastinacao'], [/Autoestima/i, 'autoestima'], [/Dinheiro/i, 'dinheiro'], [/Profissional/i, 'profissional'], [/Ansiedade/i, 'ansiedade'], [/Car[aá]ter/i, 'tracos'], [/Fam[ií]lia/i, 'familia'], [/DISC/i, 'disc']];
 function maMapaDaArea(nomeMapa){
@@ -270,7 +279,7 @@ function maCalcDe(cfg, d){
   const areas = Array.isArray(d.areas) ? d.areas : objs(d.energia);   // no Profissional, as "áreas" são os 3 sinais de energia
   return { areas, top3:d.top3 || [], top2:d.top2 || [], recomendados:d.recomendados || [], foco:d.foco, foco_nome:d.foco_nome, impacto:d.impacto, geral:d.geral,
     cuidado:d.cuidado || {}, perfis:d.perfis || [], alertas:d.alertas || [], interesses:objs(d.interesses), decisao:d.decisao || null, estilo:d.estilo || [], forcas:d.forcas || [],
-    passos:d.passos || [], energia_geral:d.energia_geral };
+    passos:d.passos || [], energia_geral:d.energia_geral, itens:Array.isArray(d.itens) ? d.itens : null };
 }
 
 /* ---- 1. GRÁFICOS (SVG, sem biblioteca) ---- */
@@ -377,6 +386,7 @@ function maSecoes(cfg, calc, hist, terapeuta){
         <div class="ma-dq-topo"><span class="ma-dq-n">${i + 1}</span><span class="ma-dq-nome">${maEsc(a.nome)}</span><span class="ma-dq-nota"><b>${maNum(a.nota)}</b><small>de 10 · ${maEsc(maFx(cfg, fx).rot)}</small></span></div>
         <p class="ma-dq-gancho">${maEsc(g[0])}</p>
         <p class="ma-dq-txt">${maEsc(cfg.SIGNIFICA[a.id] || '')}</p>
+        ${maFrasesDaArea(cfg, calc, a.id)}
         <div class="ma-dq-bloco"><span class="ma-dq-rot">Do que você precisa</span><p>${maEsc(g[1])}</p></div>
         <div class="ma-dq-bloco"><span class="ma-dq-rot">O que dá para cuidar nas sessões</span><ul>${g[2].map(t => '<li>' + maEsc(t) + '</li>').join('')}</ul></div>
         <div class="ma-dq-bloco ma-dq-passo"><span class="ma-dq-rot">Um primeiro passo, hoje</span><p>${maEsc((cfg.DESTAQUE[a.id] || '').replace(/^./, c => c.toUpperCase()))}</p></div>
@@ -799,7 +809,7 @@ async function maFinalizar(){
     return;
   }
   const calc = r.calc || {}, hist = (r.historico && r.historico.length) ? r.historico : [{ aplicacao:r.aplicacao || 1, em:new Date().toISOString(), geral:calc.geral, impacto:calc.impacto, areas:calc.areas || calc.energia }];
-  maResultadoPessoa({ nome:ma.cad.nome, whatsapp:ma.cad.whatsapp, email:ma.cad.email, calc:maCalcDe(c, calc), hist, apl:r.aplicacao || hist.length, proxima:r.proxima_em, dataTxt:new Date().toLocaleDateString(maLoc()), codigo:ma.codigo });
+  maResultadoPessoa({ nome:ma.cad.nome, whatsapp:ma.cad.whatsapp, email:ma.cad.email, calc:maCalcDe(c, Object.assign({}, calc, { itens:dados.itens })), hist, apl:r.aplicacao || hist.length, proxima:r.proxima_em, dataTxt:new Date().toLocaleDateString(maLoc()), codigo:ma.codigo });
 }
 function maResultadoPessoa(r){
   const c = ma.cfg, s = maSecoes(c, r.calc, r.hist, false), prim = maPrim(r.nome), resumo = maResumoTexto(c, r.nome, r.calc, r.hist, r.apl, false);
