@@ -240,10 +240,34 @@ function maFrasesDaArea(cfg, calc, id){
 }
 /* o Mapa que aprofunda cada área (nome que o servidor devolve em a.mapa -> chave do Mapa na página de quem atende) */
 const MA_MAPA_CHAVE = [[/Procrastina/i, 'procrastinacao'], [/Autoestima/i, 'autoestima'], [/Dinheiro/i, 'dinheiro'], [/Profissional/i, 'profissional'], [/Ansiedade/i, 'ansiedade'], [/Car[aá]ter/i, 'tracos'], [/Fam[ií]lia/i, 'familia'], [/DISC/i, 'disc']];
-function maMapaDaArea(nomeMapa){
+function maMapaChave(nomeMapa){
   const k = (MA_MAPA_CHAVE.find(x => x[0].test(String(nomeMapa || ''))) || [])[1];
   const tem = ((window.__T && window.__T.dados && window.__T.dados.testes) || []).indexOf(k) > -1;
-  return k && tem ? String(nomeMapa).replace(/\s*\(.*\)\s*$/, '') : '';   // só os Mapas que quem atende tem na página
+  return k && tem ? k : '';   // só os Mapas que quem atende tem na página
+}
+function maMapaDaArea(nomeMapa){ return maMapaChave(nomeMapa) ? String(nomeMapa).replace(/\s*\(.*\)\s*$/, '') : ''; }
+/* [22/12] o convite para o próximo Mapa: a pergunta que desperta a curiosidade e o que o Mapa mostra */
+const MA_CONVITE_MAPA = {
+  procrastinacao:['O que faz você adiar justamente o que é importante?', 'Em 9 áreas, ele mostra o que está por trás do adiamento (rotina, distrações, decisões, gatilhos emocionais) e o seu perfil.'],
+  profissional:['O cansaço vem do trabalho em si ou do jeito de trabalhar?', 'Ele mostra os seus interesses, o seu jeito de decidir e de trabalhar e como está a sua energia no trabalho.'],
+  autoestima:['De onde vem a voz que cobra tanto de você?', 'Ele mostra as 6 áreas da sua relação com você e por onde começar a cuidar.'],
+  dinheiro:['O que o dinheiro desperta em você antes de virar número?', 'Ele mostra as 6 áreas da sua relação com o dinheiro e o primeiro passo de cada uma.'],
+  ansiedade:['Em que momentos do dia a ansiedade mais aparece?', 'Ele mostra por onde a ansiedade mais aparece e a intensidade dela nas últimas semanas.'],
+  tracos:['Por que você reage sempre do mesmo jeito?', 'Ele mostra os traços que formam o seu jeito de sentir, de reagir e de se proteger.'],
+  familia:['O que se repete entre você e a sua família?', 'Ele mostra como vocês estão e onde um influencia o outro.'],
+  disc:['Como o seu jeito de agir pesa nas suas relações?', 'Ele mostra o seu jeito de agir no trabalho e com as pessoas.']
+};
+function maProximosMapas(cfg, calc, ordem){
+  const vistos = {}, lista = [];
+  ordem.filter(a => a.nota >= 4 || a.id === calc.foco).forEach(a => { const k = maMapaChave(a.mapa); if(k && !vistos[k] && MA_CONVITE_MAPA[k]){ vistos[k] = 1; lista.push({ k, nome:maMapaDaArea(a.mapa), area:a.nome, foco:a.id === calc.foco && a.nota < 4 }); } });
+  if(!lista.length) return '';
+  const ap = maEsc(maAp()), zapV = typeof CONFIG !== 'undefined' && CONFIG.whatsappVisivel ? CONFIG.whatsappVisivel : '';
+  return `<div class="ma-prox"><h2>Os próximos mapas indicados para você</h2>
+    <p class="ma-nota-peq" style="margin:0 0 10px">O Mapa da Vida é o check-up. Estes mapas olham de perto as áreas que apareceram no seu resultado.</p>
+    ${lista.slice(0, 3).map(m => `<div class="ma-prox-item"><span class="ma-prox-area">${m.foco ? 'Porque você quer resolver' : 'Porque pediu atenção'}: ${maEsc(m.area)}</span>
+      <p class="ma-prox-perg">${maEsc(MA_CONVITE_MAPA[m.k][0])}</p><p><b>${maEsc(m.nome)}.</b> ${maEsc(MA_CONVITE_MAPA[m.k][1])}</p>
+      <a class="btn btn-zap ma-zap nao-imprimir" href="${maZapTer('Olá, ' + (typeof T_PRIM !== 'undefined' ? T_PRIM : '') + '! Fiz o Mapa da Vida e quero fazer o ' + m.nome + '.')}" target="_blank" rel="noopener">Quero fazer o ${maEsc(m.nome)}</a></div>`).join('')}
+    ${zapV ? `<p class="ma-so-pdf"><b>Para fazer um destes mapas, fale com ${maEsc(window.T_NOME || maAp())} pelo WhatsApp:</b> ${maEsc(zapV)}</p>` : ''}</div>`;
 }
 MA_TESTES.procrastinacao.impactoRot = 'O quanto a procrastinação atrapalha a sua vida hoje';
 /* as listas de notas de cada Mapa: { itens:30 } ou, no Profissional, { interesses:26, energia:12 } */
@@ -390,9 +414,9 @@ function maSecoes(cfg, calc, hist, terapeuta){
         <div class="ma-dq-bloco"><span class="ma-dq-rot">Do que você precisa</span><p>${maEsc(g[1])}</p></div>
         <div class="ma-dq-bloco"><span class="ma-dq-rot">O que dá para cuidar nas sessões</span><ul>${g[2].map(t => '<li>' + maEsc(t) + '</li>').join('')}</ul></div>
         <div class="ma-dq-bloco ma-dq-passo"><span class="ma-dq-rot">Um primeiro passo, hoje</span><p>${maEsc((cfg.DESTAQUE[a.id] || '').replace(/^./, c => c.toUpperCase()))}</p></div>
-        ${mp ? `<p class="ma-dq-mapa"><b>Para aprofundar:</b> o ${maEsc(mp)} olha esta área em detalhe. Fale com ${ap}.</p>` : ''}</div>`; }).join('')}</div>
+        ${mp ? `<p class="ma-dq-mapa"><b>Mapa indicado para esta área:</b> ${maEsc(mp)} (veja mais abaixo).</p>` : ''}</div>`; }).join('')}</div>
       <div class="ma-dq-caminho"><b>O caminho se constrói nas sessões.</b>
-        <p>Este mapa mostra <b>onde</b> cuidar. O <b>como</b> você encontra nas sessões${terapeuta ? '' : ' com ' + ap}: área por área, no seu ritmo, com um plano de acompanhamento e este mapa refeito ao longo do caminho para você ver o que mudou.</p></div>`;
+        <p>Este mapa mostra <b>onde</b> cuidar. O <b>como</b> você encontra nas sessões${terapeuta ? '' : ' com ' + ap}: área por área, no seu ritmo, com um plano de acompanhamento e este mapa refeito ao longo do caminho para você ver o que mudou.</p></div>${terapeuta ? '' : maProximosMapas(cfg, calc, ordem)}`;
   }
   out.leitura = cfg.id === 'profissional' ? '' : ordem.length ? `<p style="margin:0 0 6px">${ordem[1] && ordem[1].nota >= 4 ? maT('A área que mais pesa hoje é <b>{a}</b>, seguida de <b>{b}</b>.', { a:maEsc(maT(ordem[0].nome)), b:maEsc(maT(ordem[1].nome)) }) : maT('A área que mais pesa hoje é <b>{a}</b>.', { a:maEsc(maT(ordem[0].nome)) })}</p>` : '';
   out.evol = hist && hist.length > 1 ? '<h2>' + maT('Antes e agora') + '</h2>' + maRetesteHTML(cfg, hist)
