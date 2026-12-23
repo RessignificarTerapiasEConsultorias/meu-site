@@ -99,12 +99,12 @@ async function protegerPagina(papelEsperado) {
   document.querySelectorAll("[data-sair]").forEach(el => el.addEventListener("click", sair));
   document.getElementById("carregando")?.setAttribute("hidden", "");
   document.getElementById("painel")?.removeAttribute("hidden");
-  await botaoMeusTestes(perfil);
+  await botaoMeusTestes(perfil, session.user && session.user.email);
   return perfil;
 }
 
 /* terapeuta com página de teste: botão "Meus mapas" no topo de todas as páginas, para voltar à área do teste */
-async function botaoMeusTestes(perfil) {
+async function botaoMeusTestes(perfil, emailDeAcesso) {
   try {
     const caixa = document.querySelector(".topo-painel .usuario");
     const { data } = await supa().from("travas_paginas").select("slug,dados").eq("terapeuta_id", perfil.id).maybeSingle();
@@ -116,6 +116,12 @@ async function botaoMeusTestes(perfil) {
       const ola = document.getElementById("ola");
       if (ola && /^Olá, /.test(ola.textContent)) ola.textContent = "Olá, " + nomePagina.split(" ")[0] + "!";
     }
+    /* [23/12] a dona de uma página de mapas: o e-mail de acesso fica lembrado neste aparelho (só o endereço),
+       para a entrada da área dos mapas já vir com ele preenchido (teste/index.html lê a mesma chave) */
+    if (data && data.slug) { try { const em = String(emailDeAcesso || perfil.email || "").trim().toLowerCase(); const j = JSON.parse(localStorage.getItem("rs_email_acesso") || "{}") || {};
+      if (em && j[data.slug] !== em) { j[data.slug] = em; localStorage.setItem("rs_email_acesso", JSON.stringify(j)); } } catch (e) {} }
+    /* [23/12] nas páginas que já têm o quadro "Meus mapas" (painel master e Minha Área) o botão do topo seria repetido: fica só o quadro */
+    if (/\/painel-(master|cliente)\.html$/.test(location.pathname)) return;
     if (!caixa || !data || !data.slug || document.getElementById("btnMeusTestes")) return;
     const a = document.createElement("a");
     a.id = "btnMeusTestes"; a.className = "btn peq"; a.href = "/teste/?t=" + encodeURIComponent(data.slug) + "#admin";
