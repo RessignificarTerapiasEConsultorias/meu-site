@@ -4,15 +4,28 @@
    durante a sessão. Este arquivo não envia nada para lugar nenhum: quem recebe os pedaços decide o que fazer com eles. */
 window.SessaoGravador = (function () {
   "use strict";
-  /* formatos na ordem de preferência: WebM é o caminho mais firme no Chrome e no Edge; MP4 fica como alternativa */
+  /* formatos na ordem de preferência:
+     1º MP4 com H.264 e AAC: abre em qualquer aparelho (iPhone, WhatsApp, editor de vídeo) e é o formato que o Drive lista;
+     2º WebM: para o navegador que não grava MP4 com AAC (o iPhone não abre WebM fora do navegador);
+     3º MP4 do jeito que o navegador souber: último recurso. */
   const FORMATOS = {
-    video: ["video/webm;codecs=vp8,opus", "video/webm;codecs=vp9,opus", "video/webm", "video/mp4;codecs=avc1.42E01F,mp4a.40.2", "video/mp4"],
-    audio: ["audio/webm;codecs=opus", "audio/webm", "audio/mp4;codecs=mp4a.40.2", "audio/mp4", "audio/ogg;codecs=opus"]
+    video: ["video/mp4;codecs=avc1.42E01F,mp4a.40.2", "video/mp4;codecs=avc1,mp4a.40.2", "video/webm;codecs=vp8,opus", "video/webm;codecs=vp9,opus", "video/webm", "video/mp4"],
+    audio: ["audio/mp4;codecs=mp4a.40.2", "audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"]
   };
   const aceita = function (m) { try { return !!window.MediaRecorder && MediaRecorder.isTypeSupported(m); } catch (e) { return false; } };
-  function formato(tipo) { return (FORMATOS[tipo] || []).find(aceita) || ""; }
+  /* preferencia: "" (escolhe sozinho), "mp4" ou "webm" (para comparar os dois no teste) */
+  function formato(tipo, preferencia) {
+    return (FORMATOS[tipo] || []).filter(function (m) { return !preferencia || m.indexOf("/" + preferencia) > 0; }).find(aceita) || "";
+  }
+  /* abre em qualquer aparelho? só o MP4 com AAC */
+  function universal(mime) { return /mp4/.test(mime || "") && /mp4a/.test(mime || ""); }
+  function extensao(mime, tipo) {
+    const m = String(mime || "");
+    return /mp4/.test(m) ? (/^audio/.test(m) || tipo === "audio" ? "m4a" : "mp4") : /webm/.test(m) ? "webm" : /ogg/.test(m) ? "ogg" : "bin";
+  }
   function suporte() {
-    return { grava: !!window.MediaRecorder, video: formato("video"), audio: formato("audio"), mp4: aceita("video/mp4;codecs=avc1.42E01F,mp4a.40.2") || aceita("video/mp4") };
+    const v = formato("video"), a = formato("audio");
+    return { grava: !!window.MediaRecorder, video: v, audio: a, mp4: universal(v), mp4Audio: universal(a) };
   }
 
   /* marca o tempo fora da aba: assim o desenho do vídeo não para quando a aba fica em segundo plano */
@@ -42,13 +55,14 @@ window.SessaoGravador = (function () {
       fontes: [],               // [{ rotulo: "terapeuta" | "cliente", stream }]; a primeira com rótulo "cliente" vira a imagem grande
       pedacoSeg: 5,             // de quantos em quantos segundos sai um pedaço
       kbpsAudio: 48, kbpsVideo: 1100,
+      kbpsAudioAac: 96,         // o AAC (som do MP4) precisa de mais do que o Opus para a fala ficar limpa
       largura: 1280, altura: 720, quadros: 20,
       separarCanais: true,      // terapeuta à esquerda, cliente à direita
       mime: "",                 // vazio = escolhe sozinho
       aoPedaco: null,           // function (blob, numero)
       aoParar: null             // function (resumo)
     }, opcoes || {});
-    this.estado = "parado"; this.bytes = 0; this.pedacos = 0; this.mime = "";
+    this.estado = "parado"; this.bytes = 0; this.pedacos = 0; this.mime = ""; this.pedido = "";
     this._inicio = 0; this._pausadoEm = 0; this._tempoPausado = 0;
   }
   const G = Gravador.prototype;
@@ -111,10 +125,11 @@ window.SessaoGravador = (function () {
     }
 
     const fluxo = new MediaStream(pistaImagem ? [pistaImagem, pistaSom] : [pistaSom]);
-    const ajustes = { mimeType: mime, audioBitsPerSecond: op.kbpsAudio * 1000 };
+    const aac = /mp4/.test(mime) && !/opus/.test(mime);
+    const ajustes = { mimeType: mime, audioBitsPerSecond: (aac ? Math.max(op.kbpsAudio, op.kbpsAudioAac) : op.kbpsAudio) * 1000 };
     if (pistaImagem) ajustes.videoBitsPerSecond = op.kbpsVideo * 1000;
     const rec = this._rec = new MediaRecorder(fluxo, ajustes);
-    this.mime = rec.mimeType || mime;
+    this.mime = rec.mimeType || mime; this.pedido = mime;
     this._parou = new Promise(function (resolver, rejeitar) {
       rec.onstop = function () { eu._fim = performance.now(); eu.estado = "parado"; eu._limpar(); const r = eu.resumo(); if (op.aoParar) op.aoParar(r); resolver(r); };
       rec.onerror = function (e) { eu._limpar(); eu.estado = "parado"; rejeitar(e.error || new Error("A gravação falhou.")); };
@@ -140,7 +155,8 @@ window.SessaoGravador = (function () {
   };
   G.resumo = function () {
     const s = this.segundos();
-    return { tipo: this.op.tipo, mime: this.mime, bytes: this.bytes, pedacos: this.pedacos, segundos: s, kbps: s > 0 ? this.bytes * 8 / s / 1000 : 0 };
+    return { tipo: this.op.tipo, mime: this.mime, ext: extensao(this.mime, this.op.tipo), universal: universal(this.pedido) || universal(this.mime),
+      bytes: this.bytes, pedacos: this.pedacos, segundos: s, kbps: s > 0 ? this.bytes * 8 / s / 1000 : 0 };
   };
   G._limpar = function () {
     if (this._relogio) { this._relogio.parar(); this._relogio = null; }
@@ -149,5 +165,5 @@ window.SessaoGravador = (function () {
     if (this._ctx) { try { this._ctx.close(); } catch (e) {} this._ctx = null; }
   };
 
-  return { Gravador: Gravador, formato: formato, suporte: suporte };
+  return { Gravador: Gravador, formato: formato, suporte: suporte, extensao: extensao, universal: universal };
 })();
