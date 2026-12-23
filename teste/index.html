@@ -1543,7 +1543,7 @@ function avisarCodigo(id, r, codigo){
   const txt = 'Olá! Quero fazer o Mapa gratuito, mas o meu link não abriu' + (codigo ? ' (código ' + codigo + ')' : '') + '. Pode me mandar um novo link, por favor?';
   const z = document.createElement('a');
   z.className = 'btn btn-zap novo-link-zap'; z.target = '_blank'; z.rel = 'noopener'; z.style.margin = '0 0 16px';
-  z.href = 'https://wa.me/' + (CONFIG.whatsappNumero || '558192864351') + '?text=' + encodeURIComponent(txt);
+  z.href = 'https://wa.me/' + (CONFIG.whatsappNumero || '5581992864351') + '?text=' + encodeURIComponent(txt);
   z.textContent = 'Pedir um novo link pelo WhatsApp';
   el.insertAdjacentElement('afterend', z);
 }
