@@ -1,0 +1,191 @@
+--- index.ts (v17, no ar)
++++ index.ts (v18, rascunho)
+@@ -9,7 +9,10 @@
+ // Envio de teste para um contato escolhido; fora do horário só sai a campanha que o dono liberou; cada campanha guarda o aviso da última rodada.
+ // Contatos: a mesma pessoa com e sem o 9º dígito é um contato só (chave do telefone, no banco).
+ // Quem usa nome de usuário do WhatsApp chega pelo BSUID e pode não ter número visível.
++// Conectar WhatsApp pelo Meta (Embedded Signup): ações conectar_meta*, no arquivo conectar.ts. Os avisos de contas de clientes que chegam
++// no endereço geral do app são encaminhados para a conta certa (pelo número ou pela conta do WhatsApp) e nunca caem na conta principal.
+ import { createClient } from "jsr:@supabase/supabase-js@2";
++import { aplicarAccountUpdate, conectarMeta, continuarConexao, destinosDoAviso, qualSegredo, type Deps } from "./conectar.ts";
+ 
+ const CORS = {
+   "Access-Control-Allow-Origin": "*",
+@@ -121,6 +124,49 @@
+   return (data || { conta_id: c }) as Obj;
+ }
+ 
++/* ---------------- app do Meta da plataforma (um app para todas as contas ligadas pelo Meta) ----------------
++   ID do app: config_publica "meta_app_id"; sem ela, o ID salvo na conta principal.
++   Chave secreta: um lugar só, o segredo META_APP_SECRET da função. Enquanto ele não for criado, vale a chave já salva na conta principal
++   (é o mesmo app), para nada mudar no dia da publicação. */
++async function appIdPlataforma(): Promise<string> {
++  const { data } = await admin.from("config_publica").select("valor").eq("chave", "meta_app_id").maybeSingle();
++  return String(data?.valor || (await config()).app_id || "").trim();
++}
++async function segredoPlataforma(): Promise<string> {
++  return String(Deno.env.get("META_APP_SECRET") || "").trim() || await segredo("app_secret");
++}
++const urlWebhookDaConta = (conta: string) => String(Deno.env.get("SUPABASE_URL") || "").replace(/\/$/, "") + "/functions/v1/whatsapp?conta=" + conta;
++function depsConectar(): Deps {
++  return {
++    appId: appIdPlataforma,
++    appSecret: segredoPlataforma,
++    ehPrincipal: async (conta) => conta === await contaPrincipal(),
++    lerConfig: (conta) => config(conta),
++    gravarConfig: async (conta, campos) => {
++      const { error } = await admin.from("wa_config").update(campos).eq("conta_id", conta);
++      return error ? { ok: false, duplicado: error.code === "23505", erro: String(error.message || "").slice(0, 200) } : { ok: true };
++    },
++    lerToken: (conta) => segredo("access_token", conta),
++    gravarToken: async (conta, token) => {
++      await admin.from("wa_segredos").upsert({ conta_id: conta, chave: "access_token", valor: token, atualizado_em: agora() }, { onConflict: "conta_id,chave" });
++    },
++    contaDoNumero: async (phoneId) => {
++      const { data } = await admin.from("wa_config").select("conta_id").eq("phone_number_id", phoneId).limit(1);
++      return data?.[0]?.conta_id ? String(data[0].conta_id) : null;
++    },
++    http: async (url, init) => {
++      const r = await fetch(url, init);
++      return { status: r.status, json: await r.json().catch(() => ({})) };
++    },
++    sincronizarTemplates: async (conta) => { const r = await sincronizarTemplates(await config(conta)); return { ok: !!r?.ok, erro: r?.erro }; },
++    urlWebhook: urlWebhookDaConta,
++    novoVerifyToken: () => crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "").slice(0, 8),
++    sha256: async (txt) => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(txt)))].map((b) => b.toString(16).padStart(2, "0")).join(""),
++    agora,
++    log,
++  };
++}
++
+ /* ---------------- Graph API ---------------- */
+ async function graph(cfg: Obj, caminho: string, metodo = "GET", corpo?: unknown) {
+   const token = await segredo("access_token", cfg.conta_id);
+@@ -333,9 +379,13 @@
+ 
+ /* ---------------- webhook do Meta ---------------- */
+ async function assinaturaOk(req: Request, bruto: string, conta: string) {
+-  const segredoApp = await segredo("app_secret", conta);
++  const ehPrincipal = conta === await contaPrincipal();
++  const tipo = ehPrincipal ? null : (await config(conta)).conexao_tipo;
++  // conta ligada pelo Meta: chave do app da plataforma; modo manual: a chave que a própria conta salvou
++  const q = qualSegredo({ ehPrincipal, conexaoTipo: tipo, proprio: await segredo("app_secret", conta), plataforma: tipo === "meta" ? await segredoPlataforma() : "" });
++  const segredoApp = q.segredo;
+   // ainda não configurado: só a conta principal aceita (como sempre foi); as outras exigem a chave secreta antes de receber
+-  if (!segredoApp) return conta === await contaPrincipal();
++  if (!segredoApp) return q.aceitarSemAssinatura;
+   const cab = req.headers.get("x-hub-signature-256") || "";
+   const chave = await crypto.subtle.importKey("raw", new TextEncoder().encode(segredoApp), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+   const sig = new Uint8Array(await crypto.subtle.sign("HMAC", chave, new TextEncoder().encode(bruto)));
+@@ -544,25 +594,53 @@
+   if (!(await assinaturaOk(req, bruto, conta))) { await log("assinatura_invalida", { tam: bruto.length, conta }); return resp({ erro: "assinatura" }, 401); }
+   let d: Obj = {};
+   try { d = JSON.parse(bruto); } catch (_) { return resp({ ok: true }); }
+-  const cfg = await config(conta);
++  const cfgUrl = await config(conta);
++  const urlDoApp = conta === await contaPrincipal();   // o endereço geral do app é o da conta principal
++  const cfgs: Record<string, Obj> = { [conta]: cfgUrl };
++  // só contas ligadas pelo Meta recebem avisos encaminhados (essas colunas só o servidor grava)
++  const busca = {
++    porNumero: async (id: string) => {
++      const { data } = await admin.from("wa_config").select("conta_id").eq("phone_number_id", id).eq("conexao_tipo", "meta").eq("token_configurado", true).limit(1);
++      return data?.[0]?.conta_id ? String(data[0].conta_id) : null;
++    },
++    porWaba: async (id: string) => {
++      const { data } = await admin.from("wa_config").select("conta_id").eq("waba_id", id).eq("conexao_tipo", "meta");
++      return (data || []).map((x: Obj) => String(x.conta_id));
++    },
++  };
+   for (const entry of d.entry || []) {
+     for (const ch of entry.changes || []) {
+       const v = ch.value || {};
++      // de qual conta do CRM é este aviso: a do endereço; no endereço geral do app, pode ser de um cliente (nunca cai na conta principal)
++      let alvos: string[] = [conta];
+       try {
+-        if (ch.field === "messages") {
+-          if (cfg.phone_number_id && v.metadata?.phone_number_id && v.metadata.phone_number_id !== cfg.phone_number_id) continue;
+-          for (const m of v.messages || []) {
+-            try { await recebeuMensagem(cfg, v, m); } catch (e) { await log("erro_webhook", { erro: String(e).slice(0, 400), tipo: m?.type }); }
++        alvos = await destinosDoAviso({
++          contaUrl: conta, urlDoApp, cfgUrl, campo: String(ch.field || ""),
++          wabaDoAviso: String((ch.field === "account_update" ? v.waba_info?.waba_id : "") || entry.id || ""),
++          numeroDoAviso: String(v.metadata?.phone_number_id || ""),
++        }, busca);
++      } catch (e) { alvos = urlDoApp ? [] : [conta]; await log("erro_webhook", { erro: "rota: " + String(e).slice(0, 300) }); }
++      if (!alvos.length) { await log("webhook_sem_conta", { campo: ch.field, waba: String(entry.id || "").slice(0, 30) }); continue; }
++      for (const alvo of alvos) {
++        const cfg = cfgs[alvo] || (cfgs[alvo] = await config(alvo));
++        try {
++          if (ch.field === "messages") {
++            if (cfg.phone_number_id && v.metadata?.phone_number_id && v.metadata.phone_number_id !== cfg.phone_number_id) continue;
++            for (const m of v.messages || []) {
++              try { await recebeuMensagem(cfg, v, m); } catch (e) { await log("erro_webhook", { erro: String(e).slice(0, 400), tipo: m?.type }); }
++            }
++            for (const s of v.statuses || []) await recebeuStatus(s);
++          } else if (ch.field === "message_template_status_update") {
++            await admin.from("wa_templates").update({
++              status: String(v.event || "").toUpperCase(), motivo_recusa: v.reason && v.reason !== "NONE" ? String(v.reason) : null, atualizado_em: agora(),
++            }).eq("conta_id", cfg.conta_id).eq("nome", v.message_template_name).eq("idioma", v.message_template_language);
++          } else if (ch.field === "account_update") {
++            await aplicarAccountUpdate({ gravarConfig: depsConectar().gravarConfig, agora, log }, String(cfg.conta_id), v);
++          } else {
++            await log("webhook_" + ch.field, v);
+           }
+-          for (const s of v.statuses || []) await recebeuStatus(s);
+-        } else if (ch.field === "message_template_status_update") {
+-          await admin.from("wa_templates").update({
+-            status: String(v.event || "").toUpperCase(), motivo_recusa: v.reason && v.reason !== "NONE" ? String(v.reason) : null, atualizado_em: agora(),
+-          }).eq("conta_id", cfg.conta_id).eq("nome", v.message_template_name).eq("idioma", v.message_template_language);
+-        } else {
+-          await log("webhook_" + ch.field, v);
+-        }
+-      } catch (e) { await log("erro_webhook", { erro: String(e).slice(0, 400) }); }
++        } catch (e) { await log("erro_webhook", { erro: String(e).slice(0, 400) }); }
++      }
+     }
+   }
+   if (pendentes.length) await Promise.all(pendentes.splice(0));
+@@ -1091,10 +1169,22 @@
+   return lista.length ? { id: String(p.id), conta: String(lista[0].conta_id), papel: String(lista[0].papel || "atendente") } : null;
+ }
+ 
+-const SO_DONO = ["salvar_conexao", "testar", "registrar_numero", "sincronizar_templates", "criar_template", "apagar_template", "iniciar_disparo", "processar_agora"];
++const SO_DONO = ["conectar_meta", "conectar_meta_continuar", "salvar_conexao", "testar", "registrar_numero", "sincronizar_templates", "criar_template", "apagar_template", "iniciar_disparo", "processar_agora"];
+ async function acaoPainel(d: Obj, eu: string | null, conta: string) {
+   const cfg = await config(conta);
+   switch (d.acao) {
++    /* Conectar WhatsApp pelo Meta (Embedded Signup). A conta é sempre a de quem está logado. */
++    case "conectar_meta_info": {
++      const { data } = await admin.from("config_publica").select("valor").eq("chave", "meta_embedded_config_id").maybeSingle();
++      const configId = String(data?.valor || "").trim(), appId = await appIdPlataforma();
++      const principal = conta === await contaPrincipal();
++      return {
++        ok: true, principal, app_id: appId, config_id: configId, api_versao: cfg.api_versao || "v23.0",
++        disponivel: !principal && /^\d{6,25}$/.test(configId) && /^\d{6,25}$/.test(appId) && !!(await segredoPlataforma()),
++      };
++    }
++    case "conectar_meta": return await conectarMeta(depsConectar(), conta, eu, d);
++    case "conectar_meta_continuar": return await continuarConexao(depsConectar(), conta, d);
+     case "salvar_conexao": {
+       const campos: Obj = {};
+       for (const k of ["phone_number_id", "waba_id", "api_versao", "app_id"]) if (typeof d[k] === "string") campos[k] = d[k].trim() || null;
+@@ -1109,6 +1199,7 @@
+       if (typeof d.access_token === "string" && d.access_token.trim()) {
+         await admin.from("wa_segredos").upsert({ conta_id: conta, chave: "access_token", valor: d.access_token.trim(), atualizado_em: agora() }, { onConflict: "conta_id,chave" });
+         campos.token_configurado = true;
++        if (cfg.conexao_tipo === "meta") { campos.conexao_tipo = "manual"; campos.conexao_situacao = null; campos.conexao_msg = null; }   // token colado à mão: volta ao modo manual
+       }
+       if (typeof d.app_secret === "string" && d.app_secret.trim()) {
+         if (!/^[a-f0-9]{32}$/i.test(d.app_secret.trim())) return { ok: false, erro: "A chave secreta do app tem 32 letras e números (Configurações do app > Básico)." };
+@@ -1123,7 +1214,10 @@
+       const r = await graph(cfg, `${cfg.phone_number_id}?fields=display_phone_number,verified_name,quality_rating,name_status,code_verification_status,platform_type,throughput`);
+       let assinatura = "";
+       if (r.ok && cfg.waba_id) {
+-        const s = await graph(cfg, `${cfg.waba_id}/subscribed_apps`, "POST");   // liga o webhook desta conta ao app
++        // liga o webhook desta conta ao app; conta ligada pelo Meta mantém o endereço próprio (assinar sem corpo apagaria esse endereço)
++        const s = cfg.conexao_tipo === "meta"
++          ? await graph(cfg, `${cfg.waba_id}/subscribed_apps`, "POST", { override_callback_uri: urlWebhookDaConta(conta), verify_token: String(cfg.verify_token || "") })
++          : await graph(cfg, `${cfg.waba_id}/subscribed_apps`, "POST");
+         assinatura = s.ok ? "Webhook ligado à conta." : "Não liguei o webhook à conta: " + s.erro;
+       }
+       const msg = r.ok

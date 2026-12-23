@@ -1209,6 +1209,19 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
         <p>Falta só ligar o WhatsApp oficial da sua empresa. O passo a passo mostra onde achar cada dado no Meta e onde colar aqui. Leva uns 20 minutos.</p>
         <div class="acoes" style="margin:0"><button class="btn auto" type="button" id="crmBvGuia">Começar o passo a passo</button><button class="btn auto contorno" type="button" id="crmBvDepois">Agora não</button></div>
       </div>
+      <!-- Conectar WhatsApp pelo Meta (cadastro incorporado). Só o dono de conta de cliente vê; "Em breve" até a conexão automática ser liberada. -->
+      <div class="cartao" id="cmCartao" hidden>
+        <h2>Conectar o WhatsApp pelo Meta <span class="selo" id="cmSelo">Conferindo...</span></h2>
+        <p class="aviso erro" id="cmAlerta" role="alert" style="margin:0 0 12px" hidden></p>
+        <p class="ajuda" id="cmTexto"></p>
+        <div class="f" id="cmForm" hidden>
+          <label for="cmPin">PIN de 6 números</label>
+          <div class="wa-copia"><input id="cmPin" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="6 números"><button class="btn auto" type="button" id="cmConectar">Conectar WhatsApp</button><button class="btn auto contorno" type="button" id="cmDeNovo" hidden>Tentar de novo</button></div>
+          <small>Crie um PIN e anote em lugar seguro. Ele protege o seu número (confirmação em duas etapas) e o Meta pede de novo se o número mudar de lugar. Se o número já tinha um PIN, use o mesmo.</small>
+        </div>
+        <p class="aviso" id="cmRecado" role="status" aria-live="polite" hidden></p>
+        <div id="cmPassos" aria-live="polite" style="margin-top:10px"></div>
+      </div>
       <div class="cartao" id="crmPlano" hidden>
         <h2>Seu plano <span class="selo ok" id="crmPlanoSitu"></span></h2>
         <p class="ajuda" id="crmPlanoTxt" style="margin:0"></p>
@@ -1780,13 +1793,14 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
 <script src="js/whatsapp-visao.js?v=20261204b"></script>
 <script src="js/whatsapp-guia.js?v=20261204b"></script>
 <script src="js/whatsapp-auto.js?v=20261204b"></script>
-<script src="js/whatsapp.js?v=20261204d"></script>
+<script src="js/whatsapp.js?v=20261223a"></script>
 <script src="js/whatsapp-email-tela.js?v=20261204b"></script>
 <script src="js/whatsapp-inscricao-tela.js?v=20261204b"></script>
 <script src="js/whatsapp-visao-tela.js?v=20261204b"></script>
 <script src="js/whatsapp-guia-tela.js?v=20261204b"></script>
 <script src="js/whatsapp-avisos.js?v=20261204b"></script>
 <script src="js/whatsapp-sms.js?v=20261204b"></script>
+<script src="js/whatsapp-conectar.js?v=20261223a"></script>
 <script src="js/whatsapp-ia.js?v=20261205a"></script>
 <script src="js/whatsapp-bob.js?v=20261205a"></script>
 </body>
