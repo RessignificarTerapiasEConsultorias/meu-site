@@ -125,10 +125,11 @@
   }
   function PASSO_SENHA() {
     return { id: 'senha', feito: logado,
-      alvo: function () { return valor('#campo-senha').length < 4 ? '#campo-senha' : '#btn-senha'; },
+      alvo: function () { return !valor('#campo-email-area') ? '#campo-email-area' : valor('#campo-senha').length < 4 ? '#campo-senha' : '#btn-senha'; },
       texto: function () {
         var erro = ($('#aviso-senha') || {}).textContent;
-        if (erro && erro.trim()) return 'Não deu certo. Confira a senha e tente de novo. É a mesma da sua Área de Membros.';
+        if (erro && erro.trim()) return 'Não deu certo. Confira o <b>e-mail</b> e a <b>senha</b> e tente de novo. São os mesmos da sua Área de Membros.';
+        if (!valor('#campo-email-area')) return 'Digite aqui o <b>seu e-mail de acesso</b> (o mesmo da sua Área de Membros).';
         return valor('#campo-senha').length < 4
           ? 'Digite aqui a <b>sua senha</b> (a mesma da sua Área de Membros). O ícone de olho mostra o que você digitou. Eu não vejo a sua senha.'
           : 'Agora toque em <b>Entrar</b>.';
