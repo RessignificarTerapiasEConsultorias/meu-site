@@ -29,6 +29,9 @@
   .ts-resultado{margin-top:14px;display:grid;gap:12px}
   .ts-resultado audio,.ts-resultado video{width:100%;border-radius:12px}
   .ts-resultado video{background:#060E1C;border:1px solid var(--line)}
+  .ts-player{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#060E1C}
+  .ts-player iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .ts-resultado h3{margin:6px 0 0}
   #tsResumo{width:100%;min-height:200px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;border-radius:12px;padding:12px;resize:vertical}
   @media(max-width:760px){.ts-palco{grid-template-columns:minmax(0,1fr)}}
 </style>
@@ -45,7 +48,7 @@
 
     <section class="cartao">
       <h1>Teste da sala de sessão</h1>
-      <p class="ajuda">Confira se este computador grava bem, antes de eu construir a sala. A gravação fica só neste navegador: nada é enviado a lugar nenhum sem você clicar em enviar. Use o Chrome ou o Edge, no computador.</p>
+      <p class="ajuda">Confira se este aparelho grava bem, antes de eu construir a sala. A gravação fica só neste navegador: nada é enviado a lugar nenhum sem você clicar em enviar. De preferência, faça no computador em que você atende, pelo Chrome ou pelo Edge.</p>
       <ul class="ts-lista" id="tsNavegador"></ul>
     </section>
 
@@ -89,12 +92,25 @@
 
     <section class="cartao">
       <div class="ts-passo"><span class="n">4</span><h2>Enviar para o Google Drive</h2></div>
-      <p class="ajuda" id="tsDriveTexto">Este passo ainda está fechado. Falta ligar o site à sua conta Google, o que se faz uma vez só. Quando estiver ligado, o último trecho gravado aqui vai para uma pasta do seu Drive, em pedaços, como vai acontecer na sessão.</p>
+      <p class="ajuda" id="tsDriveTexto">Este passo ainda está fechado. Falta ligar o site à sua conta Google, o que se faz uma vez só. Quando estiver ligado, o último trecho gravado aqui vai para uma pasta do seu Drive, em pedaços, como vai acontecer na sessão. Depois você vê o vídeo tocar aqui no site, pelo player do Drive, do jeito que a cliente vai ver: sem botão de baixar.</p>
       <div class="ts-linha" id="tsDriveBotoes" hidden>
         <button class="btn auto" type="button" id="tsDriveLigar">Conectar meu Google Drive</button>
         <button class="btn auto contorno" type="button" id="tsDriveEnviar" disabled>Enviar o último trecho</button>
       </div>
       <p class="ts-aviso" id="tsDriveAviso" role="status" hidden></p>
+      <div class="ts-resultado" id="tsAssistir" hidden>
+        <h3>Como a cliente vai assistir</h3>
+        <p class="ajuda" style="margin:0">Ela assiste aqui no site, pelo player do Google Drive, e não consegue baixar. O vídeo é transmitido pelo Google, não pelo site. Só você baixa, pelo seu Drive.</p>
+        <ul class="ts-lista" id="tsProtecao"></ul>
+        <div class="ts-linha" style="margin-top:0">
+          <button class="btn auto" type="button" id="tsLiberar">Liberar para a cliente assistir</button>
+          <button class="btn auto contorno" type="button" id="tsFechar" hidden>Fechar o acesso</button>
+          <button class="btn auto contorno" type="button" id="tsRecarregar" hidden>Atualizar o player</button>
+        </div>
+        <div class="ts-player" id="tsPlayerCaixa" hidden><iframe id="tsPlayer" title="Gravação no player do Google Drive" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
+        <p class="ajuda" id="tsAssistirAjuda" style="margin:0" hidden>Para ver como a cliente vê, abra <a id="tsAbrirFora" target="_blank" rel="noopener" href="#">o mesmo vídeo em outra aba</a>, de preferência numa janela anônima ou em outro aparelho: ele toca e não aparece o botão de baixar. O Drive leva alguns minutos para preparar um vídeo novo. Se aparecer que ainda está processando, espere um pouco e clique em Atualizar o player.</p>
+        <p class="ts-aviso" id="tsAssistirAviso" role="status" hidden></p>
+      </div>
     </section>
 
     <section class="cartao">
@@ -108,8 +124,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="js/config.js?v=202611120412"></script>
 <script src="js/auth.js?v=20261223a"></script>
-<script src="js/sessao-gravador.js?v=20261223c"></script>
-<script src="js/sessao-drive.js?v=20261223c"></script>
-<script src="js/teste-sessao.js?v=20261223c"></script>
+<script src="js/sessao-gravador.js?v=20261223d"></script>
+<script src="js/sessao-drive.js?v=20261223d"></script>
+<script src="js/teste-sessao.js?v=20261223d"></script>
 </body>
 </html>

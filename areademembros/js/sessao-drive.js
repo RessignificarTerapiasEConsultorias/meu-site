@@ -1,6 +1,8 @@
 /* Envio da gravação para o Google Drive, em pedaços, enquanto a sessão acontece.
    Usa o envio retomável do Drive: se a internet cair, pergunta ao Drive onde parou e continua dali.
-   A autorização pedida (drive.file) só deixa o site enxergar as pastas e os arquivos que ele mesmo cria. */
+   A autorização pedida (drive.file) só deixa o site enxergar as pastas e os arquivos que ele mesmo cria.
+   A gravação nasce protegida: só o dono da conta baixa; quem recebe o acesso para assistir não baixa, não copia e não
+   repassa. O vídeo é transmitido pelo próprio Google (player do Drive), não pelo site. */
 window.SessaoDrive = (function () {
   "use strict";
   const BLOCO = 256 * 1024;                       // o Drive pede pedaços em múltiplos de 256 KB (menos o último)
@@ -18,7 +20,7 @@ window.SessaoDrive = (function () {
     for (let i = 0; ; i++) {
       let r = null;
       try { r = await fetch(url, opcoes); } catch (e) { r = null; }
-      if (r && r.ok) return r.json();
+      if (r && r.ok) return r.status === 204 ? {} : r.json().catch(function () { return {}; });
       const passageiro = !r || r.status >= 500 || r.status === 429 || r.status === 408;
       if (!passageiro || i >= 3) throw new Error(r ? await motivo(r) : "Sem conexão com o Google Drive.");
       await esperar(700 * Math.pow(2, i));
@@ -80,9 +82,10 @@ window.SessaoDrive = (function () {
       url: "",              // endereço de envio já criado (quando outro sistema abre o envio)
       lote: 8,              // quantos blocos de 256 KB por pedido (8 = 2 MB)
       tentativas: 6,
+      protegido: true,      // nasce sem download, cópia e impressão para quem só assiste
       aoProgresso: null     // function ({ enviado, naFila })
     }, opcoes || {});
-    this.url = this.op.url || ""; this.enviado = 0; this.arquivo = null;
+    this.url = this.op.url || ""; this.enviado = 0; this.arquivo = null; this.protegido = false;
     this._fila = []; this._naFila = 0; this._corrente = Promise.resolve(); this._erro = null;
   }
   const E = Envio.prototype;
@@ -94,11 +97,17 @@ window.SessaoDrive = (function () {
     if (this.url) return this.url;
     const tk = await this._token(); if (!tk) throw new Error("Falta a autorização do Google Drive.");
     const tipo = String(this.op.mime).split(";")[0], meta = { name: this.op.nome, mimeType: tipo }; if (this.op.pasta) meta.parents = [this.op.pasta];
+    const abrir = function (m) {
+      return fetch(API + "/upload/drive/v3/files?uploadType=resumable&fields=id,name,size,webViewLink,copyRequiresWriterPermission", {
+        method: "POST", headers: { Authorization: "Bearer " + tk, "Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": tipo }, body: JSON.stringify(m)
+      });
+    };
     let r = null;
     try {
-      r = await fetch(API + "/upload/drive/v3/files?uploadType=resumable&fields=id,name,size,webViewLink", {
-        method: "POST", headers: { Authorization: "Bearer " + tk, "Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": tipo }, body: JSON.stringify(meta)
-      });
+      if (this.op.protegido) {
+        r = await abrir(Object.assign({}, meta, PROTECAO)); this.protegido = r.ok;
+        if (r.status === 400 || r.status === 403) r = await abrir(meta);          // se o Drive recusar a proteção agora, ela é aplicada no fim do envio
+      } else r = await abrir(meta);
     } catch (e) { throw new Error("Sem conexão com o Google Drive."); }
     if (!r.ok) throw new Error(await motivo(r));
     this.url = r.headers.get("Location") || "";
@@ -169,8 +178,43 @@ window.SessaoDrive = (function () {
   E.fechar = async function () {
     await this._corrente; if (this._erro) throw this._erro;
     await this._enviar(this._retirar(this._naFila), true);
+    if (this.op.protegido && !this.protegido && this.arquivo && this.arquivo.id) {
+      try { await proteger(await this._token(), this.arquivo.id); this.protegido = true; } catch (e) { this.protegido = false; }
+    }
     return this.arquivo;
   };
 
-  return { Conta: Conta, Envio: Envio, pasta: pasta, caminho: caminho, BLOCO: BLOCO, ESCOPO: ESCOPO };
+  /* ---------- quem pode ver a gravação ---------- */
+  const PROTECAO = { copyRequiresWriterPermission: true, writersCanShare: false };
+  const cabJson = function (token) { return { Authorization: "Bearer " + token, "Content-Type": "application/json; charset=UTF-8" }; };
+  const arq = function (id) { return API + "/drive/v3/files/" + encodeURIComponent(id); };
+  /* quem só assiste não baixa, não copia e não imprime; quem edita não repassa. O dono continua baixando. */
+  function proteger(token, id) {
+    return pedir(arq(id) + "?fields=id,copyRequiresWriterPermission,writersCanShare", { method: "PATCH", headers: cabJson(token), body: JSON.stringify(PROTECAO) });
+  }
+  /* como o arquivo está: tamanho, proteção, quem tem acesso e se o Drive já preparou o vídeo */
+  async function situacao(token, id) {
+    const f = await pedir(arq(id) + "?fields=id,name,size,mimeType,copyRequiresWriterPermission,webViewLink,videoMediaMetadata(durationMillis,width,height),permissions(id,type,role,emailAddress)", { headers: { Authorization: "Bearer " + token } });
+    const outros = (f.permissions || []).filter(function (x) { return x.role !== "owner"; });
+    return { id: f.id, nome: f.name, bytes: Number(f.size) || 0, protegido: f.copyRequiresWriterPermission === true,
+      preparado: !!(f.videoMediaMetadata && f.videoMediaMetadata.durationMillis), segundos: f.videoMediaMetadata ? Number(f.videoMediaMetadata.durationMillis) / 1000 || 0 : 0,
+      aberto: outros.some(function (x) { return x.type === "anyone"; }), pessoas: outros.filter(function (x) { return x.type === "user"; }).map(function (x) { return x.emailAddress || ""; }), acessos: outros };
+  }
+  /* libera para assistir. Sem e-mail: qualquer pessoa com o endereço (não aparece em busca). Com e-mail: só aquela conta Google. */
+  async function liberar(token, id, email) {
+    await proteger(token, id);
+    const corpo = email ? { type: "user", role: "reader", emailAddress: String(email).trim() } : { type: "anyone", role: "reader", allowFileDiscovery: false };
+    return pedir(arq(id) + "/permissions?fields=id,type,role" + (email ? "&sendNotificationEmail=false" : ""), { method: "POST", headers: cabJson(token), body: JSON.stringify(corpo) });
+  }
+  /* fecha o acesso de todo mundo, menos do dono */
+  async function fechar(token, id) {
+    const s = await situacao(token, id);
+    for (let i = 0; i < s.acessos.length; i++) await pedir(arq(id) + "/permissions/" + encodeURIComponent(s.acessos[i].id), { method: "DELETE", headers: { Authorization: "Bearer " + token } });
+    return s.acessos.length;
+  }
+  /* endereços do player do Drive: o de dentro do site e o de abrir em outra aba */
+  function player(id) { return "https://drive.google.com/file/d/" + encodeURIComponent(id) + "/preview"; }
+  function pagina(id) { return "https://drive.google.com/file/d/" + encodeURIComponent(id) + "/view"; }
+
+  return { Conta: Conta, Envio: Envio, pasta: pasta, caminho: caminho, proteger: proteger, situacao: situacao, liberar: liberar, fechar: fechar, player: player, pagina: pagina, BLOCO: BLOCO, ESCOPO: ESCOPO };
 })();
