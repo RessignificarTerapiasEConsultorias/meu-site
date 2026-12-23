@@ -2,7 +2,7 @@
 // Supabase (escritas), Pixel/analytics e WhatsApp são simulados. Uso: node saude.js
 const { chromium, devices } = require("playwright");
 const SITE = "https://ressignificarterapiaseconsultorias.com";
-const WHATS = "558192864351";
+const WHATS = "5581992864351";   // com o 9, desde a publicação do Raio-X (22/12)
 const erros = [], ok = [], envios = [];
 const conf = (cond, msg) => (cond ? ok : erros).push(msg);
 
