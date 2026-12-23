@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="css/crm.css?v=20261204d">
 <link rel="stylesheet" href="css/crm-noite.css?v=20261204b">
 <link rel="stylesheet" href="css/crm-celular.css?v=20261204b">
+<link rel="stylesheet" href="css/crm-prospeccao.css?v=20261223a">
 <script>(function(){var t="dia";try{t=localStorage.getItem("crm_tema")||"dia"}catch(e){}document.documentElement.classList.add("crm",t==="noite"?"noite":"dia")})()</script>
 <style>
 .wa-conv{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;align-items:start}
@@ -426,6 +427,7 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
       <button class="aba" type="button" data-aba="funil" aria-selected="false">Funil</button>
       <button class="aba" type="button" data-aba="vendas" aria-selected="false">Vendas</button>
       <button class="aba" type="button" data-aba="contatos" aria-selected="false">Contatos</button>
+      <button class="aba crm-so-principal" type="button" data-aba="prospeccao" aria-selected="false">Prospecção</button>
       <button class="aba" type="button" data-aba="disparos" aria-selected="false">Disparos</button>
       <button class="aba" type="button" data-aba="bloqueio" aria-selected="false">Não enviar</button>
       <button class="aba" type="button" data-aba="templates" aria-selected="false">Templates<span class="ponto" id="tpPonto" title="Há novidade nos templates" hidden></span></button>
@@ -1062,6 +1064,7 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
     </section>
 
     <!-- ===== BOB (o estrategista que acompanha a Lia) ===== -->
+    <section data-painel="prospeccao" hidden></section>
     <section data-painel="bob" hidden>
       <div class="cartao" id="bobCartao">
         <h2>Bob, o estrategista <span class="selo" id="bobSitu">Conferindo...</span></h2>
@@ -1767,7 +1770,7 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
 <script src="js/config.js"></script>
 <script src="js/auth.js?v=20261222a"></script>
 <script src="js/app.js"></script>
-<script src="js/whatsapp-casca.js?v=20261204d"></script>
+<script src="js/whatsapp-casca.js?v=20261223a"></script>
 <script src="js/whatsapp-celular.js?v=20261204b"></script>
 <script src="js/whatsapp-tpl.js?v=20261204b"></script>
 <script src="js/whatsapp-lista.js?v=20261204b"></script>
@@ -1780,7 +1783,7 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
 <script src="js/whatsapp-visao.js?v=20261204b"></script>
 <script src="js/whatsapp-guia.js?v=20261204b"></script>
 <script src="js/whatsapp-auto.js?v=20261204b"></script>
-<script src="js/whatsapp.js?v=20261204d"></script>
+<script src="js/whatsapp.js?v=20261223a"></script>
 <script src="js/whatsapp-email-tela.js?v=20261204b"></script>
 <script src="js/whatsapp-inscricao-tela.js?v=20261204b"></script>
 <script src="js/whatsapp-visao-tela.js?v=20261204b"></script>
@@ -1789,5 +1792,6 @@ dialog.janela.janela-painel{max-width:980px;width:calc(100% - 16px);max-height:9
 <script src="js/whatsapp-sms.js?v=20261204b"></script>
 <script src="js/whatsapp-ia.js?v=20261205a"></script>
 <script src="js/whatsapp-bob.js?v=20261205a"></script>
+<script src="js/whatsapp-prospeccao.js?v=20261223a"></script>
 </body>
 </html>

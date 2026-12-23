@@ -1,0 +1,100 @@
+/* CRM · Prospecção B2B (Fase 3). Só usa as cores com função do CRM, então vale para Dia e Noite. */
+html.crm .pp-topo{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr);gap:22px;align-items:center;margin-bottom:20px}
+html.crm .pp-dia{margin:0;background:var(--c-noite);border-color:rgba(227,196,119,.2);color:#fff;padding:18px 22px}
+html.crm .pp-dia-txt{display:flex;flex-wrap:wrap;gap:2px 14px;align-items:baseline}
+html.crm .pp-dia-txt b{font:600 26px/1.2 var(--serif);color:#fff;font-variant-numeric:tabular-nums}
+html.crm .pp-dia-txt span,html.crm .pp-dia .ajuda{color:#C6CFE0;font-size:15px;margin:0}
+html.crm .pp-regua{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:4px;margin:12px 0 10px}
+html.crm .pp-regua i{height:12px;border-radius:3px;background:rgba(255,255,255,.16)}
+html.crm .pp-regua i.on{background:var(--c-ouro2)}
+html.crm .pp-regua.cheia i.on{background:#FF9C8F}
+html.crm .pp-regra{display:grid;gap:8px;font-size:15.5px;color:var(--c-apoio)}
+html.crm .pp-regra b{color:var(--c-tinta)}
+html.crm .pp-barra{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:14px}
+html.crm .pp-filtros{display:flex;gap:8px;flex-wrap:wrap;flex:1 1 100%}
+html.crm .pp-filtros .wa-chip{cursor:pointer;white-space:nowrap}
+html.crm .pp-filtros .wa-chip b{font-variant-numeric:tabular-nums;margin-left:4px;opacity:.75}
+html.crm #ppBusca{flex:1 1 200px;min-width:0}
+html.crm.noite .pp-filtros .wa-chip[aria-pressed="true"],html.crm.noite .pp-fonte .wa-chip[aria-pressed="true"]{background:var(--c-ouro2);border-color:var(--c-ouro2);color:#1A1405}
+html.crm .pp-corpo{display:grid;grid-template-columns:minmax(260px,4fr) minmax(0,7fr);gap:18px;align-items:start}
+html.crm .pp-lista{display:grid;gap:8px}
+html.crm .pp-item{display:grid;gap:3px;width:100%;text-align:left;background:var(--c-card2);border:1px solid var(--c-borda);border-radius:14px;padding:13px 15px;color:var(--c-apoio);font:400 15px/1.45 var(--sans);cursor:pointer}
+html.crm .pp-item:hover{border-color:var(--c-campo)}
+html.crm .pp-item.ativa{border-color:var(--c-ouro);box-shadow:0 0 0 1px var(--c-ouro)}
+html.crm .pp-l1{display:flex;justify-content:space-between;gap:8px;align-items:center}
+html.crm .pp-l1 b{font-size:16.5px;color:var(--c-tinta);overflow-wrap:anywhere}
+html.crm .pp-l3{font-size:14px}
+html.crm .pp-l3 em{font-style:normal}
+html.crm .pp-l3 em.venceu{color:var(--c-at);font-weight:700}
+html.crm .pp-marca{border-radius:10px;padding:10px 13px;font-size:15px;line-height:1.45;background:var(--c-neutro-bg);color:var(--c-tinta)}
+html.crm .pp-marca b{font-weight:700}
+html.crm .pp-marca.bom{background:var(--c-ok-bg);color:var(--c-ok)}
+html.crm .pp-marca.atencao{background:var(--c-at-bg);color:var(--c-at)}
+html.crm .pp-marca.ruim{background:var(--c-erro-bg);color:var(--c-erro)}
+html.crm .pp-item .pp-marca{padding:3px 10px;font-size:13.5px;justify-self:start;margin-top:4px;border-radius:999px}
+html.crm .pp-ficha{margin:0;padding:22px 24px}
+html.crm .pp-vazia{padding:56px 12px;text-align:center;color:var(--c-apoio)}
+html.crm .pp-vazia b{display:block;font:600 22px var(--serif);color:var(--c-tinta);margin-bottom:6px}
+html.crm .pp-voltar{display:none}
+html.crm .pp-cab{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+html.crm .pp-cab h2{font:600 27px/1.15 var(--serif);margin:0 0 4px;overflow-wrap:anywhere}
+html.crm .pp-cab p{color:var(--c-apoio)}
+html.crm .pp-cab .selo{flex:none}
+html.crm .pp-links{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 14px;font-size:15px;color:var(--c-apoio)}
+html.crm .pp-links a,html.crm .pp-links button{color:var(--c-tinta);font:600 15px var(--sans);background:none;border:0;padding:4px 0;text-decoration:underline;cursor:pointer}
+html.crm .pp-links span{padding:4px 0}
+html.crm .pp-conversa{margin-top:10px}
+html.crm .pp-sec{border-top:1px solid var(--c-borda);margin-top:20px;padding-top:18px}
+html.crm .pp-sec h3{font:700 17px/1.3 var(--sans);margin:0 0 10px}
+html.crm .pp-sec .ajuda{margin:0 0 4px;font-size:15px}
+html.crm .pp-trava{background:var(--c-neutro-bg);border-radius:10px;padding:11px 13px;margin-top:10px;font-weight:600}
+html.crm .pp-canais{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+html.crm .pp-canal{display:flex;gap:12px;align-items:center;min-height:64px;padding:10px 16px;border-radius:14px;background:var(--c-ouro);border:1.5px solid #A8842F;color:#1A1405;text-decoration:none;text-align:left;font:400 15px/1.3 var(--sans);cursor:pointer}
+html.crm .pp-canal:hover{background:var(--c-ouro2)}
+html.crm .pp-canal svg{width:26px;height:26px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+html.crm .pp-canal b{display:block;font-size:16.5px}
+html.crm .pp-canal small{font-size:14px;overflow-wrap:anywhere}
+html.crm .pp-canal.sec{grid-column:1/-1;min-height:52px;background:var(--c-card2);border-color:var(--c-campo);color:var(--c-tinta)}
+html.crm .pp-canal.sec:hover{background:var(--c-neutro-bg)}
+html.crm .pp-canal.sec span{display:flex;flex-wrap:wrap;gap:0 12px;align-items:baseline}
+html.crm .pp-canal.fora,html.crm .pp-canal.sec.fora{background:var(--c-neutro-bg);border:1.5px dashed var(--c-campo);color:var(--c-apoio);cursor:default}
+html.crm .pp-registro,html.crm .pp-caixa{margin-top:12px;border:1.5px solid var(--c-ouro);border-radius:14px;padding:14px 16px;background:var(--c-card2)}
+html.crm .pp-registro p+.pp-num{margin:10px 0 14px}
+html.crm .pp-registro .f{margin-top:10px}
+html.crm .pp-num{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+html.crm .pp-num strong{font-size:20px;font-variant-numeric:tabular-nums}
+html.crm .pp-ac{margin-top:12px}
+html.crm .pp-link{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+html.crm .pp-link code{flex:1 1 240px;font:500 15px/1.4 var(--sans);background:var(--c-neutro-bg);border-radius:10px;padding:11px 13px;overflow-wrap:anywhere}
+html.crm .pp-rx{margin-bottom:10px;color:var(--c-apoio)}
+html.crm .pp-rx.concluido{color:var(--c-ok);font-weight:700}
+html.crm .pp-prox{display:grid;grid-template-columns:minmax(0,1fr) 170px auto;gap:10px;align-items:end}
+html.crm .pp-prox .btn{min-height:46px}
+html.crm .pp-hist{list-style:none;display:grid;gap:12px}
+html.crm .pp-hist li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;font-size:15px}
+html.crm .pp-hist time{color:var(--c-apoio);font-size:14px;font-variant-numeric:tabular-nums}
+html.crm .pp-hist p{grid-column:1/-1;color:var(--c-apoio)}
+html.crm dialog.pp-janela{max-width:720px;max-height:92dvh;overflow-y:auto;margin:auto}
+html.crm .pp-fonte{display:flex;gap:8px;margin-bottom:14px}
+html.crm .pp-fonte .wa-chip{cursor:pointer}
+html.crm .pp-campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px;margin:14px 0}
+html.crm .pp-campos .largo{grid-column:1/-1}
+html.crm .pp-cid{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:10px}
+html.crm .pp-rodape{position:sticky;bottom:-24px;margin:0 -24px -24px;padding:14px 24px 20px;background:var(--c-card);border-top:1px solid var(--c-borda)}
+html.crm .pp-rodape .pp-marca{flex:1 0 100%}
+html.crm .f label .vazio{font-weight:400;font-size:14px}
+@media (max-width:1180px){html.crm .pp-topo{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:1000px){html.crm .pp-dia{background:var(--c-noite2)}}
+@media (max-width:760px){
+  html.crm .pp-corpo{grid-template-columns:minmax(0,1fr)}
+  html.crm .pp-filtros{flex-wrap:nowrap;overflow-x:auto;margin:0 -14px;padding:2px 14px;scrollbar-width:none;flex:1 0 calc(100% + 28px)}
+  html.crm .pp-filtros .wa-chip{flex:none}
+  html.crm .pp-ficha{display:none}
+  html.crm body.pp-aberta{overflow:hidden}
+  html.crm body.pp-aberta .pp-ficha{display:block;position:fixed;inset:0;z-index:80;border:0;border-radius:0;overflow-y:auto;padding:0 16px calc(28px + env(safe-area-inset-bottom,0px))}
+  html.crm .pp-voltar{display:block;position:sticky;top:0;z-index:2;width:calc(100% + 32px);margin:0 -16px 14px;padding:0 16px;min-height:52px;text-align:left;background:var(--c-noite);color:#fff;border:0;font:600 17px var(--sans);cursor:pointer}
+  html.crm .pp-prox{grid-template-columns:minmax(0,1fr) auto}
+  html.crm .pp-prox>div:first-child{grid-column:1/-1}
+}
+@media (max-width:640px){html.crm .pp-rodape{bottom:-18px;margin:0 -16px -18px;padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px))}}
+@media (max-width:480px){html.crm .pp-canais,html.crm .pp-campos{grid-template-columns:minmax(0,1fr)}}
