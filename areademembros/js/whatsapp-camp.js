@@ -55,8 +55,9 @@
   /* motivo de um pulo (a pessoa não recebeu por decisão do CRM, sem custo) */
   function motivoPulado(erro) {
     const t = String(erro || "").trim();
-    if (/sa(iu|ir) da lista/i.test(t)) return { titulo: "Saiu da lista", dica: "A pessoa pediu para não receber mais." };
-    if (/sem prova/i.test(t)) return { titulo: "Sem prova de opt-in registrada", dica: "Não há registro de que a pessoa pediu contato (mensagem dela, formulário do site, Jogo ou inscrição). Ela volta a receber quando escrever para o número ou se inscrever." };
+    if (/sa(iu|ir) da lista/i.test(t)) return { titulo: "Saiu da lista", dica: "A pessoa pediu para não receber mais." + (/Fale você mesmo/.test(t) ? " " + t.slice(t.indexOf("para ela.") + 10) : "") };
+    if (/sem prova/i.test(t)) return { titulo: "Sem prova de opt-in para marketing", dica: "A pessoa ainda não aceitou por formulário, diagnóstico, Jogo ou inscrição. Ter só escrito para o número não basta." };
+    if (/n[aã]o encontrei/i.test(t)) return { titulo: "Sem vínculo para este aviso", dica: t };
     if (/sem aceite/i.test(t)) return { titulo: "Sem aceite", dica: "A pessoa não autorizou receber mensagens." };
     if (/cancelada/i.test(t)) return { titulo: "Campanha cancelada", dica: "Você cancelou antes de chegar a vez desta pessoa." };
     if (/mesmo template/i.test(t)) return { titulo: "Disparo repetido", dica: "A pessoa tinha recebido este mesmo template há menos de 10 minutos." };

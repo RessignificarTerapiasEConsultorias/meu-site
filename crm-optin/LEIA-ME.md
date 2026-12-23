@@ -1,0 +1,41 @@
+# Fases 1 e 2 · Prova de opt-in por finalidade (prévia, versão 2)
+
+NADA DAQUI ESTÁ NO AR. Substitui a prévia de 20/12 ("Etapa 1"), que barrava cobrança e reunião de quem não tinha prova. Não aplicar aquela versão.
+
+## Regras
+| Situação | Marketing | Cobrança, contrato, reunião, aula | Texto em 24 h |
+|---|---|---|---|
+| Saiu da lista, ou está em não enviar | não | não; se há cobrança ou reunião, avisa para falar pessoalmente | não |
+| Aceite explícito (site, Raio-X Express, Jogo, inscrição) | sim | só com vínculo | sim |
+| Tocou em "Parar promoções" | não | só com vínculo | sim |
+| Só escreveu, ou só respondeu a um modelo | não | só com vínculo | sim |
+| Sem rastro (planilha) | não | só com vínculo | sim |
+
+- Vínculo: cobrança aberta, contrato ativo, reunião confirmada em `wa_agenda`, ou etiqueta de inscrição na aula dos últimos 60 dias. Fica gravado em `wa_envio_bases` como base transacional.
+- Aceite de marketing não substitui vínculo: ninguém recebe cobrança sem ter cobrança.
+- Modelo fora da tabela `wa_modelo_finalidades` conta como marketing, mesmo que a Meta diga "utilidade". Caso do `video_sistema_disponivel`.
+- O número da equipe (destino de alertas) recebe tudo, para testes e relatórios.
+- A Lia deixa de responder sozinha quem saiu ou está bloqueado. A confirmação de "sair" e de "voltar" continua.
+
+## Arquivos
+1. `1-migracao.sql`: tabelas, trava e remendos em 5 funções. Para sozinho se alguma função tiver mudado.
+2. `2-conferir-antes.sql`: só leitura, mostra as contagens.
+3. `3-gravar-provas.sql`: preenche as provas que já existem.
+4. `4-opcional-validar-respostas.sql`: SÓ com um "sim" específico. Libera marketing para quem respondeu a um modelo, sem aceite explícito.
+5. `9-desfazer.sql`: volta tudo.
+- `servidor/remendo.py`: gera a versão nova da função `whatsapp` (testado na que está no ar e no rascunho v18). `whatsapp-teste` precisa do mesmo remendo ou ser desligada.
+- `teste-local/`: 57 conferências em banco local, com o texto real das funções do ar.
+
+## Ordem para ligar (só com OK)
+1. Rodar `2-conferir-antes.sql`. 2. `1-migracao.sql` e `3-gravar-provas.sql` em seguida. 3. Publicar a função `whatsapp` com o remendo. 4. Levar o painel para o `main`. 5. Testar só com o número da equipe.
+O remendo do servidor não pode ir ao ar antes do banco: sem a função da trava, ele não envia nada.
+
+## Conferido no histórico de 30 dias (só leitura, 23/12)
+- Cobrança: 60 de 60 envios tinham vínculo. Continuam saindo.
+- Aula: 18 pessoas receberam lembrete sem etiqueta de inscrição (10 eram clientes do grupo). Na próxima turma, precisam da etiqueta.
+- Reunião: 59 envios usaram o modelo de reunião para avisar da Aula 3. Passam a ser barrados. Lembretes de reunião combinada fora da agenda do CRM também: registrar a reunião na agenda.
+- Contrato: 10 avisos foram para quem não tem mais contrato ativo nem cobrança aberta.
+
+## Raio-X Express
+Hoje a página exige a caixinha e o banco grava data e origem, mas não guarda a prova formal. Aqui o gatilho `wa_optin_prova_raiox` passa a gravar data, origem, convite e o texto exato da caixinha.
+Falta decidir: o texto fala em "fale comigo pelo WhatsApp" e não cita novidades nem ofertas.
