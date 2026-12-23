@@ -223,6 +223,8 @@
       lin(webhook, "Webhook confirmado pelo Meta") +
       lin(recebidas > 0, "Já recebi alguma mensagem de cliente", "(mande uma do seu celular para o número do CRM)") +
       (cfg.ultimo_teste_ok && cfg.ultimo_teste_msg ? '<p class="ajuda" style="margin-top:10px">' + esc(cfg.ultimo_teste_msg) + "</p>" : "");
+    // cartão "Conectar o WhatsApp pelo Meta" (whatsapp-conectar.js): redesenha com a configuração que acabou de ser lida
+    if (window.WaConectar) window.WaConectar.abrir(cfg, telaConfig).catch(function () {});
   }
   $("cfSalvar").addEventListener("click", async function () {
     const b = this; b.disabled = true;
