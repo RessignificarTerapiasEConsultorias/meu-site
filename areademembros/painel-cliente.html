@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="am-noite">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -8,6 +8,8 @@
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/estilo.css?v=202611130100">
+<link rel="stylesheet" href="css/area-noite.css?v=20261223a">
+<link rel="stylesheet" href="css/painel-quadrados.css?v=20261222a">
 <style>
   .sg-lista{display:grid;gap:10px;margin-top:12px}
   .sg-item{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:14px 16px}
@@ -153,13 +155,14 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="js/config.js?v=202611120412"></script>
-<script src="js/auth.js?v=202611120412"></script>
+<script src="js/auth.js?v=20261222a"></script>
 <script src="js/app.js?v=202611120412"></script>
 <script src="js/i18n.js?v=202611110736"></script>
 <script src="js/chat-badge.js?v=202611120412"></script>
 <script src="js/aulas-card.js?v=202611120412"></script>
 <script src="js/terapia-card.js?v=202611120412"></script>
 <script src="js/disc-card.js?v=202611120412"></script>
+<script src="js/painel-quadrados.js?v=20261222b"></script>
 <script>
 (async function () {
   const eu = await protegerPagina("cliente");
@@ -286,9 +289,19 @@
     if (rpg.data && rpg.data.slug) {
       const tituloT = document.querySelector("#cartaoTravas .ce-titulo");
       if (tituloT) {
-        const nomesT = [temTravasPg ? "Travas Mentais" : "", temTracosPg ? "Traços de Caráter" : "", temMpccPg ? "MPCC" : "", temDiscPg ? "DISC" : ""].filter(Boolean);
-        tituloT.textContent = nomesT.length > 1 ? "Seus testes: " + nomesT.slice(0, -1).join(", ") + " e " + nomesT[nomesT.length - 1]
-          : temTravasPg ? "Seu Teste de Travas Mentais" : temMpccPg ? "Seu MPCC · Mapa de Perfil Comportamental e Competências" : temDiscPg ? "Sua Análise Comportamental DISC" : "Seu Teste de Traços de Caráter";
+        /* todos os mapas liberados na página, não só os 4 primeiros que existiram */
+        const NOMES_T = { travas: "Travas Mentais", tracos: "Traços de Caráter", mpcc: "MPCC", disc: "DISC", ansiedade: "Mapa da Ansiedade", familia: "Raízes em Família", vida: "Mapa da Vida",
+          procrastinacao: "Mapa da Procrastinação", profissional: "Mapa Profissional", autoestima: "Mapa da Autoestima", dinheiro: "Mapa do Dinheiro" };
+        const nomesT = (testesPg || ["travas"]).filter(function (t, i, l) { return NOMES_T[t] && l.indexOf(t) === i; }).map(function (t) { return NOMES_T[t]; });
+        if (nomesT.length > 3) {
+          /* Traços de Caráter vale por dois: o individual e o de casal */
+          tituloT.textContent = "Seus mapas: " + (nomesT.length + (temTracosPg ? 1 : 0)) + " liberados";
+          let lst = document.getElementById("travasLista");
+          if (!lst) { lst = document.createElement("p"); lst.className = "ce-info"; lst.id = "travasLista"; tituloT.insertAdjacentElement("afterend", lst); }
+          const nl = nomesT.map(function (n) { return n === NOMES_T.tracos ? "Traços de Caráter (individual e casal)" : n; });
+          lst.textContent = nl.slice(0, -1).join(", ") + " e " + nl[nl.length - 1] + ".";
+        } else tituloT.textContent = nomesT.length > 1 ? "Seus testes: " + nomesT.slice(0, -1).join(", ") + " e " + nomesT[nomesT.length - 1]
+          : temTravasPg ? "Seu Teste de Travas Mentais" : temMpccPg ? "Seu MPCC · Mapa de Perfil Comportamental e Competências" : temDiscPg ? "Sua Análise Comportamental DISC" : temTracosPg || !nomesT.length ? "Seu Teste de Traços de Caráter" : nomesT[0];
       }
       const linkTeste = "https://ressignificarterapiaseconsultorias.com/teste/?t=" + encodeURIComponent(rpg.data.slug);
       document.getElementById("travasLink").value = linkTeste;

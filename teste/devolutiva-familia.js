@@ -911,7 +911,7 @@ function fmInit(){
   fmMontarTelas(); fmAdminMontar(); fmSeletor();
   /* link do teste (?c=CÓDIGO): o Família assume a página */
   try{
-    const q = new URLSearchParams(location.search), c = (q.get('c') || q.get('codigo') || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 9);
+    const q = new URLSearchParams(location.search), c = (q.get('c') || q.get('codigo') || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 11);
     if(!c) return fmSoltarTela();
     const decidir = r => { if(r && r.teste === 'familia' && (r.ok || r.valido)) fmEntrar(c, r); else if(q.get('f') === '1') fmSoltarTela(); };
     if(window.FM_LINK_VALIDO) return decidir(window.FM_LINK_VALIDO);

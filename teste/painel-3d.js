@@ -32,7 +32,7 @@
     var l = (cods || []).filter(Boolean).map(function (c) { return String(c).toUpperCase().trim(); });
     return l.length ? ' data-p3c="' + esc(l.join(' ')) + '"' + (base ? ' data-p3b="1"' : '') : '';
   }
-  var RX_COD = /\b[A-Z0-9]{2,3}-[A-Z0-9]{4}(?:-\d{1,4})?\b/g;
+  var RX_COD = /\b[A-Z0-9]{2,3}-(?:[A-Z0-9]{6}|[A-Z0-9]{4})(?:-\d{1,4})?\b/g;
   function codsDoTexto(t) { return String(t || '').match(RX_COD) || []; }
   function cliente() { try { return typeof clienteMembros === 'function' ? clienteMembros() : null; } catch (e) { return null; } }
   function respostas() { try { return typeof respostasCache !== 'undefined' && Array.isArray(respostasCache) ? respostasCache : []; } catch (e) { return []; } }
@@ -66,12 +66,12 @@
       var cod = el.getAttribute('data-cod') || '';
       var r = null;
       if (cod || el.getAttribute('data-nome')) r = rs.find(function (x) { return (x.codigo || '') === cod && (x.nome || '') === (el.getAttribute('data-nome') || ''); }) || null;
-      var codigoLinha = /^[A-Z0-9]{2,3}-[A-Z0-9]{4}/.test(nomeEl.textContent.trim());
+      var codigoLinha = /^[A-Z0-9]{2,3}-(?:[A-Z0-9]{6}|[A-Z0-9]{4})/.test(nomeEl.textContent.trim());
       var cods = cod ? [cod] : codsDoTexto(el.textContent);
       var html;
       if (codigoLinha) {
         var m = nomeEl.textContent.match(/·\s*([^·]+)/), quem = m ? m[1].replace(/só você vê|cliente vê/g, '').trim() : '';
-        var c = (nomeEl.textContent.trim().match(/^[A-Z0-9]{2,3}-[A-Z0-9]{4}/) || [''])[0], rr = rs.find(function (x) { return String(x.codigo || '').indexOf(c) === 0; });
+        var c = (nomeEl.textContent.trim().match(/^[A-Z0-9]{2,3}-(?:[A-Z0-9]{6}|[A-Z0-9]{4})/) || [''])[0], rr = rs.find(function (x) { return String(x.codigo || '').indexOf(c) === 0; });
         var ks = rr ? chaves(rr) : (quem ? chaves({ nome: quem }) : []);
         html = (quem || rr) && fotoDe(ks) ? avatar(quem || rr.nome, ks, [c], true) : (quem ? avatar(quem, ks, [c], true) : '<span class="p3-av p3-chave" aria-hidden="true"' + attrCods([c], true) + '>' + ICONE_CHAVE + '</span>');
       } else {
@@ -191,7 +191,7 @@
     try { if (typeof tc !== 'undefined' && tc && tc.codigo) l.push(tc.codigo); } catch (e) {}
     Array.prototype.forEach.call(document.querySelectorAll('input.codigo-input'), function (i) { l.push(i.value); });
     return Array.from(new Set(l.map(function (x) { return String(x || '').toUpperCase().trim(); })
-      .filter(function (x) { return /^[A-Z0-9]{2,3}-[A-Z0-9]{4}(-\d{1,4})?$/.test(x); }))).slice(0, 6);
+      .filter(function (x) { return /^[A-Z0-9]{2,3}-(?:[A-Z0-9]{6}|[A-Z0-9]{4})(-\d{1,4})?$/.test(x); }))).slice(0, 6);
   }
   function enviarMeus() {
     if (!canal || !canalPronto) return;

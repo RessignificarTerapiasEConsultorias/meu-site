@@ -81,7 +81,7 @@ function rtHTML(j, op){
   const e = rtEsc, imp = !!op.print, so = op.meses || [1, 2, 3];
   const lin = (rot, v) => v ? `<div class="rt-l"><dt>${rot}</dt><dd>${v}</dd></div>` : '';
   const card = s => `<li class="rt-s rt-${s.etapa}${s.nota ? ' rt-cuidado' : ''}"><div class="rt-s-topo"><span class="rt-n">Sessão ${s.n}</span><span class="rt-etapa">${e(RT_ETAPA_NOME[s.etapa])}</span></div>
-      <h4>${e(s.titulo)}</h4><dl>${lin('Objetivo', e(s.objetivo))}${lin('O que falar', e(s.falar))}${lin('Perguntas', s.perguntas.length ? '<ul>' + s.perguntas.map(p => '<li>' + e(p) + '</li>').join('') + '</ul>' : '')}${lin('Técnica', e(s.tecnica || ''))}${lin('Tarefa até a próxima sessão', e(s.tarefa))}</dl>
+      <h4>${e(s.titulo)}</h4><dl>${lin('Objetivo', e(s.objetivo))}${lin('O que falar', e(s.falar))}${lin('Perguntas', s.perguntas.length ? '<ul>' + s.perguntas.map(p => '<li>' + e(p) + '</li>').join('') + '</ul>' : '')}${lin('Técnica', e(s.tecnica || ''))}${lin('O que levar para esta sessão', s.levar && s.levar.length ? '<ul>' + s.levar.map(p => '<li>' + e(p) + '</li>').join('') + '</ul>' : '')}${lin('Tarefa até a próxima sessão', e(s.tarefa))}</dl>
       ${s.nota ? `<p class="rt-cuid">${e(s.nota)}</p>` : ''}</li>`;
   const seg = j.alerta.length
     ? `<div class="rt-alerta" role="alert"><b class="rt-alerta-tit">Antes de tudo</b><ul>${j.alerta.map(t => '<li>' + e(t) + '</li>').join('')}</ul><p>${e(RT_SEGURANCA)}</p>${j.seguranca.map(t => '<p>' + e(t) + '</p>').join('')}</div>`

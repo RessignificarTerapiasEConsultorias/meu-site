@@ -5,7 +5,7 @@
 window.TX_FRASES = [[0, 'Responda pensando em como você está hoje.'], [.1, 'Ótimo começo! Vá no primeiro impulso.'], [.2, 'Você está indo muito bem.'],
   [.3, 'Isso, sem pensar demais.'], [.4, 'Já passou de um terço!'], [.5, 'Metade feita! 🎉'], [.6, 'Mais da metade. Continue assim.'],
   [.7, 'Faltam poucas.'], [.8, 'Reta final!'], [.9, 'Últimas, você está quase lá.']];
-window.TX_FRASE = function(i, total){ const f = total ? i / total : 0; let t = TX_FRASES[0][1]; TX_FRASES.forEach(x => { if(f >= x[0] - 1e-9) t = x[1]; }); return t; };
+window.TX_FRASE = function(i, total){ const f = total ? i / total : 0; let t = TX_FRASES[0][1]; TX_FRASES.forEach(x => { if(f >= x[0] - 1e-9) t = x[1]; }); return typeof maT === 'function' ? maT(t) : t; };
 window.TX_TOAST = function(t){
   let el = document.getElementById('tx-toast');
   if(!el){ el = document.createElement('div'); el.id = 'tx-toast'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); document.body.appendChild(el); }
@@ -879,7 +879,7 @@ function dvBotaoArea(capa){
   const lc = document.getElementById('link-cliente'); if(lc) lc.href = dvLinkCliente();
   if(!capa || !la || document.getElementById('cv-area')) return;
   const rot = la.textContent.trim() || 'Área da terapeuta';
-  capa.insertAdjacentHTML('afterbegin', `<div class="cv-topo"><a href="${dvLinkCliente()}" class="cv-area cv-cliente" id="cv-cliente" aria-label="Já fiz um mapa: entrar na minha área"><span>Minha área</span><small>Entrar</small></a><a href="#" class="cv-area" id="cv-area" aria-label="${escV(rot)}: entrar com a senha">${CV_CADEADO}<span>${escV(rot)}</span><small>Entrar</small></a></div>`);
+  capa.insertAdjacentHTML('afterbegin', `<div class="cv-topo"><a href="#" class="cv-area" id="cv-area" aria-label="Entrar: ${escV(rot)} ou a área de quem já fez um mapa">${CV_CADEADO}<span>Entrar</span></a></div>`);
   document.getElementById('cv-area').addEventListener('click', e => { e.preventDefault(); la.click(); });
 }
 (function(){ const ligar = () => { const lc = document.getElementById('link-cliente'); if(lc) lc.href = dvLinkCliente(); }; ligar(); document.addEventListener('DOMContentLoaded', ligar); })();
@@ -1462,7 +1462,7 @@ function dvExcNovo(){
 function dvExcluirCodigos(){
   if(window.__dvExc) return; window.__dvExc = true;
   const BASE = ['lista-codigos', 'tc-lista-codigos', 'mp-lista-codigos'], NOVAS = ['dc-lista-codigos', 'an-lista-codigos', 'ma-lista-codigos', 'fm-lista-links'];
-  const RE = /\b([A-Z0-9]{2}|[A-Z0-9]{4})-[A-Z0-9]{4}\b/;
+  const RE = /\b([A-Z0-9]{2}|[A-Z0-9]{4})-(?:[A-Z0-9]{6}|[A-Z0-9]{4})\b/;
   function marcar(){
     const novo = dvExcNovo(), LISTAS = novo ? BASE.concat(NOVAS) : BASE;
     LISTAS.forEach(id => {

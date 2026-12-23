@@ -1,0 +1,153 @@
+/* Área de Membros no visual das aulas (azul-noite e dourado). Vale só nas páginas com <html class="am-noite">.
+   Parte de cima: escrita à mão. Parte de baixo: gerada a partir do estilo.css (cada fundo claro e cada texto escuro fixo ganha o par noturno). */
+html.am-noite{--sand:#060E1C;--paper:#0D1A33;--ink:#E9E3D3;--muted:#AEB8CB;--line:rgba(217,182,94,.26);--goldtxt:#E3C477;--navy:#F6F1E6;--navy2:#13294B;color-scheme:dark}
+html.am-noite body{background:#060E1C;color:var(--ink)}
+html.am-noite body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(1100px 650px at 90% -10%,rgba(19,41,75,.85),transparent 62%),radial-gradient(800px 500px at -10% 110%,rgba(201,162,74,.1),transparent 60%)}
+html.am-noite h1,html.am-noite h2,html.am-noite h3,html.am-noite h4{color:#F6F1E6}
+html.am-noite a{color:#E3C477}
+html.am-noite .topo-painel{background:rgba(6,14,28,.92);border-bottom:1px solid rgba(217,182,94,.22);backdrop-filter:blur(8px)}
+html.am-noite .cartao,html.am-noite .kpi,html.am-noite .area-card,html.am-noite dialog.janela,html.am-noite .cartao-vazio,html.am-noite .chat-caixa{background:linear-gradient(160deg,#102444,#0B1830);border-color:rgba(217,182,94,.24);box-shadow:0 22px 36px -24px rgba(0,0,0,.85)}
+html.am-noite .cartao-login{background:linear-gradient(160deg,#102444,#0B1830);border:1px solid rgba(217,182,94,.3)}
+html.am-noite input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),html.am-noite select,html.am-noite textarea{background:#0A1528;color:#F1ECDD;border-color:rgba(217,182,94,.34)}
+html.am-noite input::placeholder,html.am-noite textarea::placeholder{color:#7F8BA3}
+html.am-noite input:focus,html.am-noite select:focus,html.am-noite textarea:focus{border-color:#E3C477;box-shadow:0 0 0 3px rgba(227,196,119,.2)}
+html.am-noite option{background:#0A1528;color:#F1ECDD}
+html.am-noite .btn{background:linear-gradient(180deg,#E3C477,#C9A24A);color:#06142A}
+html.am-noite .btn.contorno{background:transparent;color:#F1ECDD;border-color:rgba(227,196,119,.6)}
+html.am-noite .btn.contorno:hover{background:rgba(227,196,119,.12)}
+html.am-noite .btn.perigo{background:transparent;color:#FF9A8C;border-color:rgba(255,154,140,.55)}
+html.am-noite .aba{color:#AEB8CB}
+html.am-noite .aba[aria-selected="true"]{color:#F6F1E6;border-color:#E3C477}
+html.am-noite table.t td,html.am-noite table.t th,html.am-noite .dre-tab td,html.am-noite .dre-tab th{border-color:rgba(217,182,94,.18);color:var(--ink)}
+html.am-noite .vazio,html.am-noite .ajuda,html.am-noite .sub,html.am-noite small{color:#AEB8CB}
+html.am-noite .voltar{color:#E3C477}
+html.am-noite .selo{color:#F1ECDD}
+html.am-noite .selo.ouro,html.am-noite .selo-papel{color:#06142A}
+html.am-noite .checks input,html.am-noite .chk-linha input{accent-color:#E3C477}
+html.am-noite .carregando{background:#060E1C;color:#E9E3D3}
+html.am-noite ::-webkit-scrollbar{width:10px;height:10px}html.am-noite ::-webkit-scrollbar-thumb{background:rgba(217,182,94,.35);border-radius:8px}
+html.am-noite .cartao.cartao-escuro{background:radial-gradient(120% 120% at 100% 0%,#1B3766 0%,#0B1F3A 60%,#06142A 100%)}
+html.am-noite .cartao-escuro .ce-corpo{background:#0A1528;color:#F1ECDD}
+@media print{html.am-noite{--sand:#fff;--paper:#fff;--ink:#16203A;--muted:#4C5670;--line:#E3DCCD;--navy:#0B1F3A;color-scheme:light}html.am-noite body{background:#fff;color:#16203A}html.am-noite body::before{display:none}}
+
+html.am-noite .en-sub,html.am-noite .ns-sub{color:#AEB8CB}
+/* estados marcados por estilo direto no elemento (filtros ligados, botões brancos): o par noturno */
+html.am-noite [style*="background: rgb(251, 243, 223)"],html.am-noite [style*="background:#FBF3DF"],html.am-noite [style*="background: #FBF3DF"]{background:rgba(227,196,119,.22)!important;color:#F6F1E6!important}
+html.am-noite .btn[style*="background:#fff"]{background:transparent!important;color:#F1ECDD!important;border:1.5px solid rgba(227,196,119,.6)!important}
+
+/* ---------- gerado a partir do estilo.css ---------- */
+html.am-noite .campo input{background:#0A1528}
+html.am-noite .aviso.erro{background:rgba(255,122,100,.16);color:#FF9A8C}
+html.am-noite .aviso.ok{background:rgba(98,204,142,.16);color:#7FDDA6}
+html.am-noite .sair:hover{border-color:rgba(217,182,94,.3)}
+html.am-noite .f input,html.am-noite .f select,html.am-noite .f textarea{background:#0A1528}
+html.am-noite .btn.perigo{background:#0F1E3A;color:#FF9A8C}
+html.am-noite .btn.perigo:hover{background:rgba(255,122,100,.16)}
+html.am-noite .tabela-wrap{background:#0F1E3A}
+html.am-noite table.t th{background:#0F1E3A}
+html.am-noite .selo{background:rgba(244,190,79,.16)}
+html.am-noite .selo.off{background:rgba(255,122,100,.16);color:#FF9A8C}
+html.am-noite .selo.ok{background:rgba(98,204,142,.16);color:#7FDDA6}
+html.am-noite .tipo{background:#0F1E3A}
+html.am-noite .tipo[aria-pressed="true"]{background:rgba(244,190,79,.16)}
+html.am-noite .tipo[data-tipo="receita"][aria-pressed="true"]{background:rgba(98,204,142,.16)}
+html.am-noite .tipo[data-tipo="despesa"][aria-pressed="true"]{background:rgba(244,150,80,.18)}
+html.am-noite .v-saida{color:#FF9A8C}
+html.am-noite .dre-tab th:first-child{background:#0F1E3A}
+html.am-noite .dre-tab tr{background:#0F1E3A}
+html.am-noite .dre-tab tr.tot{background:#0F1E3A}
+html.am-noite .dre-tab tr.res{background:#13294B}
+html.am-noite .dre-tab tr.grp td{background:rgba(244,190,79,.16)}
+html.am-noite .dre-tab td.neg{color:#FF9A8C}
+html.am-noite .desce{color:#FF9A8C}
+html.am-noite .insights li{background:#0F1E3A}
+html.am-noite .cartao-empresa{background:#0F1E3A}
+html.am-noite .aviso-sigilo{background:rgba(127,166,224,.18);color:#A9C4F0}
+html.am-noite .acao{background:#0F1E3A}
+html.am-noite .acao.atrasada{background:rgba(255,122,100,.16)}
+html.am-noite .acao select{background:#0A1528}
+html.am-noite .sugestoes button{background:#0F1E3A}
+html.am-noite .sessao{background:#0F1E3A}
+html.am-noite .privado{background:rgba(244,190,79,.16)}
+html.am-noite .produto{background:#0F1E3A}
+html.am-noite .meta-card{background:#13294B}
+html.am-noite .mini-barra{background:rgba(244,190,79,.16)}
+html.am-noite .resumo-live{background:#0F1E3A}
+html.am-noite .cal-dia{background:#0F1E3A}
+html.am-noite .cal-dia.hoje{background:rgba(244,190,79,.16)}
+html.am-noite .cal-item.vermelho{background:rgba(255,122,100,.16);color:#FF9A8C}
+html.am-noite .cal-item.amarelo{background:rgba(244,190,79,.16);color:#F4C95D}
+html.am-noite .cal-item.laranja{background:rgba(244,150,80,.18);color:#F6B77A}
+html.am-noite .cal-item.verde{background:rgba(98,204,142,.16);color:#7FDDA6}
+html.am-noite .badge-status.vermelho{background:rgba(255,122,100,.16);color:#FF9A8C}
+html.am-noite .badge-status.amarelo{background:rgba(244,190,79,.16);color:#F4C95D}
+html.am-noite .badge-status.laranja{background:rgba(244,150,80,.18);color:#F6B77A}
+html.am-noite .badge-status.verde{background:rgba(98,204,142,.16);color:#7FDDA6}
+html.am-noite .proj-positivo{color:#7FDDA6}
+html.am-noite .proj-negativo{color:#FF9A8C}
+html.am-noite #tabelaProjecao tbody tr.mes-atual{background:rgba(244,190,79,.16)}
+html.am-noite .tipo-receita{color:#7FDDA6}
+html.am-noite .tipo-custo{color:#FF9A8C}
+html.am-noite .tipo-antecipada{color:#F4C95D}
+html.am-noite .cal-item.roxo{background:rgba(170,140,240,.2);color:#C9B6FF}
+html.am-noite .passo-item{background:rgba(244,190,79,.16)}
+html.am-noite .pop-card{background:#0F1E3A}
+html.am-noite .pdca-trilho .etapa{background:#0F1E3A}
+html.am-noite .pdca-trilho .etapa.atual{background:#13294B}
+html.am-noite .pdca-trilho .etapa.passada{background:rgba(98,204,142,.16);color:#7FDDA6}
+html.am-noite .coluna-ishikawa{background:rgba(244,190,79,.16)}
+html.am-noite .coluna-ishikawa li{background:#0F1E3A}
+html.am-noite .coluna-ishikawa li.raiz{background:rgba(255,122,100,.16)}
+html.am-noite .porque-item{background:rgba(244,190,79,.16)}
+html.am-noite .kanban-col{background:#0F1E3A}
+html.am-noite .kanban-card{background:#0F1E3A}
+html.am-noite .gantt-trilho{background:#0F1E3A}
+html.am-noite .eap-no .eap-linha{background:rgba(244,190,79,.16)}
+html.am-noite .eap-barra-mini{background:rgba(244,190,79,.16)}
+html.am-noite .a3-folha{background:#0F1E3A}
+html.am-noite .resumo-meta-dre{background:#13294B}
+html.am-noite .rm-dot.amarelo{background:rgba(244,190,79,.16)}
+html.am-noite .chat-lista{background:rgba(244,190,79,.16)}
+html.am-noite .chat-msg{background:#0F1E3A}
+html.am-noite .chat-msg.minha{background:rgba(244,190,79,.16)}
+html.am-noite .chat-msg .quem .equipe{background:#13294B}
+html.am-noite .chat-form textarea{background:#0A1528}
+html.am-noite .chat-aovivo{background:#13294B}
+html.am-noite .chat-conversas select{background:#0A1528}
+html.am-noite .chat-conv{background:#0F1E3A}
+html.am-noite .res-lista li{background:rgba(244,190,79,.16)}
+html.am-noite .res-add textarea{background:#0A1528}
+html.am-noite .aula-conteudo{background:#13294B}
+html.am-noite .ger-modulo{background:#0F1E3A}
+html.am-noite .selo.pendente{background:rgba(244,190,79,.16);color:#F4C95D}
+html.am-noite .selo.ok{background:rgba(98,204,142,.16);color:#7FDDA6}
+html.am-noite .selo.off{background:rgba(255,122,100,.16);color:#FF9A8C}
+html.am-noite tr.sub>td{background:rgba(244,190,79,.16)}
+html.am-noite .alerta-linha{background:rgba(255,122,100,.16)}
+html.am-noite .alerta-linha span.txt{color:#FF9A8C}
+html.am-noite .btn-alerta .ponto-pisca{background:#0F1E3A}
+html.am-noite .oferta-nome{background:#0F1E3A}
+html.am-noite .oferta-card{background:#0F1E3A}
+html.am-noite .link-teste input{background:#0A1528}
+html.am-noite .carrinho-resumo{background:rgba(244,190,79,.16)}
+html.am-noite .av-erro{color:#FF9A8C}
+html.am-noite .av-resp{background:#0F1E3A}
+html.am-noite .av-msg{background:rgba(244,190,79,.16)}
+html.am-noite .link-venda{background:rgba(244,190,79,.16)}
+html.am-noite .cartao-escuro .ce-corpo{background:rgba(244,190,79,.16)}
+html.am-noite .cartao-escuro .ce-link input{background:#0A1528}
+html.am-noite .ass-area{background:#0F1E3A}
+html.am-noite .ass-img{background:#0F1E3A}
+/* rede de segurança: cores fixas escritas direto no elemento pelo sistema (cartões e tabelas montados com dados) */
+html.am-noite [style*="background:#fff" i],html.am-noite [style*="background:#FBF7EE" i],html.am-noite [style*="background:#FBF8F1" i],html.am-noite [style*="background:#F4EFE5" i],html.am-noite [style*="background:#FFFDF8" i]{background:#0F1E3A!important;color:#F1ECDD}
+html.am-noite [style*="background:#E7F4EC" i],html.am-noite [style*="background:#E3F6E9" i]{background:rgba(98,204,142,.16)!important}
+html.am-noite [style*="background:#FFF9E3" i],html.am-noite [style*="background:#FFF6D6" i]{background:rgba(244,190,79,.16)!important}
+html.am-noite [style*="color:#4C5670" i],html.am-noite [style*="color:#777" i]{color:#AEB8CB!important}
+html.am-noite [style*="color:#16203A" i],html.am-noite [style*="color:#2A2A2A" i]{color:#F1ECDD!important}
+html.am-noite [style*="color:#1D5B37" i],html.am-noite [style*="color:#15502E" i]{color:#7FDDA6!important}
+html.am-noite [style*="color:#6B5000" i],html.am-noite [style*="color:#8A6A22" i]{color:#E3C477!important}
+html.am-noite [style*="color:#0B4A8F" i]{color:#A9C4F0!important}
+/* depois das regras geradas: o que precisa manter a cor própria */
+html.am-noite .selo.ouro{background:var(--gold);color:#06142A}
+html.am-noite .aula-item .selo{background:rgba(6,20,42,.75);color:var(--gold2)}
+html.am-noite .cartao-escuro .ce-empresas .selo{background:rgba(227,196,119,.18);color:var(--gold2)}

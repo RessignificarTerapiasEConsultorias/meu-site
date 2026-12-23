@@ -184,17 +184,208 @@ const MA_TESTES = {
 };
 const MA_PARTES = { Decidir:'Parte 2 · Decidir', Agir:'Parte 3 · Agir', Trabalhar:'Parte 4 · Trabalhar', Talentos:'Parte 5 · Talentos' };
 MA_TESTES.vida.impactoRot = 'O quanto isso atrapalha a sua vida hoje';
+/* [22/12] Mapa da Vida: as áreas que pedem atenção, uma por uma (o que a área olha e um primeiro passo).
+   Por enquanto só em português: nos outros idiomas o bloco não aparece até ser traduzido. */
+MA_TESTES.vida.SIGNIFICA = {
+  emocoes:'Olha como as emoções do dia a dia (ansiedade, irritação, tristeza) têm aparecido e o quanto elas mudam o rumo do seu dia.',
+  autoestima:'Olha a forma como você se trata: o tamanho da autocobrança e o quanto o medo do julgamento segura a sua voz.',
+  amor:'Olha o quanto a vida a dois, ou a falta dela, tem pesado, e se há padrões que se repetem nas suas relações.',
+  familia:'Olha o clima em casa: a convivência, os limites, as cobranças e os conflitos na família.',
+  carreira:'Olha se você se sente no lugar certo no trabalho e com clareza sobre o rumo profissional.',
+  energia:'Olha a sua reserva de energia: o cansaço que não passa com descanso e o peso que você carrega sem dividir.',
+  foco:'Olha a sua relação com o fazer: o hábito de adiar o que é importante e a dificuldade de levar as coisas até o fim.',
+  dinheiro:'Olha a parte emocional do dinheiro: a ansiedade ou a culpa ao pensar nele e a dificuldade de cobrar, guardar ou organizar.',
+  saude:'Olha os sinais do corpo (sono, alimentação, disposição) e a dificuldade de manter os hábitos que fazem bem.',
+  relacoes:'Olha como você se coloca com as pessoas: a dificuldade de dizer não e a sensação de solidão ou de não pertencer.',
+  sentido:'Olha o quanto os seus dias têm um porquê: a sensação de vazio ou de viver no automático.',
+  perdas:'Olha o peso de perdas, separações ou mudanças recentes e de coisas do passado que ainda interferem no presente.'
+};
+MA_TESTES.vida.DESTAQUE = {
+  emocoes:'durante uma semana, anote em que momento do dia a emoção mais forte aparece e o que aconteceu logo antes. Enxergar o padrão é o começo do cuidado.',
+  autoestima:'escolha uma situação desta semana em que você costuma se calar e diga, em uma frase, o que pensa. Depois, repare no que aconteceu de verdade.',
+  amor:'escreva o que se repete nas suas relações e o que você gostaria que fosse diferente. Leve essa lista para a conversa.',
+  familia:'escolha um único limite que precisa ser colocado em casa e pense em como dizê-lo com calma, sem esperar o momento de irritação.',
+  carreira:'liste o que no seu trabalho dá energia e o que tira. Essa lista mostra se o incômodo é com a profissão, com o lugar ou com o jeito de trabalhar.',
+  energia:'antes de mudar a agenda, descubra o que mais drena você: anote, por três dias, depois de qual atividade você se sente pior e depois de qual se sente melhor.',
+  foco:'escolha uma única tarefa importante que está parada e faça só os primeiros 10 minutos dela hoje, com o celular longe. Começar pequeno costuma abrir caminho para o resto.',
+  dinheiro:'reserve 15 minutos para olhar os seus números do mês, sem se julgar. Saber exatamente onde você está costuma diminuir a ansiedade.',
+  saude:'escolha um hábito só (hora de dormir, água ou uma caminhada curta) e mantenha por sete dias antes de acrescentar outro.',
+  relacoes:'na próxima vez em que for dizer sim sem querer, peça um tempo: “Deixa eu ver e te respondo.” Esse intervalo já é um limite.',
+  sentido:'anote, ao fim de cada dia desta semana, um momento em que você se sentiu presente. Eles mostram o que tem sentido para você.',
+  perdas:'dê nome ao que foi perdido ou mudou e conte para alguém de confiança. O que é falado pesa menos do que o que é guardado.'
+};
+/* [22/12] o gancho de cada área (a frase que a pessoa reconhece), o que ela pede e o que dá para cuidar nas sessões */
+MA_TESTES.vida.GANCHO = {
+  emocoes:['As emoções estão decidindo o seu dia por você.', 'Você precisa de um jeito de perceber a emoção antes que ela tome conta, e não só depois.', ['o que dispara a ansiedade, a irritação ou a tristeza', 'como atravessar a emoção sem explodir nem engolir', 'o que fazer no dia a dia para o emocional pesar menos']],
+  autoestima:['Você se cobra como não cobraria ninguém que ama.', 'Você precisa de uma voz interna mais justa e de segurança para se posicionar.', ['de onde vem a autocobrança', 'o medo do julgamento que segura a sua voz', 'como se posicionar sem culpa']],
+  amor:['O que se repete nas suas relações não é acaso.', 'Você precisa enxergar o padrão que se repete para poder escolher diferente.', ['os padrões que voltam de uma relação para outra', 'o que você aceita e o que você evita pedir', 'como construir vínculo sem se perder']],
+  familia:['Em casa, você tem carregado mais do que diz.', 'Você precisa de limites claros e de conversas que não terminem em desgaste.', ['os conflitos que se repetem em casa', 'como colocar limites sem culpa', 'o seu lugar na família e o peso que não é seu']],
+  carreira:['Trabalhar sem se sentir no lugar certo cansa em dobro.', 'Você precisa de clareza sobre o que quer do trabalho antes de decidir o próximo passo.', ['o que no trabalho dá energia e o que tira', 'a dúvida sobre o rumo profissional', 'como decidir com segurança, sem agir por impulso']],
+  energia:['Descansar não está resolvendo: o cansaço tem outra origem.', 'Você precisa descobrir o que está drenando a sua energia e parar de carregar tudo sem dividir.', ['o que mais consome a sua energia hoje', 'a dificuldade de pedir ajuda e dividir o peso', 'como recuperar o fôlego sem largar o que importa']],
+  foco:['Você sabe o que precisa fazer. O difícil é começar e ir até o fim.', 'Você precisa entender o que está por trás do adiamento, porque raramente é preguiça.', ['o que acontece logo antes de você adiar', 'o perfeccionismo, o medo de errar e o excesso de frentes abertas', 'um jeito de planejar que você consiga manter']],
+  dinheiro:['O dinheiro mexe com a emoção antes de mexer com a conta.', 'Você precisa olhar para o dinheiro sem ansiedade e sem culpa para conseguir cobrar, guardar e organizar.', ['as crenças sobre dinheiro que vieram da sua história', 'a dificuldade de cobrar o justo e de receber', 'a ansiedade e a culpa na hora de gastar ou guardar']],
+  saude:['O corpo está avisando o que a rotina não deixa você ouvir.', 'Você precisa de hábitos pequenos que se sustentem, e não de uma mudança radical que dura uma semana.', ['o que derruba os seus hábitos sempre no mesmo ponto', 'a relação entre o emocional, o sono e a alimentação', 'uma rotina de cuidado possível na sua vida real']],
+  relacoes:['Dizer sim para todos tem custado um não para você.', 'Você precisa aprender a colocar limites sem medo de perder as pessoas.', ['o que torna tão difícil dizer não', 'a sensação de solidão mesmo entre as pessoas', 'como se aproximar sem se anular']],
+  sentido:['Os dias estão passando no automático, e você sente falta de um porquê.', 'Você precisa se reconectar com o que importa para você, e não só com o que precisa ser feito.', ['a sensação de vazio e de falta de direção', 'o que já fez sentido e ficou pelo caminho', 'escolhas mais alinhadas com quem você é hoje']],
+  perdas:['Há algo que terminou lá fora e ainda não terminou aí dentro.', 'Você precisa de espaço para elaborar o que foi perdido ou mudou, no seu tempo.', ['a perda ou a mudança que ainda pesa', 'o que do passado continua interferindo no presente', 'como seguir em frente sem apagar o que foi vivido']]
+};
+/* [22/12] as frases da área com a nota que a pessoa deu (0 a 10), a mais alta primeiro: a média esconde o que pesou mais */
+function maFrasesDaArea(cfg, calc, id){
+  if(!calc.itens) return '';
+  let k = 0, fr = null;
+  cfg.AREAS.forEach(a => { if(a.id === id) fr = a.itens.map((t, j) => ({ t, n:+calc.itens[k + j] })); k += a.itens.length; });
+  fr = (fr || []).filter(x => !isNaN(x.n) && x.n > 0).sort((x, y) => y.n - x.n);
+  if(!fr.length) return '';
+  return `<div class="ma-dq-bloco ma-dq-frases"><span class="ma-dq-rot">O que você respondeu</span>${fr.map(x => `<p class="${x.n >= 7 ? 'alta' : ''}"><b>${maNum(x.n)}<small> de 10</small></b><span>“${maEsc(x.t)}”</span></p>`).join('')}</div>`;
+}
+/* [22/12] o que levar em cada uma das 12 sessões, a partir do Mapa da Vida da pessoa:
+   1 a 4 (mapeamento): o resultado, as frases mais altas e a área que ela quer resolver;
+   5 a 10 (caminho): um ponto de cuidado por sessão, alternando as áreas que pedem atenção e a área escolhida;
+   11 e 12 (acordo): os próximos mapas indicados e as notas de hoje para comparar. */
+function maLevarSessoes(tr, calc){
+  const cfg = MA_TESTES.vida, ordem = (calc.areas || []).slice().sort((a, b) => b.nota - a.nota), G = cfg.GANCHO;
+  const esc = ordem.find(a => a.id === calc.foco), pedem = ordem.filter(a => a.nota >= 4);
+  const alvo = []; [esc].concat(pedem).forEach(a => { if(a && alvo.indexOf(a) < 0) alvo.push(a); }); if(!alvo.length) ordem.slice(0, 2).forEach(a => alvo.push(a));
+  let k = 0; const frases = [];
+  cfg.AREAS.forEach(a => { a.itens.forEach((t, j) => { const n = calc.itens ? +calc.itens[k + j] : NaN; if(!isNaN(n) && n > 0) frases.push({ t, n, area:a.nome }); }); k += a.itens.length; });
+  frases.sort((a, b) => b.n - a.n);
+  const nota = a => a.nome + ' (' + maNum(a.nota) + ' de 10)';
+  const fila = []; for(let i = 0; i < 3; i++) alvo.forEach(a => { const it = (G[a.id] || [0, 0, []])[2][i]; if(it) fila.push('Ponto de cuidado em ' + a.nome + ': ' + it); });
+  const prox = []; alvo.forEach(a => { const m = maMapaDaArea(a.mapa); if(m && prox.indexOf(m) < 0) prox.push(m); });
+  const L = {
+    1:['O PDF do Mapa da Vida, para ler junto com a pessoa', 'As áreas que pedem atenção: ' + (pedem.length ? pedem.map(nota).join(' e ') : 'nenhuma passou da faixa tranquila; as mais altas são ' + ordem.slice(0, 2).map(nota).join(' e ')), frases.length ? 'As frases em que ela marcou mais alto: ' + frases.slice(0, 3).map(f => '“' + f.t + '” (' + maNum(f.n) + ')').join(' ') : ''],
+    2:[esc ? 'A área que ela quer resolver: ' + nota(esc) + (calc.impacto != null ? ', com incômodo ' + maNum(calc.impacto) + ' de 10' : '') : '', esc && G[esc.id] ? 'Do que ela precisa nessa área: ' + G[esc.id][1] : '', 'A nota de incômodo de hoje vira o indicador da meta de 90 dias'],
+    3:[esc && G[esc.id] ? 'Os pontos de cuidado de ' + esc.nome + ': ' + G[esc.id][2].join('; ') : '', pedem.filter(a => a !== esc).length ? 'Como ' + pedem.filter(a => a !== esc).map(a => a.nome).join(' e ') + ' ' + (pedem.filter(a => a !== esc).length > 1 ? 'alimentam' : 'alimenta') + ' esse bloqueio' : ''],
+    4:[alvo[0] && G[alvo[0].id] ? 'A frase-gancho para abrir a conversa: “' + G[alvo[0].id][0] + '”' : '', frases[0] ? 'A frase mais alta do mapa, para investigar a origem: “' + frases[0].t + '”' : ''],
+    11:[prox.length ? 'Os próximos mapas indicados: ' + prox.join(', ') : '', 'O que mudou em cada área trabalhada: ' + alvo.map(a => a.nome).join(', ')],
+    12:['As notas de hoje, para comparar com a nova aplicação: ' + alvo.map(nota).join(', ') + (calc.impacto != null ? ' e incômodo ' + maNum(calc.impacto) + ' de 10' : '')]
+  };
+  [5, 6, 7, 8, 9, 10].forEach((n, i) => { L[n] = fila[i] ? [fila[i]] : []; });
+  tr.sessoes.forEach(s => { const l = (L[s.n] || []).filter(Boolean); if(l.length) s.levar = l; });
+  /* a mesma ideia, na voz de quem lê o Plano (o cliente): o que vamos olhar em cada sessão */
+  const cuida = a => (G[a.id] || [0, 0, []])[2], lst = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l[l.length - 1] : (l[0] || '');
+  const filaC = []; for(let i = 0; i < 3; i++) alvo.forEach(a => { const it = cuida(a)[i]; if(it) filaC.push(a.nome + ': ' + it + '.'); });
+  const C = {
+    1:'o seu Mapa da Vida, juntos. ' + (pedem.length ? lst(pedem.map(nota)) + (pedem.length > 1 ? ' pedem' : ' pede') + ' atenção' : 'Nenhuma área passou da faixa tranquila') + (esc ? ', e você quer resolver ' + esc.nome : '') + '.',
+    2:esc ? 'como transformar ' + esc.nome + ' numa meta de 90 dias que dê para medir' + (calc.impacto != null ? ' (hoje o incômodo é ' + maNum(calc.impacto) + ' de 10)' : '') + '.' : '',
+    3:esc && cuida(esc).length ? esc.nome + ': ' + lst(cuida(esc)) + '.' : '',
+    4:frases[0] ? 'de onde vem o que mais apareceu no seu mapa: “' + frases[0].t + '”' : '',
+    11:(prox.length ? 'os próximos mapas indicados para você (' + lst(prox) + ') e ' : '') + 'o que mudou em ' + lst(alvo.map(a => a.nome)) + '.',
+    12:'o antes e o agora: hoje, ' + lst(alvo.map(nota)) + (calc.impacto != null ? ', com incômodo ' + maNum(calc.impacto) + ' de 10' : '') + '.'
+  };
+  [5, 6, 7, 8, 9, 10].forEach((n, i) => { C[n] = filaC[i] || ''; });
+  tr.sessoes.forEach(s => { if(C[s.n]) s.cliente = C[s.n]; });
+  return tr;
+}
+/* [22/12] o Plano de Ressignificação já preenchido, passo a passo, a partir do Mapa da Vida (só os campos ainda vazios são usados).
+   base: o que o Plano já sugeria (motivo, planejamento, indicadores). Nada aqui é diagnóstico: são pontos de partida para ajustar com a pessoa. */
+function maPlanoDoMapa(calc, base){
+  const cfg = MA_TESTES.vida, G = cfg.GANCHO, ordem = (calc.areas || []).slice().sort((a, b) => b.nota - a.nota);
+  const esc = ordem.find(a => a.id === calc.foco), pedem = ordem.filter(a => a.nota >= 4);
+  const alvo = []; [esc].concat(pedem).forEach(a => { if(a && alvo.indexOf(a) < 0) alvo.push(a); }); if(!alvo.length) ordem.slice(0, 2).forEach(a => alvo.push(a));
+  let k = 0; const frases = [];
+  cfg.AREAS.forEach(a => { a.itens.forEach((t, j) => { const n = calc.itens ? +calc.itens[k + j] : NaN; if(!isNaN(n) && n > 0) frases.push({ t, n }); }); k += a.itens.length; });
+  frases.sort((a, b) => b.n - a.n);
+  const nota = a => a.nome + ' (' + maNum(a.nota) + ' de 10)', o = {};
+  if(frases.length) o.queixa = 'No Mapa da Vida, o que você marcou mais alto foi:\n' + frases.slice(0, 4).map(f => '• “' + f.t + '” (' + maNum(f.n) + ' de 10)').join('\n') + '\n(Para completar com as suas palavras na primeira sessão.)';
+  if(esc) o.motivo = 'Você escolheu ' + esc.nome + ' como o que mais quer resolver agora' + (calc.impacto != null ? ', com incômodo ' + maNum(calc.impacto) + ' de 10' : '') + '.' + (G[esc.id] ? ' ' + G[esc.id][0] : '')
+    + (pedem.filter(a => a !== esc).length ? '\nNo mapa, ' + pedem.filter(a => a !== esc).map(nota).join(' e ') + ' também ' + (pedem.filter(a => a !== esc).length > 1 ? 'pedem' : 'pede') + ' atenção.' : '');
+  if(esc && G[esc.id]) o.objetivo = 'Ponto de partida para definirmos juntos: ' + G[esc.id][1].replace(/^Você precisa /, 'em 90 dias, ').replace(/\.$/, '') + '.' + (calc.impacto != null ? '\nMedida: o incômodo sair de ' + maNum(calc.impacto) + ' de 10 para __ de 10.' : '');
+  o.bloqueio = alvo.map(a => a.nome + ': ' + (G[a.id] ? G[a.id][0] : '')).join('\n') + (base && base.bloqueio ? '\n' + base.bloqueio : '');
+  o.causa = 'A investigar nas sessões 3 e 4, sem buscar culpados:\n' + alvo.map(a => '• ' + a.nome + ': ' + ((G[a.id] || [0, 0, []])[2][0] || '')).join('\n');
+  o.passos = alvo.map(a => '• ' + a.nome + ': ' + String(cfg.DESTAQUE[a.id] || '').replace(/^./, c => c.toUpperCase())).join('\n');
+  const prox = []; alvo.forEach(a => { const m = maMapaDaArea(a.mapa); if(m && prox.indexOf(m) < 0) prox.push(m); });
+  o.planejamento = alvo.map((a, i) => (i + 1) + '. ' + nota(a) + ': ' + ((G[a.id] || [0, 0, []])[2].join('; '))).join('\n') + (prox.length ? '\nPróximos mapas indicados: ' + prox.join(', ') + '.' : '');
+  o.indicadores = (calc.impacto != null ? 'Incômodo: ' + maNum(calc.impacto) + ' de 10 hoje · meta __ de 10.\n' : '') + alvo.map(a => a.nome + ': ' + maNum(a.nota) + ' de 10 hoje · meta __ de 10.').join('\n');
+  return o;
+}
+/* [22/12] "Gerar apresentação" no Mapa da Vida: o mesmo gerador do Teste de Travas, com as 12 áreas da vida */
+const maApresVoc = cfg => { const n = cfg.NOME, o = cfg.id === 'vida' ? 'como está cada área da sua vida hoje' : 'o que o seu ' + n + ' mostrou';
+  return { teste:n, obs:'O ' + n + ' é uma ferramenta de autoconhecimento e acompanhamento. Não é diagnóstico e não substitui avaliação médica ou psicológica.', item:'área', itens:'áreas',
+  capaTit:o + ' e o plano para cuidar do que mais pesa.', capaSub:'Plano de acompanhamento a partir do seu ' + n + '.',
+  mapaTit:cfg.id === 'vida' ? 'O peso de cada área da sua vida hoje' : 'O peso de cada área hoje', caminhoTit:'Como vamos cuidar do que mais pesa',
+  fase1:'Começamos pelas áreas que mais pesam hoje, para você sentir a diferença logo nas primeiras semanas. Como trabalhamos: ', fase2:'Depois, cuidamos das outras áreas que pedem atenção, para a mudança se sustentar. Como trabalhamos: ',
+  evol:'Ao longo do acompanhamento você refaz o ' + n + ' e vê, em números, o que mudou em cada área.',
+  altoTxt:'áreas que mais pesam: é por elas que começamos.', baixoTxt:'áreas mais tranquilas: os seus pontos de apoio.',
+  destaque:'É a área que mais pesa hoje.',
+  dica:'Tudo o que aparece na apresentação (as áreas e o peso de cada uma) vem do ' + n + ' desta pessoa.',
+  objDinheiro:'O que pesa sem cuidado custa caro: energia, foco, saúde e relações que se desgastam aos poucos.',
+  objTentei:'Aqui você não fica no escuro: você refaz o Mapa e vê, em números, o que está mudando.',
+  picoRot:'mais peso', suporteRot:'pontos de apoio', legPico:'Mais peso: 4 ou mais', legSuporte:'Pontos de apoio: abaixo de 4' }; };
+const MA_APRES_XY = { emocoes:['emoções no comando', 'equilíbrio', 'Dias decididos pela ansiedade, pela irritação ou pela tristeza.'], autoestima:['autocobrança', 'segurança', 'Calar o que pensa e nunca se achar suficiente.'],
+  amor:['padrões repetidos', 'vínculo saudável', 'Relações que consomem a tranquilidade e repetem a mesma história.'], familia:['clima pesado', 'convivência leve', 'Conflitos e cobranças que desgastam quem você ama.'],
+  carreira:['dúvida', 'clareza', 'Trabalhar sem se sentir no lugar certo e adiar decisões importantes.'], energia:['esgotamento', 'fôlego', 'Carregar tudo sem dividir e terminar a semana sem energia.'],
+  foco:['adiamento', 'realização', 'Começar muito, terminar pouco e conviver com a culpa das pendências.'], dinheiro:['ansiedade com dinheiro', 'tranquilidade', 'Cobrar menos do que vale e sentir culpa ou ansiedade com cada conta.'],
+  saude:['descuido', 'cuidado possível', 'Sono, corpo e hábitos pedindo atenção e ficando para depois.'], relacoes:['dizer sim para tudo', 'limites', 'Dizer sim querendo dizer não e se sentir só entre as pessoas.'],
+  sentido:['piloto automático', 'propósito', 'Dias que passam sem um porquê.'], perdas:['peso do passado', 'recomeço', 'Algo que terminou lá fora e ainda pesa aí dentro.'] };
+/* [22/12] "Gerar apresentação" nos 5 Mapas: o mesmo gerador do Teste de Travas, com as áreas do Mapa da pessoa.
+   Mapa da Vida usa os textos próprios (GANCHO); nos outros, o texto de cada área vem do que o Mapa já explica (SIGNIFICA) ou de uma frase geral. */
+function maApresentar(x, codigo, cfg){
+  if(typeof apresAbrir !== 'function') return alert('A apresentação não está disponível nesta página.');
+  cfg = cfg || MA_TESTES.vida;
+  const d = x.dados || {}, calc = maCalcDe(cfg, d), G = cfg.GANCHO || {}, S = cfg.SIGNIFICA || {}, vida = cfg.id === 'vida';
+  const lista = (calc.areas || []).map(a => ({ id:a.id, nome:a.nome, nota:+a.nota, nivel:a.nota >= 7 ? 'alta' : a.nota >= 4 ? 'media' : 'baixa' })).sort((a, b) => b.nota - a.nota);
+  if(!lista.length) return alert('Este resultado não tem áreas para montar a apresentação.');
+  const lib = {}, tec = {};
+  lista.forEach(a => { const g = G[a.id], xy = vida ? MA_APRES_XY[a.id] : null, nm = String(a.nome || '').toLowerCase();
+    lib[a.id] = g ? { x:(xy || ['', '', ''])[0], y:(xy || ['', '', ''])[1], resumo:g[0], custo:(xy || ['', '', ''])[2], imagine:[g[1].replace(/^Você precisa (de )?/, 'Você conquista ').replace(/\.$/, '') + '.', 'Você refaz o Mapa e vê esta área pesar menos.'] }
+      : { x:nm + ' pesando', y:'mais leveza', resumo:S[a.id] || 'Esta é uma das áreas que o ' + cfg.NOME + ' avaliou em você.', custo:'Quando esta área pesa, ela consome energia e atrapalha o seu dia a dia.', imagine:['Você entende o que mantém esta área pesando.', 'Você refaz o Mapa e vê esta área pesar menos.'] };
+    tec[a.id] = g ? g[2].join('; ') + '.' : 'entender o que mantém esta área pesando, cuidar da origem e treinar um jeito novo de agir no dia a dia.'; });
+  const foto = (document.querySelector('.moldura img') || {}).src || null;
+  const insta = ((document.querySelector('a[href*="instagram.com/"]') || {}).href || '').replace(/^.*instagram\.com\//, '').replace(/[\/?#].*$/, '');
+  apresAbrir({ nome:x.nome || '', prim:maPrim(x.nome), genero:'', idade:d.idade || '', motivo:cfg.NOME + (calc.foco_nome ? ' · quer resolver: ' + calc.foco_nome : ''), dor:calc.impacto != null ? 'Incômodo ' + maNum(calc.impacto) + ' de 10' : '', olhar:'', atencao:0, travas:lista },
+    { voc:maApresVoc(cfg), lib, tec, terap:{ nome:CONFIG.terapeuta, zap:CONFIG.whatsappNumero, insta, papel:'terapeuta', foto } });
+}
+const maTrilhaDe = (cfg, calc, codigo) => { const tr = maTrilha(cfg.id, calc); return tr && cfg.id === 'vida' && maPreviaUsar(codigo) ? maLevarSessoes(tr, calc) : tr; };
+/* o Mapa que aprofunda cada área (nome que o servidor devolve em a.mapa -> chave do Mapa na página de quem atende) */
+const MA_MAPA_CHAVE = [[/Procrastina/i, 'procrastinacao'], [/Autoestima/i, 'autoestima'], [/Dinheiro/i, 'dinheiro'], [/Profissional/i, 'profissional'], [/Ansiedade/i, 'ansiedade'], [/Car[aá]ter/i, 'tracos'], [/Fam[ií]lia/i, 'familia'], [/DISC/i, 'disc']];
+function maMapaChave(nomeMapa){
+  const k = (MA_MAPA_CHAVE.find(x => x[0].test(String(nomeMapa || ''))) || [])[1];
+  const tem = ((window.__T && window.__T.dados && window.__T.dados.testes) || []).indexOf(k) > -1;
+  return k && tem ? k : '';   // só os Mapas que quem atende tem na página
+}
+function maMapaDaArea(nomeMapa){ return maMapaChave(nomeMapa) ? String(nomeMapa).replace(/\s*\(.*\)\s*$/, '') : ''; }
+/* [22/12] o convite para o próximo Mapa: a pergunta que desperta a curiosidade e o que o Mapa mostra */
+const MA_CONVITE_MAPA = {
+  procrastinacao:['O que faz você adiar justamente o que é importante?', 'Em 9 áreas, ele mostra o que está por trás do adiamento (rotina, distrações, decisões, gatilhos emocionais) e o seu perfil.'],
+  profissional:['O cansaço vem do trabalho em si ou do jeito de trabalhar?', 'Ele mostra os seus interesses, o seu jeito de decidir e de trabalhar e como está a sua energia no trabalho.'],
+  autoestima:['De onde vem a voz que cobra tanto de você?', 'Ele mostra as 6 áreas da sua relação com você e por onde começar a cuidar.'],
+  dinheiro:['O que o dinheiro desperta em você antes de virar número?', 'Ele mostra as 6 áreas da sua relação com o dinheiro e o primeiro passo de cada uma.'],
+  ansiedade:['Em que momentos do dia a ansiedade mais aparece?', 'Ele mostra por onde a ansiedade mais aparece e a intensidade dela nas últimas semanas.'],
+  tracos:['Por que você reage sempre do mesmo jeito?', 'Ele mostra os traços que formam o seu jeito de sentir, de reagir e de se proteger.'],
+  familia:['O que se repete entre você e a sua família?', 'Ele mostra como vocês estão e onde um influencia o outro.'],
+  disc:['Como o seu jeito de agir pesa nas suas relações?', 'Ele mostra o seu jeito de agir no trabalho e com as pessoas.']
+};
+function maProximosMapas(cfg, calc, ordem){
+  const vistos = {}, lista = [];
+  ordem.filter(a => a.nota >= 4 || a.id === calc.foco).forEach(a => { const k = maMapaChave(a.mapa); if(k && !vistos[k] && MA_CONVITE_MAPA[k]){ vistos[k] = 1; lista.push({ k, nome:maMapaDaArea(a.mapa), area:a.nome, foco:a.id === calc.foco && a.nota < 4 }); } });
+  if(!lista.length) return '';
+  const ap = maEsc(maAp()), zapV = typeof CONFIG !== 'undefined' && CONFIG.whatsappVisivel ? CONFIG.whatsappVisivel : '';
+  return `<div class="ma-prox"><h2>Os próximos mapas indicados para você</h2>
+    <p class="ma-nota-peq" style="margin:0 0 10px">O Mapa da Vida é o check-up. Estes mapas olham de perto as áreas que apareceram no seu resultado.</p>
+    ${lista.slice(0, 3).map(m => `<div class="ma-prox-item"><span class="ma-prox-area">${m.foco ? 'Porque você quer resolver' : 'Porque pediu atenção'}: ${maEsc(m.area)}</span>
+      <p class="ma-prox-perg">${maEsc(MA_CONVITE_MAPA[m.k][0])}</p><p><b>${maEsc(m.nome)}.</b> ${maEsc(MA_CONVITE_MAPA[m.k][1])}</p>
+      <a class="btn btn-zap ma-zap nao-imprimir" href="${maZapTer('Olá, ' + (typeof T_PRIM !== 'undefined' ? T_PRIM : '') + '! Fiz o Mapa da Vida e quero fazer o ' + m.nome + '.')}" target="_blank" rel="noopener">Quero fazer o ${maEsc(m.nome)}</a></div>`).join('')}
+    ${zapV ? `<p class="ma-so-pdf"><b>Para fazer um destes mapas, fale com ${maEsc(window.T_NOME || maAp())} pelo WhatsApp:</b> ${maEsc(zapV)}</p>` : ''}</div>`;
+}
 MA_TESTES.procrastinacao.impactoRot = 'O quanto a procrastinação atrapalha a sua vida hoje';
 /* as listas de notas de cada Mapa: { itens:30 } ou, no Profissional, { interesses:26, energia:12 } */
 Object.values(MA_TESTES).forEach(c => { const n = L => L.reduce((s, a) => s + a.itens.length, 0);
   c.LISTAS = c.INTERESSES ? { interesses:n(c.INTERESSES), energia:n(c.AREAS) } : { itens:n(c.AREAS) }; });
+/* [22/12] PRÉVIA do novo resultado do Mapa da Vida (áreas em destaque, visual claro, próximos mapas):
+   por enquanto só nos códigos abaixo, para o Mauricio testar. Para valer para todos: MA_PREVIA_VIDA = null. */
+const MA_PREVIA_VIDA = null;   /* [22/12] liberado para todos, a pedido do Mauricio */
+const maPrevia = { on:false };
+const maPreviaUsar = cod => (maPrevia.on = !MA_PREVIA_VIDA || MA_PREVIA_VIDA.indexOf(String(cod || '').toUpperCase()) > -1);
 const MA_IDS = Object.keys(MA_TESTES);
 const maEh = t => MA_IDS.indexOf(t) > -1;
 
 const maPrim = n => String(n || '').trim().split(/\s+/)[0] || '';
 const maEmail = v => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(v || '').trim());
 const maDig = v => String(v || '').replace(/\D/g, '');
-const maAp = () => typeof T_A !== 'undefined' ? T_A : 'quem te atende';
+const maAp = () => MA_LANG !== 'pt-BR' ? ((typeof T_PRIM !== 'undefined' && T_PRIM) || window.T_NOME || maT('quem te atende')) : (typeof T_A !== 'undefined' ? T_A : 'quem te atende');   // em outro idioma, sem o artigo
+/* "1ª aplicação" no idioma da pessoa */
+const maApl = n => maT('{n}ª aplicação', { n });
 /* o que cada faixa quer dizer, na leitura das áreas uma por uma (Mapa da Autoestima e Mapa do Dinheiro) */
 const MA_LEITURA_FAIXA = {
   prioridade:'esta área pesa bastante hoje e merece cuidado agora.',
@@ -203,10 +394,11 @@ const MA_LEITURA_FAIXA = {
 };
 const maLink = (teste, codigo, extra) => typeof linkTeste === 'function' ? linkTeste(teste, codigo, extra) : location.origin + '/teste/?t=' + encodeURIComponent(window.T_SLUG || '') + '&' + MA_TESTES[teste].param + '=' + encodeURIComponent(codigo) + (extra ? '&' + extra : '');
 /* link do convite: quem entra por ele recebe a orientação guiada do paciente (guia.js), com "Não preciso" no primeiro cartão */
-const maLinkGuia = (teste, codigo) => maLink(teste, codigo, 'guia=paciente');
-const maQuando = iso => iso ? new Date(iso).toLocaleString('pt-BR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' }) : '';
-const maData = iso => iso ? new Date(iso).toLocaleDateString('pt-BR') : '';
-const maDataCurta = iso => iso ? new Date(iso).toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit' }) : '';
+const maLinkGuia = (teste, codigo, lang) => maLink(teste, codigo, 'guia=paciente' + (lang && lang !== 'pt-BR' ? '&lang=' + lang : ''));
+const maLinkLang = () => MA_LANG !== 'pt-BR' ? 'lang=' + MA_LANG : '';
+const maQuando = iso => iso ? new Date(iso).toLocaleString(maLoc(), { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' }) : '';
+const maData = iso => iso ? new Date(iso).toLocaleDateString(maLoc()) : '';
+const maDataCurta = iso => iso ? new Date(iso).toLocaleDateString(maLoc(), { day:'2-digit', month:'2-digit' }) : '';
 const maZapTer = texto => 'https://wa.me/' + ((typeof CONFIG !== 'undefined' && CONFIG.whatsappNumero) || '') + (texto ? '?text=' + encodeURIComponent(texto) : '');
 /* calc guardado na resposta (dados = respostas + cálculo do servidor) */
 function maCalcDe(cfg, d){
@@ -215,7 +407,7 @@ function maCalcDe(cfg, d){
   const areas = Array.isArray(d.areas) ? d.areas : objs(d.energia);   // no Profissional, as "áreas" são os 3 sinais de energia
   return { areas, top3:d.top3 || [], top2:d.top2 || [], recomendados:d.recomendados || [], foco:d.foco, foco_nome:d.foco_nome, impacto:d.impacto, geral:d.geral,
     cuidado:d.cuidado || {}, perfis:d.perfis || [], alertas:d.alertas || [], interesses:objs(d.interesses), decisao:d.decisao || null, estilo:d.estilo || [], forcas:d.forcas || [],
-    passos:d.passos || [], energia_geral:d.energia_geral };
+    passos:d.passos || [], energia_geral:d.energia_geral, itens:Array.isArray(d.itens) ? d.itens : null };
 }
 
 /* ---- 1. GRÁFICOS (SVG, sem biblioteca) ---- */
@@ -243,19 +435,19 @@ function maSecoes(cfg, calc, hist, terapeuta){
   const cu = calc.cuidado || {}, out = { areas:'' };
   out.cuidado = '';
   if(cfg.id === 'vida'){
-    if(cu.pensamentos) out.cuidado += `<div class="ma-apoio" role="note"><b>Você não está só.</b> ${maEsc(MA_CVV.replace(/^Você não está só\.\s*/, ''))}</div>`;
-    if(cu.substancias) out.cuidado += `<div class="ma-aviso-suave">${maEsc(MA_SUBST)}</div>`;
-    if(cu.tratamento) out.cuidado += `<div class="ma-aviso-info">${maEsc(MA_TRAT)}</div>`;
+    if(cu.pensamentos) out.cuidado += maApoioHTML('note', false);
+    if(cu.substancias) out.cuidado += `<div class="ma-aviso-suave">${maEsc(maT(MA_SUBST))}</div>`;
+    if(cu.tratamento) out.cuidado += `<div class="ma-aviso-info">${maEsc(maT(MA_TRAT))}</div>`;
   }
-  const impacto = calc.impacto != null ? `<div class="ma-impacto"><span class="ma-imp-num" style="--c:${maFx(cfg, maFaixaDe(cfg, calc.impacto)).cor}"><b>${maNum(calc.impacto)}</b><small>de 10</small></span>
-    <span>${cfg.id === 'vida' && calc.foco_nome ? 'A área que você mais quer resolver agora é <b>' + maEsc(calc.foco_nome) + '</b>. ' : ''}${cfg.impactoRot || 'O quanto isso atrapalha a sua vida hoje'}: <b>${maNum(calc.impacto)} de 10</b>${ant && ant.impacto != null ? ' · antes: ' + maNum(ant.impacto) + ' ' + maSeta(calc.impacto - ant.impacto) : ''}.</span></div>` : '';
+  const impacto = calc.impacto != null ? `<div class="ma-impacto"><span class="ma-imp-num" style="--c:${maFx(cfg, maFaixaDe(cfg, calc.impacto)).cor}"><b>${maNum(calc.impacto)}</b><small>${maT('de 10')}</small></span>
+    <span>${cfg.id === 'vida' && calc.foco_nome ? maT('A área que você mais quer resolver agora é <b>{a}</b>.', { a:maEsc(maT(calc.foco_nome)) }) + ' ' : ''}${maT(cfg.impactoRot || 'O quanto isso atrapalha a sua vida hoje')}: <b>${maT('{n} de 10', { n:maNum(calc.impacto) })}</b>${ant && ant.impacto != null ? ' · ' + maT('antes') + ': ' + maNum(ant.impacto) + ' ' + maSeta(calc.impacto - ant.impacto) : ''}${MA_LANG === 'zh' ? '。' : '.'}</span></div>` : '';
   if(cfg.id === 'vida'){
-    out.mapa = `<h2>A sua roda da vida</h2>
-      <div class="ma-graf"><div>${maRodaSVG(cfg, calc.areas, antes)}${ant ? '<p class="ma-nota-peq" style="text-align:center">Linha tracejada: aplicação anterior</p>' : ''}</div>
+    out.mapa = `<h2>${maT('A sua roda da vida')}</h2>
+      <div class="ma-graf"><div>${maRodaSVG(cfg, calc.areas, antes)}${ant ? '<p class="ma-nota-peq" style="text-align:center">' + maT('Linha tracejada: aplicação anterior') + '</p>' : ''}</div>
       <div class="ma-lista">${ordem.map(a => { const av = antes ? antes[a.id] : null;
-        return `<div class="ma-li"><span class="ma-pt" style="background:${maFx(cfg, a.faixa).cor}"></span><b>${maEsc(a.nome)}</b><span class="ma-li-v">${av != null ? '<small>' + maNum(av) + ' → </small>' : ''}${maNum(a.nota)}${av != null ? ' ' + maSeta(a.nota - av) : ''}</span>${maChip(cfg, a.faixa)}</div>`; }).join('')}</div></div>
-      <p class="ma-nota-peq">De 0 a 10: quanto maior, mais a área pesa hoje. Até 3,9 Tranquilo · de 4 a 6,9 Atenção · de 7 a 10 Prioridade.</p>`;
-    out.foco = `<h2>O que você quer resolver agora</h2>${impacto}`;
+        return `<div class="ma-li"><span class="ma-pt" style="background:${maFx(cfg, a.faixa).cor}"></span><b>${maEsc(maT(a.nome))}</b><span class="ma-li-v">${av != null ? '<small>' + maNum(av) + ' → </small>' : ''}${maNum(a.nota)}${av != null ? ' ' + maSeta(a.nota - av) : ''}</span>${maChip(cfg, a.faixa)}</div>`; }).join('')}</div></div>
+      <p class="ma-nota-peq">${maT('De 0 a 10: quanto maior, mais a área pesa hoje. Até 3,9 Tranquilo · de 4 a 6,9 Atenção · de 7 a 10 Prioridade.')}</p>`;
+    out.foco = `<h2>${maT('O que você quer resolver agora')}</h2>${impacto}`;
     if(terapeuta){
       const t3 = (calc.top3 || []).map((a, i) => `<li><b>${i + 1}. ${maEsc(a.nome)}</b> ${maChip(cfg, a.faixa, maNum(a.nota))}<br><small>Mapa recomendado: <b>${maEsc(a.mapa || '')}</b></small></li>`).join('');
       out.terap = `<h2>Para quem atende</h2>
@@ -311,16 +503,35 @@ function maSecoes(cfg, calc, hist, terapeuta){
       ${(calc.alertas || []).map(a => `<div class="ma-aviso-suave">${maEsc(a.texto)}</div>`).join('')}${impacto}`;
     out.terap = '';
   }
-  out.leitura = cfg.id === 'profissional' ? '' : ordem.length ? `<p style="margin:0 0 6px">A área que mais pesa hoje é <b>${maEsc(ordem[0].nome)}</b>${ordem[1] && ordem[1].nota >= 4 ? ', seguida de <b>' + maEsc(ordem[1].nome) + '</b>' : ''}.</p>` : '';
-  out.evol = hist && hist.length > 1 ? '<h2>Antes e agora</h2>' + maRetesteHTML(cfg, hist)
+  if(cfg.id === 'vida' && maPrevia.on && MA_LANG === 'pt-BR' && cfg.SIGNIFICA && ordem.length){
+    /* as áreas em Atenção ou Prioridade, da que mais pesa para a que menos pesa; se nenhuma passou de Tranquilo, as 2 mais altas.
+       Cartões com visual próprio (.ma-dq): iguais na tela, no painel e no PDF. */
+    const pedem = ordem.filter(a => a.nota >= 4), lista = pedem.length ? pedem : ordem.slice(0, 2), ap = maEsc(maAp());
+    out.areas = `<h2>${pedem.length ? (pedem.length === 1 ? 'A área que pede a sua atenção agora' : 'As áreas que pedem a sua atenção agora') : 'As suas 2 áreas mais altas'}</h2>
+      <p class="ma-nota-peq" style="margin:0 0 10px">${pedem.length ? 'Da que mais pesa hoje para a que menos pesa: o que cada uma está dizendo, do que você precisa e o que dá para cuidar.' : 'Nenhuma área passou da faixa tranquila. Estas são as que mais apareceram: vale cuidar de forma preventiva.'}</p>
+      <div class="ma-dqs">${lista.map((a, i) => { const fx = maFaixaDe(cfg, a.nota), g = cfg.GANCHO[a.id] || ['', '', []], mp = terapeuta ? '' : maMapaDaArea(a.mapa); return `<div class="ma-dq ma-dq-${fx}">
+        ${fx !== cfg.baixa ? `<span class="ma-dq-alerta">${fx === 'prioridade' ? '● Prioridade: pede cuidado agora' : '● Ponto de atenção'}</span>` : ''}
+        <div class="ma-dq-topo"><span class="ma-dq-n">${i + 1}</span><span class="ma-dq-nome">${maEsc(a.nome)}</span><span class="ma-dq-nota"><b>${maNum(a.nota)}</b><small>de 10 · ${maEsc(maFx(cfg, fx).rot)}</small></span></div>
+        <p class="ma-dq-gancho">${maEsc(g[0])}</p>
+        <p class="ma-dq-txt">${maEsc(cfg.SIGNIFICA[a.id] || '')}</p>
+        ${maFrasesDaArea(cfg, calc, a.id)}
+        <div class="ma-dq-bloco"><span class="ma-dq-rot">Do que você precisa</span><p>${maEsc(g[1])}</p></div>
+        <div class="ma-dq-bloco"><span class="ma-dq-rot">O que dá para cuidar nas sessões</span><ul>${g[2].map(t => '<li>' + maEsc(t) + '</li>').join('')}</ul></div>
+        <div class="ma-dq-bloco ma-dq-passo"><span class="ma-dq-rot">Um primeiro passo, hoje</span><p>${maEsc((cfg.DESTAQUE[a.id] || '').replace(/^./, c => c.toUpperCase()))}</p></div>
+        ${mp ? `<p class="ma-dq-mapa"><b>Mapa indicado para esta área:</b> ${maEsc(mp)} (veja mais abaixo).</p>` : ''}</div>`; }).join('')}</div>
+      <div class="ma-dq-caminho"><b>O caminho se constrói nas sessões.</b>
+        <p>Este mapa mostra <b>onde</b> cuidar. O <b>como</b> você encontra nas sessões${terapeuta ? '' : ' com ' + ap}: área por área, no seu ritmo, com um plano de acompanhamento e este mapa refeito ao longo do caminho para você ver o que mudou.</p></div>${terapeuta ? '' : maProximosMapas(cfg, calc, ordem)}`;
+  }
+  out.leitura = cfg.id === 'profissional' ? '' : ordem.length ? `<p style="margin:0 0 6px">${ordem[1] && ordem[1].nota >= 4 ? maT('A área que mais pesa hoje é <b>{a}</b>, seguida de <b>{b}</b>.', { a:maEsc(maT(ordem[0].nome)), b:maEsc(maT(ordem[1].nome)) }) : maT('A área que mais pesa hoje é <b>{a}</b>.', { a:maEsc(maT(ordem[0].nome)) })}</p>` : '';
+  out.evol = hist && hist.length > 1 ? '<h2>' + maT('Antes e agora') + '</h2>' + maRetesteHTML(cfg, hist)
     + (terapeuta ? '<details class="ma-evol-det"><summary>Todas as aplicações, em tabela</summary>' + maEvolTabela(cfg, hist) + '</details>' : '') : '';
   return out;
 }
 function maResumoTexto(cfg, nome, calc, hist, apl, terapeuta){
   const ant = hist && hist.length > 1 ? hist[hist.length - 2] : null, antes = ant ? maNotas(ant.areas) : null;
-  const l = [nome + ' · ' + cfg.NOME + (apl ? ' · ' + apl + 'ª aplicação' : '')];
-  if(cfg.id === 'vida' && calc.foco_nome) l.push('Área que mais quer resolver agora: ' + calc.foco_nome);
-  if(calc.impacto != null) l.push('Impacto hoje: ' + maNum(calc.impacto) + ' de 10' + (ant && ant.impacto != null ? ' · antes: ' + maNum(ant.impacto) : ''));
+  const l = [nome + ' · ' + maT(cfg.NOME) + (apl ? ' · ' + maApl(apl) : '')];
+  if(cfg.id === 'vida' && calc.foco_nome) l.push(maT('Área que mais quer resolver agora: {a}', { a:maT(calc.foco_nome) }));
+  if(calc.impacto != null) l.push(maT('Impacto hoje: {x}', { x:maT('{n} de 10', { n:maNum(calc.impacto) }) }) + (ant && ant.impacto != null ? ' · ' + maT('antes') + ': ' + maNum(ant.impacto) : ''));
   if(cfg.id === 'profissional'){
     const t3 = calc.top3 && calc.top3.length ? calc.top3 : [];
     if(t3.length) l.push('Interesses mais altos: ' + t3.map(a => a.nome + ' (' + maNum(a.nota) + ')').join(' · '));
@@ -328,8 +539,8 @@ function maResumoTexto(cfg, nome, calc, hist, apl, terapeuta){
     if(calc.forcas && calc.forcas.length) l.push('Forças: ' + calc.forcas.join(', '));
   }
   if((cfg.id === 'autoestima' || cfg.id === 'dinheiro') && calc.top2 && calc.top2.length) l.push('As 2 áreas mais altas: ' + calc.top2.map(a => a.nome + (terapeuta && a.foco ? ' (foco: ' + a.foco + ')' : '')).join(' · '));
-  l.push('', cfg.id === 'profissional' ? 'Energia no trabalho (0 a 10, quanto maior, mais pesa):' : 'Áreas (0 a 10, quanto maior, mais pesa):');
-  calc.areas.slice().sort((a, b) => b.nota - a.nota).forEach(a => l.push('- ' + a.nome + ': ' + maNum(a.nota) + ' (' + maFx(cfg, a.faixa).rot.toLowerCase() + ')' + (antes && antes[a.id] != null ? ' · antes: ' + maNum(antes[a.id]) : '')));
+  l.push('', cfg.id === 'profissional' ? 'Energia no trabalho (0 a 10, quanto maior, mais pesa):' : maT('Áreas (0 a 10, quanto maior, mais pesa):'));
+  calc.areas.slice().sort((a, b) => b.nota - a.nota).forEach(a => l.push('- ' + maT(a.nome) + ': ' + maNum(a.nota) + ' (' + maT(maFx(cfg, a.faixa).rot).toLowerCase() + ')' + (antes && antes[a.id] != null ? ' · ' + maT('antes') + ': ' + maNum(antes[a.id]) : '')));
   if(cfg.id === 'procrastinacao' && calc.perfis && calc.perfis.length) l.push('', 'Perfil: ' + calc.perfis.map(p => p.nome + (terapeuta && p.foco ? ' (foco: ' + p.foco + ')' : '')).join(' · '));
   if(terapeuta && cfg.id === 'vida'){
     const cu = calc.cuidado || {};
@@ -345,28 +556,82 @@ function maResumoTexto(cfg, nome, calc, hist, apl, terapeuta){
 /* o fim do PDF da pessoa: o próximo passo é a conversa com quem atende (com o WhatsApp escrito, porque no PDF o botão não abre) */
 function maProximoPdf(){
   const zap = typeof CONFIG !== 'undefined' && CONFIG.whatsappVisivel ? CONFIG.whatsappVisivel : '';
-  return `<h2>Próximo passo</h2><div class="ma-perfil"><p>Este mapa mostra como você está hoje. Na conversa, ${maEsc(maAp())} olha com você o que está por trás deste resultado e qual o melhor caminho para começar.</p>
-    ${zap ? `<p class="ma-perfil-foco"><b>Fale com ${maEsc(window.T_NOME || maAp())} pelo WhatsApp:</b> ${maEsc(zap)}</p>` : ''}</div>`;
+  return `<h2>${maT('Próximo passo')}</h2><div class="ma-perfil"><p>${maT('Este mapa mostra como você está hoje. Na conversa, {ap} olha com você o que está por trás deste resultado e qual o melhor caminho para começar.', { ap:maEsc(maAp()) })}</p>
+    ${zap ? `<p class="ma-perfil-foco"><b>${maT('Fale com {n} pelo WhatsApp:', { n:maEsc(window.T_NOME || maAp()) })}</b> ${maEsc(zap)}</p>` : ''}</div>`;
+}
+/* [22/12] Mapa da Vida: o topo com o resumo, igual na tela e no PDF */
+function maTopoResumo(cfg, r, titulo){
+  const ordem = (r.calc.areas || []).slice().sort((x, y) => y.nota - x.nota), pedem = ordem.filter(x => x.nota >= 4);
+  return `<div class="ma-topo-pdf"><div><span class="ma-topo-olho">${maT('AUTOCONHECIMENTO')}</span><h1>${maEsc(maT(cfg.NOME))}</h1>
+      <p class="ma-topo-nome">${titulo || maEsc(r.nome)}</p><p class="ma-topo-meta">${maEsc(r.dataTxt || '')}${r.apl ? ' · ' + maApl(r.apl) : ''} · ${maEsc((window.T_NOME || '') + (window.T_NOME ? ' · ' : '') + 'Ressignificar')}</p></div>
+    ${MA_LANG === 'pt-BR' ? `<div class="ma-topo-resumo"><span><b>${ordem.length}</b>áreas avaliadas</span><span class="${pedem.length ? 'ma-topo-alerta' : ''}"><b>${pedem.length}</b>${pedem.length === 1 ? 'pede atenção' : 'pedem atenção'}</span>${r.calc.impacto != null ? `<span><b>${maNum(r.calc.impacto)}</b>de 10 de incômodo</span>` : ''}</div>` : ''}</div>`;
 }
 function maImprimir(cfg, r, modo, botao){
   r = Object.assign({}, r, { terapeuta:modo === 'terapeuta' && !!r.terapeuta });
+  maPreviaUsar(r.codigo);
   const s = maSecoes(cfg, r.calc, r.hist, r.terapeuta);
   const lc = typeof lcDeMapa === 'function' ? lcDeMapa(cfg, r.calc, r.nome) : null;
   /* o PDF de quem atende leva a Jornada 12 Encontros (o roteiro sessão por sessão); o da pessoa, não */
-  const tr = r.terapeuta && typeof maTrilha === 'function' ? maTrilha(cfg.id, r.calc) : null, trilha = tr ? `<section class="ma-pag">${maTrilhaHTML(tr, { print:true })}</section>` : '';
-  const html = `<div class="ma-rel">
-    <section class="ma-pag ma-capa-pdf"><div><p style="letter-spacing:.12em;font-weight:700">AUTOCONHECIMENTO</p><h1>${maEsc(cfg.NOME)}</h1>
-      <p style="font-size:20px;margin-top:18px"><b>${maEsc(r.nome)}</b></p><p>${maEsc(r.dataTxt || '')}${r.apl ? ' · ' + r.apl + 'ª aplicação' : ''}</p>
+  const tr = r.terapeuta && typeof maTrilha === 'function' ? maTrilhaDe(cfg, r.calc, r.codigo) : null, trilha = tr ? `<section class="ma-pag">${maTrilhaHTML(tr, { print:true })}</section>` : '';
+  /* [22/12] Mapa da Vida: PDF claro, com a primeira página já trazendo o resumo (sem capa vazia) */
+  const claro = maPrevia.on;   // [22/12] vale para os 5 Mapas
+  const ordemPdf = (r.calc.areas || []).slice().sort((x, y) => y.nota - x.nota), pedemPdf = ordemPdf.filter(x => x.nota >= 4);
+  const topo = claro ? maTopoResumo(cfg, r, '') : '';
+  const html = claro ? `<div class="ma-rel ma-rel-claro">
+    <section class="ma-pag">${topo}${s.cuidado}${s.mapa}${s.leitura}${s.foco}</section>
+    ${s.areas ? `<section class="ma-pag" style="break-before:page">${s.areas}</section>` : ''}
+    <section class="ma-pag">${s.terap || ''}${s.evol}</section>
+    <section class="ma-pag">${lc ? lcPessoaHTML(lc, { pdf:true, semPasso:r.terapeuta }) : (r.terapeuta ? '' : maProximoPdf())}<p class="ma-nota-peq">${maT(MA_NAO_DIAG)}</p></section>
+    ${lc && r.terapeuta ? `<section class="ma-pag">${lcProfissionalHTML(lc)}</section>` : ''}${trilha}</div>` : `<div class="ma-rel">
+    <section class="ma-pag ma-capa-pdf"><div><p style="letter-spacing:.12em;font-weight:700">${maT('AUTOCONHECIMENTO')}</p><h1>${maEsc(maT(cfg.NOME))}</h1>
+      <p style="font-size:20px;margin-top:18px"><b>${maEsc(r.nome)}</b></p><p>${maEsc(r.dataTxt || '')}${r.apl ? ' · ' + maApl(r.apl) : ''}</p>
       <p style="margin-top:26px">${maEsc((window.T_NOME || '') + (window.T_NOME ? ' · ' : '') + 'Ressignificar')}</p></div></section>
     <section class="ma-pag">${s.cuidado}${s.mapa}${s.leitura}</section>
     <section class="ma-pag">${s.foco}${s.terap || ''}${s.evol}</section>
     ${s.areas ? `<section class="ma-pag" style="break-before:page">${s.areas}</section>` : ''}
-    <section class="ma-pag">${lc ? lcPessoaHTML(lc, { pdf:true, semPasso:r.terapeuta }) : (r.terapeuta ? '' : maProximoPdf())}<p class="ma-nota-peq">${MA_NAO_DIAG}</p></section>
+    <section class="ma-pag">${lc ? lcPessoaHTML(lc, { pdf:true, semPasso:r.terapeuta }) : (r.terapeuta ? '' : maProximoPdf())}<p class="ma-nota-peq">${maT(MA_NAO_DIAG)}</p></section>
     ${lc && r.terapeuta ? `<section class="ma-pag">${lcProfissionalHTML(lc)}</section>` : ''}${trilha}</div>`;
-  pdfBaixar({ nome:pdfNomeArquivo(cfg.NOME, r.nome, r.terapeuta), id:'ma-impressao', classe:'ma-imprimindo', html, botao });
+  pdfBaixar({ nome:pdfNomeArquivo(maT(cfg.NOME), r.nome, r.terapeuta), id:'ma-impressao', classe:'ma-imprimindo', html, botao, claro });
 }
 
 /* ---- 3. TELAS DA PESSOA ---- */
+/* o apoio na crise, no idioma da pessoa: no Brasil, CVV (188); nos outros idiomas, a linha de apoio e a emergência do país (idiomas-mapas/<código>.js) */
+function maApoioHTML(role, comBotao){
+  const tx = maT(MA_CVV), ini = maT('Você não está só.'), resto = tx.indexOf(ini) === 0 ? tx.slice(ini.length).replace(/^\s+/, '') : tx;
+  const tel = maT('tel:188'), rot = maT('Ligar 188 agora');
+  return `<div class="ma-apoio" role="${role}"><b>${maEsc(ini)}</b> ${maEsc(resto)}${comBotao && tel ? `<a class="ma-apoio-tel" href="${maEsc(tel)}">${maEsc(rot)}</a>` : ''}</div>`;
+}
+/* [19/12] idioma da tela da pessoa: só nos Mapas que já têm tradução (MA_IDIOMA_MAPAS); nos outros, português */
+function maIdiomaUsar(lang){
+  MA_LANG = maIdiomaValido(lang) && (MA_IDIOMA_MAPAS.indexOf(ma.teste) > -1) && (lang === 'pt-BR' || MA_I18N[lang]) ? lang : 'pt-BR';
+  document.documentElement.lang = MA_LANG === 'pt-BR' ? 'pt-BR' : MA_LANG;
+  document.documentElement.classList.toggle('ma-outro-idioma', MA_LANG !== 'pt-BR');   // esconde a barra de venda (o pagamento é só em português)
+  if(window.ddiPadrao) window.ddiPadrao(MA_IDIOMA_PAIS[MA_LANG] || 'BR');
+  if(window.ddiIdioma && maIdiomaUsar.ult !== MA_LANG && !(maIdiomaUsar.ult == null && MA_LANG === 'pt-BR')) window.ddiIdioma(maLoc());   // nomes dos países no idioma da pessoa
+  maIdiomaUsar.ult = MA_LANG;
+}
+/* troca de idioma na caixa da primeira tela: carrega o arquivo, guarda no link e redesenha a tela aberta */
+async function maTrocarIdioma(lang){
+  MA_LANG_PEDIDO = maIdiomaValido(lang) ? lang : 'pt-BR';
+  await maIdiomaCarregar(MA_LANG_PEDIDO);
+  maIdiomaUsar(MA_LANG_PEDIDO);
+  try{ const u = new URL(location.href); if(MA_LANG_PEDIDO === 'pt-BR') u.searchParams.delete('lang'); else u.searchParams.set('lang', MA_LANG_PEDIDO); history.replaceState(history.state, '', u.toString()); }catch(e){}
+  maRedesenhar();
+}
+function maRedesenhar(){
+  maCapaTextos(); maCampoCodigo(); maAssinatura();
+  const pre = document.getElementById('ma-dica'); if(pre && pre.dataset.pre) pre.innerHTML = maDicaPre();
+  const sel = document.getElementById('ma-idioma'); if(sel && sel.value !== MA_LANG_PEDIDO) sel.value = MA_LANG_PEDIDO;
+  const tela = document.querySelector('.tela.ativa') || {}, id = tela.id || '';
+  if(id === 'tela-ma' && document.getElementById('mk-ir')) maTelaCadastro(document.getElementById('mk-nome').value);
+  if(id === 'tela-ma-teste') maDesenhar();
+}
+/* "Um convite do terapeuta Fulano" (da página da terapeuta); em outro idioma, a parte fixa é traduzida e o título profissional fica como ela escreveu */
+function maAssinatura(){
+  const ta = document.getElementById('ma-assinatura'), oa = document.getElementById('t-assinatura'); if(!ta || !oa) return;
+  ta.innerHTML = MA_LANG === 'pt-BR' || MA_LANG === 'pt-PT' ? oa.innerHTML : oa.innerHTML.replace(/^Um convite d[oa] [^<]*<strong>/, () => maEsc(maT('Um convite de')) + ' <strong>');
+}
+const maDicaPre = () => '<span class="ok-pre" aria-hidden="true">✔</span> ' + maT('Código já preenchido. É só tocar em <b>“Começar”</b>.');
 const ma = { teste:'vida', cfg:MA_TESTES.vida, codigo:'', mostrar:true, cad:null, itens:[], foco:null, impacto:null, cuidado:{}, indice:0, inicio:0, status:null, passos:[] };
 const maChave = (t, c) => CHAVE_CODIGOS + '_ma_' + t + '_' + c + '_prog';
 const maChaveCad = (t, c) => CHAVE_CODIGOS + '_ma_' + t + '_' + c + '_cad';
@@ -404,26 +669,27 @@ function maMontarTelas(){
       <ul class="lista-leve" id="ma-capa-lista"></ul>
       <div class="cartao">
         <div class="campo" style="margin-bottom:10px">
-          <label for="ma-codigo">Digite o código que você recebeu</label>
-          <input id="ma-codigo" class="codigo-input" type="text" inputmode="text" autocomplete="off" placeholder="AB-0000" maxlength="9">
+          <label for="ma-codigo" data-mt>Digite o código que você recebeu</label>
+          <input id="ma-codigo" class="codigo-input" type="text" inputmode="text" autocomplete="off" placeholder="AB-0000" maxlength="11">
           <div class="dica" id="ma-dica">O mesmo código vale para todas as aplicações do seu acompanhamento.</div>
         </div>
+        <div class="campo ma-idioma-campo" id="ma-idioma-campo" hidden><label for="ma-idioma"><span data-mt>Idioma</span><span class="ma-lang-en"> · Language</span></label><select id="ma-idioma"></select></div>
         <div class="aviso" id="ma-aviso-codigo"></div>
         <button class="btn btn-primario" id="ma-entrar" disabled>Digite o código</button>
       </div>
     </div>
   </div>
-  <div class="rodape"><span class="nome-rodape">${rod}</span><a id="link-zap-ma" href="#" target="_blank" rel="noopener">Falar no WhatsApp</a></div>
+  <div class="rodape"><span class="nome-rodape">${rod}</span><a id="link-zap-ma" href="#" target="_blank" rel="noopener" data-mt>Falar no WhatsApp</a></div>
 </section>
-<section class="tela" id="tela-ma"><button class="voltar" id="ma-voltar-capa">← Voltar</button><div id="ma-conteudo"></div></section>
+<section class="tela" id="tela-ma"><button class="voltar" id="ma-voltar-capa" data-mt>← Voltar</button><div id="ma-conteudo"></div></section>
 <section class="tela" id="tela-ma-teste">
   <div class="barra-topo"><div class="progresso"><i id="ma-barra"></i></div>
     <div class="linha-progresso"><span id="ma-contador" aria-live="polite"></span><span class="tema" id="ma-tema"></span></div></div>
   <div id="ma-pergunta-box"></div>
-  <div class="ma-nav"><button class="btn btn-contorno" id="ma-voltar" type="button">← Anterior</button><button class="btn btn-primario" id="ma-prox" type="button" disabled>Próxima →</button></div>
+  <div class="ma-nav"><button class="btn btn-contorno" id="ma-voltar" type="button" data-mt>← Anterior</button><button class="btn btn-primario" id="ma-prox" type="button" disabled>Próxima →</button></div>
 </section>
 <section class="tela" id="tela-ma-resultado"><div id="ma-resultado"></div>
-  <div class="rodape"><span class="nome-rodape">${rod}</span>Obrigado pela sua confiança.</div></section>`);
+  <div class="rodape"><span class="nome-rodape">${rod}</span><span data-mt>Obrigado pela sua confiança.</span></div></section>`);
   const cod = document.getElementById('ma-codigo');
   cod.addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, ''); avisar('#ma-aviso-codigo', ''); maCampoCodigo(); });
   cod.addEventListener('keydown', e => { if(e.key === 'Enter' && !document.getElementById('ma-entrar').disabled) document.getElementById('ma-entrar').click(); });
@@ -432,33 +698,40 @@ function maMontarTelas(){
   document.getElementById('ma-voltar-capa').addEventListener('click', () => mostrarTela('#tela-ma-capa'));
   document.getElementById('ma-voltar').addEventListener('click', () => { if(ma.indice > 0){ ma.indice--; maDesenhar(); } });
   document.getElementById('ma-prox').addEventListener('click', maAvancar);
+  const sel = document.getElementById('ma-idioma'); sel.innerHTML = maIdiomaOpcoes(MA_LANG_PEDIDO);
+  sel.addEventListener('change', () => maTrocarIdioma(sel.value));
 }
 function maCapaTextos(){
   const c = ma.cfg;
-  document.getElementById('ma-capa-selo').textContent = c.selo;
-  document.getElementById('ma-capa-h1').innerHTML = c.h1;
-  document.getElementById('ma-capa-texto').textContent = c.capa;
-  document.getElementById('ma-capa-lista').innerHTML = c.lista.map(t => '<li>' + maEsc(t) + '</li>').join('');
-  document.getElementById('ma-tema').textContent = c.tema;
+  document.getElementById('ma-capa-selo').textContent = maT(c.selo);
+  document.getElementById('ma-capa-h1').innerHTML = maT(c.h1);
+  document.getElementById('ma-capa-texto').textContent = maT(c.capa);
+  document.getElementById('ma-capa-lista').innerHTML = c.lista.map(t => '<li>' + maEsc(maT(t)) + '</li>').join('');
+  document.getElementById('ma-tema').textContent = maT(c.tema);
+  const dica = document.getElementById('ma-dica'); if(dica && !dica.dataset.pre) dica.textContent = maT('O mesmo código vale para todas as aplicações do seu acompanhamento.');
+  const ic = document.getElementById('ma-idioma-campo'); if(ic) ic.hidden = MA_IDIOMA_MAPAS.indexOf(ma.teste) < 0;   // a caixa "Idioma" só nos Mapas já traduzidos
+  maAplicarTextos(document.getElementById('tela-ma-capa')); maAplicarTextos(document.getElementById('tela-ma')); maAplicarTextos(document.getElementById('tela-ma-teste')); maAplicarTextos(document.getElementById('tela-ma-resultado'));
 }
-function maCampoCodigo(){ const v = document.getElementById('ma-codigo').value, b = document.getElementById('ma-entrar'); b.disabled = v.length < 5; b.textContent = b.disabled ? 'Digite o código' : 'Começar'; }
+function maCampoCodigo(){ const v = document.getElementById('ma-codigo').value, b = document.getElementById('ma-entrar'); b.disabled = v.length < 5; b.textContent = b.disabled ? maT('Digite o código') : maT('Começar'); }
 function maAbrirCapa(teste, codigo){
-  maMontarTelas(); maUsar(teste); maCapaTextos();
+  maMontarTelas(); maUsar(teste); maIdiomaUsar(MA_LANG_PEDIDO); maCapaTextos();
+  if(MA_LANG_PEDIDO !== 'pt-BR' && MA_LANG === 'pt-BR' && MA_IDIOMA_MAPAS.indexOf(teste) > -1)   // o arquivo do idioma ainda está chegando
+    maIdiomaCarregar(MA_LANG_PEDIDO).then(() => { if(ma.teste === teste){ maIdiomaUsar(MA_LANG_PEDIDO); maRedesenhar(); } });
   const f = document.querySelector('#tela-capa .moldura img'), tf = document.getElementById('ma-foto');
   if(f && f.src && tf) tf.src = f.src; else { const ini = document.querySelector('#tela-capa .moldura .t-ini'); if(ini && tf) tf.replaceWith(ini.cloneNode(true)); }
-  const ta = document.getElementById('ma-assinatura'), oa = document.getElementById('t-assinatura'); if(ta && oa) ta.innerHTML = oa.innerHTML;
+  maAssinatura();
   const cod = document.getElementById('ma-codigo'); if(window.__T && __T.prefixo) cod.placeholder = __T.prefixo + '-0000';
-  if(codigo){ cod.value = codigo; document.getElementById('ma-dica').innerHTML = '<span class="ok-pre" aria-hidden="true">✔</span> Código já preenchido. É só tocar em <b>“Começar”</b>.'; }
+  if(codigo){ cod.value = codigo; const dica = document.getElementById('ma-dica'); dica.dataset.pre = '1'; dica.innerHTML = maDicaPre(); }
   maCampoCodigo(); mostrarTela('#tela-ma-capa');
 }
 async function maClicarEntrar(){
   const b = document.getElementById('ma-entrar'), codigo = document.getElementById('ma-codigo').value.trim().toUpperCase();
-  b.disabled = true; b.textContent = 'Verificando o código...';
+  b.disabled = true; b.textContent = maT('Verificando o código...');
   const r = await validarCodigo(codigo);
-  b.disabled = false; b.textContent = 'Começar';
+  b.disabled = false; b.textContent = maT('Começar');
   if(!r.ok){
     const st = await compRpc('mapa_status', { p_codigo:codigo, p_teste:ma.teste }).catch(() => null);   // código encerrado
-    return avisar('#ma-aviso-codigo', st && st.ok && st.encerrado ? (st.intervalo_dias === 0 ? 'Este Mapa já foi respondido. Fale com ' + maAp() + '.' : 'Este acompanhamento foi encerrado. Fale com ' + maAp() + '.') : r.msg);
+    return avisar('#ma-aviso-codigo', st && st.ok && st.encerrado ? (st.intervalo_dias === 0 ? maT('Este Mapa já foi respondido. Fale com {ap}.', { ap:maAp() }) : maT('Este acompanhamento foi encerrado. Fale com {ap}.', { ap:maAp() })) : (MA_LANG !== 'pt-BR' ? maT('Este código não está valendo. Confira as letras e os números ou fale com {ap}.', { ap:maAp() }) : r.msg));
   }
   if(maEh(r.teste)) return maEntrar(codigo, r);
   if(r.teste === 'ansiedade' && typeof anEntrar === 'function') return anEntrar(codigo, r);
@@ -468,14 +741,14 @@ async function maClicarEntrar(){
   location.href = location.pathname + '?t=' + encodeURIComponent(T_SLUG) + '&c=' + encodeURIComponent(codigo);
 }
 async function maEntrar(codigo, r){
-  maMontarTelas(); maUsar(r.teste); maCapaTextos();
+  maMontarTelas(); maUsar(r.teste); maIdiomaUsar(MA_LANG_PEDIDO); maCapaTextos();
   ma.codigo = codigo; ma.mostrar = r.mostrar_resultado !== false && r.mostrar !== false;
-  maMostrar('<div class="carregando">Abrindo o seu ' + maEsc(ma.cfg.NOME) + '...</div>');
+  maMostrar('<div class="carregando">' + maT('Abrindo o seu {mapa}...', { mapa:maEsc(maT(ma.cfg.NOME)) }) + '</div>');
   const st = await compRpc('mapa_status', { p_codigo:codigo, p_teste:ma.teste }).catch(() => null);
   ma.status = st && st.ok ? st : { aplicacoes:0, liberado:true, historico:[] };
   if(st && st.ok && st.mostrar_resultado === false) ma.mostrar = false;
-  if(ma.status.encerrado && ma.status.intervalo_dias === 0) return maMostrar(`<h1 class="tc-h1">Mapa já respondido</h1>${maErro('Você já respondeu este Mapa. Se quiser responder de novo, fale com ' + maAp() + '.')}`);
-  if(ma.status.encerrado) return maMostrar(`<h1 class="tc-h1">Acompanhamento encerrado</h1>${maErro('Este acompanhamento foi encerrado. Fale com ' + maAp() + ' se quiser continuar.')}`);
+  if(ma.status.encerrado && ma.status.intervalo_dias === 0) return maMostrar(`<h1 class="tc-h1">${maT('Mapa já respondido')}</h1>${maErro(maT('Você já respondeu este Mapa. Se quiser responder de novo, fale com {ap}.', { ap:maAp() }))}`);
+  if(ma.status.encerrado) return maMostrar(`<h1 class="tc-h1">${maT('Acompanhamento encerrado')}</h1>${maErro(maT('Este acompanhamento foi encerrado. Fale com {ap} se quiser continuar.', { ap:maAp() }))}`);
   if(!ma.status.liberado) return maTelaEspera();
   const prog = ler(maChave(ma.teste, codigo), null);
   if(prog && prog.cad && Array.isArray(prog.itens)){ ma.cad = prog.cad; return maComecar(prog); }
@@ -483,12 +756,12 @@ async function maEntrar(codigo, r){
 }
 function maTelaEspera(){
   const st = ma.status, c = ma.cfg;
-  const msg = 'Olá, ' + (typeof T_PRIM !== 'undefined' ? T_PRIM : '') + '! Estou no acompanhamento do ' + c.NOME + ' (código ' + ma.codigo + ') e queria conversar com você.';
-  maMostrar(`<span class="selo ma-selo">${maEsc(c.NOME)}</span>
-    <h1 class="tc-h1">A sua próxima aplicação libera em ${maData(st.proxima_em)}</h1>
-    <p>Você já respondeu ${st.aplicacoes || 0} ${st.aplicacoes === 1 ? 'vez' : 'vezes'}. O acompanhamento funciona melhor com um intervalo de ${st.intervalo_dias || 30} dias entre uma aplicação e outra: é o tempo de a mudança aparecer.</p>
-    <div class="ma-proxima">Volte por este mesmo link no dia ${maData(st.proxima_em)}. Se você autorizou, também recebe um lembrete por e-mail.</div>
-    <a class="btn btn-zap ma-zap" href="${maZapTer(msg)}" target="_blank" rel="noopener"><span class="duas">Falar com ${maEsc(maAp())}<small>pelo WhatsApp</small></span></a>`);
+  const msg = maT('Olá, {t}! Estou no acompanhamento do {mapa} (código {c}) e queria conversar com você.', { t:typeof T_PRIM !== 'undefined' ? T_PRIM : '', mapa:maT(c.NOME), c:ma.codigo });
+  maMostrar(`<span class="selo ma-selo">${maEsc(maT(c.NOME))}</span>
+    <h1 class="tc-h1">${maT('A sua próxima aplicação libera em {d}', { d:maData(st.proxima_em) })}</h1>
+    <p>${maT(st.aplicacoes === 1 ? 'Você já respondeu {n} vez. O acompanhamento funciona melhor com um intervalo de {dias} dias entre uma aplicação e outra: é o tempo de a mudança aparecer.' : 'Você já respondeu {n} vezes. O acompanhamento funciona melhor com um intervalo de {dias} dias entre uma aplicação e outra: é o tempo de a mudança aparecer.', { n:st.aplicacoes || 0, dias:st.intervalo_dias || 30 })}</p>
+    <div class="ma-proxima">${maT('Volte por este mesmo link no dia {d}. Se você autorizou, também recebe um lembrete por e-mail.', { d:maData(st.proxima_em) })}</div>
+    <a class="btn btn-zap ma-zap" href="${maZapTer(msg)}" target="_blank" rel="noopener"><span class="duas">${maT('Falar com {ap}', { ap:maEsc(maAp()) })}<small>${maT('pelo WhatsApp')}</small></span></a>`);
 }
 /* [13/12] WhatsApp com DDI, igual ao Jogo: só na página do Mauricio (as páginas dos outros terapeutas seguem como estão).
    Aceita +55, +1, +351, +46… com espaço, traço ou só números. Sem DDI: aviso na tela, sem apagar o que a pessoa escreveu.
@@ -505,39 +778,53 @@ function maZapDdi(texto){
   if(!ok) return { erro:comMais || dig.length > 11 ? 'Confira o número: DDI, DDD e número. Exemplo: +55 81 99999-0000.' : MA_SEM_DDI };
   return { numero:'+' + dig };
 }
+/* [19/12] com a caixa do país (teste/ddi.js): Brasil (+55) já vem marcado; a pessoa só digita DDD e número.
+   Outro país: escolhe na lista. Vai salvo como "+" e só os números (ex.: +5581999990000). */
+function maZapSel(el){
+  if(!el || !el.__ddiSel || !window.ddiDigitos) return maZapDdi(el ? el.value : '');
+  const dig = window.ddiDigitos(el.value), br = !(window.ddiEstrangeiro && window.ddiEstrangeiro(el));
+  if(!dig) return { erro:maT('Escreva o seu WhatsApp com DDD.') };
+  if(br ? !(dig.length === 12 || dig.length === 13) : !(dig.length >= 8 && dig.length <= 15))
+    return { erro:br ? maT('Confira o seu WhatsApp: DDD e número. Exemplo: (81) 99999-0000.') : maT('Confira o número com o código da cidade.') };
+  return { numero:'+' + dig };
+}
 function maTelaCadastro(nomeSugerido){
   const c = ma.cfg, salvo = ler(maChaveCad(ma.teste, ma.codigo), null) || {}, volta = (ma.status && ma.status.aplicacoes) || 0, ddi = maDdiObrig();
+  const opc = ' <span class="opc">' + maT('(opcional)') + '</span>';
   maMostrar(`
-    <span class="selo ma-selo">${maEsc(c.NOME)}</span>
-    <h1 class="tc-h1">${volta ? 'Que bom ter você de volta' : 'Antes de começar'}</h1>
-    <p>${maEsc(c.abertura)}</p>
-    ${volta ? `<p>Esta é a sua <b>${volta + 1}ª aplicação</b>. No final, você vê o que mudou desde a última vez.</p>` : ''}
+    <span class="selo ma-selo">${maEsc(maT(c.NOME))}</span>
+    <h1 class="tc-h1">${volta ? maT('Que bom ter você de volta') : maT('Antes de começar')}</h1>
+    <p>${maEsc(maT(c.abertura))}</p>
+    ${volta ? `<p>${maT('Esta é a sua <b>{n}ª aplicação</b>. No final, você vê o que mudou desde a última vez.', { n:volta + 1 })}</p>` : ''}
     <div class="como-responder"><ul>
-      <li>Para cada frase, toque numa nota de <b>0 a 10</b>: 0 é “${maEsc(c.escala[0].toLowerCase())}” e 10 é “${maEsc(c.escala[1].toLowerCase())}”.</li>
-      <li>Pense em como você está <b>hoje</b> e vá no primeiro impulso.</li>
-      <li>Se a página fechar, ao abrir o link de novo neste aparelho você continua de onde parou.</li></ul></div>
+      <li>${maT('Para cada frase, toque numa nota de <b>0 a 10</b>: 0 é “{a}” e 10 é “{b}”.', { a:maEsc(maT(c.escala[0]).toLowerCase()), b:maEsc(maT(c.escala[1]).toLowerCase()) })}</li>
+      <li>${maT('Pense em como você está <b>hoje</b> e vá no primeiro impulso.')}</li>
+      <li>${maT('Se a página fechar, ao abrir o link de novo neste aparelho você continua de onde parou.')}</li></ul></div>
     <div class="cartao">
-      <div class="campo"><label for="mk-nome">Nome completo</label><input id="mk-nome" type="text" autocomplete="name" value="${maEsc(salvo.nome || nomeSugerido || '')}" placeholder="Nome e sobrenome"></div>
-      <div class="campo"><label for="mk-email">E-mail${ddi ? ' <span class="opc">(opcional)</span>' : ''}</label><input id="mk-email" type="email" inputmode="email" autocomplete="email" value="${maEsc(salvo.email || '')}" placeholder="voce@email.com"></div>
-      ${ddi ? `<div class="campo"><label for="mk-tel">WhatsApp com DDI e DDD</label><input id="mk-tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="24" data-sem-ddi value="${maEsc(salvo.whatsapp || '')}" placeholder="+55 81 99999-0000"></div>`
-        : `<div class="campo"><label for="mk-tel">WhatsApp (com DDD)</label><input id="mk-tel" type="tel" inputmode="tel" autocomplete="tel" value="${maEsc(salvo.whatsapp || '')}" placeholder="(00) 00000-0000"></div>`}
-      <div class="campo"><label for="mk-idade">Idade${ddi ? ' <span class="opc">(opcional)</span>' : ''}</label><input id="mk-idade" type="number" inputmode="numeric" min="10" max="110" value="${maEsc(salvo.idade || '')}" placeholder="Ex.: 34"></div>
+      <div class="campo"><label for="mk-nome">${maT('Nome completo')}</label><input id="mk-nome" type="text" autocomplete="name" value="${maEsc(salvo.nome || nomeSugerido || '')}" placeholder="${maEsc(maT('Nome e sobrenome'))}"></div>
+      <div class="campo"><label for="mk-email">${maT('E-mail')}${ddi ? opc : ''}</label><input id="mk-email" type="email" inputmode="email" autocomplete="email" value="${maEsc(salvo.email || '')}" placeholder="${maEsc(maT('voce@email.com'))}"></div>
+      <div class="campo"><label for="mk-tel">${maT('WhatsApp (com DDD)')}</label><input id="mk-tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="(00) 00000-0000"></div>
+      <div class="campo"><label for="mk-idade">${maT('Idade')}${ddi ? opc : ''}</label><input id="mk-idade" type="number" inputmode="numeric" min="10" max="110" value="${maEsc(salvo.idade || '')}" placeholder="${maEsc(maT('Ex.: 34'))}"></div>
       <div class="campo campo-check"><label class="check" for="mk-lgpd"><input id="mk-lgpd" type="checkbox">
-        <span>Li e concordo com os <a href="/politica-de-privacidade.html" target="_blank" rel="noopener">termos de utilização e privacidade</a>. Concordo que as minhas respostas sejam usadas para gerar o meu resultado e enviadas para ${maEsc(maAp())}, que vai mantê-las em sigilo.</span></label></div>
+        <span>${maT('Li e concordo com os <a href="/politica-de-privacidade.html" target="_blank" rel="noopener">termos de utilização e privacidade</a>. Concordo que as minhas respostas sejam usadas para gerar o meu resultado e enviadas para {ap}, que vai mantê-las em sigilo.', { ap:maEsc(maAp()) })}</span></label></div>
       <div class="campo campo-check"><label class="check" for="mk-contato"><input id="mk-contato" type="checkbox"${salvo.contato ? ' checked' : ''}>
-        <span>Quero receber por e-mail o <b>lembrete da próxima aplicação</b> e o contato sobre o meu resultado <span class="opc">(opcional)</span>.</span></label></div>
+        <span>${maT('Quero receber por e-mail o <b>lembrete da próxima aplicação</b> e o contato sobre o meu resultado')}${opc}.</span></label></div>
       <div class="aviso" id="mk-aviso"></div>
-      <button class="btn btn-primario" id="mk-ir">Começar</button>
+      <button class="btn btn-primario" id="mk-ir">${maT('Começar')}</button>
     </div>`);
-  if(!ddi && typeof mascaraTelefone === 'function') mascaraTelefone(document.getElementById('mk-tel'));
+  const mkTel = document.getElementById('mk-tel');
+  if(window.ddiAtivar) window.ddiAtivar(mkTel);                       // caixa do país (Brasil +55 marcado)
+  if(salvo.whatsapp) mkTel.value = salvo.whatsapp;                    // "+55…" volta como Brasil com a máscara; "+351…" escolhe o país
+  if(typeof mascaraTelefone === 'function') mascaraTelefone(mkTel);
   document.getElementById('mk-ir').addEventListener('click', () => {
     const v = id => document.getElementById(id).value.trim().replace(/\s+/g, ' ');
-    const n = v('mk-nome'), em = v('mk-email'), idade = v('mk-idade'), zd = ddi ? maZapDdi(document.getElementById('mk-tel').value) : null;
+    const n = v('mk-nome'), em = v('mk-email'), idade = v('mk-idade'), zd = ddi ? maZapSel(document.getElementById('mk-tel')) : null;
     const t = zd ? (zd.numero || '') : document.getElementById('mk-tel').value;
-    const erro = n.split(' ').length < 2 || n.length < 5 ? 'Escreva o seu nome completo (nome e sobrenome).'
-      : (ddi ? em && !maEmail(em) : !maEmail(em)) ? 'Escreva um e-mail válido.' : zd && zd.erro ? zd.erro : maDig(t).length < 10 ? 'Escreva o seu WhatsApp com DDD.'
-      : (ddi ? idade && !(+idade >= 10 && +idade <= 110) : !(+idade >= 10 && +idade <= 110)) ? 'Escreva a sua idade.'
-      : !document.getElementById('mk-lgpd').checked ? 'Para continuar, marque que você leu e concorda com os termos de utilização e privacidade.' : '';
+    const nomeRuim = MA_LANG === 'zh' ? n.length < 2 : n.split(' ').length < 2 || n.length < 5;   // em chinês, o nome costuma vir sem espaço
+    const erro = nomeRuim ? maT('Escreva o seu nome completo (nome e sobrenome).')
+      : (ddi ? em && !maEmail(em) : !maEmail(em)) ? maT('Escreva um e-mail válido.') : zd && zd.erro ? zd.erro : maDig(t).length < 10 ? maT('Escreva o seu WhatsApp com DDD.')
+      : (ddi ? idade && !(+idade >= 10 && +idade <= 110) : !(+idade >= 10 && +idade <= 110)) ? maT('Escreva a sua idade.')
+      : !document.getElementById('mk-lgpd').checked ? maT('Para continuar, marque que você leu e concorda com os termos de utilização e privacidade.') : '';
     if(erro) return avisar('#mk-aviso', erro);
     ma.cad = { nome:n, email:em, whatsapp:t, idade, contato:document.getElementById('mk-contato').checked && maEmail(em) };
     guardar(maChaveCad(ma.teste, ma.codigo), ma.cad);
@@ -564,40 +851,40 @@ function maValor(i){
   return typeof ma.cuidado[p.c.k] === 'boolean' ? ma.cuidado[p.c.k] : null;
 }
 function maRegua(valor, rotulo, pontas){
-  return `<div class="ma-regua" role="radiogroup" aria-label="${maEsc(rotulo)}">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<button type="button" role="radio" aria-checked="${valor === n}" class="${valor === n ? 'on' : ''}" data-v="${n}" aria-label="Nota ${n}">${n}</button>`).join('')}</div>
-    <div class="ma-pontas"><span>0 · ${maEsc(pontas[0])}</span><span>10 · ${maEsc(pontas[1])}</span></div>`;
+  return `<div class="ma-regua" role="radiogroup" aria-label="${maEsc(maT(rotulo))}">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<button type="button" role="radio" aria-checked="${valor === n}" class="${valor === n ? 'on' : ''}" data-v="${n}" aria-label="${maEsc(maT('Nota {n}', { n }))}">${n}</button>`).join('')}</div>
+    <div class="ma-pontas"><span>0 · ${maEsc(maT(pontas[0]))}</span><span>10 · ${maEsc(maT(pontas[1]))}</span></div>`;
 }
 function maDesenhar(){
   const i = ma.indice, p = ma.passos[i], tot = ma.passos.length, box = document.getElementById('ma-pergunta-box'), c = ma.cfg;
-  if(typeof TX_INC === 'function') TX_INC(document.getElementById('ma-contador'), i, tot, 'ma-' + ma.teste); else document.getElementById('ma-contador').textContent = (i + 1) + ' de ' + tot;
+  if(typeof TX_INC === 'function') TX_INC(document.getElementById('ma-contador'), i, tot, 'ma-' + ma.teste); else document.getElementById('ma-contador').textContent = maT('{a} de {b}', { a:i + 1, b:tot });
   document.getElementById('ma-barra').style.width = (i / tot * 100) + '%';
   document.getElementById('ma-voltar').style.visibility = i === 0 ? 'hidden' : 'visible';
   const prox = document.getElementById('ma-prox'), ultimo = i === tot - 1;
   if(p.tipo === 'item'){
-    box.innerHTML = `<span class="ma-parte">${maEsc((p.parte ? p.parte + ' · ' : '') + p.area.nome)}</span>${p.lista === 'interesses' ? '<p class="ma-enunciado" style="margin-top:0">Quanto cada atividade combina com você?</p>' : ''}<h2 class="ma-pergunta">${maEsc(p.texto)}</h2>${maRegua(ma.listas[p.lista][p.k], 'Nota de 0 a 10', p.escala)}`;
+    box.innerHTML = `<span class="ma-parte">${maEsc((p.parte ? p.parte + ' · ' : '') + maT(p.area.nome))}</span>${p.lista === 'interesses' ? '<p class="ma-enunciado" style="margin-top:0">Quanto cada atividade combina com você?</p>' : ''}<h2 class="ma-pergunta">${maEsc(maT(p.texto))}</h2>${maRegua(ma.listas[p.lista][p.k], 'Nota de 0 a 10', p.escala)}`;
   } else if(p.tipo === 'escolha'){
     const v = ma.escolhas[p.e.id];
     box.innerHTML = `<span class="ma-parte">${maEsc(MA_PARTES[p.e.parte] || p.e.parte)}</span><p class="ma-enunciado" style="margin-top:0">Escolha a opção que mais combina com você.</p><h2 class="ma-pergunta">${maEsc(p.e.q)}</h2>
       <div class="ma-opcoes ma-opcoes-1" role="radiogroup">${p.e.ops.map(([l, t]) => `<button type="button" role="radio" aria-checked="${v === l}" class="${v === l ? 'on' : ''}" data-e="${l}"><span class="ma-letra">${l}</span>${maEsc(t)}</button>`).join('')}</div>`;
   } else if(p.tipo === 'foco'){
-    box.innerHTML = `<span class="ma-parte">Para fechar</span><h2 class="ma-pergunta">Qual destas áreas você mais quer resolver agora?</h2>
-      <div class="ma-opcoes" role="radiogroup">${c.AREAS.map(a => `<button type="button" role="radio" aria-checked="${ma.foco === a.id}" class="${ma.foco === a.id ? 'on' : ''}" data-f="${a.id}">${maEsc(a.nome)}</button>`).join('')}</div>`;
+    box.innerHTML = `<span class="ma-parte">${maT('Para fechar')}</span><h2 class="ma-pergunta">${maT('Qual destas áreas você mais quer resolver agora?')}</h2>
+      <div class="ma-opcoes" role="radiogroup">${c.AREAS.map(a => `<button type="button" role="radio" aria-checked="${ma.foco === a.id}" class="${ma.foco === a.id ? 'on' : ''}" data-f="${a.id}">${maEsc(maT(a.nome))}</button>`).join('')}</div>`;
   } else if(p.tipo === 'impacto'){
-    box.innerHTML = `<span class="ma-parte">${c.id === 'vida' ? 'Para fechar' : 'Impacto'}</span><h2 class="ma-pergunta">${maEsc(c.impacto)}</h2>${maRegua(ma.impacto, 'Nota de 0 a 10', ['Não atrapalha', 'Atrapalha muito'])}`;
+    box.innerHTML = `<span class="ma-parte">${c.id === 'vida' ? maT('Para fechar') : 'Impacto'}</span><h2 class="ma-pergunta">${maEsc(maT(c.impacto))}</h2>${maRegua(ma.impacto, 'Nota de 0 a 10', ['Não atrapalha', 'Atrapalha muito'])}`;
   } else {
     const v = ma.cuidado[p.c.k];
-    box.innerHTML = `<span class="ma-parte">Cuidado com você</span><h2 class="ma-pergunta">${maEsc(p.c.q)}</h2>
-      <div class="ma-sn" role="radiogroup"><button type="button" role="radio" aria-checked="${v === true}" class="${v === true ? 'on' : ''}" data-s="1">Sim</button><button type="button" role="radio" aria-checked="${v === false}" class="${v === false ? 'on' : ''}" data-s="0">Não</button></div>
-      ${v === true && p.c.forte ? `<div class="ma-apoio" role="alert"><b>Você não está só.</b> ${maEsc(MA_CVV.replace(/^Você não está só\.\s*/, ''))}<a class="ma-apoio-tel" href="tel:188">Ligar 188 agora</a></div>` : ''}
-      ${v === true && p.c.sim && !p.c.forte ? `<div class="ma-aviso-suave">${maEsc(p.c.sim)}</div>` : ''}
-      ${p.c.info ? `<p class="ma-enunciado">${maEsc(p.c.info)}</p>` : ''}`;
+    box.innerHTML = `<span class="ma-parte">${maT('Cuidado com você')}</span><h2 class="ma-pergunta">${maEsc(maT(p.c.q))}</h2>
+      <div class="ma-sn" role="radiogroup"><button type="button" role="radio" aria-checked="${v === true}" class="${v === true ? 'on' : ''}" data-s="1">${maT('Sim')}</button><button type="button" role="radio" aria-checked="${v === false}" class="${v === false ? 'on' : ''}" data-s="0">${maT('Não')}</button></div>
+      ${v === true && p.c.forte ? maApoioHTML('alert', true) : ''}
+      ${v === true && p.c.sim && !p.c.forte ? `<div class="ma-aviso-suave">${maEsc(maT(p.c.sim))}</div>` : ''}
+      ${p.c.info ? `<p class="ma-enunciado">${maEsc(maT(p.c.info))}</p>` : ''}`;
   }
   box.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => maResponder(+b.dataset.v)));
   box.querySelectorAll('[data-f]').forEach(b => b.addEventListener('click', () => maResponder(b.dataset.f)));
   box.querySelectorAll('[data-e]').forEach(b => b.addEventListener('click', () => maResponder(b.dataset.e)));
   box.querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => maResponder(b.dataset.s === '1')));
   prox.disabled = maValor(i) == null;
-  prox.textContent = ultimo ? (ma.mostrar ? 'Ver o meu resultado' : 'Enviar as respostas') : 'Próxima →';
+  prox.textContent = ultimo ? (ma.mostrar ? maT('Ver o meu resultado') : maT('Enviar as respostas')) : maT('Próxima →');
 }
 function maResponder(v){
   const i = ma.indice, p = ma.passos[i];
@@ -625,57 +912,60 @@ async function maFinalizar(){
     dados.respostas_interesses = dados.interesses.slice(); dados.respostas_energia = dados.energia.slice();
   } else { dados.itens = ma.listas.itens.map(Number); dados.impacto = +ma.impacto; }
   if(c.id === 'vida'){ dados.foco = ma.foco; dados.cuidado = { pensamentos:ma.cuidado.pensamentos === true, substancias:ma.cuidado.substancias === true, tratamento:ma.cuidado.tratamento === true }; }
-  maMostrar('<div class="carregando">Calculando o seu resultado e enviando as respostas...</div>');
+  if(MA_LANG !== 'pt-BR') dados.idioma = MA_LANG;   // fica guardado com a resposta (a terapeuta vê em que idioma a pessoa respondeu)
+  maMostrar('<div class="carregando">' + maT('Calculando o seu resultado e enviando as respostas...') + '</div>');
   const r = await compRpc('mapa_salvar_resposta', { p_dados:dados });
   if(!r || r.ok !== true){
     if(r && r.erro === 'cedo'){ try{ localStorage.removeItem(maChave(ma.teste, ma.codigo)); }catch(e){} ma.status = Object.assign(ma.status || {}, { proxima_em:r.proxima_em, liberado:false }); return maTelaEspera(); }
-    maMostrar(`<h1 class="tc-h1">Quase lá</h1>${maErro((r && r.msg) || 'Não consegui enviar as suas respostas agora. Elas continuam guardadas neste aparelho.')}
-      ${dados.cuidado && dados.cuidado.pensamentos ? `<div class="ma-apoio" role="note"><b>Você não está só.</b> ${maEsc(MA_CVV.replace(/^Você não está só\.\s*/, ''))}</div>` : ''}
-      <button class="btn btn-primario" id="mk-de-novo">Tentar enviar de novo</button>`);
+    maMostrar(`<h1 class="tc-h1">${maT('Quase lá')}</h1>${maErro((r && r.msg && MA_LANG === 'pt-BR' && r.msg) || maT('Não consegui enviar as suas respostas agora. Elas continuam guardadas neste aparelho.'))}
+      ${dados.cuidado && dados.cuidado.pensamentos ? maApoioHTML('note', false) : ''}
+      <button class="btn btn-primario" id="mk-de-novo">${maT('Tentar enviar de novo')}</button>`);
     document.getElementById('mk-de-novo').addEventListener('click', maFinalizar); return;
   }
   try{ localStorage.removeItem(maChave(ma.teste, ma.codigo)); }catch(e){}
   const prim = maPrim(ma.cad.nome);
   if(r.mostrar === false) ma.mostrar = false;
   if(!ma.mostrar){
-    const msg = 'Olá, ' + (typeof T_PRIM !== 'undefined' ? T_PRIM : '') + '! Sou ' + ma.cad.nome + ' e acabei de responder o ' + c.NOME + ' (código ' + ma.codigo + ', ' + (r.aplicacao || 1) + 'ª aplicação). Fico no aguardo da nossa conversa.';
+    const msg = maT('Olá, {t}! Sou {p} e acabei de responder o {mapa} (código {c}, {apl}). Fico no aguardo da nossa conversa.', { t:typeof T_PRIM !== 'undefined' ? T_PRIM : '', p:ma.cad.nome, mapa:maT(c.NOME), c:ma.codigo, apl:maApl(r.aplicacao || 1) });
     const cu = dados.cuidado || {};
-    maMostrar(`<span class="selo ma-selo">Respostas enviadas</span><h1 class="tc-h1">Obrigado, ${maEsc(prim)}!</h1>
-      ${cu.pensamentos ? `<div class="ma-apoio" role="note"><b>Você não está só.</b> ${maEsc(MA_CVV.replace(/^Você não está só\.\s*/, ''))}<a class="ma-apoio-tel" href="tel:188">Ligar 188 agora</a></div>` : ''}
-      ${cu.substancias ? `<div class="ma-aviso-suave">${maEsc(MA_SUBST)}</div>` : ''}
-      <p>As suas respostas foram enviadas para ${maEsc(maAp())}, que vai analisar o seu momento e conversar com você.</p>
-      ${r.proxima_em ? `<div class="ma-proxima">A sua próxima aplicação libera em ${maData(r.proxima_em)}, por este mesmo link.</div>` : ''}
-      <a class="btn btn-zap ma-zap" href="${maZapTer(msg)}" target="_blank" rel="noopener"><span class="duas">Falar agora no WhatsApp<small>abre a conversa com a mensagem pronta</small></span></a>
-      <p class="ma-nota-peq">${MA_NAO_DIAG}</p>`);
+    maMostrar(`<span class="selo ma-selo">${maT('Respostas enviadas')}</span><h1 class="tc-h1">${maT('Obrigado, {p}!', { p:maEsc(prim) })}</h1>
+      ${cu.pensamentos ? maApoioHTML('note', true) : ''}
+      ${cu.substancias ? `<div class="ma-aviso-suave">${maEsc(maT(MA_SUBST))}</div>` : ''}
+      <p>${maT('As suas respostas foram enviadas para {ap}, que vai analisar o seu momento e conversar com você.', { ap:maEsc(maAp()) })}</p>
+      ${r.proxima_em ? `<div class="ma-proxima">${maT('A sua próxima aplicação libera em {d}, por este mesmo link.', { d:maData(r.proxima_em) })}</div>` : ''}
+      <a class="btn btn-zap ma-zap" href="${maZapTer(msg)}" target="_blank" rel="noopener"><span class="duas">${maT('Falar agora no WhatsApp')}<small>${maT('abre a conversa com a mensagem pronta')}</small></span></a>
+      <p class="ma-nota-peq">${maT(MA_NAO_DIAG)}</p>`);
     return;
   }
   const calc = r.calc || {}, hist = (r.historico && r.historico.length) ? r.historico : [{ aplicacao:r.aplicacao || 1, em:new Date().toISOString(), geral:calc.geral, impacto:calc.impacto, areas:calc.areas || calc.energia }];
-  maResultadoPessoa({ nome:ma.cad.nome, whatsapp:ma.cad.whatsapp, email:ma.cad.email, calc:maCalcDe(c, calc), hist, apl:r.aplicacao || hist.length, proxima:r.proxima_em, dataTxt:new Date().toLocaleDateString('pt-BR'), codigo:ma.codigo });
+  maResultadoPessoa({ nome:ma.cad.nome, whatsapp:ma.cad.whatsapp, email:ma.cad.email, calc:maCalcDe(c, Object.assign({}, calc, { itens:dados.itens })), hist, apl:r.aplicacao || hist.length, proxima:r.proxima_em, dataTxt:new Date().toLocaleDateString(maLoc()), codigo:ma.codigo });
 }
 function maResultadoPessoa(r){
+  maPreviaUsar(r.codigo);
   const c = ma.cfg, s = maSecoes(c, r.calc, r.hist, false), prim = maPrim(r.nome), resumo = maResumoTexto(c, r.nome, r.calc, r.hist, r.apl, false);
-  const msg = ['Olá, ' + (typeof T_PRIM !== 'undefined' ? T_PRIM : '') + '! Sou ' + r.nome + ' e acabei de responder o ' + c.NOME + ' (código ' + r.codigo + ').', '', resumo, '', 'Quero conversar sobre o meu resultado.'].join('\n');
+  const msg = [maT('Olá, {t}! Sou {p} e acabei de responder o {mapa} (código {c}).', { t:typeof T_PRIM !== 'undefined' ? T_PRIM : '', p:r.nome, mapa:maT(c.NOME), c:r.codigo }), '', resumo, '', maT('Quero conversar sobre o meu resultado.')].join('\n');
   const zapProprio = typeof dvZapNum === 'function' ? dvZapNum(r.whatsapp) : maDig(r.whatsapp);
-  const link = maLink(ma.teste, r.codigo);
+  const link = maLink(ma.teste, r.codigo, maLinkLang());
   const lc = typeof lcDeMapa === 'function' ? lcDeMapa(c, r.calc, r.nome) : null;   // leitura cruzada (leitura-cruzada.js)
-  document.getElementById('ma-resultado').innerHTML = `<div class="ma-cliente">
-    <span class="selo ma-selo">${maEsc(c.NOME)} · ${r.apl}ª aplicação</span>
-    <h1 class="tc-h1">${maEsc(prim)}, este é o seu momento</h1>
+  const papel = maPrevia.on;   // [22/12] Mapa da Vida: a tela com o mesmo visual claro do PDF
+  document.getElementById('ma-resultado').innerHTML = `<div class="ma-cliente${papel ? ' ma-papel' : ''}">
+    ${papel ? maTopoResumo(c, r, maT('{p}, este é o seu momento', { p:maEsc(prim) })) : `<span class="selo ma-selo">${maEsc(maT(c.NOME))} · ${maApl(r.apl)}</span>
+    <h1 class="tc-h1">${maT('{p}, este é o seu momento', { p:maEsc(prim) })}</h1>`}
     ${s.cuidado ? `<div class="ma-secao">${s.cuidado}</div>` : ''}
     <div class="ma-secao">${s.mapa}${s.leitura}</div>
     <div class="ma-secao">${s.foco}</div>
     ${s.areas ? `<div class="ma-secao">${s.areas}</div>` : ''}
     ${s.evol ? `<div class="ma-secao">${s.evol}</div>` : ''}
-    ${lc ? lcPessoaHTML(lc, { codigo:r.codigo }) : `<div class="ma-secao"><h2>Próximo passo</h2><p>Na conversa, ${maEsc(maAp())} olha com você o que está por trás deste resultado e qual o melhor caminho para começar.</p>
-      <a class="btn btn-zap ma-zap" href="${maZapTer(msg)}" target="_blank" rel="noopener"><span class="duas">Quero conversar sobre o meu resultado<small>conversa pelo WhatsApp com a mensagem pronta</small></span></a></div>`}
-      ${r.proxima ? `<div class="ma-secao"><div class="ma-proxima">A sua próxima aplicação libera em <b>${maData(r.proxima)}</b>, por este mesmo link. É assim que você enxerga o que mudou.</div></div>` : ''}
+    ${lc ? lcPessoaHTML(lc, { codigo:r.codigo }) : `<div class="ma-secao"><h2>${maT('Próximo passo')}</h2><p>${maT('Na conversa, {ap} olha com você o que está por trás deste resultado e qual o melhor caminho para começar.', { ap:maEsc(maAp()) })}</p>
+      <a class="btn btn-zap ma-zap" href="${maZapTer(msg)}" target="_blank" rel="noopener"><span class="duas">${maT('Quero conversar sobre o meu resultado')}<small>${maT('conversa pelo WhatsApp com a mensagem pronta')}</small></span></a></div>`}
+      ${r.proxima ? `<div class="ma-secao"><div class="ma-proxima">${maT('A sua próxima aplicação libera em <b>{d}</b>, por este mesmo link. É assim que você enxerga o que mudou.', { d:maData(r.proxima) })}</div></div>` : ''}
     ${lc ? lcDemoHTML(lc) : ''}
-    <div class="ma-secao"><h2>Guardar o seu resultado</h2><div class="ma-acoes">
-      <button type="button" class="btn btn-argila" data-ma-pdf><span class="duas">Baixar em PDF<small>${c.SIGNIFICA ? 'o seu mapa, as 6 áreas e o primeiro passo' : 'o seu mapa e o que você quer resolver'}</small></span></button>
-      ${zapProprio ? `<a class="btn btn-contorno" href="https://wa.me/${zapProprio}?text=${encodeURIComponent(resumo + (r.proxima ? '\n\nPróxima aplicação: ' + maData(r.proxima) : '') + '\n' + link)}" target="_blank" rel="noopener"><span class="duas">Enviar para o meu WhatsApp<small>o resumo e o link da próxima aplicação</small></span></a>` : ''}
-      ${maEmail(r.email) ? `<a class="btn btn-contorno" href="mailto:${maEsc(r.email)}?subject=${encodeURIComponent(c.NOME + ' · ' + r.nome)}&body=${encodeURIComponent(resumo + '\n\n' + link)}"><span class="duas">Enviar para o meu e-mail<small>${maEsc(r.email)}</small></span></a>` : ''}
+    <div class="ma-secao"><h2>${maT('Guardar o seu resultado')}</h2><div class="ma-acoes">
+      <button type="button" class="btn btn-argila" data-ma-pdf><span class="duas">${maT('Baixar em PDF')}<small>${c.SIGNIFICA && c.id !== 'vida' ? 'o seu mapa, as 6 áreas e o primeiro passo' : maT('o seu mapa e o que você quer resolver')}</small></span></button>
+      ${zapProprio ? `<a class="btn btn-contorno" href="https://wa.me/${zapProprio}?text=${encodeURIComponent(resumo + (r.proxima ? '\n\n' + maT('Próxima aplicação: {d}', { d:maData(r.proxima) }) : '') + '\n' + link)}" target="_blank" rel="noopener"><span class="duas">${maT('Enviar para o meu WhatsApp')}<small>${maT('o resumo e o link da próxima aplicação')}</small></span></a>` : ''}
+      ${maEmail(r.email) ? `<a class="btn btn-contorno" href="mailto:${maEsc(r.email)}?subject=${encodeURIComponent(maT(c.NOME) + ' · ' + r.nome)}&body=${encodeURIComponent(resumo + '\n\n' + link)}"><span class="duas">${maT('Enviar para o meu e-mail')}<small>${maEsc(r.email)}</small></span></a>` : ''}
     </div></div>
-    <p class="ma-nota ma-nota-diag">${MA_NAO_DIAG} Quem lê e interpreta o seu resultado é ${maEsc(maAp())}.</p></div>`;
+    <p class="ma-nota ma-nota-diag">${maT(MA_NAO_DIAG)} ${maT('Quem lê e interpreta o seu resultado é {ap}.', { ap:maEsc(maAp()) })}</p></div>`;
   mostrarTela('#tela-ma-resultado'); window.scrollTo({ top:0, behavior:'auto' });
   document.querySelectorAll('#ma-resultado [data-ma-pdf]').forEach(b => b.addEventListener('click', () => maImprimir(c, Object.assign({}, r, { terapeuta:false }), 'cliente', b)));
 }
@@ -700,6 +990,9 @@ function maAdminMontar(){
         <div class="cartao">
           <div class="campo"><label for="ma-cod-nome">Nome da pessoa <span class="opc">(opcional)</span></label><input id="ma-cod-nome" type="text" placeholder="Ex.: Maria Souza"></div>
           <div class="campo"><label for="ma-cod-whats">WhatsApp de quem vai receber o link <span class="opc">(opcional)</span></label><input id="ma-cod-whats" type="tel" inputmode="tel" placeholder="(00) 00000-0000"></div>
+          <div class="campo" id="ma-cod-idioma-campo"><label for="ma-cod-idioma">Idioma do Mapa para a pessoa</label><select id="ma-cod-idioma">${maIdiomaOpcoes('pt-BR')}</select>
+            <div class="dica">O link e a mensagem vão neste idioma. A pessoa também pode trocar na primeira tela do Mapa. O seu painel continua em português.</div>
+            <div class="dica" id="ma-cod-idioma-auto" role="status" hidden></div></div>
           <div class="campo"><label for="ma-cod-int">De quanto em quanto tempo a pessoa refaz?</label>
             <select id="ma-cod-int"><option value="15">A cada 15 dias</option><option value="30" selected>A cada 30 dias (recomendado)</option><option value="60">A cada 60 dias</option><option value="90">A cada 90 dias</option><option value="0">Nenhum (faz uma vez só)</option></select></div>
           <div class="campo"><label id="rot-ma-mostrar">A pessoa vê o resultado no final?</label>
@@ -725,12 +1018,26 @@ function maAdminMontar(){
   document.getElementById('ma-exportar').addEventListener('click', maExportar);
   document.getElementById('ma-voltar-lista').addEventListener('click', () => { const a = document.querySelector('#ma-abas button.ativa'); maAdminAba(a ? a.dataset.maAba : 'respostas'); });
   document.getElementById('ma-gerar').addEventListener('click', () => maGerar(mostrarSel));
+  document.getElementById('ma-cod-idioma').addEventListener('change', e => {   // já deixa o idioma carregado e o país do WhatsApp no país do idioma
+    const lang = e.target.value, z = document.getElementById('ma-cod-whats'); maIdiomaCarregar(lang);
+    if(z && window.ddiPais && !String(z.value || '').trim()) window.ddiPais(z, MA_IDIOMA_PAIS[lang] || 'BR');
+    const av = document.getElementById('ma-cod-idioma-auto'); if(av) av.hidden = true; });
+  /* [19/12] e o contrário: o país do WhatsApp (🇸🇪 +46) já escolhe o idioma do Mapa (Svenska); a terapeuta ainda pode trocar na caixa do idioma */
+  document.getElementById('ma-cod-whats').addEventListener('ddi:pais', e => {
+    const c = document.getElementById('ma-cod-idioma-campo'), s = document.getElementById('ma-cod-idioma'), av = document.getElementById('ma-cod-idioma-auto');
+    const lang = typeof MA_PAIS_IDIOMA !== 'undefined' && e.detail ? MA_PAIS_IDIOMA[e.detail.iso] : null;
+    if(!lang || !c || c.hidden || !s || s.value === lang || !maIdiomaValido(lang)) return;   // só nos Mapas já traduzidos
+    s.value = lang; maIdiomaCarregar(lang);
+    if(av){ av.textContent = 'Idioma trocado para ' + (MA_IDIOMAS.find(x => x[0] === lang) || [0, lang])[1] + ' por causa do país (+' + e.detail.ddi + '). Se preferir outro, é só escolher aqui.'; av.hidden = false; }
+  });
   if(typeof plMontar === 'function') plMontar();   // aba Planos (devolutiva-plano.js)
   if(window.CO) CO.montar({ p:'ma', btn:'ma-gerar', caixa:'ma-caixa-codigo', teste:() => maAdm.teste, nome:'ma-cod-nome', zap:'ma-cod-whats', esconderNoComp:['ma-cod-int'],
     dicaQtd:'Cada código é de uma pessoa: ela refaz pelo mesmo link, no intervalo escolhido. Em “Nenhum”, ela responde uma vez só.' });   // mesmas opções do teste principal (codigo-opcoes.js)
 }
+const maCodIdioma = () => { const c = document.getElementById('ma-cod-idioma-campo'), s = document.getElementById('ma-cod-idioma'); return c && !c.hidden && s ? s.value : 'pt-BR'; };
 function maAdminTeste(teste){
-  maAdm.teste = MA_TESTES[teste] ? teste : 'vida'; maCache = []; maCodigos = [];
+  maAdm.teste = MA_TESTES[teste] ? teste : 'vida'; maCache = []; maCodigos = []; MA_LANG = 'pt-BR';   // a área da terapeuta é sempre em português
+  const ic = document.getElementById('ma-cod-idioma-campo'); if(ic) ic.hidden = MA_IDIOMA_MAPAS.indexOf(maAdm.teste) < 0;
   document.getElementById('ma-adm-tit').textContent = maAdmCfg().NOME;
   if(!(window.CO && CO.rotulo('ma', 'Gerar código do ' + maAdmCfg().NOME))) document.getElementById('ma-gerar').textContent = 'Gerar código do ' + maAdmCfg().NOME;
   if(window.CO) CO.aplicar('ma');
@@ -743,24 +1050,30 @@ function maAdminAba(q){
   const ed = document.getElementById('pl-editor'); if(ed) ed.style.display = 'none';
   if(q === 'planos' && typeof plCarregar === 'function') plCarregar();
 }
-function maConvite(cfg, primeiro, codigo, mostrar, dias){
+/* a mensagem do convite vai no idioma escolhido para a pessoa (lang); a área continua em português */
+function maConvite(cfg, primeiro, codigo, mostrar, dias, lang){
+  const antes = MA_LANG; MA_LANG = lang && MA_I18N[lang] ? lang : 'pt-BR';
+  try{ return maConviteTxt(cfg, primeiro, codigo, mostrar, dias, lang); } finally { MA_LANG = antes; }
+}
+function maConviteTxt(cfg, primeiro, codigo, mostrar, dias, lang){
   const sobre = { vida:'Separei para você o Mapa da Vida: um check-up rápido que mostra como está cada área da sua vida hoje.',
     procrastinacao:'Separei para você o Mapa da Procrastinação: ele mostra o que está por trás do adiamento e por onde começar.',
     profissional:'Separei para você o Mapa Profissional: ele mostra os seus interesses, o seu jeito de trabalhar e como está a sua energia no trabalho.',
     autoestima:'Separei para você o Mapa da Autoestima: ele mostra como está a sua relação com você e por onde começar.',
     dinheiro:'Separei para você o Mapa do Dinheiro: ele mostra como está a sua relação com o dinheiro e o primeiro passo.' }[cfg.id] || ('Separei para você o ' + cfg.NOME + '.');
-  return [(primeiro ? 'Olá, ' + primeiro + '!' : 'Olá!') + ' Aqui é ' + maAp() + '.', '', sobre, '',
-    'É só tocar no link abaixo. O código já vai preenchido:', maLinkGuia(cfg.id, codigo), '',
-    'Se o link não abrir direto, o código é: *' + codigo + '*', '',
-    'Leva cerca de ' + cfg.minutos + ' minutos. Não existe resposta certa ou errada.',
-    dias ? 'A cada ' + dias + ' dias você responde de novo, pelo mesmo link, e a gente acompanha o que mudou.' : null,
-    mostrar ? 'No final, você vê o seu resultado.' : 'Quando terminar, eu analiso as suas respostas e a gente conversa.'].filter(x => x !== null).join('\n');
+  return [maT(primeiro ? 'Olá, {p}!' : 'Olá!', { p:primeiro }) + ' ' + maT('Aqui é {ap}.', { ap:maAp() }), '', maT(sobre), '',
+    maT('É só tocar no link abaixo. O código já vai preenchido:'), maLinkGuia(cfg.id, codigo, lang), '',
+    maT('Se o link não abrir direto, o código é: *{c}*', { c:codigo }), '',
+    maT('Leva cerca de {n} minutos. Não existe resposta certa ou errada.', { n:cfg.minutos }),
+    dias ? maT('A cada {n} dias você responde de novo, pelo mesmo link, e a gente acompanha o que mudou.', { n:dias }) : null,
+    mostrar ? maT('No final, você vê o seu resultado.') : maT('Quando terminar, eu analiso as suas respostas e a gente conversa.')].filter(x => x !== null).join('\n');
 }
 async function maGerar(mostrar){
   const cfg = maAdmCfg(), b = document.getElementById('ma-gerar'), nomeCli = document.getElementById('ma-cod-nome').value.trim(), zapCli = document.getElementById('ma-cod-whats').value.trim(), caixa = document.getElementById('ma-caixa-codigo');
-  const dias = maDiasSel(document.getElementById('ma-cod-int').value);
+  const dias = maDiasSel(document.getElementById('ma-cod-int').value), lang = maCodIdioma(), nomeLang = lang !== 'pt-BR' ? ' · ' + (MA_IDIOMAS.find(x => x[0] === lang) || [])[1] : '';
+  if(lang !== 'pt-BR') await maIdiomaCarregar(lang);
   if(window.CO && CO.cfg.ma) return CO.gerar({ p:'ma', teste:cfg.id, base:{ mostrar_resultado:mostrar, teste:cfg.id, tipo:'individual', intervalo_dias:dias }, nome:nomeCli, zap:zapCli, mostrar,
-    resumo:CO.ler('ma').comp ? cfg.NOME : cfg.NOME + ' · ' + maIntTxt(dias), convite:(pr, cod, comp) => maConvite(cfg, pr, cod, mostrar, comp ? 0 : dias), link:cod => maLinkGuia(cfg.id, cod), depois:maCarregarCodigos,
+    resumo:(CO.ler('ma').comp ? cfg.NOME : cfg.NOME + ' · ' + maIntTxt(dias)) + nomeLang, convite:(pr, cod, comp) => maConvite(cfg, pr, cod, mostrar, comp ? 0 : dias, lang), link:cod => maLinkGuia(cfg.id, cod, lang), depois:maCarregarCodigos,
     avisoComp:'Coloque <b>este link</b> no seu anúncio, post, grupo ou página. Cada pessoa que entrar ocupa uma vaga numerada ({COD}-1, {COD}-2…) e tem 30 minutos para responder. No mesmo código, cada pessoa responde uma vez: o acompanhamento com reaplicação é do código individual.' });
   const c = clienteMembros(), { data:sess } = await c.auth.getSession();
   if(!sess || !sess.session){ caixa.innerHTML = maErro('A sua sessão expirou. Saia da área e entre de novo.'); return; }
@@ -775,10 +1088,10 @@ async function maGerar(mostrar){
   if(erro){ caixa.innerHTML = maErro('Não consegui gerar o código agora. Saia da área, entre de novo e tente outra vez.'); return; }
   const primeiro = maPrim(nomeCli), destino = zapNumero(zapCli);
   caixa.innerHTML = `<div class="codigo-gerado"><div class="valor">${codigo}</div>
-      <div class="para">${nomeCli ? 'Para ' + maEsc(nomeCli) + ' · ' : ''}${maEsc(cfg.NOME)} · ${maIntTxt(dias)} · ${mostrar ? 'a pessoa vê o resultado' : 'só você vê o resultado'}</div></div>
-    <a class="btn btn-zap" href="https://wa.me/${destino}?text=${encodeURIComponent(maConvite(cfg, primeiro, codigo, mostrar, dias))}" target="_blank" rel="noopener"><span class="duas">${primeiro ? 'Enviar o link para ' + maEsc(primeiro) : 'Enviar o link pelo WhatsApp'}<small>${destino ? 'abre a conversa com a mensagem pronta' : 'você escolhe o contato na hora'}</small></span></a>
+      <div class="para">${nomeCli ? 'Para ' + maEsc(nomeCli) + ' · ' : ''}${maEsc(cfg.NOME)} · ${maIntTxt(dias)} · ${mostrar ? 'a pessoa vê o resultado' : 'só você vê o resultado'}${maEsc(nomeLang)}</div></div>
+    <a class="btn btn-zap" href="https://wa.me/${destino}?text=${encodeURIComponent(maConvite(cfg, primeiro, codigo, mostrar, dias, lang))}" target="_blank" rel="noopener"><span class="duas">${primeiro ? 'Enviar o link para ' + maEsc(primeiro) : 'Enviar o link pelo WhatsApp'}<small>${destino ? 'abre a conversa com a mensagem pronta' : 'você escolhe o contato na hora'}</small></span></a>
     <button class="btn btn-contorno" id="ma-copiar-link">Copiar o link com o código</button>`;
-  document.getElementById('ma-copiar-link').addEventListener('click', async e => { try{ await navigator.clipboard.writeText(maLinkGuia(cfg.id, codigo)); e.target.textContent = 'Link copiado!'; }catch(err){ e.target.textContent = 'Não consegui copiar'; } setTimeout(() => { e.target.textContent = 'Copiar o link com o código'; }, 2000); });
+  document.getElementById('ma-copiar-link').addEventListener('click', async e => { try{ await navigator.clipboard.writeText(maLinkGuia(cfg.id, codigo, lang)); e.target.textContent = 'Link copiado!'; }catch(err){ e.target.textContent = 'Não consegui copiar'; } setTimeout(() => { e.target.textContent = 'Copiar o link com o código'; }, 2000); });
   maCarregarCodigos();
 }
 async function maCarregarCodigos(){
@@ -854,6 +1167,7 @@ function maAbrirDetalhe(codigo, idApl){
   const x = idApl ? gp.apls.find(a => a.id === idApl) || gp.ult : gp.ult, pos = gp.apls.indexOf(x);
   const d = x.dados || {}, calc = maCalcDe(cfg, d), zap = zapNumero(d.whatsapp), prim = maPrim(x.nome), info = gp.info || {};
   const hist = gp.apls.slice(0, pos + 1).map(a => { const c = maCalcDe(cfg, a.dados); return { aplicacao:a.aplicacao, em:a.criado_em, geral:c.geral, impacto:c.impacto, areas:c.areas }; });
+  maPreviaUsar(codigo);
   const r = { nome:x.nome, calc, hist, apl:x.aplicacao, dataTxt:maData(x.criado_em), codigo, terapeuta:true }, resumo = maResumoTexto(cfg, x.nome, calc, hist, x.aplicacao, true), s = maSecoes(cfg, calc, hist, true);
   const prox = info.proxima_em, liberada = prox && new Date(prox).getTime() <= Date.now(), umaVez = info.intervalo_dias === 0;
   document.getElementById('ma-aba-codigos').style.display = 'none'; document.getElementById('ma-aba-respostas').style.display = 'none';
@@ -873,7 +1187,7 @@ function maAbrirDetalhe(codigo, idApl){
     return linhaR('Cuidado', p.c.q, cu[p.c.k] ? 'Sim' : 'Não');
   }).join('');
   document.getElementById('ma-detalhe-conteudo').innerHTML = `${prioridade}<h2 style="font-size:24px;margin:6px 0 4px">${maEsc(x.nome)}</h2>
-    <p class="secao-sub">${maEsc(cfg.NOME)} · ${maEsc(codigo)} · ${x.aplicacao}ª aplicação em ${maQuando(x.criado_em)}${d.duracaoMin != null ? ' · ' + d.duracaoMin + ' min' : ''}<br>${maEsc(d.email || '')}${d.whatsapp ? ' · ' + maEsc(d.whatsapp) : ''}${d.idade ? ' · ' + maEsc(d.idade) + ' anos' : ''}${d.consentimento_contato ? ' · autorizou o contato e o lembrete' : ''}</p>
+    <p class="secao-sub">${maEsc(cfg.NOME)} · ${maEsc(codigo)} · ${x.aplicacao}ª aplicação em ${maQuando(x.criado_em)}${d.duracaoMin != null ? ' · ' + d.duracaoMin + ' min' : ''}${d.idioma && d.idioma !== 'pt-BR' ? ' · respondeu em ' + maEsc((MA_IDIOMAS.find(i => i[0] === d.idioma) || [0, d.idioma])[1]) : ''}<br>${maEsc(d.email || '')}${d.whatsapp ? ' · ' + maEsc(d.whatsapp) : ''}${d.idade ? ' · ' + maEsc(d.idade) + ' anos' : ''}${d.consentimento_contato ? ' · autorizou o contato e o lembrete' : ''}</p>
     ${gp.apls.length > 1 ? `<div class="ma-apls">${gp.apls.map(a => `<button type="button" class="${a.id === x.id ? 'ativa' : ''}" data-ma-apl="${a.id}">${a.aplicacao}ª · ${maDataCurta(a.criado_em)}</button>`).join('')}</div>` : ''}
     <div class="ma-secao"><h2>Acompanhamento</h2>
       ${info.codigo || !(typeof dvExcNovo === 'function' && dvExcNovo()) ? `<p style="margin:0">${info.usado ? (umaVez ? '<b>Respondido.</b> Este código é de uma vez só: a pessoa não responde de novo, a não ser que você libere.' : '<b>Encerrado.</b> A pessoa não consegue mais responder com este código.') : prox ? (liberada ? '<b>Nova aplicação liberada</b> desde ' + maData(prox) + '.' : 'Próxima aplicação em <b>' + maData(prox) + '</b>.') : umaVez ? 'A pessoa responde uma vez só.' : 'Ainda sem data.'}</p>
@@ -884,19 +1198,26 @@ function maAbrirDetalhe(codigo, idApl){
       ${zap ? `<a class="btn btn-zap" href="https://wa.me/${zap}?text=${encodeURIComponent(msgZap)}" target="_blank" rel="noopener"><span class="duas">Falar com ${maEsc(prim)} no WhatsApp<small>mensagem pronta para a conversa</small></span></a>` : ''}
       ${pdfBotoes('btn btn-contorno', 'data-ma-pdf', { cliente:'o mapa e o foco, para enviar ao cliente', terapeuta:'o mapa, o foco, a parte de quem atende e a Jornada 12 Encontros' })}
       <button type="button" class="btn btn-contorno" data-ma-copiar>Copiar a ficha completa</button>
+      ${(calc.areas || []).length && typeof apresAbrir === 'function' ? `<button type="button" class="btn btn-argila" data-ma-apres><span class="duas">Gerar apresentação<small>plano de acompanhamento para ${maEsc(prim)}</small></span></button>` : ''}
       ${typeof plNovo === 'function' ? `<button type="button" class="btn btn-argila" data-ma-plano><span class="duas">Criar Plano de Ressignificação<small>já preenchido com este ${maEsc(cfg.NOME)}, com as 12 sessões</small></span></button>` : ''}
     </div>
     <p style="text-align:right;margin:0 0 8px"><button type="button" class="mini-btn" data-ma-excluir>Excluir esta aplicação (${x.aplicacao}ª)</button></p>
-    <div class="ma-rel-tela">${typeof lcDeMapa === 'function' ? lcProfissionalHTML(lcDeMapa(cfg, calc, x.nome)) : ''}${s.terap ? `<div class="ma-secao ma-terap">${s.terap}</div>` : ''}${s.cuidado ? `<div class="ma-secao">${s.cuidado}</div>` : ''}<div class="ma-secao">${s.mapa}${s.leitura}</div><div class="ma-secao">${s.foco}</div>${s.areas ? `<div class="ma-secao">${s.areas}</div>` : ''}${s.evol ? `<div class="ma-secao">${s.evol}</div>` : ''}</div>
-    ${typeof maTrilha === 'function' ? `<div class="ma-trilha-sec">${maTrilhaHTML(maTrilha(cfg.id, calc))}</div>` : ''}
+    <div class="ma-rel-tela${maPrevia.on ? ' ma-papel' : ''}">${typeof lcDeMapa === 'function' ? lcProfissionalHTML(lcDeMapa(cfg, calc, x.nome)) : ''}${s.terap ? `<div class="ma-secao ma-terap">${s.terap}</div>` : ''}${s.cuidado ? `<div class="ma-secao">${s.cuidado}</div>` : ''}<div class="ma-secao">${s.mapa}${s.leitura}</div><div class="ma-secao">${s.foco}</div>${s.areas ? `<div class="ma-secao">${s.areas}</div>` : ''}${s.evol ? `<div class="ma-secao">${s.evol}</div>` : ''}</div>
+    ${typeof maTrilha === 'function' ? `<div class="ma-trilha-sec">${maTrilhaHTML(maTrilhaDe(cfg, calc, codigo))}</div>` : ''}
     <p class="ma-nota-peq">${MA_NAO_DIAG}</p>
     <details class="ma-resp tc-respostas"><summary>As respostas desta aplicação</summary><table><thead><tr><th>Pergunta</th><th>Resposta</th></tr></thead><tbody>${respostas}</tbody></table>
       ${cfg.id === 'procrastinacao' ? '<p class="ma-nota-peq">Respostas como a pessoa marcou. No cálculo, as perguntas 27, 28, 29, 31, 32, 33, 34 e 35 são invertidas (10 menos a resposta).</p>' : ''}</details>`;
   window.scrollTo({ top:0, behavior:'auto' });
   const raiz = document.getElementById('ma-detalhe-conteudo');
   raiz.querySelectorAll('[data-ma-apl]').forEach(b => b.addEventListener('click', () => maAbrirDetalhe(codigo, b.dataset.maApl)));
-  raiz.querySelectorAll('[data-ma-pdf]').forEach(b => b.addEventListener('click', () => maImprimir(cfg, r, b.dataset.pdfModo, b)));
+  /* o PDF do cliente sai no idioma em que a pessoa respondeu; o de quem atende, em português */
+  raiz.querySelectorAll('[data-ma-pdf]').forEach(b => b.addEventListener('click', async () => {
+    const lang = b.dataset.pdfModo === 'cliente' && d.idioma && MA_IDIOMA_MAPAS.indexOf(cfg.id) > -1 && (await maIdiomaCarregar(d.idioma)) ? d.idioma : 'pt-BR';
+    const antes = MA_LANG; MA_LANG = lang;
+    try{ maImprimir(cfg, lang === 'pt-BR' ? r : Object.assign({}, r, { dataTxt:new Date(x.criado_em).toLocaleDateString(maLoc()) }), b.dataset.pdfModo, b); } finally { MA_LANG = antes; }
+  }));
   raiz.querySelector('[data-ma-copiar]').addEventListener('click', async e => { const b = e.currentTarget; try{ await navigator.clipboard.writeText(resumo); b.textContent = 'Ficha copiada!'; }catch(err){ b.textContent = 'Não consegui copiar'; } setTimeout(() => { b.textContent = 'Copiar a ficha completa'; }, 2200); });
+  const ba = raiz.querySelector('[data-ma-apres]'); if(ba) ba.addEventListener('click', () => maApresentar(x, codigo, cfg));
   const bp = raiz.querySelector('[data-ma-plano]'); if(bp) bp.addEventListener('click', () => plNovo({ cliente:x.nome, whatsapp:d.whatsapp || '', codigos:{ [cfg.id]:codigo } }));
   const recarregar = async () => { await maCarregarRespostas(); maAbrirDetalhe(codigo, x.id); };
   raiz.querySelector('[data-ma-excluir]').addEventListener('click', async e => {
@@ -1035,7 +1356,7 @@ window.CV_EXTRA = Object.assign(window.CV_EXTRA || {}, {
 function maInit(){
   if(maInit.feito) return; maInit.feito = true;
   maMontarTelas(); maAdminMontar();
-  try{ const q = new URLSearchParams(location.search), lim = v => (v || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 9);
+  try{ const q = new URLSearchParams(location.search), lim = v => (v || '').toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 11);
     const t = MA_IDS.find(k => lim(q.get(MA_TESTES[k].param)));   // ?vi= ?pc= ?pf= ?ae= ?mf=
     if(t) maAbrirCapa(t, lim(q.get(MA_TESTES[t].param))); }catch(e){}
 }

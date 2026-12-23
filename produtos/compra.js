@@ -36,6 +36,14 @@
      Vai para o servidor como "+" e os números; o servidor grava só os números, já com o DDI. */
   var SEM_DDI = "Coloque o DDI do seu país, por exemplo +55 para o Brasil.";
   function zapDdi(texto) {
+    var el = $("cZap");
+    if (el && el.__ddiSel && window.ddiDigitos) {               // [19/12] caixa do país (teste/ddi.js): Brasil +55 já marcado
+      var dg = window.ddiDigitos(texto), br = !(window.ddiEstrangeiro && window.ddiEstrangeiro(el));
+      if (!dg) return { erro: "Escreva o seu WhatsApp com DDD." };
+      if (br ? !(dg.length === 12 || dg.length === 13) : !(dg.length >= 8 && dg.length <= 15))
+        return { erro: br ? "Confira o seu WhatsApp: DDD e número. Exemplo: (81) 99999-0000." : "Confira o número com o código da cidade." };
+      return { numero: "+" + dg };
+    }
     var t = String(texto || "").trim(), comMais = /^(\+|00)/.test(t), dig = t.replace(/\D/g, "");
     if (/^00/.test(t)) dig = dig.replace(/^00/, "");
     if (!dig) return { erro: "Escreva o seu WhatsApp com DDI e DDD. Exemplo: +55 81 99999-0000." };
@@ -44,15 +52,11 @@
     if (!ok) return { erro: comMais || dig.length > 11 ? "Confira o número: DDI, DDD e número. Exemplo: +55 81 99999-0000." : SEM_DDI };
     return { numero: "+" + dig };
   }
-  (function campoZap() {
+  (function campoZap() {                                       // [19/12] caixa do país igual ao Jogo: Brasil (+55) marcado, todos os países na lista
     var el = $("cZap"); if (!el) return;
-    el.setAttribute("data-sem-ddi", "");                       // a lista de países (teste/ddi.js) não entra neste campo
-    if (el.__ddiSel) {                                          // se a lista já tiver entrado, tira
-      var w = el.parentNode; w.parentNode.insertBefore(el, w); w.parentNode.removeChild(w);
-      try { delete el.value; } catch (e) {} el.__ddiSel = null; el.style.flex = el.style.minWidth = el.style.width = "";
-    }
-    el.setAttribute("placeholder", "+55 81 99999-0000"); el.setAttribute("maxlength", "24");
-    var rot = document.querySelector('label[for="cZap"]'); if (rot) rot.textContent = "WhatsApp com DDI e DDD";
+    el.removeAttribute("data-sem-ddi"); el.setAttribute("placeholder", "(00) 00000-0000"); el.setAttribute("maxlength", "24");
+    if (window.ddiAtivar) window.ddiAtivar(el);
+    var rot = document.querySelector('label[for="cZap"]'); if (rot) rot.textContent = "WhatsApp (com DDD)";
   })();
   function ocupado(sim, txt) { botao.disabled = sim; botao.textContent = sim ? (txt || "Aguarde…") : rotuloBotao; }
   function mostrarAbas() { $("cAbas").hidden = SO_CLIENTE || plano === "upgrade" || !!sessao; }
@@ -195,7 +199,9 @@
   }
   $("cEmail").addEventListener("blur", checar);
   $("cZap").addEventListener("blur", checar);
-  $("cZap").addEventListener("input", function () {   // aceita só números, +, espaço, traço e parênteses (sem máscara: o DDI fica como a pessoa escreveu)
+  $("cZap").addEventListener("input", function () {   // Brasil: máscara (00) 00000-0000; outro país: o ddi.js deixa só números
+    if (window.ddiEstrangeiro && window.ddiEstrangeiro(this)) return;
+    if (this.__ddiSel && window.ddiMascaraBR) { var m = window.ddiMascaraBR(this.value); if (m !== this.value) this.value = m; return; }
     var limpo = this.value.replace(/[^\d+\s().-]/g, "");
     if (limpo !== this.value) this.value = limpo;
   });
