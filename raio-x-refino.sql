@@ -1,5 +1,5 @@
 -- Raio-X Empresarial · refino de 18/12/2026
--- PRÉVIA: ainda NÃO aplicada no banco. Aplicar só com o OK do Mauricio, ANTES de publicar as páginas novas.
+-- APLICADA no banco em 22/12/2026, com o OK do Mauricio (em três partes: raiox_refino_1, _2 e _3).
 -- (As páginas novas também funcionam sem esta migração: sem as colunas e funções novas, contam como hoje
 --  e o link público do Express avisa que ainda não está disponível.)
 --
