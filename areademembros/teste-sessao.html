@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="am-noite">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Teste da sala de sessão | Ressignificar</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilo.css?v=202611130100">
+<link rel="stylesheet" href="css/area-noite.css?v=20261223b">
+<style>
+  /* Teste da sala de sessão (Fase 0): só para o master. Grava no próprio navegador; nada é enviado sem o clique de enviar. */
+  .ts-passo{display:flex;gap:12px;align-items:baseline;margin-bottom:6px}
+  .ts-passo .n{font:600 22px var(--serif);color:var(--goldtxt);flex:none}
+  .ts-linha{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+  .ts-palco{display:grid;gap:14px;grid-template-columns:minmax(0,3fr) minmax(0,2fr);align-items:start;margin-top:14px}
+  .ts-video{width:100%;aspect-ratio:16/9;background:#060E1C;border:1px solid var(--line);border-radius:12px;object-fit:cover;display:block}
+  .ts-medidor{height:14px;border-radius:8px;background:#060E1C;border:1px solid var(--line);overflow:hidden}
+  .ts-medidor i{display:block;height:100%;width:0;background:#7ADFA8;border-radius:8px}
+  .ts-lista{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+  .ts-lista li{display:flex;justify-content:space-between;gap:12px;padding:9px 12px;border-radius:10px;background:#0A1528;border:1px solid var(--line);font-size:15px}
+  .ts-lista li b{font-variant-numeric:tabular-nums;text-align:right}
+  .ts-estado{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:14px;font-variant-numeric:tabular-nums}
+  .ts-estado.gravando{color:#FF9A8C;border-color:rgba(255,154,140,.55)}
+  .ts-estado .p{width:10px;height:10px;border-radius:50%;background:currentColor}
+  .ts-ok{color:#7ADFA8}.ts-nao{color:#FF9A8C}
+  .ts-aviso{margin-top:12px;padding:11px 14px;border-radius:12px;background:#0A1528;border:1px solid var(--line);font-size:15px}
+  .ts-resultado{margin-top:14px;display:grid;gap:12px}
+  .ts-resultado audio,.ts-resultado video{width:100%;border-radius:12px}
+  .ts-resultado video{background:#060E1C;border:1px solid var(--line)}
+  #tsResumo{width:100%;min-height:200px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;border-radius:12px;padding:12px;resize:vertical}
+  @media(max-width:760px){.ts-palco{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="carregando" id="carregando">Carregando...</div>
+<div id="painel" hidden>
+  <header class="topo-painel">
+    <div class="marca"><img src="img/logo.png" alt=""><b>Ressignificar</b></div>
+    <div class="usuario"><span data-nome-usuario></span><button class="sair" data-sair>Sair</button></div>
+  </header>
+  <main class="conteudo-painel largo">
+    <a class="voltar" href="terapia-lista.html">← Voltar para Terapia</a>
+
+    <section class="cartao">
+      <h1>Teste da sala de sessão</h1>
+      <p class="ajuda">Confira se este computador grava bem, antes de eu construir a sala. A gravação fica só neste navegador: nada é enviado a lugar nenhum sem você clicar em enviar. Use o Chrome ou o Edge, no computador.</p>
+      <ul class="ts-lista" id="tsNavegador"></ul>
+    </section>
+
+    <section class="cartao">
+      <div class="ts-passo"><span class="n">1</span><h2>Ligar câmera e microfone</h2></div>
+      <p class="ajuda">O navegador vai pedir permissão. Fale alguma coisa e veja a barra verde se mexer.</p>
+      <div class="ts-linha">
+        <button class="btn auto" type="button" id="tsLigar">Ligar câmera e microfone</button>
+        <button class="btn auto contorno" type="button" id="tsDesligar" hidden>Desligar</button>
+      </div>
+      <div class="ts-palco" id="tsPalco" hidden>
+        <video class="ts-video" id="tsVideo" muted playsinline></video>
+        <div>
+          <p class="ajuda" style="margin-bottom:8px">Som do microfone</p>
+          <div class="ts-medidor" role="img" aria-label="Nível do microfone"><i id="tsNivel"></i></div>
+          <ul class="ts-lista" id="tsAparelhos" style="margin-top:12px"></ul>
+        </div>
+      </div>
+      <p class="ts-aviso" id="tsAvisoLigar" role="status" hidden></p>
+    </section>
+
+    <section class="cartao">
+      <div class="ts-passo"><span class="n">2</span><h2>Gravar um trecho de áudio</h2></div>
+      <p class="ajuda">Fale normalmente durante a gravação, como numa sessão. Dura <span data-ts-seg>30</span> segundos e para sozinha.</p>
+      <div class="ts-linha">
+        <button class="btn auto" type="button" id="tsGravarAudio" disabled>Gravar áudio</button>
+        <span class="ts-estado" id="tsEstadoAudio" role="status" hidden></span>
+      </div>
+      <div class="ts-resultado" id="tsResAudio" hidden></div>
+    </section>
+
+    <section class="cartao">
+      <div class="ts-passo"><span class="n">3</span><h2>Gravar um trecho de vídeo</h2></div>
+      <p class="ajuda">Mesma coisa, agora com a imagem. Dura <span data-ts-seg>30</span> segundos e para sozinha.</p>
+      <div class="ts-linha">
+        <button class="btn auto" type="button" id="tsGravarVideo" disabled>Gravar vídeo</button>
+        <span class="ts-estado" id="tsEstadoVideo" role="status" hidden></span>
+      </div>
+      <div class="ts-resultado" id="tsResVideo" hidden></div>
+    </section>
+
+    <section class="cartao">
+      <div class="ts-passo"><span class="n">4</span><h2>Enviar para o Google Drive</h2></div>
+      <p class="ajuda" id="tsDriveTexto">Este passo ainda está fechado. Falta ligar o site à sua conta Google, o que se faz uma vez só. Quando estiver ligado, o último trecho gravado aqui vai para uma pasta do seu Drive, em pedaços, como vai acontecer na sessão.</p>
+      <div class="ts-linha" id="tsDriveBotoes" hidden>
+        <button class="btn auto" type="button" id="tsDriveLigar">Conectar meu Google Drive</button>
+        <button class="btn auto contorno" type="button" id="tsDriveEnviar" disabled>Enviar o último trecho</button>
+      </div>
+      <p class="ts-aviso" id="tsDriveAviso" role="status" hidden></p>
+    </section>
+
+    <section class="cartao">
+      <h2>Resultado para me passar</h2>
+      <p class="ajuda">Depois dos passos 2 e 3, copie este texto e cole na conversa com o Claude. Ele não tem nenhum dado seu: só os números do teste.</p>
+      <textarea id="tsResumo" readonly aria-label="Resultado do teste">Faça os passos 2 e 3 para o resultado aparecer aqui.</textarea>
+      <div class="ts-linha"><button class="btn auto contorno" type="button" id="tsCopiar">Copiar o resultado</button><span id="tsCopiado" role="status" class="ajuda" style="margin:0"></span></div>
+    </section>
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js?v=202611120412"></script>
+<script src="js/auth.js?v=20261223a"></script>
+<script src="js/sessao-gravador.js?v=20261223c"></script>
+<script src="js/sessao-drive.js?v=20261223c"></script>
+<script src="js/teste-sessao.js?v=20261223c"></script>
+</body>
+</html>
