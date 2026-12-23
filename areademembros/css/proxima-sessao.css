@@ -1,0 +1,22 @@
+/* Cartão “Sua próxima sessão”, na área da cliente (painel-paciente.html e painel-cliente.html).
+   Pega as cores da página onde entra: as da terapia (--t-…) ou as da Área de Membros. */
+.ps{--ps-suave:var(--t-suave,var(--muted,#AEB8CB));--ps-ouro:var(--t-ouro,var(--goldtxt,#E3C477));--ps-linha:var(--t-linha,var(--line,rgba(217,182,94,.26)));--ps-serif:var(--t-serif,var(--serif,Georgia,serif))}
+.ps-cab{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;margin-bottom:12px}
+.ps .ps-olho{margin:0;font:700 12.5px/1.3 var(--sans,inherit);letter-spacing:.07em;text-transform:uppercase;color:var(--ps-ouro)}
+.ps-falta{font-weight:700;font-size:14.5px;color:var(--ps-ouro);font-variant-numeric:tabular-nums}
+.ps-falta.agora{display:inline-flex;align-items:center;gap:8px}
+.ps-falta.agora::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor;animation:ps-pulsa 1.4s ease-in-out infinite}
+@keyframes ps-pulsa{50%{opacity:.25}}
+.ps-corpo{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:flex-end}
+.ps-corpo>div{min-width:0}
+.ps .ps-dia{margin:0;font:600 clamp(20px,2.8vw,25px)/1.25 var(--ps-serif);text-wrap:balance}
+.ps .ps-hora{margin:2px 0 0;font:700 clamp(44px,9vw,60px)/1 var(--ps-serif);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.ps .ps-fuso,.ps .ps-com,.ps .ps-la,.ps .ps-nota,.ps .ps-depois{margin:5px 0 0;font-size:14.5px;line-height:1.45;color:var(--ps-suave)}
+.ps-lado{padding-bottom:3px}
+.ps .ps-com{color:inherit;font-weight:600;font-size:15.5px}
+.ps-acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.ps-acoes [aria-disabled="true"]{opacity:.5;pointer-events:none;cursor:default}
+.ps .ps-nota{margin-top:10px}
+.ps .ps-depois{margin-top:12px;padding-top:12px;border-top:1px solid var(--ps-linha)}
+.ps .ps-depois b{font-weight:700;color:inherit}
+@media(prefers-reduced-motion:reduce){.ps-falta.agora::before{animation:none}}

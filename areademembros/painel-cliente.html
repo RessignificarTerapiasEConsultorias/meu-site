@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="css/estilo.css?v=202611130100">
 <link rel="stylesheet" href="css/area-noite.css?v=20261223b">
 <link rel="stylesheet" href="css/painel-quadrados.css?v=20261222a">
+<link rel="stylesheet" href="css/proxima-sessao.css?v=20261223a">
 <style>
   .sg-lista{display:grid;gap:10px;margin-top:12px}
   .sg-item{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:14px 16px}
@@ -41,6 +42,8 @@
       <h2>Acesso suspenso</h2>
       <div id="listaSuspensos"></div>
     </div>
+    <!-- a próxima sessão de terapia, no horário do aparelho da cliente (só aparece quando há sessão agendada) -->
+    <div class="cartao" id="proximaSessao" hidden></div>
     <div id="cartoesParceiro"></div>
     <div class="servicos-linha"><span class="servicos-rot">Seus serviços</span><div id="meusServicos"><p class="vazio">Carregando...</p></div></div>
     <div class="cartao cartao-escuro" id="cartaoPag" hidden>
@@ -161,6 +164,8 @@
 <script src="js/chat-badge.js?v=202611120412"></script>
 <script src="js/aulas-card.js?v=202611120412"></script>
 <script src="js/terapia-card.js?v=202611120412"></script>
+<script src="js/fuso.js?v=20261223a"></script>
+<script src="js/proxima-sessao.js?v=20261223a"></script>
 <script src="js/disc-card.js?v=202611120412"></script>
 <script src="js/painel-quadrados.js?v=20261222b"></script>
 <script>
@@ -175,6 +180,7 @@
     : "";
   if (!(s.data && s.data.length)) caixaS.parentNode.hidden = true;
   if ((s.data || []).some(function (x) { return x.tipo === "terapia"; })) document.getElementById("cartaoTerapia").hidden = false;
+  if (window.ProximaSessao) ProximaSessao.montar(document.getElementById("proximaSessao"), { tema: "area" });
   if ((s.data || []).some(function (x) { return x.tipo === "mentoria"; })) document.getElementById("cartaoMentoria").hidden = false;
   if ((s.data || []).some(function (x) { return x.tipo === "consultoria_empresarial" || x.tipo === "mentoria"; })) document.getElementById("cartaoProjetos").hidden = false;
   // Raio-X Empresarial (clientes de consultoria): aparece quando o Mauricio cria o Raio-X ou há consultoria ativa

@@ -154,7 +154,7 @@
       }
       h += '<div class="k-h ' + est + '"><time>' + (s.hora ? C.hora(s.hora) : "—") + '</time><div class="k-ses' + (est === "prox" ? " dest" : "") + '">' +
         '<a href="#/clientes/' + s.perfil_id + '" class="k-ses-q">' + C.anelAv(c.nome, 0, "p") + "<span><b>" + esc(c.nome || "—") + "</b><small>" +
-        [n ? "Sessão " + n : (pend ? "Sem registro" : ""), s.tema ? esc(s.tema) : "", (Number(s.duracao_min) || expediente().dur) + " min"].filter(Boolean).join(" · ") + "</small></span></a>" + dir + "</div></div>";
+        [n ? "Sessão " + n : (pend ? "Sem registro" : ""), s.tema ? esc(s.tema) : "", (Number(s.duracao_min) || expediente().dur) + " min", s.situacao === "agendada" && C.notaFuso ? C.notaFuso(s) : ""].filter(Boolean).join(" · ") + "</small></span></a>" + dir + "</div></div>";
     });
     if (!posto && hj) h += marca();
     return h + "</div>";

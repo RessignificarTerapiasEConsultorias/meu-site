@@ -258,6 +258,7 @@ window.Casa = (function () {
     if (!liberado) { await bloqueada(); $("kCarregando").hidden = true; return; }
 
     await C.carregar();
+    if (C.confirmarFuso) { try { await C.confirmarFuso(); } catch (e) {} }   /* fuso horário (casa-fuso.js) */
     $("kCarregando").hidden = true; $("casa").hidden = false; $("barra").hidden = false;
     window.addEventListener("hashchange", C.render);
     if (!location.hash) history.replaceState(null, "", "#/inicio");
