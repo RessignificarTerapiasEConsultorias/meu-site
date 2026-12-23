@@ -125,11 +125,18 @@ window.SessaoGravador = (function () {
     }
 
     const fluxo = new MediaStream(pistaImagem ? [pistaImagem, pistaSom] : [pistaSom]);
-    const aac = /mp4/.test(mime) && !/opus/.test(mime);
-    const ajustes = { mimeType: mime, audioBitsPerSecond: (aac ? Math.max(op.kbpsAudio, op.kbpsAudioAac) : op.kbpsAudio) * 1000 };
-    if (pistaImagem) ajustes.videoBitsPerSecond = op.kbpsVideo * 1000;
-    const rec = this._rec = new MediaRecorder(fluxo, ajustes);
-    this.mime = rec.mimeType || mime; this.pedido = mime;
+    /* tenta o formato escolhido; se o navegador disser que grava e falhar na hora de começar, passa para o seguinte da lista */
+    const fila = [mime].concat(op.mime ? [] : (FORMATOS[op.tipo] || []).filter(function (m) { return m !== mime && aceita(m); }));
+    let rec = null, usado = "";
+    for (let i = 0; i < fila.length && !rec; i++) {
+      const m = fila[i], aac = /mp4/.test(m) && !/opus/.test(m);
+      const ajustes = { mimeType: m, audioBitsPerSecond: (aac ? Math.max(op.kbpsAudio, op.kbpsAudioAac) : op.kbpsAudio) * 1000 };
+      if (pistaImagem) ajustes.videoBitsPerSecond = op.kbpsVideo * 1000;
+      try { rec = new MediaRecorder(fluxo, ajustes); usado = m; } catch (e) { rec = null; }
+    }
+    if (!rec) { this._limpar(); throw new Error("Este navegador não conseguiu começar a gravação. Tente pelo Chrome ou pelo Edge, no computador."); }
+    this._rec = rec;
+    this.mime = rec.mimeType || usado; this.pedido = usado;
     this._parou = new Promise(function (resolver, rejeitar) {
       rec.onstop = function () { eu._fim = performance.now(); eu.estado = "parado"; eu._limpar(); const r = eu.resumo(); if (op.aoParar) op.aoParar(r); resolver(r); };
       rec.onerror = function (e) { eu._limpar(); eu.estado = "parado"; rejeitar(e.error || new Error("A gravação falhou.")); };
