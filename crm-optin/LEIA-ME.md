@@ -1,6 +1,6 @@
-# Fases 1 e 2 · Prova de opt-in por finalidade (prévia, versão 2)
+# Fases 1 e 2 · Prova de opt-in por finalidade (versão 2)
 
-NADA DAQUI ESTÁ NO AR. Substitui a prévia de 20/12 ("Etapa 1"), que barrava cobrança e reunião de quem não tinha prova. Não aplicar aquela versão.
+NO AR desde 23/12/2026, com OK do Mauricio: banco, provas, função `whatsapp` e painel. Substitui a prévia de 20/12 ("Etapa 1"), que barrava cobrança e reunião de quem não tinha prova. Não aplicar aquela versão: ela entra em conflito com estas regras.
 
 ## Regras
 | Situação | Marketing | Cobrança, contrato, reunião, aula | Texto em 24 h |
@@ -16,7 +16,7 @@ NADA DAQUI ESTÁ NO AR. Substitui a prévia de 20/12 ("Etapa 1"), que barrava co
 - Aceite de marketing não substitui vínculo: ninguém recebe cobrança sem ter cobrança.
 - Modelo fora da tabela `wa_modelo_finalidades` conta como marketing, mesmo que a Meta diga "utilidade". Caso do `video_sistema_disponivel`.
 - Contas de clientes do CRM, inclusive a de demonstração em análise na Meta: só o bloqueio geral vale. Prova e vínculo são só da conta principal.
-- O número da equipe (destino de alertas) recebe tudo, para testes e relatórios.
+- O número da equipe (destino de alertas) recebe conversa e envio individual, para testes, mesmo fora da lista. Campanha para ele continua sendo pulada.
 - A Lia deixa de responder sozinha quem saiu ou está bloqueado. A confirmação de "sair" e de "voltar" continua.
 
 ## Arquivos
@@ -25,12 +25,18 @@ NADA DAQUI ESTÁ NO AR. Substitui a prévia de 20/12 ("Etapa 1"), que barrava co
 3. `3-gravar-provas.sql`: preenche as provas que já existem.
 4. `4-aceites-confirmados.sql`: libera marketing para as 181 pessoas que responderam a um modelo até 23/12, aceite confirmado pelo Mauricio em 23/12. A prova guarda o botão tocado (124) ou diz que não há registro no CRM (57).
 5. `9-desfazer.sql`: volta tudo.
-- `servidor/remendo.py`: gera a versão nova da função `whatsapp` (testado na que está no ar e no rascunho v18). `whatsapp-teste` precisa do mesmo remendo ou ser desligada.
-- `teste-local/`: 62 conferências em banco local, com o texto real das funções do ar.
+- `servidor/remendo.py`: gera a versão nova da função `whatsapp`. Qualquer versão futura (como o rascunho do "Conectar WhatsApp") precisa passar por ele antes de subir, senão a trava some do servidor. `whatsapp-teste` precisa do mesmo remendo ou ser desligada.
+- `teste-local/`: 64 conferências em banco local, com o texto real das funções do ar.
 
-## Ordem para ligar (só com OK)
-1. Rodar `2-conferir-antes.sql`. 2. `1-migracao.sql`, `3-gravar-provas.sql` e `4-aceites-confirmados.sql` em seguida. 3. Publicar a função `whatsapp` com o remendo. 4. Levar o painel para o `main`. 5. Testar só com o número da equipe.
-O remendo do servidor não pode ir ao ar antes do banco: sem a função da trava, ele não envia nada.
+## Como foi ligado (23/12/2026)
+1. Banco: migrações `optin_provas_e_envio_por_finalidade`, `optin_numero_da_equipe_passa_na_trava` e `optin_funcoes_internas_sem_acesso_publico` (o `1-migracao.sql` já traz as três juntas).
+2. Provas: `3-gravar-provas.sql` e `4-aceites-confirmados.sql`. Resultado: 184 pessoas podem receber marketing.
+3. Servidor: função `whatsapp`, publicação 18 no Supabase (a 17 com o remendo), conferida igual ao arquivo testado.
+4. Painel: `main`, commit `2d549cf`.
+
+## Como desfazer
+Nesta ordem: 1. publicar de novo a função `whatsapp` sem o remendo; 2. voltar os 3 arquivos do painel; 3. rodar `9-desfazer.sql`.
+O servidor com o remendo não funciona sem o banco: sem a função da trava, ele não envia nada.
 
 ## Conferido no histórico de 30 dias (só leitura, 23/12)
 - Cobrança: 60 de 60 envios tinham vínculo. Continuam saindo.
