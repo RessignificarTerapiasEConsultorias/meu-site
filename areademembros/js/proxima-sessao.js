@@ -51,8 +51,9 @@ window.ProximaSessao = (function () {
   async function tique() {
     const s = dados && dados.sessoes && dados.sessoes[0]; if (!s) return;
     const ini = s.inicio ? new Date(s.inicio).getTime() : 0, agora = agoraFn().getTime();
-    /* perto da hora e ainda sem o endereço, ou a sessão já acabou: busca de novo (no máximo uma vez por minuto) */
-    if (ini && Date.now() - ultima > 55000 && ((s.tem_link && !s.link && ini - agora < 16 * 60000) || agora > ini + ((s.duracao_min || 50) + 30) * 60000)) {
+    /* perto da hora e ainda sem o endereço (quem atende pode abrir a sala só na hora), ou a sessão já acabou: busca de novo (no máximo uma vez por minuto) */
+    const acaba = ini + ((s.duracao_min || 50) + 30) * 60000;
+    if (ini && Date.now() - ultima > 55000 && ((!s.link && ini - agora < 16 * 60000 && agora <= acaba) || agora > acaba)) {
       const n = await buscar(); if (n) dados = n;
     }
     desenhar();

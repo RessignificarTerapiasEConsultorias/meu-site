@@ -120,6 +120,7 @@
     const c = C.d.porId[id];
     const j = C.janela({ titulo: "Mais ações", selo: C.primeiro(c.nome), semFoco: true, corpo:
       '<div class="k-lista">' +
+      (C.iniciarSessao ? '<button class="k-linha" type="button" data-x="iniciar"><span class="t-foto"><b>▶️</b></span><span class="k-meio"><b>Iniciar uma sessão agora</b><small>Abre a tela da sessão: roteiro, ações, mapas e notas</small></span></button>' : "") +
       '<button class="k-linha" type="button" data-x="agendar"><span class="t-foto"><b>📅</b></span><span class="k-meio"><b>Agendar sessão</b><small>Uma ou várias, toda semana no mesmo horário</small></span></button>' +
       '<button class="k-linha" type="button" data-x="teste"><span class="t-foto"><b>🧪</b></span><span class="k-meio"><b>Agendar teste</b><small>O código é criado sozinho</small></span></button>' +
       (C.ehMaster ? "" : '<button class="k-linha" type="button" data-x="convite"><span class="t-foto"><b>✉️</b></span><span class="k-meio"><b>Mandar convite para a área</b><small>E-mail para ' + esc(C.primeiro(c.nome)) + " criar a senha e entrar</small></span></button>") +
@@ -127,7 +128,7 @@
       '<div class="t-campo" style="margin:16px 0 0"><span class="t-rot">Situação</span><div class="k-filtros" style="margin:0">' + ["ativo", "pausado", "encerrado"].map(function (s) { return '<button type="button" class="k-chip" data-sit-f="' + s + '" aria-pressed="' + (c.situacao === s) + '">' + C.SITUACAO[s][0] + "</button>"; }).join("") + '</div><div class="ajuda">Pausados e encerrados saem da lista principal, mas nada é apagado.</div></div>' });
     j.el.addEventListener("click", async function (e) {
       const x = e.target.closest("[data-x]");
-      if (x) { j.fechar(); if (x.dataset.x === "agendar") C.agendarSessao(id); else if (x.dataset.x === "teste") C.agendarTeste(id); else C.convidar(id); return; }
+      if (x) { j.fechar(); if (x.dataset.x === "iniciar") C.iniciarSessao(id); else if (x.dataset.x === "agendar") C.agendarSessao(id); else if (x.dataset.x === "teste") C.agendarTeste(id); else C.convidar(id); return; }
       const s = e.target.closest("[data-sit-f]");
       if (s && await salvarFicha(id, { situacao: s.dataset.sitF })) { j.fechar(); C.toast("Situação: " + C.SITUACAO[s.dataset.sitF][0] + "."); C.atualizar(); }
     });
@@ -491,7 +492,8 @@
       "<span>" + [haQuanto(comeco), real.length ? real.length + (real.length === 1 ? " sessão" : " sessões") : "ainda sem sessão"].filter(Boolean).join(" · ") + "</span>" +
       (p ? "<span>Próxima: <b>" + C.quando(p) + "</b></span>" : "") + "</p></div>" +
       '<div class="k-heroi-acs"><a class="t-btn sec" href="#/clientes/' + id + '/cliente-ve" aria-label="Como ' + esc(pri) + ' vê a área dela">' + C.ic("olho") + '<span class="lg">Como ' + esc(pri) + " vê</span></a>" +
-      (zap ? '<a class="t-btn zap" target="_blank" rel="noopener" href="' + zap + '">WhatsApp</a>' : "") + C.btnSessao(id) +
+      (zap ? '<a class="t-btn zap" target="_blank" rel="noopener" href="' + zap + '">WhatsApp</a>' : "") +
+      (C.sessaoDeAgora && C.sessaoDeAgora(id) ? '<button class="t-btn" type="button" data-iniciar-sessao="' + C.sessaoDeAgora(id).id + '">' + C.ic("sessao") + "Iniciar sessão</button>" + C.btnSessao(id, "sec") : C.btnSessao(id)) +
       '<button class="t-btn sec redondo" type="button" data-f-mais aria-label="Mais ações">⋯</button></div></section>' +
       (aba === "cliente-ve" ? '<a class="k-voltar" href="#/clientes/' + id + '/visao">‹ Voltar à ficha</a>' :
         '<nav class="k-abas" aria-label="Partes da ficha">' + ABAS2.map(function (a) {
@@ -523,7 +525,9 @@
     const semReg = ses.filter(function (s) { return s.situacao === "agendada" && C.passou(s); });
     const hc = function (v, o) { return "<b" + (o ? ' class="o"' : "") + ">" + (v == null ? "–" : v) + "</b>"; };
     f.innerHTML =
-      (semReg.length ? '<button type="button" class="k-al erro" data-sessao="' + semReg[0].id + '">' + C.ic("registro") + "<span><b>Sessão de " + C.quando(semReg[0]) + " sem registro</b><small>Registre para o humor, a tarefa e o valor entrarem.</small></span><em>Registrar →</em></button>" : "") +
+      (semReg.length ? (C.podeIniciar && C.podeIniciar(semReg[0]) ?
+        '<button type="button" class="k-al info" data-iniciar-sessao="' + semReg[0].id + '">' + C.ic("sessao") + "<span><b>Sessão de " + C.quando(semReg[0]) + " acontecendo agora</b><small>Abra a tela da sessão: roteiro, ações, mapas e notas.</small></span><em>Abrir a sessão →</em></button>" :
+        '<button type="button" class="k-al erro" data-sessao="' + semReg[0].id + '">' + C.ic("registro") + "<span><b>Sessão de " + C.quando(semReg[0]) + " sem registro</b><small>Registre para o humor, a tarefa e o valor entrarem.</small></span><em>Registrar →</em></button>") : "") +
       '<div class="t-kpis k-kpis2">' +
       '<div class="t-kpi"><small>Sessões</small><b>' + real.length + '</b><span class="k-apoio">' + [faltas ? faltas + (faltas === 1 ? " falta" : " faltas") : "nenhuma falta", esteMes ? "+" + esteMes + " este mês" : ""].filter(Boolean).join(" · ") + "</span></div>" +
       '<div class="t-kpi"><small>Ações feitas</small><b>' + feitas + ' <span class="k-de">de ' + acs.length + '</span></b><div class="k-prog"><i style="width:' + (acs.length ? Math.round(feitas / acs.length * 100) : 0) + '%"></i></div></div>' +
@@ -647,4 +651,7 @@
     f.innerHTML = '<nav class="k-chips2">' + [["cadastro", "Cadastro"], ["anamnese", "Anamnese" + (C.anamneseNova(c.id) ? '<span class="ponto" aria-label="nova"></span>' : "")], ["financeiro", "Financeiro 🔒"]].map(function (i) { return '<a href="#/clientes/' + c.id + "/sobre/" + i[0] + '"' + (i[0] === sub ? ' aria-current="true"' : "") + ">" + i[1] + "</a>"; }).join("") + "</nav>" + '<div id="fSub"></div>';
     ABA[sub](f.querySelector("#fSub"), c);
   };
+
+  /* partes da ficha que a tela da sessão (casa-sessao.js) também usa: os mesmos dados, gráficos e janelas */
+  C.fichaPartes = { carregar: carregarFicha, roda: roda, linhas: linhas, leg: leg, htmlAcao: htmlAcao, janelaAcao: janelaAcao, janelaNota: janelaNota, notasDe: notasDe, ultima: ultima, primeira: primeira, num1: num1 };
 })(window.Casa);
