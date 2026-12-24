@@ -170,6 +170,7 @@
       if (!e) { F.innerHTML = '<div class="pp-vazia"><b>Escolha uma empresa</b><p>A ficha mostra o cruzamento, os canais disponíveis, o convite do Raio-X e o histórico.</p></div>'; return; }
       var r = rascunhos[e.id] = rascunhos[e.id] || {}, trava = podeAbordar(e), conversa = trava === "conversa", segunda = e.status === "abordado", link = e.convite ? RAIOX + "?c=" + e.convite : "", h = "";
       if (r.gancho === undefined) r.gancho = e.gancho || "";
+      if (r.mensagem === undefined) r.mensagem = e.mensagem || "";
       h += '<button type="button" class="pp-voltar" data-a="voltar">‹ Empresas</button>';
       h += '<div class="pp-cab"><div><h2>' + esc(e.empresa) + '</h2><p>' + esc([e.responsavel && "Falar com " + e.responsavel, e.segmento, e.cidade && e.cidade + (e.uf ? "/" + e.uf : "")].filter(Boolean).join(" · ")) + '</p></div><span class="selo ' + (e.status === "respondeu" ? "ok" : e.status === "descartado" ? "off" : "") + '">' + STATUS[e.status] + "</span></div>";
       h += '<p class="pp-links">' + [e.site && '<a href="' + esc(e.site) + '" target="_blank" rel="noopener">Site</a>', e.maps_url && '<a href="' + esc(e.maps_url) + '" target="_blank" rel="noopener">Google Maps</a>', e.nota_google && "<span>Google " + String(e.nota_google).replace(".", ",") + (e.avaliacoes ? " (" + e.avaliacoes + " avaliações)" : "") + "</span>", e.endereco && "<span>" + esc(e.endereco) + "</span>", '<button type="button" data-a="editar">Editar dados</button>'].filter(Boolean).join("") + "</p>";
@@ -178,6 +179,7 @@
 
       h += '<section class="pp-sec"><h3>' + (conversa ? "Continuar a conversa" : segunda ? "Fazer o único retorno" : "Abordar") + "</h3>";
       if (!conversa) h += '<div class="f"><label for="ppGancho">Gancho: por que esta empresa</label><textarea id="ppGancho" rows="2" maxlength="400" placeholder="Em uma frase, o que você viu no site, no Instagram ou na cidade que justifica o contato"' + (trava ? " disabled" : "") + ">" + esc(r.gancho) + "</textarea></div>";
+      if (!conversa && !segunda && !trava && e.mensagem) h += '<div class="f"><label for="ppMsg">Mensagem pronta</label><textarea id="ppMsg" rows="6" maxlength="900">' + esc(r.mensagem) + '</textarea><small>Ao tocar em Mandar DM, o texto já sai copiado: é só colar e enviar. Na ligação, use como roteiro.</small></div><div class="acoes"><button class="btn peq contorno" type="button" data-a="copiarMsg">Copiar mensagem</button></div>';
       if (trava && !conversa) h += '<p class="pp-trava">' + esc(trava) + "</p>";
       h += '<div class="pp-canais">' + ["instagram", "telefone", "whatsapp_externo"].map(function (c) {
         var u = linkCanal(e, c), fora = !u || (trava && !conversa), det = c === "instagram" ? (e.instagram ? "@" + e.instagram : "") : u ? foneBonito(e.telefone) : "";
@@ -226,6 +228,7 @@
     raiz.addEventListener("input", function (ev) {
       var e = achar(aberta), id = ev.target.id;
       if (id === "ppGancho" && e) rascunhos[e.id].gancho = ev.target.value;
+      if (id === "ppMsg" && e) rascunhos[e.id].mensagem = ev.target.value;
       if (id === "ppConvite" && e) rascunhos[e.id].convite = ev.target.value;
       if (id === "ppBusca") { busca = ev.target.value; pintarLista(); }
     });
@@ -236,6 +239,7 @@
       var r = rascunhos[e.id], c = ev.target.closest("[data-canal]");
       if (c) {
         if (e.status !== "respondeu" && (r.gancho || "").trim().length < 10) { ev.preventDefault(); aviso("Escreva o gancho antes: por que esta empresa, em uma frase.", true); $("ppGancho").focus(); return; }
+        if (e.status === "novo" && e.mensagem && (r.mensagem || "").trim() && c.dataset.canal !== "telefone") copiar(r.mensagem.trim(), "Mensagem copiada. É só colar e enviar.");
         canalAberto = c.dataset.canal; setTimeout(function () { pintarFicha(); var g = raiz.querySelector(".pp-registro"); if (g) g.scrollIntoView({ block: "nearest" }); }, 0); return;   // o link abre sozinho; a ficha já fica pronta para registrar
       }
       var b = ev.target.closest("[data-a]"); if (!b) return; var a = b.dataset.a, x;
@@ -243,6 +247,7 @@
       else if (a === "editar") abrirForm(e);
       else if (a === "conversa") { if (P && P.abrirConversaDe) P.abrirConversaDe(e.cruzamento.contato_id); else aviso("No CRM, este botão abre a conversa da pessoa na Lia."); }
       else if (a === "cancelarCanal") { canalAberto = null; pintarFicha(); }
+      else if (a === "copiarMsg") copiar((r.mensagem || "").trim(), "Mensagem copiada.");
       else if (a === "copiarNumero") copiar(foneBonito(e.telefone), "Número copiado.");
       else if (a === "feita" || a === "naoAtendeu") {
         b.disabled = true; x = $("ppFala").value; var canal = canalAberto;

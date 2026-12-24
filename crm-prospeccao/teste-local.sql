@@ -31,6 +31,7 @@ create function public.raiox_express_convite_criar(p_nome text, p_mostrar boolea
   insert into public.raiox_express_convites (codigo, nome, mostrar_resultado) values (c, p_nome, p_mostrar) returning id into v; return jsonb_build_object('ok', true, 'id', v, 'codigo', c); end $$;
 
 \ir migracao.sql
+\ir 2-mensagem.sql
 
 create table t_res (n serial, teste text, ok boolean);
 create function t(p text, b boolean) returns void language sql security definer as $$ insert into public.t_res (teste, ok) values (p, coalesce(b, false)) $$;
@@ -75,6 +76,12 @@ select t('não duplica por telefone', r->>'ok' = 'false' and r->'cruzamento'->>'
 select t('não duplica por Instagram', r->>'ok' = 'false') from prospeccao_salvar('{"empresa":"Outra","instagram":"@clinica.um"}') r;
 select t('Fase 4 grava pela mesma porta', r->>'ok' = 'true') from prospeccao_salvar('{"empresa":"Do Google","telefone":"8133330100","fonte":"google_places","google_place_id":"abc","nota_google":"4.7","avaliacoes":"32"}') r;
 select t('gravar direto na tabela é recusado', erro($$insert into crm_prospeccao_eventos (conta_id, empresa_id, tipo) select conta_id, id, 'cadastro' from crm_prospeccao_b2b limit 1$$) is not null);
+-- mensagem pronta e pesquisa
+select t('pesquisa grava mensagem, bairro e fonte', r->>'ok' = 'true') from prospeccao_salvar('{"empresa":"Da Pesquisa","telefone":"8133330200","fonte":"pesquisa","bairro":"Candeias","mensagem":"Oi! Posso te mandar?","origem_texto":"site da clínica"}') r;
+select t('a mensagem e a origem ficam na lista', x->>'mensagem' = 'Oi! Posso te mandar?' and x->'eventos'->0->>'texto' = 'Pesquisa em fontes públicas: site da clínica') from jsonb_array_elements(prospeccao_lista()) x where x->>'empresa' = 'Da Pesquisa';
+select t('editar pela tela não apaga mensagem nem bairro', r->>'ok' = 'true') from crm_prospeccao_b2b e, prospeccao_salvar(jsonb_build_object('id', e.id, 'empresa', 'Da Pesquisa 2', 'telefone', '8133330200')) r where e.empresa = 'Da Pesquisa';
+select t('mensagem e bairro continuam', mensagem = 'Oi! Posso te mandar?' and bairro = 'Candeias') from crm_prospeccao_b2b where empresa = 'Da Pesquisa 2';
+select t('cadastro manual segue com o nome antigo', x->'eventos'->(jsonb_array_length(x->'eventos')-1)->>'texto' = 'Cadastro manual') from jsonb_array_elements(prospeccao_lista()) x where x->>'empresa' = 'Clínica Um';
 -- abordar
 create temp view emp as select * from crm_prospeccao_b2b;
 select t('sem gancho não registra', r->>'codigo' = 'gancho') from emp, prospeccao_abordar(id, 'instagram') r where empresa = 'Clínica Um';
@@ -118,7 +125,7 @@ select t('inscrição pública com origem instagram entra normal', erro($$insert
 set t.uid = '00000000-0000-0000-0000-000000000001';
 select t('outra conta não é afetada', erro($$insert into wa_contatos (conta_id, telefone, telefone_chave, origem) values ('00000000-0000-0000-0000-00000000000b', '5581977770004', '558177770004', 'painel')$$) is null);
 set role authenticated;
-select t('lista da tela traz cruzamento e histórico', jsonb_array_length(prospeccao_lista()) = 16 and prospeccao_lista()->0 ? 'cruzamento');
+select t('lista da tela traz cruzamento e histórico', jsonb_array_length(prospeccao_lista()) = 17 and prospeccao_lista()->0 ? 'cruzamento');
 reset role;
 drop view emp;
 \ir desfazer.sql
