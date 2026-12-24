@@ -1,9 +1,11 @@
 -- Parte do teste local. Roda dentro de crm-prospeccao/teste-local.sql: psql -v instagram=1 -f crm-prospeccao/teste-local.sql
 -- Aplica esta mudança por cima da Prospecção, como vai ser em produção (e confere que o desfazer volta).
 create table public.crm_ia_uso (tipo text, constraint crm_ia_uso_tipo_check check (tipo in ('auto')));
-\ir migracao.sql
-\ir desfazer.sql
-\ir migracao.sql
+create temp table antes as select md5(pg_get_functiondef('private.prospeccao_usadas(uuid)'::regprocedure)) || md5(replace(pg_get_functiondef('public.prospeccao_abordar(uuid,text,text,text,text,date)'::regprocedure), ' ', '')) m;
+\ir 1-aba.sql
+\ir 1-aba-desfazer.sql
+select t('desfazer a etapa 1 devolve as funções idênticas', m = md5(pg_get_functiondef('private.prospeccao_usadas(uuid)'::regprocedure)) || md5(replace(pg_get_functiondef('public.prospeccao_abordar(uuid,text,text,text,text,date)'::regprocedure), ' ', ''))) from antes;
+\ir 1-aba.sql
 delete from crm_prospeccao_eventos; delete from crm_prospeccao_b2b;
 set t.uid = '00000000-0000-0000-0000-000000000001';
 set role authenticated;
@@ -22,6 +24,19 @@ select t('segundo retorno segue recusado', r->>'codigo' = 'retorno') from dia, p
 reset role; update crm_prospeccao_eventos set dia = dia - 1; set role authenticated;
 select t('no outro dia zera', prospeccao_placar()->>'usadas' = '0');
 select t('e a mesma empresa conta de novo em outro dia', r->>'usadas' = '1') from dia, prospeccao_abordar(id, 'instagram') r where empresa = 'Dia 03';
+-- Etapa 1: só as regras, pausada
+select t('etapa 1: começa pausada, regras vazias e sem conta', e->>'lia_ativa' = 'false' and e->>'conectado' = 'false' and e->>'regras' = '') from instagram_estado() e;
+select t('etapa 1: salva as regras', r->>'ok' = 'true' and r->>'lia_ativa' = 'false') from instagram_regras_salvar('  Texto de teste.  ') r;
+select t('etapa 1: guarda o texto e segue pausada', e->>'regras' = 'Texto de teste.' and e->>'lia_ativa' = 'false') from instagram_estado() e;
+select t('etapa 1: regras grandes demais são recusadas', instagram_regras_salvar(repeat('a', 12001))->>'ok' = 'false');
+select t('etapa 1: a tela não escreve direto na tabela', erro($q$update crm_instagram set regras = 'x'$q$) is not null);
+reset role;
+select t('etapa 1: nem o banco aceita ligar a Lia', erro($q$update crm_instagram set lia_ativa = true$q$) is not null);
+select t('etapa 1: não existe função de ligar', to_regprocedure('public.instagram_lia(boolean)') is null and to_regclass('public.crm_ig_mensagens') is null);
+select t('etapa 1: visitante sem login não usa nada', not has_function_privilege('anon', 'public.instagram_estado()', 'execute') and not has_function_privilege('anon', 'public.instagram_regras_salvar(text)', 'execute') and not has_table_privilege('anon', 'public.crm_instagram', 'select'));
+delete from crm_instagram;
+\ir 2-respostas.sql
+set role authenticated;
 -- Lia no Instagram
 select t('começa pausada, sem regras e sem conta', e->>'lia_ativa' = 'false' and e->>'conectado' = 'false' and e->>'regras' = '' and e->'esperando' = '[]') from instagram_estado() e;
 select t('sem nada, não liga', r->>'erro' like 'Escreva as regras%') from instagram_lia(true) r;
@@ -50,5 +65,7 @@ select t('outra conta não vê nada', (select count(*) from crm_instagram) = 0 a
 reset role; set t.uid = '00000000-0000-0000-0000-000000000001';
 select t('visitante sem login não usa nada', not has_function_privilege('anon', 'public.instagram_estado()', 'execute') and not has_function_privilege('anon', 'public.instagram_lia(boolean)', 'execute') and not has_function_privilege('anon', 'public.instagram_regras_salvar(text)', 'execute') and not has_table_privilege('anon', 'public.crm_ig_mensagens', 'select'));
 drop view dia;
-\ir desfazer.sql
+\ir 2-respostas-desfazer.sql
+select t('desfazer a etapa 2 volta para a aba com a Lia pausada', to_regclass('public.crm_ig_mensagens') is null and to_regprocedure('public.instagram_lia(boolean)') is null and to_regprocedure('private.instagram_dono(uuid)') is null and erro($q$update crm_instagram set lia_ativa = true$q$) is not null);
+\ir 1-aba-desfazer.sql
 select t('desfazer volta a contar por tentativa e tira o Instagram', not exists (select 1 from pg_class where relname = 'crm_instagram') and pg_get_functiondef('private.prospeccao_usadas(uuid)'::regprocedure) not like '%distinct%');

@@ -1,8 +1,9 @@
--- Volta ao que está no ar: limite por tentativa e sem a parte do Instagram. As regras e as conversas guardadas são perdidas: copie antes.
+-- Desfaz a ETAPA 1: volta o limite por tentativa e tira a parte do Instagram.
+-- Antes: voltar o painel (ver LEIA-ME.md), senão a aba fica sem os dados. As regras escritas são perdidas: copie antes.
+-- Se a etapa 2 estiver aplicada, rode antes 2-respostas-desfazer.sql.
 begin;
-drop function if exists public.instagram_estado(), public.instagram_regras_salvar(text), public.instagram_lia(boolean), public.instagram_resolvido(uuid), private.instagram_dono(uuid);
-drop table if exists public.crm_ig_mensagens, public.crm_ig_conversas, public.crm_instagram;
--- o tipo 'instagram' fica na lista de gastos (os registros antigos continuam valendo no crédito)
+drop function if exists public.instagram_estado(), public.instagram_regras_salvar(text);
+drop table if exists public.crm_instagram;
 create or replace function private.prospeccao_usadas(p_conta uuid) returns integer language sql stable security definer set search_path to '' as $$
   select count(*)::integer from public.crm_prospeccao_eventos where conta_id = p_conta and dia = private.prospeccao_hoje() and tipo in ('abordagem','retorno','tentativa')
 $$;
