@@ -10,6 +10,10 @@
   const $ = function (id) { return document.getElementById(id); };
   const esc = function (t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   const codigo = (new URLSearchParams(location.search).get("c") || "").trim();
+  /* Dentro da tela da sessão da Clínica (um quadro do próprio site): a tela de fora mostra o link e encerra a sessão;
+     aqui fica só a chamada, e as duas conversam por mensagens do mesmo site. */
+  const DENTRO = new URLSearchParams(location.search).get("dentro") === "1" && window.parent !== window;
+  if (DENTRO) document.documentElement.classList.add("sl-dentro");
   const LINK = location.origin + location.pathname + "?c=" + encodeURIComponent(codigo);
   const AREA = "/areademembros/terapia-lista.html";
   const IC = {
@@ -32,6 +36,17 @@
   function mostrar(tela) {
     $("sala").dataset.estado = tela;
     document.querySelectorAll("[data-tela]").forEach(function (s) { s.hidden = s.dataset.tela !== tela; });
+    avisarPai();
+  }
+  /* conta à tela de fora em que pé a chamada está (só quando mudou) */
+  let ultimoAviso = "";
+  function avisarPai() {
+    if (!DENTRO) return;
+    let gente = 0;
+    try { if (call && emChamada) gente = Object.keys(call.participants()).filter(function (k) { return k !== "local"; }).length; } catch (e) {}
+    const m = { origem: "sala", codigo: codigo, estado: $("sala").dataset.estado, anfitriao: anfitriao, gente: gente, motivo: motivoSaida, modo: document.documentElement.classList.contains("sl-canto") ? "mini" : "cheio" };
+    const marca = JSON.stringify(m); if (marca === ultimoAviso) return; ultimoAviso = marca;
+    try { window.parent.postMessage(m, location.origin); } catch (e) {}
   }
   function fim(motivo, texto) {
     const dono = anfitriao || temLogin();
@@ -45,7 +60,7 @@
     }[motivo] || ["A sala não abriu agora", texto || "Tente de novo em instantes."];
     $("fimTitulo").textContent = T[0]; $("fimTexto").textContent = T[1];
     $("fimAcoes").innerHTML = (motivo === "indisponivel" || motivo === "rede" || motivo === "calma" ? '<button class="sl-btn" type="button" data-de-novo>Tentar de novo</button>' : "") +
-      (dono && motivo !== "navegador" ? '<a class="sl-btn sec" href="' + AREA + '">Voltar para Terapia</a>' : "");
+      (dono && !DENTRO && motivo !== "navegador" ? '<a class="sl-btn sec" href="' + AREA + '">Voltar para Terapia</a>' : "");
     mostrar("fim");
   }
   function aviso(id, texto, classe) { const e = $(id); e.textContent = texto || ""; e.hidden = !texto; e.className = "sl-aviso" + (classe ? " " + classe : ""); }
@@ -178,7 +193,7 @@
     sons.forEach(function (a, id) { if (!somVivo[id]) { ligar(a, null); a.remove(); sons.delete(id); } });
     quadros.forEach(encaixar);
     /* quem atende: o link fica à vista enquanto espera e recolhe quando alguém entra (o botão Sala abre de novo) */
-    if (anfitriao) {
+    if (anfitriao && !DENTRO) {
       const temGente = remotos.length > 0;
       if (temGente !== tinhaGente) { tinhaGente = temGente; painelAberto = !temGente; }
       $("painelHost").hidden = !painelAberto; $("cSala").classList.toggle("ativo", painelAberto); $("cSala").setAttribute("aria-expanded", String(painelAberto));
@@ -191,7 +206,7 @@
       $("esperaTexto").textContent = anfitriao ? "Esperando a pessoa entrar" : "Esperando " + ((info && info.com) || "quem atende você") + " entrar";
       $("esperaNota").textContent = anfitriao ? "Ela entra pelo link que você mandou." : "Pode deixar esta tela aberta.";
     }
-    botoes(); pintarFaixa();
+    botoes(); pintarFaixa(); avisarPai();
   }
   let redeRuim = false, reconectando = false;
   function pintarFaixa() {
@@ -272,7 +287,8 @@
     emChamada = true; entrouEm = Date.now(); sozinhoDesde = 0;
     try { if (typeof call.stopLocalAudioLevelObserver === "function") call.stopLocalAudioLevelObserver(); } catch (e) {}
     ligar($("previa"), null);
-    $("painelHost").hidden = !anfitriao; $("cSala").hidden = !anfitriao; painelAberto = true; tinhaGente = false; if (anfitriao) $("painelHost").innerHTML = painelLink(true);
+    const comPainel = anfitriao && !DENTRO;
+    $("painelHost").hidden = !comPainel; $("cSala").hidden = !comPainel; painelAberto = true; tinhaGente = false; if (comPainel) $("painelHost").innerHTML = painelLink(true);
     $("slTitulo").textContent = anfitriao ? "Sua sala" : (info && info.com ? "Sessão com " + info.com : "Sala de sessão");
     mostrar("chamada"); travarTela(); contar(); pintar();
   }
@@ -305,8 +321,8 @@
     const volta = motivoSaida === "" || motivoSaida === "saiu" || motivoSaida === "conexao" || motivoSaida === "antiga" || motivoSaida === "sozinho";
     /* quem atende saiu sem encerrar: a sala continua aberta e o link continua valendo. Lembra de encerrar. */
     const aberta = anfitriao && volta;
-    $("saiuTitulo").textContent = T[0]; $("saiuTexto").textContent = T[1] + (aberta ? " A sala continua aberta e o link ainda funciona. Se a sessão acabou, encerre a sala." : "");
-    $("saiuAcoes").innerHTML = (volta ? '<button class="sl-btn" type="button" data-de-novo>Entrar de novo</button>' : "") + (aberta ? '<button class="sl-btn perigo" type="button" data-encerrar-depois>Encerrar a sala</button>' : "") + (anfitriao ? '<a class="sl-btn sec" href="' + AREA + '">Voltar para Terapia</a>' : "");
+    $("saiuTitulo").textContent = T[0]; $("saiuTexto").textContent = T[1] + (aberta ? (DENTRO ? " A sala continua aberta. Para fechar, encerre a sessão no painel ao lado." : " A sala continua aberta e o link ainda funciona. Se a sessão acabou, encerre a sala.") : "");
+    $("saiuAcoes").innerHTML = (volta ? '<button class="sl-btn" type="button" data-de-novo>Entrar de novo</button>' : "") + (aberta && !DENTRO ? '<button class="sl-btn perigo" type="button" data-encerrar-depois>Encerrar a sala</button>' : "") + (anfitriao && !DENTRO ? '<a class="sl-btn sec" href="' + AREA + '">Voltar para Terapia</a>' : "");
     mostrar("saiu");
     try { if (call && typeof call.destroy === "function") call.destroy(); } catch (e) {} call = null;
   }
@@ -319,6 +335,23 @@
     if (!r.ok) { motivoSaida = ""; botao.disabled = false; botao.textContent = "Encerrar a sala"; const f = $("faixa"); f._h = ""; f.textContent = r.erro || "Não consegui encerrar a sala. Tente de novo."; f.hidden = false; return; }
     try { await call.leave(); } catch (e) { saiu(); }
   }
+
+  /* a tela da sessão mandou encerrar: tira as pessoas, apaga a sala e sai (a confirmação já foi feita lá) */
+  async function encerrarDeFora() {
+    if (!anfitriao) return;
+    motivoSaida = "encerrou";
+    try { if (call && emChamada) { const ps = call.participants(); Object.keys(ps).forEach(function (k) { if (k !== "local") call.updateParticipant(k, { eject: true }); }); } } catch (e) {}
+    await funcao({ acao: "encerrar", codigo: codigo });
+    if (call && emChamada) { try { await call.leave(); } catch (e) { saiu(); } return; }
+    $("saiuTitulo").textContent = "Sala encerrada"; $("saiuTexto").textContent = "O link deixou de funcionar."; $("saiuAcoes").innerHTML = "";
+    mostrar("saiu");
+  }
+  if (DENTRO) window.addEventListener("message", function (e) {
+    if (e.origin !== location.origin || e.source !== window.parent || !e.data || e.data.para !== "sala") return;
+    if (e.data.acao === "modo") { const quer = e.data.modo === "mini"; if (document.documentElement.classList.contains("sl-canto") !== quer) { document.documentElement.classList.toggle("sl-canto", quer); quadros.forEach(encaixar); } avisarPai(); }
+    else if (e.data.acao === "encerrar") encerrarDeFora();
+    else if (e.data.acao === "sair") sair();
+  });
 
   /* ---------- cliques ---------- */
   document.addEventListener("click", function (e) {
@@ -358,10 +391,10 @@
     if (!r.ok) return fim(r.motivo || "indisponivel", r.motivo === "indisponivel" ? "" : r.erro);
     info = r; anfitriao = !!r.anfitriao;
     $("antesTitulo").textContent = anfitriao ? "A sua sala está pronta" : (r.com ? "Sessão com " + r.com : "Sala de sessão");
-    $("antesTexto").textContent = anfitriao ? "Mande o link para a pessoa e entre. Ela entra sem login, pelo celular ou pelo computador." : "Confira a câmera e o microfone e toque em entrar.";
+    $("antesTexto").textContent = anfitriao ? (DENTRO ? "Confira a câmera e o microfone e entre. O link para mandar fica logo abaixo do vídeo." : "Mande o link para a pessoa e entre. Ela entra sem login, pelo celular ou pelo computador.") : "Confira a câmera e o microfone e toque em entrar.";
     $("campoNome").hidden = anfitriao;
     if (!anfitriao) { try { $("nome").value = localStorage.getItem("sala_nome") || ""; } catch (e) {} }
-    $("painelLinkAntes").hidden = !anfitriao; if (anfitriao) $("painelLinkAntes").innerHTML = painelLink(false);
+    $("painelLinkAntes").hidden = !anfitriao || DENTRO; if (anfitriao && !DENTRO) $("painelLinkAntes").innerHTML = painelLink(false);
     $("slTitulo").textContent = anfitriao ? "Sua sala" : (r.com ? "Sessão com " + r.com : "Sala de sessão");
     document.title = $("slTitulo").textContent + " | Ressignificar";
     if (/FBAN|FBAV|Instagram|Line\//i.test(navigator.userAgent)) aviso("antesAviso", "Se a câmera não abrir aqui, toque nos três pontinhos e escolha abrir no navegador.", "info");

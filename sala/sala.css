@@ -94,3 +94,34 @@ p{margin:0}
 }
 @media(prefers-reduced-motion:no-preference){.sl-espera p::after{content:"";display:inline-block;width:.6em;text-align:left;animation:sl-pontos 1.4s steps(4,end) infinite}}
 @keyframes sl-pontos{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+
+/* Dentro da tela da sessão da Clínica (quadro do próprio site): só a chamada. A marca, o link e o encerrar ficam na tela de fora. */
+.sl-dentro body{background:#030915}
+.sl-dentro .sl-topo{display:none}
+.sl-dentro h1{font-size:20px}
+.sl-dentro .sl-centro{padding:14px}
+.sl-dentro .sl-antes{grid-template-columns:minmax(0,1fr);gap:12px;padding:12px;max-width:560px;align-content:center}
+.sl-dentro .sl-previa{aspect-ratio:16/10;max-height:50vh;width:100%}
+.sl-dentro .sl-cartao{padding:14px;gap:10px;border-radius:14px}
+.sl-dentro .sl-cartao>.sl-mini{display:none}
+.sl-dentro .sl-palco{min-height:0}
+.sl-dentro .sl-controles{padding:8px 8px max(8px,env(safe-area-inset-bottom));gap:4px 6px}
+.sl-dentro .sl-c{min-width:58px;padding:4px 4px 2px;font-size:11.5px}
+.sl-dentro .sl-c i{width:40px;height:40px}
+@media(max-height:380px){
+  .sl-dentro .sl-antes{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);align-items:center;max-width:none;padding:8px}
+  .sl-dentro .sl-previa{aspect-ratio:auto;height:calc(100vh - 16px);max-height:none}
+  .sl-dentro .sl-cartao>p.sl-apoio{display:none}
+  .sl-dentro .sl-c span{display:none}
+  .sl-dentro .sl-c{min-width:46px}
+}
+/* vídeo pequeno no canto (quem atende abriu outra parte da Clínica no meio da chamada): só a imagem */
+.sl-canto .sl-controles,.sl-canto .sl-eu,.sl-canto .sl-faixa,.sl-canto .sl-cartao{display:none}
+.sl-canto .sl-antes{grid-template-columns:minmax(0,1fr);padding:0;max-width:none}
+.sl-canto .sl-previa{aspect-ratio:auto;height:100vh;max-height:none;border:0;border-radius:0}
+.sl-canto .sl-previa-botoes,.sl-canto .sl-nivel{display:none}
+.sl-canto .sl-grade{padding:0;gap:2px}
+.sl-canto .sl-quadro{border-radius:0}
+.sl-canto .sl-espera p{font-size:15px}
+.sl-canto .sl-espera small{display:none}
+.sl-canto .sl-centro{padding:8px;font-size:13.5px}

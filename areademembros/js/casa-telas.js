@@ -131,12 +131,45 @@
       } });
   };
 
+  /* grava uma sessão (nova ou já existente), a tarefa como ação do plano e as notas privadas.
+     Usada pela janela de registrar e pelo Encerrar da tela da sessão (casa-sessao.js).
+     o = { tarefaAcao: a tarefa também vira ação, texto: notas privadas de agora, nota: notas privadas que já estavam no banco }
+     Devolve { ok, id, semAcao, semNota }: semAcao e semNota avisam que a sessão foi salva mas aquela parte não. */
+  C.gravarSessao = async function (s, reg, o) {
+    o = o || {};
+    const pid = reg.perfil_id;
+    let id = s.id;
+    const r = id ? await supa().from("terapia_sessoes").update(reg).eq("id", id) : await supa().from("terapia_sessoes").insert(reg).select("id").single();
+    if (r.error) return { ok: false };
+    if (!id) id = r.data.id;
+    const res = { ok: true, id: id, semAcao: false, semNota: false };
+    /* versão nova: a tarefa entra no plano como ação (sem repetir uma ação com o mesmo texto) */
+    if (C.v2 && reg.situacao === "realizada" && reg.tarefa && reg.tarefa !== (s.tarefa || "") && o.tarefaAcao) {
+      const igual = C.d.acoes.some(function (a) { return a.perfil_id === pid && a.status !== "cancelado" && String(a.titulo).trim().toLowerCase() === reg.tarefa.toLowerCase(); });
+      if (!igual) {
+        /* prazo: a próxima sessão marcada (nunca uma data que já passou); sem ela, 7 dias */
+        const base = reg.data > C.hoje ? reg.data : C.hoje;
+        const prox = C.d.sessoes.filter(function (x) { return x.perfil_id === pid && x.situacao === "agendada" && x.data > reg.data && x.data >= C.hoje; }).sort(function (a, b) { return a.data < b.data ? -1 : 1; })[0];
+        const ra = await supa().from("acoes").insert({ perfil_id: pid, contexto: "terapia", titulo: reg.tarefa.slice(0, 140), responsavel: C.primeiro(C.nome(pid)) || null, prazo: prox ? prox.data : C.somaDias(base, 7) });
+        if (ra.error) res.semAcao = true;
+      }
+    }
+    if (o.texto || o.nota) {
+      const rn = o.texto ? await supa().from("terapia_notas_privadas").upsert({ sessao_id: id, texto: o.texto, atualizado_em: new Date().toISOString() }, { onConflict: "sessao_id" }) : await supa().from("terapia_notas_privadas").delete().eq("sessao_id", id);
+      if (rn.error) res.semNota = true;
+    }
+    return res;
+  };
+
   /* registrar (ou editar) uma sessão: humor, tema, resumo, tarefa, notas privadas, valor e pagamento */
   C.registrarSessao = async function (s, pidNovo) {
     s = s || { perfil_id: pidNovo || "", data: C.hoje, situacao: "realizada" };
     let nota = "";
     if (s.id) { const rn = await supa().from("terapia_notas_privadas").select("texto").eq("sessao_id", s.id).maybeSingle(); nota = (rn.data && rn.data.texto) || ""; }
     const cli = C.d.porId[s.perfil_id];
+    /* rascunho da tela da sessão (casa-sessao.js): o que já foi escrito lá aparece aqui, para nada se perder */
+    const pre = (s.id && s.situacao === "agendada" && C.rascunhoDaSessao && C.rascunhoDaSessao(s.id)) || {};
+    const de = function (k) { return pre[k] != null && pre[k] !== "" ? pre[k] : s[k]; };
     const futura = C.v2 && s.id && s.situacao === "agendada" && !C.passou(s);   /* versão nova: sessão que ainda vai acontecer abre para remarcar, não para registrar */
     const sit = s.situacao === "agendada" && !futura ? "realizada" : s.situacao;
     const valor = s.valor != null ? s.valor : (cli ? cli.valor : null);
@@ -147,13 +180,13 @@
       (futura && C.temFuso ? '<p class="k-fuso" id="rFuso" aria-live="polite"></p>' : "") +
       '<div class="t-campo"><label for="rSit">Como foi</label><select id="rSit">' + [["realizada", "Realizada"], ["faltou", "O cliente faltou"], ["cancelada", "Cancelada"], ["agendada", "Ainda vai acontecer (agendada)"]].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === sit ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></div>" +
       '<div id="rDetalhe">' +
-      '<div class="t-campo"><span class="t-rot">Como chegou (0 a 10)</span>' + C.escala("antes", s.humor_antes) + "</div>" +
+      '<div class="t-campo"><span class="t-rot">Como chegou (0 a 10)</span>' + C.escala("antes", de("humor_antes")) + "</div>" +
       '<div class="t-campo"><span class="t-rot">Como saiu (0 a 10)</span>' + C.escala("depois", s.humor_depois) + "</div>" +
-      '<div class="t-campo"><label for="rTema">Tema da sessão</label><input id="rTema" maxlength="160" value="' + esc(s.tema || "") + '"></div>' +
-      '<div class="t-campo"><label for="rResumo">Resumo para o cliente <span class="t-selo ve">👁 O cliente pode ver</span></label><textarea id="rResumo" maxlength="4000">' + esc(s.resumo_cliente || "") + "</textarea></div>" +
-      '<div class="t-campo"><label for="rTarefa">Tarefa até a próxima sessão <span class="t-selo ve">👁 O cliente pode ver</span></label><input id="rTarefa" maxlength="400" value="' + esc(s.tarefa || "") + '">' +
+      '<div class="t-campo"><label for="rTema">Tema da sessão</label><input id="rTema" maxlength="160" value="' + esc(de("tema") || "") + '"></div>' +
+      '<div class="t-campo"><label for="rResumo">Resumo para o cliente <span class="t-selo ve">👁 O cliente pode ver</span></label><textarea id="rResumo" maxlength="4000">' + esc(de("resumo_cliente") || "") + "</textarea></div>" +
+      '<div class="t-campo"><label for="rTarefa">Tarefa até a próxima sessão <span class="t-selo ve">👁 O cliente pode ver</span></label><input id="rTarefa" maxlength="400" value="' + esc(de("tarefa") || "") + '">' +
         (C.v2 ? '<label class="k-check k-check-p">' + C.chave("tarefaAcao", true, "Também vira ação no plano") + "<span>Também vira ação no plano" + (cli ? " de " + esc(C.primeiro(cli.nome)) : "") + "</span></label>" : "") + "</div>" +
-      '<div class="t-campo t-privado"><label for="rNota">Notas privadas <span class="t-selo so">🔒 Só você vê</span></label><textarea id="rNota" maxlength="10000">' + esc(nota) + '</textarea><div class="ajuda">Nunca aparecem para o cliente, mesmo com Sessões liberada.</div></div>' +
+      '<div class="t-campo t-privado"><label for="rNota">Notas privadas <span class="t-selo so">🔒 Só você vê</span></label><textarea id="rNota" maxlength="10000">' + esc(pre.nota != null ? pre.nota : nota) + '</textarea><div class="ajuda">Nunca aparecem para o cliente, mesmo com Sessões liberada.</div></div>' +
       "</div>" +
       '<div class="t-linha2"><div class="t-campo"><label for="rValor">Valor da sessão</label><input id="rValor" inputmode="decimal" value="' + esc(valorTxt(valor)) + '" placeholder="Sem valor"></div>' +
       '<div class="t-campo"><span class="t-rot">Pagamento</span><label class="k-check" style="padding:9px 0">' + C.chave("pago", s.pago, "Pago") + "<span>Já foi pago</span></label></div></div>" +
@@ -175,26 +208,10 @@
           if (lk && !lk.ok) { C.toast("O endereço da videochamada precisa começar com https://", true); return; }
           reg.fuso = C.fusoAgenda(); if (lk) reg.link_chamada = lk.valor;
         }
-        let id = s.id;
-        const r = id ? await supa().from("terapia_sessoes").update(reg).eq("id", id) : await supa().from("terapia_sessoes").insert(reg).select("id").single();
-        if (r.error) { C.toast("Não consegui salvar a sessão. Tente de novo.", true); return; }
-        if (!id) id = r.data.id;
-        /* versão nova: a tarefa entra no plano como ação (sem repetir uma ação com o mesmo texto) */
-        if (C.v2 && reg.situacao === "realizada" && reg.tarefa && reg.tarefa !== (s.tarefa || "") && C.lerChave(jj.el, "tarefaAcao")) {
-          const igual = C.d.acoes.some(function (a) { return a.perfil_id === pid && a.status !== "cancelado" && String(a.titulo).trim().toLowerCase() === reg.tarefa.toLowerCase(); });
-          if (!igual) {
-            /* prazo: a próxima sessão marcada (nunca uma data que já passou); sem ela, 7 dias */
-            const base = reg.data > C.hoje ? reg.data : C.hoje;
-            const prox = C.d.sessoes.filter(function (x) { return x.perfil_id === pid && x.situacao === "agendada" && x.data > reg.data && x.data >= C.hoje; }).sort(function (a, b) { return a.data < b.data ? -1 : 1; })[0];
-            const ra = await supa().from("acoes").insert({ perfil_id: pid, contexto: "terapia", titulo: reg.tarefa.slice(0, 140), responsavel: C.primeiro(C.nome(pid)) || null, prazo: prox ? prox.data : C.somaDias(base, 7) });
-            if (ra.error) C.toast("A sessão foi salva, mas a tarefa não entrou no plano.", true);
-          }
-        }
-        const texto = jj.q("#rNota").value.trim();
-        if (texto || nota) {
-          const rn = texto ? await supa().from("terapia_notas_privadas").upsert({ sessao_id: id, texto: texto, atualizado_em: new Date().toISOString() }, { onConflict: "sessao_id" }) : await supa().from("terapia_notas_privadas").delete().eq("sessao_id", id);
-          if (rn.error) { C.toast("A sessão foi salva, mas as notas privadas não. Tente de novo.", true); jj.fechar(); C.atualizar(); return; }
-        }
+        const g = await C.gravarSessao(s, reg, { tarefaAcao: C.lerChave(jj.el, "tarefaAcao"), texto: jj.q("#rNota").value.trim(), nota: nota });
+        if (!g.ok) { C.toast("Não consegui salvar a sessão. Tente de novo.", true); return; }
+        if (g.semAcao) C.toast("A sessão foi salva, mas a tarefa não entrou no plano.", true);
+        if (g.semNota) { C.toast("A sessão foi salva, mas as notas privadas não. Tente de novo.", true); jj.fechar(); C.atualizar(); return; }
         jj.fechar(); C.toast("Sessão salva."); C.atualizar();
       } }, { txt: "Cancelar", cls: "sec" }].concat(s.id ? [{ txt: "Apagar", cls: "sec", acao: async function (jj) {
         if (!(await C.confirmar("Apagar esta sessão?", "A sessão de " + C.data(s.data) + " e as notas privadas dela serão apagadas. Não dá para desfazer.", "Apagar", true))) return;

@@ -143,10 +143,12 @@
       }
       const s = i.s, c = C.d.porId[s.perfil_id] || {}, n = s.situacao === "realizada" ? C.numSessao(s) : null;
       const pend = s.situacao === "agendada" && C.passou(s);
-      const est = s.situacao === "realizada" ? "ok" : s.situacao === "faltou" ? "falta" : pend ? "erro" : (prox && prox.s === s ? "prox" : "");
+      const naHora = !!(C.podeIniciar && C.podeIniciar(s));   /* de 30 minutos antes até o fim do horário: abre a tela da sessão (casa-sessao.js) */
+      const est = s.situacao === "realizada" ? "ok" : s.situacao === "faltou" ? "falta" : naHora ? "prox" : pend ? "erro" : (prox && prox.s === s ? "prox" : "");
       let dir;
       if (s.situacao === "realizada") dir = '<button type="button" class="k-pill ok" data-sessao="' + s.id + '">' + ic("ok") + "Realizada</button>";
       else if (s.situacao === "faltou") dir = '<button type="button" class="k-pill erro" data-sessao="' + s.id + '">Faltou</button>';
+      else if (naHora) dir = '<button type="button" class="t-btn mini" data-iniciar-sessao="' + s.id + '">' + (pend ? "Abrir sessão" : "Iniciar") + "</button>";
       else if (pend) dir = '<button type="button" class="t-btn mini" data-sessao="' + s.id + '">Registrar</button>';
       else {
         const falta = hj && i.t >= 0 ? i.t - agora : null;
@@ -154,7 +156,7 @@
       }
       h += '<div class="k-h ' + est + '"><time>' + (s.hora ? C.hora(s.hora) : "—") + '</time><div class="k-ses' + (est === "prox" ? " dest" : "") + '">' +
         '<a href="#/clientes/' + s.perfil_id + '" class="k-ses-q">' + C.anelAv(c.nome, 0, "p") + "<span><b>" + esc(c.nome || "—") + "</b><small>" +
-        [n ? "Sessão " + n : (pend ? "Sem registro" : ""), s.tema ? esc(s.tema) : "", (Number(s.duracao_min) || expediente().dur) + " min", s.situacao === "agendada" && C.notaFuso ? C.notaFuso(s) : ""].filter(Boolean).join(" · ") + "</small></span></a>" + dir + "</div></div>";
+        [n ? "Sessão " + n : (naHora && pend ? "Acontecendo agora" : pend ? "Sem registro" : ""), s.tema ? esc(s.tema) : "", (Number(s.duracao_min) || expediente().dur) + " min", s.situacao === "agendada" && C.notaFuso ? C.notaFuso(s) : ""].filter(Boolean).join(" · ") + "</small></span></a>" + dir + "</div></div>";
     });
     if (!posto && hj) h += marca();
     return h + "</div>";
@@ -268,8 +270,10 @@
     }
 
     const linha = C.linhaDia(C.hoje);
+    const naHora = C.sessaoDeAgora ? C.sessaoDeAgora() : null;
     corpo.innerHTML =
-      '<div class="k-cab k-cab2"><div><span class="k-sobre">' + esc(C.diaLongo(C.hoje)) + "</span><h1>" + (h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite") + ", " + esc(nome) + "</h1><p>" + proxTxt + '</p></div><div class="k-dir">' + btnSessao() + "</div></div>" +
+      '<div class="k-cab k-cab2"><div><span class="k-sobre">' + esc(C.diaLongo(C.hoje)) + "</span><h1>" + (h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite") + ", " + esc(nome) + "</h1><p>" + proxTxt + '</p></div><div class="k-dir">' +
+      (naHora ? '<button class="t-btn" type="button" data-iniciar-sessao="' + naHora.id + '">' + ic("sessao") + "Iniciar sessão · " + esc(C.primeiro(C.nome(naHora.perfil_id))) + "</button>" + btnSessao("", "sec") : btnSessao()) + "</div></div>" +
       kpis + (d.clientes.length ? "" : '<section class="t-cartao" style="margin-bottom:14px"><h3>Comece por aqui</h3><p style="margin:6px 0 12px;color:var(--t-suave)">Cadastre o seu primeiro cliente ou traga quem já respondeu o seu teste.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="t-btn" type="button" data-novo-cliente>+ Novo cliente</button><a class="t-btn sec" href="#/testes/trazer">Trazer quem fez o teste</a></div></section>') +
       '<div class="t-grade2">' +
       '<section class="t-cartao k-hoje"><div class="k-bh"><h3>Hoje</h3><span class="k-apoio">' + (hoje.length ? plural(hoje.filter(function (s) { return s.situacao === "realizada"; }).length, "feita", "feitas") + " de " + hoje.length : "") + '</span><a class="k-link" href="#/agenda/dia/' + C.hoje + '">Agenda →</a></div>' +

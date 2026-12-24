@@ -1,0 +1,708 @@
+/* Casa da terapeuta: a tela da sessão (#/sessao/<id da sessão>).
+   Durante o atendimento: o vídeo (quando a chamada é pelo site) ao lado do painel com Roteiro, Evolução, Ações, Mapas e Notas,
+   e o Encerrar, que salva tudo na ficha de uma vez (o mesmo registro da janela "Registrar sessão").
+   O cabeçalho e o vídeo ficam FORA do #corpo: a casa redesenha o #corpo a cada coisa salva, e a chamada não pode cair por isso.
+   Pelo mesmo motivo, se você abre outra parte da Clínica no meio da chamada, o vídeo continua pequeno no canto.
+   Nada daqui vai para o cliente antes do Encerrar: só a nota de como chegou e as notas privadas (que só você vê) são salvas na hora.
+   Depende de casa.js, casa-telas.js (C.gravarSessao), casa-ficha.js (C.fichaPartes), casa-v2.js (ícones) e casa-fuso.js. */
+(function (C) {
+  const esc = C.esc, brl = C.brl;
+  const el = function (id) { return document.getElementById(id); };
+  const CHAVE = "casa_sessao_", ANTES_MIN = 30, HORAS_SALA = 6, DOMINIO = "ressignificarterapiaseconsultorias.com";
+  const ABAS = [["roteiro", "Roteiro"], ["evolucao", "Evolução"], ["acoes", "Ações"], ["mapas", "Mapas"], ["notas", "Notas"]];
+  const RE_SALA = /^https:\/\/([^/?#]+)\/sala\/\?c=([A-Za-z0-9]{16,40})$/;
+  const svg = function (d) { return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>"; };
+  const IC = {
+    video: svg('<rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3"/>'),
+    fora: svg('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'),
+    certo: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+    xis: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
+    voltar: svg('<path d="M15 5l-7 7 7 7"/>')
+  };
+  const z2 = function (n) { return String(n).padStart(2, "0"); };
+  const mmss = function (seg) { seg = Math.max(0, Math.floor(seg)); const h = Math.floor(seg / 3600), m = Math.floor(seg % 3600 / 60); return (h ? h + ":" + z2(m) : z2(m)) + ":" + z2(seg % 60); };
+  const valorTxt = function (v) { return v == null ? "" : String(Number(v).toFixed(2)).replace(".", ","); };
+  const num1 = function (v) { return v.toFixed(1).replace(".", ","); };
+  const raizHtml = document.documentElement;
+
+  /* a sessão aberta nesta aba:
+     { id, pid, aba, r: rascunho (só nesta aba, some ao fechar a aba), notaBanco, notaAnterior, notaErro, notaEstado, notaHora,
+       sala: { codigo, link, estado, gente } quando a chamada é pela sala do site, fim: já foi encerrada }  */
+  let S = null;
+  let videoSite = null;                 /* o vídeo pelo site está liberado e ligado para esta conta? (perguntado uma vez à função "sala") */
+  let relogio = null, tNota = null, tHumor = null;
+
+  /* ---------- rascunho ---------- */
+  function ler(id) { try { return JSON.parse(sessionStorage.getItem(CHAVE + id) || "null"); } catch (e) { return null; } }
+  function guardar() { if (!S || S.fim) return; try { sessionStorage.setItem(CHAVE + S.id, JSON.stringify(S.r)); } catch (e) {} }
+  function esquecer(id) { try { sessionStorage.removeItem(CHAVE + id); } catch (e) {} }
+  /* a janela "Registrar sessão" (casa-telas.js) mostra o que já foi escrito na tela da sessão */
+  C.rascunhoDaSessao = function (id) {
+    const g = S && S.id === id && !S.fim ? S.r : ler(id);
+    return g ? { humor_antes: g.antes == null ? null : g.antes, tema: g.tema || "", resumo_cliente: g.resumo || "", tarefa: g.tarefa || "", nota: g.nota == null ? null : g.nota } : null;
+  };
+  /* sessão gravada como realizada, falta ou cancelada, por qualquer caminho: o rascunho dela não serve mais */
+  const gravar0 = C.gravarSessao;
+  C.gravarSessao = async function (s, reg, o) { const g = await gravar0(s, reg, o); if (g && g.ok && reg && reg.situacao !== "agendada") esquecer(g.id); return g; };
+  /* saiu da conta: nenhum rascunho fica nesta aba */
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest("[data-sair-casa]")) return;
+    try { for (let i = sessionStorage.length - 1; i >= 0; i--) { const k = sessionStorage.key(i); if (k && k.indexOf(CHAVE) === 0) sessionStorage.removeItem(k); } } catch (x) {}
+  });
+
+  /* ---------- quem, quando ---------- */
+  const sessao = function () { return S ? C.d.sessoes.find(function (x) { return x.id === S.id; }) : null; };
+  const cliente = function () { return S ? (C.d.porId[S.pid] || {}) : {}; };
+  const F = function () { return C.f && S && C.f.id === S.pid ? C.f : null; };
+  const P = function () { return C.fichaPartes; };
+  const durDe = function (s) { return Number(s && s.duracao_min) || Number(C.d.ajustes && C.d.ajustes.duracao_min) || 50; };
+  const acoesDe = function () { return C.d.acoes.filter(function (a) { return a.perfil_id === S.pid && a.status !== "cancelado"; }); };
+  function inicioDe(s) {
+    let d = null;
+    try { d = C.inicioDe ? C.inicioDe(s) : null; } catch (e) { d = null; }
+    if (d && !isNaN(d.getTime())) return d;
+    if (!s || !s.hora) return null;
+    d = new Date(s.data + "T" + C.hora(s.hora) + ":00");
+    return isNaN(d.getTime()) ? null : d;
+  }
+  /* a última sessão realizada antes desta */
+  function anterior(s) {
+    const l = C.d.sessoes.filter(function (x) { return x.perfil_id === s.perfil_id && x.situacao === "realizada" && x.id !== s.id && (x.data < s.data || (x.data === s.data && String(x.hora || "") <= String(s.hora || ""))); });
+    return l[l.length - 1] || null;
+  }
+  const naRota = function () { return !!S && (location.hash || "").indexOf("#/sessao/" + S.id) === 0; };
+
+  /* de 30 minutos antes até o fim do horário marcado, a agenda oferece "Iniciar" no lugar de "Registrar" */
+  C.podeIniciar = function (s) {
+    if (!s || s.situacao !== "agendada") return false;
+    const ini = inicioDe(s); if (!ini) return false;
+    const dif = (Date.now() - ini.getTime()) / 60000;
+    return dif >= -ANTES_MIN && dif <= durDe(s);
+  };
+  /* a sessão que está na hora (de um cliente, ou de qualquer um): a mais perto de agora */
+  C.sessaoDeAgora = function (pid) {
+    const l = (C.d.sessoes || []).filter(function (s) { return (!pid || s.perfil_id === pid) && C.podeIniciar(s); });
+    if (!l.length) return null;
+    const a = Date.now();
+    return l.sort(function (x, y) { return Math.abs(inicioDe(x).getTime() - a) - Math.abs(inicioDe(y).getTime() - a); })[0];
+  };
+  /* abre a tela da sessão. Com o id, abre aquela. Só com o cliente: a sessão dele marcada para hoje; se não houver, cria uma agora. */
+  C.iniciarSessao = async function (pid, sid) {
+    let s = sid ? C.d.sessoes.find(function (x) { return x.id === sid; }) : C.sessaoDeAgora(pid);
+    if (!s && pid) {
+      const a = Date.now();
+      s = C.d.sessoes.filter(function (x) { return x.perfil_id === pid && x.situacao === "agendada" && x.data === C.hoje; })
+        .sort(function (x, y) { return Math.abs(((inicioDe(x) || new Date()).getTime()) - a) - Math.abs(((inicioDe(y) || new Date()).getTime()) - a); })[0];
+    }
+    if (!s) {
+      const c = C.d.porId[pid]; if (!c) return;
+      /* a hora vai no relógio da agenda de quem atende (o mesmo das outras sessões) */
+      const rel = C.temFuso && window.Fuso ? Fuso.relogio(new Date(), C.fusoAgenda()) : null, d = new Date();
+      const dia = rel ? rel.data : C.hoje, hr = rel ? rel.hora : z2(d.getHours()) + ":" + z2(d.getMinutes());
+      if (!(await C.confirmar("Começar uma sessão agora?", esc(C.primeiro(c.nome)) + " não tem sessão marcada para hoje. Eu crio uma agora, às " + hr + ", e abro a tela da sessão.", "Começar"))) return;
+      const reg = Object.assign({ perfil_id: pid, data: dia, hora: hr, duracao_min: Number(C.d.ajustes && C.d.ajustes.duracao_min) || 50, situacao: "agendada", valor: c.valor == null ? null : c.valor }, C.temFuso ? { fuso: C.fusoAgenda() } : {});
+      const r = await supa().from("terapia_sessoes").insert(reg).select("id").single();
+      if (r.error || !r.data) { C.toast("Não consegui criar a sessão. Tente de novo.", true); return; }
+      await C.carregar();
+      sid = r.data.id;
+    } else sid = s.id;
+    location.hash = "#/sessao/" + sid;
+  };
+
+  /* ---------- função "sala" (videochamada pelo site) ---------- */
+  async function funcaoSala(corpo) {
+    try {
+      const ss = (await supa().auth.getSession()).data.session;
+      const r = await fetch(SUPABASE_URL + "/functions/v1/sala", { method: "POST", headers: { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + (ss ? ss.access_token : SUPABASE_ANON_KEY) }, body: JSON.stringify(corpo) });
+      let j = await r.json().catch(function () { return {}; });
+      if (!j || typeof j !== "object" || Array.isArray(j)) j = {};
+      if (!r.ok && !j.erro) j.erro = "A sala não respondeu agora.";
+      return j;
+    } catch (e) { return { erro: "Sem conexão. Confira a internet e tente de novo.", motivo: "rede" }; }
+  }
+  async function perguntarVideo() {
+    const r = await funcaoSala({ acao: "estado" });
+    videoSite = r.ok ? { liberado: !!r.liberado, configurada: !!r.configurada, valida: r.valida !== false, detalhe: r.detalhe || "" } : { liberado: false, configurada: false, valida: false };
+  }
+  const salaDoLink = function (link) { const m = RE_SALA.exec(String(link || "")); return m && (m[1] === location.host || m[1] === DOMINIO) ? m[2] : ""; };
+
+  /* ---------- notas privadas: as desta sessão e as da anterior ---------- */
+  async function carregarNotas(s) {
+    const ant = anterior(s), ids = [s.id].concat(ant ? [ant.id] : []);
+    const r = await supa().from("terapia_notas_privadas").select("sessao_id,texto").in("sessao_id", ids);
+    if (!S || S.id !== s.id) return;
+    if (r.error) { S.notaErro = true; S.notaBanco = ""; S.notaAnterior = ""; return; }   /* sem conseguir ler, não gravo por cima */
+    const m = {}; (r.data || []).forEach(function (x) { m[x.sessao_id] = x.texto || ""; });
+    S.notaErro = false; S.notaBanco = m[s.id] || ""; S.notaAnterior = ant ? (m[ant.id] || "") : "";
+    if (S.r.nota == null) S.r.nota = S.notaBanco;
+    else if (String(S.r.nota).trim() !== S.notaBanco.trim()) agendarNota();   /* rascunho mais novo que o banco (a página foi recarregada no meio) */
+  }
+  function pintarNotaEstado() {
+    const e = el("ksNotaEstado"); if (!e || !S) return;
+    const t = S.notaErro ? "Não consegui abrir as suas notas agora. Atualize a página antes de escrever." :
+      S.notaEstado === "salvando" || S.notaEstado === "pendente" ? "Salvando…" :
+      S.notaEstado === "erro" ? "Não consegui salvar agora. Vou tentar de novo." :
+      S.notaEstado === "salvo" && S.notaHora ? "Salvas às " + z2(S.notaHora.getHours()) + ":" + z2(S.notaHora.getMinutes()) + "." : "Salvas sozinhas enquanto você escreve.";
+    e.textContent = t; e.classList.toggle("erro", !!S.notaErro || S.notaEstado === "erro");
+  }
+  function agendarNota() { if (!S || S.notaErro) return; S.notaEstado = "pendente"; pintarNotaEstado(); clearTimeout(tNota); tNota = setTimeout(salvarNota, 1500); }
+  async function salvarNota() {
+    clearTimeout(tNota); tNota = null;
+    if (!S || S.fim || S.notaErro || S.r.nota == null || S.notaBanco == null) return;
+    const id = S.id, texto = String(S.r.nota).trim();
+    if (texto === String(S.notaBanco).trim()) { if (S.notaEstado === "pendente") S.notaEstado = S.notaHora ? "salvo" : ""; pintarNotaEstado(); return; }
+    S.notaEstado = "salvando"; pintarNotaEstado();
+    const r = texto ? await supa().from("terapia_notas_privadas").upsert({ sessao_id: id, texto: texto, atualizado_em: new Date().toISOString() }, { onConflict: "sessao_id" }) : await supa().from("terapia_notas_privadas").delete().eq("sessao_id", id);
+    if (!S || S.id !== id || S.fim) return;
+    if (r.error) { S.notaEstado = "erro"; pintarNotaEstado(); tNota = setTimeout(salvarNota, 8000); return; }
+    S.notaBanco = texto; S.notaHora = new Date(); S.notaEstado = "salvo"; pintarNotaEstado();
+    if (C.f && C.f.id === S.pid && C.f.notas) C.f.notas[id] = !!texto;
+    if (String(S.r.nota).trim() !== texto) agendarNota();   /* escreveu mais enquanto salvava */
+  }
+  /* como chegou: salva na hora (é só um número; o resumo e a tarefa esperam o Encerrar) */
+  function agendarHumor() {
+    clearTimeout(tHumor);
+    tHumor = setTimeout(async function () {
+      const s = sessao(); if (!s || !S || S.fim || s.situacao !== "agendada") return;
+      const v = S.r.antes == null ? null : S.r.antes; if (s.humor_antes === v) return;
+      const r = await supa().from("terapia_sessoes").update({ humor_antes: v }).eq("id", s.id);
+      if (!r.error) s.humor_antes = v;
+    }, 900);
+  }
+
+  /* ================= A TELA ================= */
+  C.telas.sessao = function (corpo, id) { abrir(corpo, id).catch(function (e) { console.log(e); }); };
+
+  async function abrir(corpo, id) {
+    const s = C.d.sessoes.find(function (x) { return x.id === id; });
+    if (!s) {
+      if (S && S.sala) await fecharSala();
+      if (S && S.id === id) esquecer(id);
+      desmontar();
+      corpo.innerHTML = '<div class="t-vazio"><b>Sessão não encontrada</b>Ela pode ter sido apagada ou não é de um cliente seu. <a href="#/agenda">Voltar para a agenda</a></div>';
+      return;
+    }
+    if (S && S.id !== id) {
+      /* abrir outra sessão no meio de uma chamada: pergunta antes, porque a sala fecha para todos */
+      if (S.sala && S.sala.estado === "chamada" && !(await C.confirmar("Sair da chamada com " + esc(C.primeiro(cliente().nome)) + "?", "Você está em chamada. Abrir outra sessão fecha esta sala de vídeo para todos.", "Fechar e abrir a outra", true))) { location.hash = "#/sessao/" + S.id; return; }
+      if (S.sala) await fecharSala();
+      await salvarNota(); desmontar();
+    }
+    if (!S) {
+      const g = s.situacao === "agendada" ? ler(id) : null;
+      S = { id: id, pid: s.perfil_id, aba: "roteiro", notaBanco: null, notaAnterior: "", notaErro: false, notaEstado: "", notaHora: null, sala: null, fim: s.situacao !== "agendada",
+        r: g || { antes: s.humor_antes == null ? null : s.humor_antes, tema: s.tema || "", resumo: s.resumo_cliente || "", tarefa: s.tarefa || "", tarefaAcao: true, nota: null, passos: {}, aberta: new Date().toISOString() } };
+      if (!S.r.passos) S.r.passos = {};
+      if (S.r.sala && S.r.sala.codigo && !S.fim) S.sala = { codigo: S.r.sala.codigo, link: S.r.sala.link, estado: "", gente: 0 };
+    }
+    /* a sessão deixou de estar agendada por outro caminho (falta, cancelada, registrada pela janela): fecha a sala */
+    if (s.situacao !== "agendada" && S.sala && !S.fechando) { S.fechando = true; fecharSala(); }
+    if (s.situacao !== "agendada" && !S.fim) { S.fim = true; esquecer(S.id); }
+    montar();
+    pintarCab();
+    corpo.innerHTML = '<div class="ks-painel" id="ksPainel"></div>';
+    ligarPainel(el("ksPainel"));
+    pintarVideo();
+    pintar();
+    const tarefas = [];
+    if (!C.f || C.f.id !== S.pid || C.f.velho) tarefas.push(P().carregar(S.pid));
+    if (S.notaBanco === null && !S.fim) tarefas.push(carregarNotas(s));
+    if (videoSite === null) tarefas.push(perguntarVideo());
+    if (!tarefas.length) return;
+    await Promise.all(tarefas);
+    if (!S || S.id !== id || !naRota()) return;
+    pintarVideo(); pintar();
+  }
+
+  /* cabeçalho e doca do vídeo: criados uma vez, fora do #corpo */
+  function montar() {
+    const corpo = el("corpo"), coluna = corpo.parentNode;
+    if (!el("ksCab")) {
+      coluna.classList.add("ks-coluna");
+      const cab = document.createElement("div"); cab.id = "ksCab"; cab.className = "ks-cab";
+      const vid = document.createElement("section"); vid.id = "ksVideo"; vid.className = "ks-video"; vid.setAttribute("aria-label", "Chamada");
+      coluna.insertBefore(cab, corpo); coluna.insertBefore(vid, corpo);
+      corpo.addEventListener("scroll", function () { if (S && naRota()) S.rolagem = corpo.scrollTop; });
+    }
+    raizHtml.classList.add("ks-foco"); raizHtml.classList.remove("ks-mini");
+    el("ksCab").hidden = false; el("ksVideo").hidden = false;
+    if (!relogio) relogio = setInterval(bater, 1000);
+    modoQuadro("cheio");
+  }
+  function desmontar() {
+    clearInterval(relogio); relogio = null; clearTimeout(tHumor);
+    raizHtml.classList.remove("ks-foco", "ks-mini", "ks-com-video", "ks-video-pequeno");
+    if (el("ksCab")) { el("ksCab").hidden = true; el("ksCab").innerHTML = ""; }
+    if (el("ksVideo")) { el("ksVideo").hidden = true; el("ksVideo").innerHTML = ""; }
+    S = null;
+  }
+  /* saiu da tela da sessão para outra parte da Clínica */
+  function arrumar() {
+    if (/^#\/sessao\//.test(location.hash || "")) return;   /* a própria tela cuida */
+    raizHtml.classList.remove("ks-foco");
+    if (!S || !el("ksCab")) return;
+    el("ksCab").hidden = true;
+    if (S.sala && el("ksQuadro") && !S.fim) { raizHtml.classList.add("ks-mini"); modoQuadro("mini"); pintarBarraVideo(); return; }   /* chamada aberta: o vídeo fica pequeno no canto */
+    el("ksVideo").hidden = true;
+    salvarNota().then(function () { if (!/^#\/sessao\//.test(location.hash || "")) desmontar(); });
+  }
+  window.addEventListener("hashchange", arrumar);
+  window.addEventListener("beforeunload", function (e) { if (S && S.sala && S.sala.estado === "chamada") { e.preventDefault(); e.returnValue = ""; } });
+  window.addEventListener("pagehide", function () { if (S && tNota) salvarNota(); });
+  document.addEventListener("visibilitychange", function () { if (document.hidden && S && tNota) salvarNota(); });
+
+  /* ---------- cabeçalho ---------- */
+  function pintarCab() {
+    const s = sessao(), c = cliente(), cab = el("ksCab"); if (!s || !cab) return;
+    const ini = inicioDe(s), quando = ini && C.quando ? C.quando(s) : C.data(s.data) + (s.hora ? " às " + C.hora(s.hora) : "");
+    cab.innerHTML =
+      '<a class="ks-volta" href="#/inicio" aria-label="Voltar para O meu dia">' + IC.voltar + "</a>" +
+      '<a class="ks-quem" href="#/clientes/' + S.pid + '" title="Abrir a ficha">' + C.foto(c.nome) + '<span class="ks-quem-t"><b>' + esc(c.nome || "—") + "</b><small>Sessão " + C.numSessao(s) + " · " + esc(quando) + "</small></span></a>" +
+      '<div class="ks-tempo" id="ksTempo" role="timer"></div><div class="ks-fusos" id="ksFusos"></div>' +
+      '<div class="ks-cab-acs">' + (s.situacao === "agendada" ?
+        '<button class="t-btn sec redondo" type="button" data-ks-mais aria-label="Mais opções da sessão">⋯</button><button class="t-btn" type="button" data-ks-encerrar><span>Encerrar<span class="ks-lg"> sessão</span></span></button>' : "") + "</div>";
+    bater(); medirCab();
+  }
+  /* a altura do cabeçalho: no celular o vídeo gruda logo abaixo dele */
+  function medirCab() { const cab = el("ksCab"); if (cab && !cab.hidden && cab.offsetHeight) raizHtml.style.setProperty("--ks-cab-h", cab.offsetHeight + "px"); }
+  window.addEventListener("resize", medirCab);
+  /* a cada segundo: o relógio da sessão e a hora do cliente */
+  function bater() {
+    if (!S) return;
+    const s = sessao(), t = el("ksTempo"); if (!s || !t) return;
+    const ini = inicioDe(s), dur = durDe(s), agora = Date.now();
+    let txt = "", apoio = "", cls = "", pct = 0;
+    if (s.situacao === "agendada") {
+      if (!ini) { txt = mmss((agora - Date.parse(S.r.aberta || new Date().toISOString())) / 1000); apoio = "nesta tela"; }
+      else if (agora < ini.getTime()) {   /* ainda não começou: "Começa em 20 min", "Começa amanhã", "Começa em 7 dias" */
+        const m = Math.ceil((ini.getTime() - agora) / 60000);
+        txt = "Começa " + (window.Fuso ? Fuso.falta(ini, Fuso.local(), new Date(agora)) : "em " + (m >= 60 ? Math.floor(m / 60) + " h" + (m % 60 ? " " + (m % 60) + " min" : "") : m + " min")); cls = "antes";
+      }
+      else if (agora - ini.getTime() <= (dur + 240) * 60000) {
+        const seg = (agora - ini.getTime()) / 1000, resto = dur * 60 - seg;
+        pct = Math.min(100, seg / (dur * 60) * 100); txt = mmss(seg);
+        apoio = resto <= 0 ? "passou " + Math.max(1, Math.ceil(-resto / 60)) + " min" : resto <= 300 ? "faltam " + Math.ceil(resto / 60) + " min" : "de " + dur + " min";
+        cls = resto <= 0 ? "passou" : resto <= 300 ? "fim" : "";
+      }
+    }
+    const h = txt ? "<b>" + txt + "</b><small>" + apoio + "</small>" + (cls !== "antes" && ini ? '<i class="ks-prog"><u style="width:' + pct.toFixed(1) + '%"></u></i>' : "") : "";
+    if (t._h !== h) { t._h = h; t.innerHTML = h; t.className = "ks-tempo" + (cls ? " " + cls : ""); t.hidden = !h; }
+    const f = el("ksFusos");
+    if (f) {
+      let hf = "";
+      if (s.situacao === "agendada" && C.temFuso && window.Fuso) {
+        const fc = C.fusoCliente(S.pid), agoraD = new Date(agora);
+        if (fc && !Fuso.mesmaHora(fc, Fuso.local(), agoraD)) hf = "Para " + esc(C.primeiro(cliente().nome)) + " agora: <b>" + Fuso.hora(agoraD, fc) + "</b> em " + esc(Fuso.cidade(fc));
+      }
+      if (f._h !== hf) { f._h = hf; f.innerHTML = hf; f.hidden = !hf; }
+    }
+    const m = el("ksMiniTempo"); if (m) m.textContent = txt && cls !== "antes" ? " · " + txt : "";
+  }
+
+  /* ---------- a chamada ---------- */
+  function modoQuadro(modo) { const q = el("ksQuadro"); if (q && q.contentWindow) { try { q.contentWindow.postMessage({ para: "sala", acao: "modo", modo: modo }, location.origin); } catch (e) {} } }
+  function tirarQuadro() {
+    const v = el("ksVideo"); if (v) v.innerHTML = "";
+    raizHtml.classList.remove("ks-com-video", "ks-mini", "ks-video-pequeno");
+    if (S) { S.sala = null; if (S.r) { delete S.r.sala; guardar(); } }
+  }
+  function pintarVideo() {
+    const v = el("ksVideo"), s = sessao(); if (!v || !s || !S) return;
+    const aberta = s.situacao === "agendada", c = cliente(), pri = esc(C.primeiro(c.nome));
+    if (aberta && !S.sala) { const cod = salaDoLink(s.link_chamada); if (cod) S.sala = { codigo: cod, link: s.link_chamada, estado: "", gente: 0 }; }
+    if (aberta && S.sala) {
+      raizHtml.classList.add("ks-com-video");
+      if (!el("ksQuadro") || el("ksQuadro").dataset.codigo !== S.sala.codigo) {
+        v.innerHTML = '<a class="ks-volta-mini" href="#/sessao/' + S.id + '"><span>Voltar à sessão com ' + pri + '<span id="ksMiniTempo"></span></span></a>' +
+          '<div class="ks-quadro-cx"><iframe id="ksQuadro" data-codigo="' + S.sala.codigo + '" title="Videochamada com ' + pri + '" allow="camera; microphone; display-capture; autoplay; fullscreen; screen-wake-lock" src="/sala/?c=' + S.sala.codigo + '&dentro=1"></iframe></div>' +
+          '<div class="ks-video-barra" id="ksVideoBarra"></div>';
+      }
+      pintarBarraVideo();
+      return;
+    }
+    raizHtml.classList.remove("ks-com-video", "ks-video-pequeno");
+    if (!aberta) { v.innerHTML = ""; v.hidden = true; return; }
+    v.hidden = false;
+    /* sem a sala do site: um cartão curto com o que dá para fazer */
+    const fora = s.link_chamada && !salaDoLink(s.link_chamada) ? String(s.link_chamada) : "";
+    const podeSite = !!(videoSite && videoSite.liberado && videoSite.configurada && videoSite.valida);
+    let h = '<div class="ks-chamada t-cartao">' + '<span class="ks-chamada-ic">' + IC.video + "</span><div class=\"ks-chamada-m\">";
+    if (fora) {
+      let onde = ""; try { onde = new URL(fora).hostname.replace(/^www\./, ""); } catch (e) {}
+      h += "<b>A chamada é por fora do site" + (onde ? " (" + esc(onde) + ")" : "") + "</b><small>O painel ao lado continua valendo: deixe as duas janelas abertas.</small></div>" +
+        '<div class="ks-chamada-acs"><a class="t-btn" target="_blank" rel="noopener" href="' + esc(fora) + '">Abrir a chamada ' + IC.fora + "</a>" +
+        (podeSite ? '<button class="t-btn sec" type="button" data-ks-sala="abrir">Usar a sala do site</button>' : "") + (C.temFuso ? '<button class="t-btn sec" type="button" data-ks-sala="endereco">Trocar</button>' : "") + "</div>";
+    } else if (videoSite === null) {
+      h += '<b>Chamada</b><small>Conferindo o vídeo pelo site…</small></div>';
+    } else if (podeSite) {
+      h += "<b>Vídeo dentro do site</b><small>A chamada abre aqui, ao lado do painel. " + pri + " entra pelo botão Entrar na sessão, na área dela, ou pelo link que você mandar.</small></div>" +
+        '<div class="ks-chamada-acs"><button class="t-btn" type="button" data-ks-sala="abrir">' + IC.video + "Abrir a sala de vídeo</button>" + (C.temFuso ? '<button class="t-btn sec" type="button" data-ks-sala="endereco">Usar outro endereço</button>' : "") + "</div>";
+    } else if (videoSite.liberado) {
+      h += "<b>O vídeo pelo site ainda não está ligado</b><small>" + esc(videoSite.configurada ? (videoSite.detalhe || "A Daily não aceitou a chave.") : "Falta ligar a conta da Daily: são 2 passos, na tela de Terapia.") + " Enquanto isso, use o painel com a chamada por fora.</small></div>" +
+        '<div class="ks-chamada-acs"><a class="t-btn sec" href="terapia-lista.html#salaCartao">Ver os 2 passos</a>' + (C.temFuso ? '<button class="t-btn sec" type="button" data-ks-sala="endereco">Usar outro endereço</button>' : "") + "</div>";
+    } else {
+      h += "<b>Vai atender por vídeo?</b><small>Guarde aqui o endereço da chamada (Meet, Zoom, WhatsApp Web). Se o atendimento é presencial, é só usar o painel.</small></div>" +
+        (C.temFuso ? '<div class="ks-chamada-acs"><button class="t-btn sec" type="button" data-ks-sala="endereco">Pôr o endereço da chamada</button></div>' : "");
+    }
+    v.innerHTML = h + "</div>";
+  }
+  function pintarBarraVideo() {
+    const b = el("ksVideoBarra"); if (!b || !S || !S.sala) return;
+    const c = cliente(), pri = esc(C.primeiro(c.nome)), e = S.sala.estado, g = S.sala.gente;
+    const txt = e === "antes" ? "Confira a câmera e toque em Entrar na sala." :
+      e === "chamada" ? (g > 0 ? (g === 1 ? pri + " está na sala." : g + " pessoas na sala com você.") : "Sala aberta. Esperando " + pri + " entrar.") :
+      e === "saiu" ? "Você saiu da sala." : e === "fim" ? "Esta sala terminou." : "Abrindo a sala…";
+    const msg = "Oi, " + C.primeiro(c.nome) + "! Para a nossa sessão por vídeo, toque neste link e permita a câmera e o microfone: " + S.sala.link;
+    const zap = C.zap(c.telefone, msg) || "https://wa.me/?text=" + encodeURIComponent(msg);
+    const h = '<span class="ks-video-estado' + (e === "chamada" && g > 0 ? " ok" : "") + '" role="status">' + txt + "</span>" +
+      '<span class="ks-video-acs">' +
+      (e === "saiu" ? '<button class="t-btn mini" type="button" data-ks-sala="de-novo">Entrar de novo</button>' : "") +
+      (e === "fim" ? '<button class="t-btn mini" type="button" data-ks-sala="outra">Abrir outra sala</button>' :
+        '<button class="t-btn sec mini" type="button" data-ks-sala="copiar">Copiar link</button><a class="t-btn zap mini" target="_blank" rel="noopener" href="' + esc(zap) + '">WhatsApp</a>') +
+      '<button class="t-btn sec mini ks-so-cel" type="button" data-ks-sala="tamanho" aria-pressed="' + raizHtml.classList.contains("ks-video-pequeno") + '">' + (raizHtml.classList.contains("ks-video-pequeno") ? "Aumentar" : "Diminuir") + "</button></span>";
+    if (b._h !== h) { b._h = h; b.innerHTML = h; }
+  }
+  window.addEventListener("message", function (e) {
+    if (e.origin !== location.origin || !e.data || e.data.origem !== "sala" || !S || !S.sala) return;
+    const q = el("ksQuadro"); if (!q || e.source !== q.contentWindow || e.data.codigo !== S.sala.codigo) return;
+    S.sala.estado = String(e.data.estado || ""); S.sala.gente = Number(e.data.gente) || 0;
+    pintarBarraVideo();
+    const quer = raizHtml.classList.contains("ks-mini") ? "mini" : "cheio";
+    if (e.data.modo && e.data.modo !== quer) modoQuadro(quer);   /* o quadro recarregou no outro modo */
+  });
+  async function abrirSala(b) {
+    const s = sessao(); if (!s || !S) return;
+    const pri = esc(C.primeiro(cliente().nome));
+    if (s.link_chamada && !salaDoLink(s.link_chamada) && !(await C.confirmar("Trocar o endereço da chamada?", "Esta sessão está com outro endereço de chamada. Se você abrir a sala do site, é ela que passa a aparecer no botão Entrar na sessão de " + pri + ".", "Abrir a sala do site"))) return;
+    if (b) b.classList.add("carregando");
+    const r = await funcaoSala({ acao: "criar", horas: HORAS_SALA });
+    if (!S || S.id !== s.id) return;
+    if (!r.ok || !r.codigo) { if (b) b.classList.remove("carregando"); C.toast(r.erro || "Não consegui abrir a sala. Tente de novo.", true); return; }
+    /* o link vai para a sessão: é ele que acende o botão Entrar na sessão na área do cliente */
+    const up = C.temFuso ? await supa().from("terapia_sessoes").update({ link_chamada: r.link }).eq("id", s.id) : { error: true };
+    if (!up.error) s.link_chamada = r.link;
+    S.sala = { codigo: r.codigo, link: r.link, estado: "", gente: 0 }; S.r.sala = { codigo: r.codigo, link: r.link }; guardar();
+    if (up.error) C.toast("A sala abriu, mas o botão não apareceu na área de " + C.primeiro(cliente().nome) + ". Mande o link.", true);
+    pintarVideo();
+  }
+  /* fecha a sala para todos. Se você está na chamada, a página de dentro tira as pessoas e apaga a sala; o servidor confirma. */
+  function fecharSala() {
+    return new Promise(function (ok) {
+      const sala = S && S.sala, q = el("ksQuadro");
+      if (!sala) return ok();
+      let feito = false;
+      const ouvir = function (e) { if (e.origin === location.origin && e.data && e.data.origem === "sala" && e.data.codigo === sala.codigo && (e.data.estado === "saiu" || e.data.estado === "fim")) fim(); };
+      const fim = function () {
+        if (feito) return; feito = true; window.removeEventListener("message", ouvir);
+        const depois = function () { if (S && S.sala && S.sala.codigo === sala.codigo) tirarQuadro(); ok(); };
+        funcaoSala({ acao: "encerrar", codigo: sala.codigo }).then(depois, depois);
+      };
+      if (q && q.contentWindow && sala.estado === "chamada") {
+        window.addEventListener("message", ouvir);
+        try { q.contentWindow.postMessage({ para: "sala", acao: "encerrar" }, location.origin); } catch (e) {}
+        setTimeout(fim, 4000);
+      } else fim();
+    });
+  }
+  function enderecoDaChamada() {
+    const s = sessao(); if (!s || !C.temFuso) return;
+    const atual = s.link_chamada && !salaDoLink(s.link_chamada) ? s.link_chamada : "";
+    C.janela({ titulo: "Endereço da chamada", selo: C.primeiro(cliente().nome), corpo: C.linkCampo("ksLink", atual) + '<p class="k-mini" style="margin:0">É o endereço que abre no botão Entrar na sessão, na área do cliente, 15 minutos antes do horário.</p>',
+      botoes: [{ txt: "Salvar", acao: async function (j) {
+        const lk = C.lerLink(j.q("#ksLink").value);
+        if (!lk.ok) { C.toast("O endereço da videochamada precisa começar com https://", true); return; }
+        const r = await supa().from("terapia_sessoes").update({ link_chamada: lk.valor }).eq("id", s.id);
+        if (r.error) { C.toast("Não consegui salvar o endereço. Tente de novo.", true); return; }
+        s.link_chamada = lk.valor; j.fechar(); C.toast(lk.valor ? "Endereço salvo." : "Endereço retirado."); pintarVideo();
+      } }, { txt: "Cancelar", cls: "sec" }] });
+  }
+  async function acaoSala(qual, b) {
+    if (!S) return;
+    if (qual === "abrir") return abrirSala(b);
+    if (qual === "endereco") return enderecoDaChamada();
+    if (qual === "outra") { tirarQuadro(); const s = sessao(); if (s) s.link_chamada = null; pintarVideo(); return abrirSala(null); }
+    if (!S.sala) return;
+    if (qual === "de-novo") { const q = el("ksQuadro"); if (q) { S.sala.estado = ""; q.src = "/sala/?c=" + S.sala.codigo + "&dentro=1"; pintarBarraVideo(); } return; }
+    if (qual === "tamanho") { raizHtml.classList.toggle("ks-video-pequeno"); const bb = el("ksVideoBarra"); if (bb) bb._h = ""; pintarBarraVideo(); return; }
+    if (qual === "copiar") {
+      const o = b.textContent;
+      try { await navigator.clipboard.writeText(S.sala.link); b.textContent = "Copiado"; }
+      catch (e) { C.janela({ titulo: "Link da sala", semFoco: true, corpo: '<div class="t-campo" style="margin:0"><label for="ksLinkVer">Copie e mande para o cliente</label><input id="ksLinkVer" readonly value="' + esc(S.sala.link) + '"></div>', botoes: [{ txt: "Fechar", cls: "sec" }], aoAbrir: function (j) { const i = j.q("#ksLinkVer"); setTimeout(function () { i.focus(); i.select(); }, 40); } }); return; }
+      setTimeout(function () { b.textContent = o; const bb = el("ksVideoBarra"); if (bb) bb._h = ""; }, 1800);
+    }
+  }
+
+  /* ================= O PAINEL ================= */
+  const ABA = {};
+  const bh = function (titulo, dir) { return '<div class="ks-bh"><h3>' + titulo + "</h3>" + (dir || "") + "</div>"; };
+  const esqueleto = function () { return '<div class="t-esq" style="height:80px;border-radius:18px"></div><div class="t-esq"></div><div class="t-esq" style="width:70%"></div>'; };
+
+  function pintar() {
+    const raiz = el("ksPainel"); if (!raiz || !S) return;
+    const s = sessao(); if (!s) return;
+    if (s.situacao !== "agendada") { raiz.innerHTML = fimHtml(s); return; }
+    const atr = acoesDe().filter(C.atrasada).length;
+    raiz.innerHTML =
+      '<nav class="ks-abas" role="tablist" aria-label="Partes da sessão">' + ABAS.map(function (a) {
+        return '<button type="button" role="tab" id="ksAba-' + a[0] + '" aria-selected="' + (a[0] === S.aba) + '"' + (a[0] === S.aba ? ' class="at"' : "") + ' data-ks-aba="' + a[0] + '">' + a[1] + (a[0] === "acoes" && atr ? '<em class="erro" aria-label="' + atr + ' atrasadas">' + atr + "</em>" : "") + "</button>";
+      }).join("") + "</nav>" +
+      '<div class="ks-aba" role="tabpanel" aria-labelledby="ksAba-' + S.aba + '">' + (ABA[S.aba] || ABA.roteiro)(s, cliente()) + "</div>";
+    pintarNotaEstado();
+    const corpo = el("corpo"); if (corpo && S.rolagem) corpo.scrollTop = S.rolagem;
+  }
+
+  /* ---------- Roteiro ---------- */
+  function mapaRecente() {
+    const lim = C.somaDias(C.hoje, -30);
+    const t = C.d.testes.filter(function (x) { return x.perfil_id === S.pid && x.status === "feito" && String(x.feito_em || "").slice(0, 10) >= lim; }).pop();
+    return t ? { nome: (C.TESTE[t.teste] || ["", t.teste])[1], em: t.feito_em } : null;
+  }
+  function passos(s, c) {
+    const pri = C.primeiro(c.nome), ant = anterior(s), acs = acoesDe(), atr = acs.filter(C.atrasada), f = F(), l = [];
+    const p = function (k, titulo, detalhe, auto, campo, botao) { const m = S.r.passos[k]; l.push({ k: k, titulo: titulo, detalhe: detalhe || "", ok: m === true || (m !== false && !!auto), campo: campo || "", botao: botao || "" }); };
+    p("chegou", "Acolher e medir como " + pri + " chegou", S.r.antes == null ? "Marque a nota logo acima." : "Chegou com " + S.r.antes + ".", S.r.antes != null);
+    if (ant && ant.tarefa) {
+      const a = acs.find(function (x) { return String(x.titulo).trim().toLowerCase() === String(ant.tarefa).trim().toLowerCase(); });
+      p("tarefa-ant", "Retomar a tarefa da última sessão", "“" + ant.tarefa + "”" + (a ? (a.status === "feito" ? " · marcada como feita" : C.atrasada(a) ? " · passou do prazo" : "") : ""), false);
+    }
+    if (atr.length) p("atrasadas", atr.length === 1 ? "Olhar a ação que passou do prazo" : "Olhar as " + atr.length + " ações que passaram do prazo", "“" + atr[0].titulo + "”" + (atr.length > 1 ? " e mais " + (atr.length - 1) : ""), false, "", '<button type="button" class="t-btn sec mini" data-ks-aba="acoes">Ver</button>');
+    if (f && f.areas.some(function (a) { return P().ultima(a.id) !== null; })) p("evolucao", "Ver a evolução das áreas", "", false, "", '<button type="button" class="t-btn sec mini" data-ks-aba="evolucao">Abrir</button>');
+    const mapa = mapaRecente();
+    if (mapa) p("mapa", "Conversar sobre o " + mapa.nome, "Feito em " + C.data(mapa.em) + ".", false, "", '<button type="button" class="t-btn sec mini" data-ks-aba="mapas">Ver</button>');
+    p("tema", "Tema de hoje", "", !!String(S.r.tema).trim(), '<input class="ks-campo-l" data-ks="tema" maxlength="160" placeholder="Sobre o que foi a sessão" value="' + esc(S.r.tema) + '" aria-label="Tema de hoje">');
+    p("tarefa", "Combinar a tarefa até a próxima sessão", "", !!String(S.r.tarefa).trim(), '<input class="ks-campo-l" data-ks="tarefa" maxlength="400" placeholder="O que ' + esc(pri) + ' leva para a semana" value="' + esc(S.r.tarefa) + '" aria-label="Tarefa até a próxima sessão">');
+    p("fechar", "Medir como " + pri + " sai e encerrar", "", false, "", '<button type="button" class="t-btn mini" data-ks-encerrar>Encerrar</button>');
+    return l;
+  }
+  const passoHtml = function (p) {
+    return '<div class="ks-passo' + (p.ok ? " ok" : "") + '" data-passo="' + p.k + '"><button type="button" class="t-caixa' + (p.ok ? " ok" : "") + '" data-ks-passo="' + p.k + '" aria-pressed="' + p.ok + '" aria-label="Feito: ' + esc(p.titulo) + '">' + (p.ok ? "✓" : "") + "</button>" +
+      '<div class="ks-passo-m"><b>' + esc(p.titulo) + "</b>" + (p.detalhe ? "<small>" + esc(p.detalhe) + "</small>" : "<small hidden></small>") + p.campo + "</div>" + p.botao + "</div>";
+  };
+  /* depois de marcar a nota ou escrever o tema: acerta os ✓ sem redesenhar (para não tirar o cursor do campo) */
+  function atualizarPassos() {
+    const raiz = el("ksPainel"), s = sessao(); if (!raiz || !s || S.aba !== "roteiro") return;
+    const ps = passos(s, cliente());
+    ps.forEach(function (p) {
+      const e = raiz.querySelector('[data-passo="' + p.k + '"]'); if (!e) return;
+      e.classList.toggle("ok", p.ok);
+      const cx = e.querySelector(".t-caixa"); cx.classList.toggle("ok", p.ok); cx.setAttribute("aria-pressed", p.ok); cx.textContent = p.ok ? "✓" : "";
+      const sm = e.querySelector(".ks-passo-m small"); if (sm) { sm.textContent = p.detalhe; sm.hidden = !p.detalhe; }
+    });
+    const cont = raiz.querySelector("#ksPassosN"); if (cont) cont.textContent = ps.filter(function (p) { return p.ok; }).length + " de " + ps.length;
+  }
+  function ultimaHtml(ant) {
+    const hum = ant.humor_antes != null || ant.humor_depois != null;
+    return '<section class="t-cartao ks-bloco">' + bh("Da última sessão", '<span class="ks-apoio">' + esc(C.quando ? C.quando(ant) : C.data(ant.data)) + "</span>") +
+      '<p class="ks-tema">' + (ant.tema ? esc(ant.tema) : "Sessão " + C.numSessao(ant)) + "</p>" +
+      (hum ? '<p class="ks-humor">chegou <b>' + (ant.humor_antes == null ? "–" : ant.humor_antes) + "</b> → saiu <b class=\"o\">" + (ant.humor_depois == null ? "–" : ant.humor_depois) + "</b></p>" : "") +
+      (ant.tarefa ? '<p class="ks-tarefa"><small>Tarefa</small>' + esc(ant.tarefa) + "</p>" : "") +
+      (ant.resumo_cliente ? '<details class="ks-mais"><summary>Resumo que foi para o cliente</summary><p>' + esc(ant.resumo_cliente) + "</p></details>" : "") +
+      (S.notaAnterior ? '<details class="ks-mais ks-privado"><summary>🔒 As suas notas privadas daquela sessão</summary><p>' + esc(S.notaAnterior) + "</p></details>" : "") + "</section>";
+  }
+  ABA.roteiro = function (s, c) {
+    const pri = esc(C.primeiro(c.nome)), ps = passos(s, c), ant = anterior(s);
+    return '<section class="t-cartao ks-bloco">' + bh("Como " + pri + " chegou", '<span class="ks-apoio">de 0 a 10</span>') + C.escala("ksAntes", S.r.antes) + "</section>" +
+      '<section class="t-cartao ks-bloco">' + bh("Roteiro de hoje", '<span class="ks-apoio" id="ksPassosN">' + ps.filter(function (p) { return p.ok; }).length + " de " + ps.length + "</span>") + '<div class="ks-passos">' + ps.map(passoHtml).join("") + "</div></section>" +
+      (ant ? ultimaHtml(ant) : '<section class="t-cartao ks-bloco">' + bh("Primeira sessão") + '<p class="ks-apoio" style="margin:0">Ainda não há sessão anterior registrada.' + (C.d.anamneses && C.d.anamneses[S.pid] ? ' <a class="ks-link" href="#/clientes/' + S.pid + '/sobre/anamnese">Ler a anamnese de ' + pri + "</a>" : "") + "</p></section>");
+  };
+
+  /* ---------- Evolução ---------- */
+  ABA.evolucao = function (s, c) {
+    const f = F(), p = P(); if (!f) return esqueleto();
+    const pri = esc(C.primeiro(c.nome));
+    const comNota = f.areas.filter(function (a) { return p.ultima(a.id) !== null; });
+    const media = function (fn) { return comNota.length ? comNota.reduce(function (t, a) { return t + fn(a.id); }, 0) / comNota.length : null; };
+    const mA = media(p.ultima), mI = media(p.primeira);
+    const real = C.d.sessoes.filter(function (x) { return x.perfil_id === S.pid && x.situacao === "realizada"; });
+    const comHumor = real.filter(function (x) { return x.humor_antes != null || x.humor_depois != null; });
+    const acs = acoesDe(), feitas = acs.filter(function (a) { return a.status === "feito"; }).length, atr = acs.filter(C.atrasada).length;
+    return '<div class="ks-kpis">' +
+      '<div class="ks-kpi"><small>Média das áreas</small><b>' + (mA === null ? "–" : num1(mA)) + "</b>" + (mA !== null && mI !== null && mA !== mI ? '<span class="' + (mA > mI ? "sobe" : "desce") + '">' + (mA > mI ? "▲ " : "▼ ") + num1(Math.abs(mA - mI)) + " desde o início</span>" : "<span>" + (comNota.length ? "sem comparação ainda" : "sem notas ainda") + "</span>") + "</div>" +
+      '<div class="ks-kpi"><small>Sessões feitas</small><b>' + real.length + "</b><span>" + (real.length ? "desde " + C.dataCurta(real[0].data) : "esta é a primeira") + "</span></div>" +
+      '<div class="ks-kpi"><small>Ações feitas</small><b>' + feitas + ' <i>de ' + acs.length + "</i></b><span>" + (atr ? atr + (atr === 1 ? " passou do prazo" : " passaram do prazo") : "nenhuma atrasada") + "</span></div></div>" +
+      '<section class="t-cartao ks-bloco">' + bh("Roda da vida", comNota.length >= 3 ? p.leg("Início", "Agora") : "") +
+        (comNota.length >= 3 ? p.roda(comNota.map(function (a) { return a.nome; }), comNota.map(function (a) { return p.primeira(a.id); }), comNota.map(function (a) { return p.ultima(a.id); })) : '<p class="ks-apoio" style="margin:0">A roda aparece quando pelo menos 3 áreas tiverem nota.</p>') + "</section>" +
+      '<section class="t-cartao ks-bloco">' + bh("Áreas", '<a class="ks-link" href="#/clientes/' + S.pid + '/plano">Abrir o plano</a>') +
+        (f.areas.length ? '<div class="ks-areas">' + f.areas.map(function (a) {
+          const nt = p.ultima(a.id), n0 = p.primeira(a.id);
+          return '<div class="ks-ar"><span class="ks-ar-n">' + esc(a.nome) + '</span><span class="ks-ar-b"><i style="width:' + ((nt || 0) * 10) + '%"></i></span>' +
+            '<span class="ks-ar-v">' + (nt === null ? "–" : "<b>" + nt + "</b>") + (nt !== null && n0 !== null && nt !== n0 ? '<small class="' + (nt > n0 ? "sobe" : "desce") + '">' + (nt > n0 ? "▲" : "▼") + Math.abs(nt - n0) + "</small>" : "") + "</span>" +
+            '<button class="t-btn sec mini" type="button" data-ks-nota="' + a.id + '">Dar nota</button></div>';
+        }).join("") + "</div>" : '<p class="ks-apoio" style="margin:0">' + pri + " ainda não tem áreas. Monte no plano: as notas de cada área viram a roda da vida.</p>") + "</section>" +
+      '<section class="t-cartao ks-bloco">' + bh("Como chega e como sai", comHumor.length >= 2 ? p.leg("Chega", "Sai") : "") +
+        (comHumor.length >= 2 ? p.linhas(comHumor.map(function (x) { return C.dataCurta(x.data); }), comHumor.map(function (x) { return x.humor_antes; }), comHumor.map(function (x) { return x.humor_depois; }), "Como chega e como sai de cada sessão") : '<p class="ks-apoio" style="margin:0">Aparece depois de duas sessões com as notas de chegada e de saída.</p>') + "</section>";
+  };
+
+  /* ---------- Ações ---------- */
+  function prazoPadrao(s) {
+    const prox = C.d.sessoes.filter(function (x) { return x.perfil_id === S.pid && x.situacao === "agendada" && x.id !== s.id && x.data > C.hoje; }).sort(function (a, b) { return a.data < b.data ? -1 : 1; })[0];
+    return prox ? prox.data : C.somaDias(C.hoje, 7);
+  }
+  ABA.acoes = function (s, c) {
+    const f = F(), p = P(); if (!f) return esqueleto();
+    const pri = esc(C.primeiro(c.nome)), acs = acoesDe();
+    const atr = acs.filter(C.atrasada).sort(function (a, b) { return a.prazo < b.prazo ? -1 : 1; });
+    const pend = acs.filter(function (a) { return (a.status === "a_fazer" || a.status === "em_andamento") && !C.atrasada(a); }).sort(function (a, b) { return (a.prazo || "9999") < (b.prazo || "9999") ? -1 : 1; });
+    const feitas = acs.filter(function (a) { return a.status === "feito"; }).sort(function (a, b) { return String(a.concluida_em || "") < String(b.concluida_em || "") ? 1 : -1; });
+    return '<form class="t-cartao ks-bloco ks-nova" data-ks-nova novalidate>' + bh("Nova ação") +
+        '<div class="t-campo"><label for="ksAcTit">O que ficou combinado</label><input id="ksAcTit" maxlength="140" autocomplete="off"></div>' +
+        '<div class="ks-linha2"><div class="t-campo"><label for="ksAcArea">Área</label><select id="ksAcArea"><option value="">Sem área</option>' + f.areas.map(function (a) { return '<option value="' + a.id + '">' + esc(a.nome) + "</option>"; }).join("") + "</select></div>" +
+        '<div class="t-campo"><label for="ksAcPrazo">Prazo</label><input id="ksAcPrazo" type="date" value="' + prazoPadrao(s) + '"></div></div>' +
+        '<button class="t-btn" type="submit">Definir ação</button></form>' +
+      (atr.length ? '<section class="t-cartao ks-bloco ks-atraso">' + bh("Passaram do prazo", '<span class="ks-cont erro">' + atr.length + "</span>") + atr.map(p.htmlAcao).join("") + "</section>" : "") +
+      '<section class="t-cartao ks-bloco">' + bh("Em andamento", '<span class="ks-cont">' + pend.length + "</span>") + (pend.length ? pend.map(p.htmlAcao).join("") : '<p class="ks-apoio" style="margin:0">' + (atr.length ? "Nada além das que passaram do prazo." : "Nenhuma ação aberta. Combine uma com " + pri + " e defina acima.") + "</p>") + "</section>" +
+      (feitas.length ? '<details class="t-cartao ks-bloco ks-feitas"><summary><h3>Feitas</h3><span class="ks-cont ok">' + feitas.length + "</span></summary>" + feitas.slice(0, 12).map(p.htmlAcao).join("") + (feitas.length > 12 ? '<p class="ks-apoio" style="margin:8px 0 0">e mais ' + (feitas.length - 12) + " no plano.</p>" : "") + "</details>" : "");
+  };
+
+  /* ---------- Mapas ---------- */
+  ABA.mapas = function (s, c) {
+    const f = F(); if (!f) return esqueleto();
+    const pri = esc(C.primeiro(c.nome)), slug = C.pagina && C.pagina.slug;
+    const ts = C.d.testes.filter(function (t) { return t.perfil_id === S.pid && t.status !== "cancelado"; }).slice().reverse();
+    return '<section class="t-cartao ks-bloco">' + bh("Mapas de " + pri, '<button class="t-btn sec mini" type="button" data-agendar-teste="' + S.pid + '">+ Agendar mapa</button>') +
+        (ts.length ? ts.map(function (t) {
+          const T = C.TESTE[t.teste] || ["🧪", t.teste];
+          return '<div class="ks-mapa"><span class="ks-mapa-ic">' + T[0] + '</span><div class="ks-mapa-m"><b>' + esc(T[1]) + "</b><small>" + (t.status === "feito" ? "Feito em " + C.data(t.feito_em || t.disponivel_em) : t.disponivel_em > C.hoje ? "Agendado para " + C.data(t.disponivel_em) : "Liberado desde " + C.data(t.disponivel_em) + " · ainda não fez") + "</small></div>" +
+            (t.status === "feito" ? '<label class="k-check ks-mapa-v"><button type="button" class="t-chave' + (t.mostrar_resultado ? " on" : "") + '" role="switch" aria-checked="' + !!t.mostrar_resultado + '" aria-label="' + pri + ' vê o resultado" data-liberar="' + t.id + '"></button><span>' + pri + " vê o resultado</span></label>" : '<span class="t-selo atencao">Aguardando</span>') + "</div>";
+        }).join("") : '<p class="ks-apoio" style="margin:0">Nenhum mapa agendado para ' + pri + " pela Clínica.</p>") + "</section>" +
+      (f.travas.length ? '<section class="t-cartao ks-bloco">' + bh("Respostas no seu link") + f.travas.map(function (r) {
+        const d = r.dados || {};
+        return '<div class="ks-mapa"><span class="ks-mapa-ic">🗝️</span><div class="ks-mapa-m"><b>Respondeu em ' + C.data(r.criado_em) + "</b><small>" + [d.travaMaisForte ? "Ponto de maior atenção: " + esc(d.travaMaisForte) : "", d.geral != null ? "índice geral " + esc(d.geral) : ""].filter(Boolean).join(" · ") + "</small></div></div>";
+      }).join("") + "</section>" : "") +
+      '<section class="t-cartao ks-bloco">' + bh("Resultado completo e apresentação") +
+        '<p class="ks-apoio" style="margin:0 0 12px">O resultado inteiro de cada mapa e a apresentação ficam na área dos mapas. ' + (S.sala ? "Para mostrar a " + pri + ", abra em outra aba e use Mostrar tela, no vídeo." : "Abra em outra aba para acompanhar durante a sessão.") + "</p>" +
+        (slug ? '<a class="t-btn sec" target="_blank" rel="opener" href="/teste/?t=' + encodeURIComponent(slug) + '#admin">Abrir a área dos mapas ' + IC.fora + "</a>" : '<span class="ks-apoio">A área dos mapas aparece aqui quando a sua página estiver ativa.</span>') + "</section>";
+  };
+
+  /* ---------- Notas ---------- */
+  ABA.notas = function (s, c) {
+    const pri = esc(C.primeiro(c.nome)), pronta = S.notaBanco !== null && !S.notaErro;
+    return '<section class="t-cartao ks-bloco">' +
+      '<div class="t-campo t-privado"><label for="ksNota">Notas privadas <span class="t-selo so">🔒 Só você vê</span></label><textarea id="ksNota" data-ks="nota" maxlength="10000" rows="7"' + (pronta ? "" : " disabled") + ' placeholder="' + (pronta ? "O que você observa durante a sessão" : "Abrindo as suas notas…") + '">' + esc(S.r.nota == null ? "" : S.r.nota) + '</textarea><div class="ajuda" id="ksNotaEstado" role="status"></div></div>' +
+      '<div class="t-campo"><label for="ksResumo">Resumo para o cliente <span class="t-selo ve">👁 ' + pri + ' pode ver</span></label><textarea id="ksResumo" data-ks="resumo" maxlength="4000" rows="4" placeholder="O que vocês olharam hoje, em poucas linhas">' + esc(S.r.resumo) + "</textarea></div>" +
+      '<div class="t-campo" style="margin-bottom:6px"><label for="ksTarefa">Tarefa até a próxima sessão <span class="t-selo ve">👁 ' + pri + ' pode ver</span></label><input id="ksTarefa" data-ks="tarefa" maxlength="400" value="' + esc(S.r.tarefa) + '">' +
+        '<label class="k-check k-check-p">' + C.chave("ksTarefaAcao", S.r.tarefaAcao !== false, "Também vira ação no plano") + "<span>Também vira ação no plano de " + pri + "</span></label></div>" +
+      '<p class="ks-apoio" style="margin:10px 0 0">O resumo e a tarefa só vão para a ficha, e para ' + pri + ", quando você encerrar a sessão.</p></section>";
+  };
+
+  /* ---------- depois de encerrar ---------- */
+  function fimHtml(s) {
+    const c = cliente(), pri = C.primeiro(c.nome), n = C.numSessao(s);
+    const T = s.situacao === "realizada" ? ["Sessão " + n + " encerrada", "ok", IC.certo] : s.situacao === "faltou" ? [pri + " faltou a esta sessão", "falta", IC.xis] : ["Sessão cancelada", "neutro", IC.xis];
+    const msg = s.situacao === "realizada" && (s.resumo_cliente || s.tarefa) ? "Oi, " + pri + "! " + (s.resumo_cliente ? "Resumo da nossa sessão: " + s.resumo_cliente + " " : "") + (s.tarefa ? "Para esta semana: " + s.tarefa : "") : "";
+    const zap = msg ? C.zap(c.telefone, msg.trim()) : "";
+    const prox = C.d.sessoes.filter(function (x) { return x.perfil_id === S.pid && x.situacao === "agendada" && x.id !== s.id && !C.passou(x); })[0];
+    const hum = s.humor_antes != null || s.humor_depois != null;
+    return '<section class="t-cartao ks-fim"><div class="ks-fim-cab"><span class="ks-fim-ic ' + T[1] + '">' + T[2] + "</span><div><h2>" + esc(T[0]) + '</h2><p class="ks-apoio">' + C.data(s.data) + (s.hora ? " às " + C.hora(s.hora) : "") + (s.situacao === "realizada" ? " · tudo salvo na ficha de " + esc(pri) : "") + "</p></div></div>" +
+      (s.situacao === "realizada" ? '<div class="ks-fim-res">' +
+        (hum ? '<p class="ks-humor">chegou <b>' + (s.humor_antes == null ? "–" : s.humor_antes) + "</b> → saiu <b class=\"o\">" + (s.humor_depois == null ? "–" : s.humor_depois) + "</b></p>" : "") +
+        (s.tema ? '<p class="ks-tema">' + esc(s.tema) + "</p>" : "") +
+        (s.tarefa ? '<p class="ks-tarefa"><small>Tarefa</small>' + esc(s.tarefa) + "</p>" : "") +
+        (Number(s.valor) > 0 ? '<p class="ks-apoio" style="margin:8px 0 0">' + brl(s.valor) + (s.pago ? " · pago" : " · a receber") + "</p>" : "") + "</div>" : "") +
+      (prox ? '<p class="ks-prox">Próxima sessão: <b>' + esc(C.quando ? C.quando(prox) : C.data(prox.data)) + "</b></p>" : "") +
+      '<div class="ks-fim-acs">' + '<button class="t-btn' + (prox ? " sec" : "") + '" type="button" data-agendar="' + S.pid + '">' + (prox ? "Agendar outra" : "Agendar a próxima") + "</button>" +
+        (zap ? '<a class="t-btn zap" target="_blank" rel="noopener" href="' + esc(zap) + '">Mandar o resumo pelo WhatsApp</a>' : "") +
+        '<a class="t-btn sec" href="#/clientes/' + S.pid + '">Abrir a ficha</a><a class="t-btn sec" href="#/inicio">Voltar para O meu dia</a></div>' +
+      '<p class="ks-apoio" style="margin:14px 0 0">Faltou alguma coisa? <button type="button" class="ks-link" data-sessao="' + s.id + '">Abrir o registro desta sessão</button></p></section>';
+  }
+
+  /* ---------- Encerrar: a mesma gravação da janela "Registrar sessão" ---------- */
+  function encerrar() {
+    const s = sessao(); if (!s || !S || s.situacao !== "agendada") return;
+    const c = cliente(), pri = esc(C.primeiro(c.nome));
+    const valor = s.valor != null ? s.valor : (c.valor != null ? c.valor : null), outroDia = s.data !== C.hoje;
+    const jan = C.janela({ titulo: "Encerrar a sessão " + C.numSessao(s), selo: C.primeiro(c.nome), semFoco: true, corpo:
+      (outroDia ? '<div class="t-aviso atencao" style="margin-bottom:14px">Esta sessão está marcada para ' + C.data(s.data) + ". Confira o dia em que ela aconteceu.</div>" +
+        '<div class="t-campo"><label for="eData">Data da sessão</label><input id="eData" type="date" value="' + esc(s.data > C.hoje ? C.hoje : s.data) + '"></div>' : "") +
+      '<div class="t-campo"><span class="t-rot">Como ' + pri + " saiu (0 a 10)" + (S.r.antes != null ? ' <span class="t-selo neutro">chegou com ' + S.r.antes + "</span>" : "") + "</span>" + C.escala("depois", s.humor_depois) + "</div>" +
+      '<div class="t-campo"><label for="eTema">Tema da sessão</label><input id="eTema" maxlength="160" value="' + esc(S.r.tema) + '"></div>' +
+      '<div class="t-campo"><label for="eResumo">Resumo para o cliente <span class="t-selo ve">👁 O cliente pode ver</span></label><textarea id="eResumo" maxlength="4000">' + esc(S.r.resumo) + "</textarea></div>" +
+      '<div class="t-campo"><label for="eTarefa">Tarefa até a próxima sessão <span class="t-selo ve">👁 O cliente pode ver</span></label><input id="eTarefa" maxlength="400" value="' + esc(S.r.tarefa) + '">' +
+        '<label class="k-check k-check-p">' + C.chave("tarefaAcao", S.r.tarefaAcao !== false, "Também vira ação no plano") + "<span>Também vira ação no plano de " + pri + "</span></label></div>" +
+      '<div class="t-linha2"><div class="t-campo"><label for="eValor">Valor da sessão</label><input id="eValor" inputmode="decimal" value="' + esc(valorTxt(valor)) + '" placeholder="Sem valor"></div>' +
+      '<div class="t-campo"><span class="t-rot">Pagamento</span><label class="k-check" style="padding:9px 0">' + C.chave("pago", s.pago, "Pago") + "<span>Já foi pago</span></label></div></div>" +
+      '<div class="t-campo"><label for="eDur">Duração (minutos)</label><input id="eDur" type="number" min="10" max="300" value="' + durDe(s) + '"></div>' +
+      '<p class="k-mini" style="margin:0">As suas notas privadas já estão salvas.' + (S.sala ? " Ao salvar, a sala de vídeo fecha para todos." : "") + "</p>",
+      botoes: [{ txt: "Salvar e encerrar", acao: async function (j) {
+        const vTxt = j.q("#eValor").value.trim(), v = vTxt ? C.lerValor(vTxt) : null;
+        if (vTxt && v === null) { C.toast("Confira o valor da sessão.", true); return; }
+        const data = j.q("#eData") ? j.q("#eData").value : s.data;
+        if (!data) { C.toast("Escolha a data.", true); return; }
+        const pago = C.lerChave(j.el, "pago");
+        S.r.tema = j.q("#eTema").value; S.r.resumo = j.q("#eResumo").value; S.r.tarefa = j.q("#eTarefa").value; S.r.tarefaAcao = C.lerChave(j.el, "tarefaAcao"); guardar();
+        const reg = { perfil_id: S.pid, data: data, hora: s.hora || null, situacao: "realizada", humor_antes: S.r.antes == null ? null : S.r.antes, humor_depois: C.lerEscala(j.el, "depois"),
+          tema: S.r.tema.trim() || null, resumo_cliente: S.r.resumo.trim() || null, tarefa: S.r.tarefa.trim() || null, valor: v, pago: pago, pago_em: pago ? (s.pago_em || C.hoje) : null, duracao_min: Number(j.q("#eDur").value) || null };
+        clearTimeout(tNota); tNota = null; clearTimeout(tHumor);
+        const semNotas = S.notaErro || S.notaBanco === null || S.r.nota == null;   /* sem ter lido as notas, o Encerrar não mexe nelas */
+        const g = await C.gravarSessao(s, reg, { tarefaAcao: S.r.tarefaAcao, texto: semNotas ? "" : String(S.r.nota).trim(), nota: semNotas ? "" : S.notaBanco });
+        if (!g.ok) { C.toast("Não consegui salvar a sessão. Tente de novo.", true); return; }
+        S.fim = true; esquecer(S.id);
+        j.fechar();
+        if (S.sala) await fecharSala();
+        C.toast(g.semNota ? "A sessão foi salva, mas as notas privadas não. Abra o registro e tente de novo." : g.semAcao ? "A sessão foi salva, mas a tarefa não entrou no plano." : "Sessão salva na ficha.", g.semNota || g.semAcao);
+        await C.atualizar();
+      } }, { txt: "Voltar", cls: "sec" }] });
+    jan.el.addEventListener("input", function (e) {
+      const k = { eTema: "tema", eResumo: "resumo", eTarefa: "tarefa" }[e.target.id]; if (!k || !S || S.fim) return;
+      S.r[k] = e.target.value; guardar();
+    });
+    const fechar0 = jan.fechar;
+    jan.fechar = function () { fechar0(); if (S && !S.fim && naRota()) pintar(); };
+  }
+  /* o "⋯" do cabeçalho */
+  function mais() {
+    const s = sessao(); if (!s || !S) return;
+    const pri = esc(C.primeiro(cliente().nome));
+    const linha = function (x, ic, b, small) { return '<button class="k-linha" type="button" data-x="' + x + '"><span class="t-foto"><b>' + ic + '</b></span><span class="k-meio"><b>' + b + "</b><small>" + small + "</small></span></button>"; };
+    const j = C.janela({ titulo: "Mais opções", selo: C.primeiro(cliente().nome), semFoco: true, corpo: '<div class="k-lista">' +
+      linha("registro", "📝", "Remarcar, marcar falta ou cancelar", "Abre o registro completo desta sessão") +
+      linha("ficha", "👤", "Abrir a ficha de " + pri, S.sala ? "O vídeo continua pequeno no canto" : "A anamnese, o plano e o histórico") +
+      (S.sala ? linha("fechar-sala", "📵", "Fechar a sala de vídeo", "Tira todos da chamada. A sessão continua aberta aqui") : "") +
+      linha("sair", "↩️", "Sair sem encerrar", "O que você escreveu fica guardado nesta aba até encerrar") + "</div>" });
+    j.el.addEventListener("click", async function (e) {
+      const x = e.target.closest("[data-x]"); if (!x) return;
+      j.fechar();
+      if (x.dataset.x === "registro") { await salvarNota(); C.registrarSessao(s); }
+      else if (x.dataset.x === "ficha") location.hash = "#/clientes/" + S.pid;
+      else if (x.dataset.x === "fechar-sala") { if (await C.confirmar("Fechar a sala de vídeo?", "Todos saem da chamada e o link deixa de funcionar. A sessão continua aberta aqui, com o painel.", "Fechar a sala", true)) { const ss = sessao(); await fecharSala(); if (ss && C.temFuso) { const r = await supa().from("terapia_sessoes").update({ link_chamada: null }).eq("id", ss.id); if (!r.error) ss.link_chamada = null; } pintarVideo(); pintar(); } }
+      else if (x.dataset.x === "sair") location.hash = "#/inicio";
+    });
+  }
+
+  /* ---------- cliques e digitação ---------- */
+  function ligarPainel(raiz) {
+    raiz.addEventListener("input", function (e) {
+      const k = e.target.dataset && e.target.dataset.ks; if (!k || !S) return;
+      if (k === "nota") { S.r.nota = e.target.value; agendarNota(); }
+      else if (k === "tema" || k === "resumo" || k === "tarefa") S.r[k] = e.target.value;
+      guardar();
+      if (k === "tema" || k === "tarefa") atualizarPassos();
+    });
+    raiz.addEventListener("change", function (e) {
+      const b = e.target.closest && e.target.closest('[data-chave="ksTarefaAcao"]');
+      if (b && S) { S.r.tarefaAcao = b.classList.contains("on"); guardar(); }
+    });
+    raiz.addEventListener("submit", async function (e) {
+      const f = e.target.closest("[data-ks-nova]"); if (!f || !S) return;
+      e.preventDefault();
+      const campo = f.querySelector("#ksAcTit"), tit = campo.value.trim();
+      if (tit.length < 2) { C.toast("Escreva o que ficou combinado.", true); campo.focus(); return; }
+      const b = f.querySelector('[type="submit"]'); b.disabled = true;
+      const r = await supa().from("acoes").insert({ perfil_id: S.pid, contexto: "terapia", titulo: tit.slice(0, 140), area_id: f.querySelector("#ksAcArea").value || null, responsavel: C.primeiro(cliente().nome) || null, prazo: f.querySelector("#ksAcPrazo").value || null });
+      if (r.error) { b.disabled = false; C.toast("Não consegui salvar a ação.", true); return; }
+      C.toast("Ação definida."); C.atualizar();
+    });
+  }
+  document.addEventListener("click", function (e) {
+    const t = e.target; let b;
+    if ((b = t.closest("[data-iniciar-sessao]"))) { e.preventDefault(); C.iniciarSessao("", b.dataset.iniciarSessao); return; }
+    if (!S) return;
+    if ((b = t.closest("[data-ks-aba]"))) { S.aba = b.dataset.ksAba; S.rolagem = 0; pintar(); const at = document.querySelector("#ksPainel .ks-abas .at"); if (at) at.focus(); return; }
+    if ((b = t.closest("[data-ks-passo]"))) { const k = b.dataset.ksPasso, p = passos(sessao(), cliente()).find(function (x) { return x.k === k; }); if (p) { S.r.passos[k] = !p.ok; guardar(); atualizarPassos(); } return; }
+    if ((b = t.closest('[data-escala="ksAntes"] button'))) { S.r.antes = C.lerEscala(el("ksPainel"), "ksAntes"); guardar(); atualizarPassos(); agendarHumor(); return; }
+    if (t.closest("[data-ks-encerrar]")) { encerrar(); return; }
+    if (t.closest("[data-ks-mais]")) { mais(); return; }
+    if ((b = t.closest("[data-ks-nota]"))) { const f = F(), a = f && f.areas.find(function (x) { return x.id === b.dataset.ksNota; }); if (a) P().janelaNota(S.pid, a); return; }
+    if ((b = t.closest("[data-ks-sala]"))) { acaoSala(b.dataset.ksSala, b); return; }
+  });
+})(window.Casa);
