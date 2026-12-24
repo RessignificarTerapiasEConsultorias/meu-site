@@ -1,7 +1,16 @@
-/* Terapia (só o master): todos os pacientes de terapia, com atalho para o processo e para os acessos de acompanhantes. */
+/* Terapia (só o master): a lista antiga dos pacientes de terapia. Desde a "casa só", a Terapia do master fica na Minha Clínica:
+   esta página leva para lá. Ela continua guardada, como reserva, em terapia-lista.html?antiga=1. */
 (async function () {
   const eu = await protegerPagina(["master"]);
   if (!eu) return;
+  const RESERVA = /[?&]antiga=1\b/.test(location.search);
+  if (!RESERVA) { location.replace("minha-clinica.html" + (location.hash === "#salaCartao" ? "#/inicio/video" : "#/clientes")); return; }
+  (function () {   /* aviso de que esta é a página de reserva */
+    const t = document.querySelector(".empresa-titulo"); if (!t) return;
+    const p = document.createElement("p"); p.className = "ajuda"; p.style.cssText = "margin:0 0 16px;padding:10px 14px;border:1px solid var(--line);border-radius:12px";
+    p.innerHTML = 'Esta é a página antiga, guardada como reserva. A Terapia agora fica na <a href="minha-clinica.html">Minha Clínica</a>.';
+    t.parentNode.insertBefore(p, t.nextSibling);
+  })();
   document.getElementById("voltar").href = PAINEL_DO_PAPEL[eu.papel];
   const $ = function (id) { return document.getElementById(id); };
   let pacientes = [];
@@ -32,8 +41,8 @@
       const tdA = cel(String(p.acoes_pendentes), "n"); if (p.acoes_pendentes > 0) tdA.classList.add("v-pendente");
       cel(String(p.acompanhantes), "n");
       const td = document.createElement("td");
-      const a1 = document.createElement("a"); a1.className = "btn peq"; a1.href = "terapia.html?p=" + encodeURIComponent(p.id); a1.textContent = "Abrir"; td.appendChild(a1); td.appendChild(document.createTextNode(" "));
-      const a2 = document.createElement("a"); a2.className = "btn peq contorno"; a2.href = "terapia.html?p=" + encodeURIComponent(p.id) + "&aba=acessos"; a2.textContent = "Acessos"; td.appendChild(a2);
+      const a1 = document.createElement("a"); a1.className = "btn peq"; a1.href = "terapia.html?p=" + encodeURIComponent(p.id) + "&antiga=1"; a1.textContent = "Abrir"; td.appendChild(a1); td.appendChild(document.createTextNode(" "));
+      const a2 = document.createElement("a"); a2.className = "btn peq contorno"; a2.href = "terapia.html?p=" + encodeURIComponent(p.id) + "&aba=acessos&antiga=1"; a2.textContent = "Acessos"; td.appendChild(a2);
       tr.appendChild(td); tb.appendChild(tr);
     });
   }

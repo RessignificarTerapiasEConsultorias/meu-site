@@ -55,7 +55,7 @@
       supa().from("terapia_anamnese").select("dados,atualizado_em,atualizado_por").eq("perfil_id", id).maybeSingle(),
       supa().rpc("terapia_acessos_ler", { p_paciente: id }),
       supa().rpc("perfil_dados_ler", { p_perfil: id }),
-      supa().from("testes_resultados").select("id,teste,data,pontuacao,observacao").eq("perfil_id", id).order("data"),
+      supa().from("testes_resultados").select("id,teste,data,pontuacao,menor_melhor,dimensoes,observacao").eq("perfil_id", id).order("data"),
       c && c.email ? supa().from("travas_respostas").select("id,dados,criado_em").eq("terapeuta_id", C.eu.id).eq("dados->>email", String(c.email).toLowerCase()).order("criado_em", { ascending: false }).limit(5) : Promise.resolve({ data: [] })
     ]);
     const notas = {}; (r[2].data || []).forEach(function (x) { notas[x.sessao_id] = true; });
@@ -84,7 +84,7 @@
   C.ficha = async function (corpo, id, aba, sub) {
     if (C.v2) return ficha2(corpo, id, aba, sub);
     const c = C.d.porId[id];
-    if (!c) { corpo.innerHTML = '<div class="t-vazio"><b>Cliente não encontrado</b>Esta pessoa não está na sua lista. <a href="#/clientes">Voltar aos clientes</a></div>'; return; }
+    if (!c) { corpo.innerHTML = '<div class="t-vazio"><b>Cliente não encontrado</b>Esta pessoa não está na sua lista. <a href="#/clientes">Voltar aos clientes</a>' + (C.ehMaster && /^[0-9a-f-]{36}$/i.test(String(id || "")) ? '<br>Se ela já foi sua cliente de terapia, o processo continua guardado: <a href="terapia.html?p=' + id + '&antiga=1">abrir pela página antiga</a>.' : "") + "</div>"; return; }
     aba = ABAS.some(function (a) { return a[0] === aba; }) ? aba : "resumo";
     $topo(c.nome);
     if (!C.f || C.f.id !== id || C.f.velho) {
@@ -325,14 +325,19 @@
   ABA.testes = function (f, c) {
     const ts = C.d.testes.filter(function (t) { return t.perfil_id === c.id && t.status !== "cancelado"; });
     const slug = C.pagina && C.pagina.slug;
-    f.innerHTML = secao("Testes", "testes", '<button class="t-btn mini" type="button" data-agendar-teste="' + c.id + '">+ Agendar teste</button>') +
+    f.innerHTML = secao("Testes", "testes", '<button class="t-btn sec mini" type="button" data-resultado-novo="' + c.id + '">+ Lançar resultado</button><button class="t-btn mini" type="button" data-agendar-teste="' + c.id + '">+ Agendar teste</button>') +
       (ts.length ? ts.map(function (t) {
         const T = C.TESTE[t.teste] || ["🧪", t.teste];
         return '<div class="t-teste"><div><b>' + T[0] + " " + esc(T[1]) + (t.status === "feito" ? ' <span class="t-selo ok">Feito</span>' : ' <span class="t-selo atencao">Agendado</span>') + "</b><small>" + (t.status === "feito" && t.feito_em ? "Feito em " + C.data(t.feito_em) : "Disponível a partir de " + C.data(t.disponivel_em)) + " · código " + esc(t.codigo) + "</small></div>" +
           '<label class="k-check" style="font-size:14px"><button type="button" class="t-chave' + (t.mostrar_resultado ? " on" : "") + '" role="switch" aria-checked="' + t.mostrar_resultado + '" aria-label="Resultado liberado ao cliente" data-liberar="' + t.id + '"></button>Cliente vê o resultado</label></div>';
       }).join("") : '<div class="t-vazio" style="margin-bottom:12px"><b>Nenhum teste agendado</b>Agende um teste: ele aparece em “Meus testes”, na área de ' + esc(C.primeiro(c.nome)) + ".</div>") +
       (C.f.travas.length ? '<section class="t-cartao" style="margin-top:14px"><h3>Respostas no seu Teste de Travas</h3>' + C.f.travas.map(function (r) { const d = r.dados || {}; return '<div class="t-acao"><span style="font-size:20px">🔑</span><div><span>Respondeu em ' + C.data(r.criado_em) + "</span><small>" + (d.travaMaisForte ? "Trava mais forte: " + esc(d.travaMaisForte) : "") + (d.geral != null ? " · índice geral " + esc(d.geral) : "") + "</small></div></div>"; }).join("") + (slug ? '<a class="t-btn sec mini" style="margin-top:10px" href="/teste/?t=' + encodeURIComponent(slug) + '#admin">Ver o resultado completo na área do teste</a>' : "") + "</section>" : "") +
-      (C.f.resultados.length ? '<section class="t-cartao" style="margin-top:14px"><h3>Resultados registrados</h3>' + C.f.resultados.map(function (r) { return '<div class="t-acao"><span style="font-size:20px">📋</span><div><span>' + esc(r.teste) + "</span><small>" + C.data(r.data) + (r.pontuacao != null ? " · pontuação " + esc(r.pontuacao) : "") + (r.observacao ? " · " + esc(r.observacao) : "") + "</small></div></div>"; }).join("") + "</section>" : "");
+      (C.f.resultados.length ? '<section class="t-cartao" style="margin-top:14px"><h3>Resultados registrados</h3>' + C.f.resultados.map(function (r) {
+        const dims = Array.isArray(r.dimensoes) ? r.dimensoes.filter(function (d) { return d && d.nome; }) : [];
+        return '<div class="t-acao"><span style="font-size:20px">📋</span><div><span>' + esc(r.teste) + "</span><small>" + C.data(r.data) + (r.pontuacao != null ? " · pontuação " + esc(String(r.pontuacao).replace(".", ",")) + (r.menor_melhor ? " (quanto menor, melhor)" : "") : "") + (r.observacao ? " · " + esc(r.observacao) : "") + "</small>" +
+          (dims.length ? '<small style="display:block">' + dims.map(function (d) { return esc(d.nome) + ": <b>" + esc(String(d.nota).replace(".", ",")) + "</b>"; }).join(" · ") + "</small>" : "") +
+          '</div><button class="t-btn sec mini" type="button" style="margin-left:auto" data-resultado-apagar="' + esc(r.id) + '" aria-label="Apagar o resultado de ' + esc(r.teste) + ", de " + C.data(r.data) + '">Apagar</button></div>';
+      }).join("") + "</section>" : "");
   };
 
   /* ---------- Evolução ---------- */
@@ -470,7 +475,7 @@
   }
   async function ficha2(corpo, id, aba, sub) {
     const c = C.d.porId[id];
-    if (!c) { corpo.innerHTML = '<div class="t-vazio"><b>Cliente não encontrado</b>Esta pessoa não está na sua lista. <a href="#/clientes">Voltar aos clientes</a></div>'; return; }
+    if (!c) { corpo.innerHTML = '<div class="t-vazio"><b>Cliente não encontrado</b>Esta pessoa não está na sua lista. <a href="#/clientes">Voltar aos clientes</a>' + (C.ehMaster && /^[0-9a-f-]{36}$/i.test(String(id || "")) ? '<br>Se ela já foi sua cliente de terapia, o processo continua guardado: <a href="terapia.html?p=' + id + '&antiga=1">abrir pela página antiga</a>.' : "") + "</div>"; return; }
     if (VELHA[aba]) { const m = VELHA[aba]; aba = m[0]; sub = m[1] || sub; history.replaceState(null, "", "#/clientes/" + id + "/" + aba + (sub ? "/" + sub : "")); }
     if (aba !== "cliente-ve" && !ABAS2.some(function (a) { return a[0] === aba; })) aba = "visao";
     $topo(c.nome);
@@ -651,6 +656,61 @@
     f.innerHTML = '<nav class="k-chips2">' + [["cadastro", "Cadastro"], ["anamnese", "Anamnese" + (C.anamneseNova(c.id) ? '<span class="ponto" aria-label="nova"></span>' : "")], ["financeiro", "Financeiro 🔒"]].map(function (i) { return '<a href="#/clientes/' + c.id + "/sobre/" + i[0] + '"' + (i[0] === sub ? ' aria-current="true"' : "") + ">" + i[1] + "</a>"; }).join("") + "</nav>" + '<div id="fSub"></div>';
     ABA[sub](f.querySelector("#fSub"), c);
   };
+
+  /* ---------- resultado de teste lançado à mão (um teste feito fora do site, em papel ou em outro sistema) ---------- */
+  const lerNumero = function (t) { t = String(t == null ? "" : t).trim().replace(",", "."); return t === "" || !/^-?\d+(\.\d+)?$/.test(t) ? NaN : Number(t); };
+  C.lancarResultado = function (pid) {
+    const c = C.d.porId[pid]; if (!c) return;
+    const antes = (C.f && C.f.id === pid ? C.f.resultados : []) || [];
+    const nomes = []; antes.slice().reverse().forEach(function (r) { if (r.teste && nomes.indexOf(r.teste) === -1) nomes.push(r.teste); });
+    Object.keys(C.TESTE).forEach(function (k) { if (nomes.indexOf(C.TESTE[k][1]) === -1) nomes.push(C.TESTE[k][1]); });
+    const linhaDim = function (n, v) { return '<div class="kr-dim" style="display:flex;gap:8px;margin-bottom:8px"><input aria-label="Nome da dimensão" placeholder="Ex.: Medo de errar" maxlength="60" value="' + esc(n || "") + '" style="flex:2;min-width:0"><input aria-label="Nota" inputmode="decimal" placeholder="Nota" maxlength="8" value="' + esc(v || "") + '" style="flex:1;min-width:0"></div>'; };
+    /* ao repetir o mesmo teste, os nomes das dimensões já vêm preenchidos */
+    const dimsDe = function (nome) { const r = antes.slice().reverse().find(function (x) { return x.teste === nome && Array.isArray(x.dimensoes) && x.dimensoes.length; }); return r ? r.dimensoes.map(function (d) { return linhaDim(d.nome, ""); }).join("") : linhaDim("", ""); };
+    const ini = antes.length ? antes[antes.length - 1].teste : "";
+    const j = C.janela({ titulo: "Lançar resultado", selo: C.primeiro(c.nome), corpo:
+      '<p class="k-mini" style="margin:0 0 14px">Para um teste feito fora do site, em papel ou em outro sistema. Os testes agendados aqui guardam o resultado sozinhos.</p>' +
+      '<div class="t-campo"><label for="krNome">Teste</label><input id="krNome" maxlength="80" list="krLista" placeholder="Ex.: Teste de Travas Mentais" value="' + esc(ini) + '"><datalist id="krLista">' + nomes.map(function (n) { return '<option value="' + esc(n) + '">'; }).join("") + "</datalist></div>" +
+      '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px"><div class="t-campo"><label for="krData">Data</label><input id="krData" type="date" value="' + C.hoje + '" max="' + C.hoje + '"></div>' +
+      '<div class="t-campo"><label for="krPont">Pontuação geral</label><input id="krPont" inputmode="decimal" maxlength="10" placeholder="Ex.: 62"></div></div>' +
+      '<label class="k-check" style="margin-bottom:14px">' + C.chave("menor", false, "Quanto menor a pontuação, melhor") + "<span>Neste teste, quanto menor a pontuação, melhor</span></label>" +
+      '<div class="t-campo"><span class="t-rot">Dimensões (opcional)</span><div id="krDims">' + dimsDe(ini) + '</div><button class="t-btn sec mini" type="button" id="krMais">+ Adicionar dimensão</button><div class="ajuda">Cada parte do teste com a sua nota. Ao repetir o mesmo teste, os nomes já vêm preenchidos.</div></div>' +
+      '<div class="t-campo"><label for="krObs">Observação</label><textarea id="krObs" rows="2" maxlength="600"></textarea></div>' +
+      /* quem vê: o mesmo que vale para a parte Testes da ficha (a regra é do banco; aqui só fica à vista antes de salvar) */
+      (C.f && C.f.id === pid && verSecao("testes")
+        ? '<div class="t-aviso atencao" id="krVe" style="margin:0">👁 ' + esc(C.primeiro(c.nome)) + " vê este resultado na área dela, com as dimensões e a observação, porque a parte Testes está liberada. Para mudar, abra “O que o cliente vê”, na ficha.</div>"
+        : '<p class="k-mini" id="krVe" style="margin:0">🔒 Só você vê: a parte Testes não está liberada para ' + esc(C.primeiro(c.nome)) + ".</p>"),
+      botoes: [{ txt: "Salvar resultado", acao: async function (j) {
+        const nome = j.q("#krNome").value.trim();
+        if (nome.length < 2) { C.toast("Escreva o nome do teste.", true); j.q("#krNome").focus(); return; }
+        const data = j.q("#krData").value; if (!data) { C.toast("Escolha a data.", true); return; }
+        const dims = []; let ruim = false;
+        j.el.querySelectorAll("#krDims .kr-dim").forEach(function (l) {
+          const i = l.querySelectorAll("input"), n = i[0].value.trim(), v = i[1].value.trim();
+          if (!n && !v) return;
+          const num = lerNumero(v); if (!n || isNaN(num)) { ruim = true; return; }
+          dims.push({ nome: n, nota: num });
+        });
+        if (ruim) { C.toast("Cada dimensão precisa de nome e nota.", true); return; }
+        const pt = j.q("#krPont").value.trim(), pont = pt ? lerNumero(pt) : null;
+        if (pont !== null && isNaN(pont)) { C.toast("A pontuação geral precisa ser um número.", true); return; }
+        if (pont === null && !dims.length) { C.toast("Preencha a pontuação geral ou pelo menos uma dimensão.", true); return; }
+        const r = await supa().from("testes_resultados").insert({ perfil_id: pid, teste: nome, data: data, pontuacao: pont, menor_melhor: C.lerChave(j.el, "menor"), dimensoes: dims, observacao: j.q("#krObs").value.trim() || null });
+        if (r.error) { C.toast("Não consegui salvar o resultado.", true); return; }
+        j.fechar(); C.toast("Resultado salvo."); C.atualizar();
+      } }, { txt: "Cancelar", cls: "sec" }] });
+    j.el.addEventListener("click", function (e) { if (e.target.closest("#krMais")) { j.q("#krDims").insertAdjacentHTML("beforeend", linhaDim("", "")); const l = j.el.querySelectorAll("#krDims .kr-dim"); l[l.length - 1].querySelector("input").focus(); } });
+    j.q("#krNome").addEventListener("change", function () { const vazias = Array.prototype.every.call(j.el.querySelectorAll("#krDims input"), function (i) { return !i.value.trim(); }); if (vazias) j.q("#krDims").innerHTML = dimsDe(this.value.trim()); });
+  };
+  document.addEventListener("click", async function (e) {
+    const n = e.target.closest("[data-resultado-novo]");
+    if (n) { C.lancarResultado(n.dataset.resultadoNovo); return; }
+    const a = e.target.closest("[data-resultado-apagar]"); if (!a) return;
+    if (!(await C.confirmar("Apagar este resultado?", "Ele sai da ficha e da linha do tempo. Não dá para desfazer.", "Apagar", true))) return;
+    const r = await supa().from("testes_resultados").delete().eq("id", a.dataset.resultadoApagar);
+    if (r.error) { C.toast("Não consegui apagar o resultado.", true); return; }
+    C.toast("Resultado apagado."); C.atualizar();
+  });
 
   /* partes da ficha que a tela da sessão (casa-sessao.js) também usa: os mesmos dados, gráficos e janelas */
   C.fichaPartes = { carregar: carregarFicha, roda: roda, linhas: linhas, leg: leg, htmlAcao: htmlAcao, janelaAcao: janelaAcao, janelaNota: janelaNota, notasDe: notasDe, ultima: ultima, primeira: primeira, num1: num1 };

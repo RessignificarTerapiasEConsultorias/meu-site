@@ -347,8 +347,8 @@
       h += "<b>Vídeo dentro do site</b><small>A chamada abre aqui, ao lado do painel. " + pri + " entra pelo botão Entrar na sessão, na área dela, ou pelo link que você mandar.</small></div>" +
         '<div class="ks-chamada-acs"><button class="t-btn" type="button" data-ks-sala="abrir">' + IC.video + "Abrir a sala de vídeo</button>" + (C.temFuso ? '<button class="t-btn sec" type="button" data-ks-sala="endereco">Usar outro endereço</button>' : "") + "</div>";
     } else if (videoSite.liberado) {
-      h += "<b>O vídeo pelo site ainda não está ligado</b><small>" + esc(videoSite.configurada ? (videoSite.detalhe || "A Daily não aceitou a chave.") : "Falta ligar a conta da Daily: são 2 passos, na tela de Terapia.") + " Enquanto isso, use o painel com a chamada por fora.</small></div>" +
-        '<div class="ks-chamada-acs"><a class="t-btn sec" href="terapia-lista.html#salaCartao">Ver os 2 passos</a>' + (C.temFuso ? '<button class="t-btn sec" type="button" data-ks-sala="endereco">Usar outro endereço</button>' : "") + "</div>";
+      h += "<b>O vídeo pelo site ainda não está ligado</b><small>" + esc(videoSite.configurada ? (videoSite.detalhe || "A Daily não aceitou a chave.") : "Falta ligar a conta da Daily: são 2 passos.") + " Enquanto isso, use o painel com a chamada por fora.</small></div>" +
+        '<div class="ks-chamada-acs"><button class="t-btn sec" type="button" data-video-na-hora>Ver os 2 passos</button>' + (C.temFuso ? '<button class="t-btn sec" type="button" data-ks-sala="endereco">Usar outro endereço</button>' : "") + "</div>";
     } else {
       h += "<b>Vai atender por vídeo?</b><small>Guarde aqui o endereço da chamada (Meet, Zoom, WhatsApp Web). Se o atendimento é presencial, é só usar o painel.</small></div>" +
         (C.temFuso ? '<div class="ks-chamada-acs"><button class="t-btn sec" type="button" data-ks-sala="endereco">Pôr o endereço da chamada</button></div>' : "");

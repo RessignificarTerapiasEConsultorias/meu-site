@@ -210,6 +210,7 @@ html.k-v2.noite{--k-info:#AECBF5;--k-info-fundo:rgba(141,180,238,.14);--k-info-b
 .k-v2 .k-td.at .k-td-p i{box-shadow:0 0 0 1.5px var(--t-acao-claro)}
 
 /* ---------- a ficha ---------- */
+.k-v2 .t-secao{flex-wrap:wrap}
 .k-v2 .k-heroi{display:flex;align-items:center;gap:16px;padding:16px 18px;border-radius:var(--t-r4);background:linear-gradient(120deg,var(--t-ouro-fundo),var(--t-cartao) 60%);border:1px solid var(--t-ouro-borda);box-shadow:var(--t-sombra)}
 .k-v2.noite .k-heroi{background:linear-gradient(120deg,var(--t-ouro-fundo),color-mix(in srgb,var(--t-cartao) 60%,transparent) 55%)}
 .k-v2 .k-heroi>div:nth-child(2){flex:1;min-width:0}
@@ -323,11 +324,15 @@ html.k-v2.noite{--k-info:#AECBF5;--k-info-fundo:rgba(141,180,238,.14);--k-info-b
   .k-v2 .k-anel-av.g{width:64px;height:64px}
   .k-v2 .k-anel-av.g>span{inset:7px;font-size:19px}
   .k-v2 .k-heroi h1{font-size:22px;white-space:normal}
-  .k-v2 .k-heroi-acs{width:100%;flex-wrap:nowrap;justify-content:stretch}
+  .k-v2 .k-heroi-acs{width:100%;flex-wrap:wrap;justify-content:stretch}
+
   .k-v2 .k-heroi-acs .t-btn{flex:1;padding:0 10px}
   .k-v2 .k-heroi-acs .t-btn.redondo,.k-v2 .k-heroi-acs a.t-btn.sec{flex:none;width:44px;padding:0}
   .k-v2 .k-heroi-acs .lg{display:none}
   .k-v2 .k-heroi-acs .t-btn svg.ic{margin:0}
+  /* na hora da sessão há um botão a mais: ele ganha a linha de cima, para os outros caberem */
+  .k-v2 .k-heroi-acs .t-btn[data-iniciar-sessao]{flex:1 0 100%;order:-1}
+  .k-v2 .k-heroi-acs .t-btn[data-iniciar-sessao] svg.ic{margin-right:8px}
   .k-v2 .k-abas{width:100%}
   .k-v2 .k-abas a{flex:1 0 auto;justify-content:center;padding:8px 9px;font-size:13px}
   .k-v2 .k-kan{grid-template-columns:minmax(0,1fr)}
