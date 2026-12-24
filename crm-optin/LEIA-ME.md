@@ -8,7 +8,8 @@ NADA DAQUI ESTÁ NO AR. Substitui a prévia de 20/12 ("Etapa 1"), que barrava co
 | Saiu da lista, ou está em não enviar | não | não; se há cobrança ou reunião, avisa para falar pessoalmente | não |
 | Aceite explícito (site, Raio-X Express, Jogo, inscrição) | sim | só com vínculo | sim |
 | Tocou em "Parar promoções" | não | só com vínculo | sim |
-| Só escreveu, ou só respondeu a um modelo | não | só com vínculo | sim |
+| Respondeu a um modelo até 23/12 (aceite confirmado pelo Mauricio) | sim | só com vínculo | sim |
+| Só escreveu, ou respondeu a um modelo depois disso | não | só com vínculo | sim |
 | Sem rastro (planilha) | não | só com vínculo | sim |
 
 - Vínculo: cobrança aberta, contrato ativo, reunião confirmada em `wa_agenda`, ou etiqueta de inscrição na aula dos últimos 60 dias. Fica gravado em `wa_envio_bases` como base transacional.
@@ -21,13 +22,13 @@ NADA DAQUI ESTÁ NO AR. Substitui a prévia de 20/12 ("Etapa 1"), que barrava co
 1. `1-migracao.sql`: tabelas, trava e remendos em 5 funções. Para sozinho se alguma função tiver mudado.
 2. `2-conferir-antes.sql`: só leitura, mostra as contagens.
 3. `3-gravar-provas.sql`: preenche as provas que já existem.
-4. `4-opcional-validar-respostas.sql`: SÓ com um "sim" específico. Libera marketing para quem respondeu a um modelo, sem aceite explícito.
+4. `4-aceites-confirmados.sql`: libera marketing para as 181 pessoas que responderam a um modelo até 23/12, aceite confirmado pelo Mauricio em 23/12. A prova guarda o botão tocado (124) ou diz que não há registro no CRM (57).
 5. `9-desfazer.sql`: volta tudo.
 - `servidor/remendo.py`: gera a versão nova da função `whatsapp` (testado na que está no ar e no rascunho v18). `whatsapp-teste` precisa do mesmo remendo ou ser desligada.
-- `teste-local/`: 57 conferências em banco local, com o texto real das funções do ar.
+- `teste-local/`: 59 conferências em banco local, com o texto real das funções do ar.
 
 ## Ordem para ligar (só com OK)
-1. Rodar `2-conferir-antes.sql`. 2. `1-migracao.sql` e `3-gravar-provas.sql` em seguida. 3. Publicar a função `whatsapp` com o remendo. 4. Levar o painel para o `main`. 5. Testar só com o número da equipe.
+1. Rodar `2-conferir-antes.sql`. 2. `1-migracao.sql`, `3-gravar-provas.sql` e `4-aceites-confirmados.sql` em seguida. 3. Publicar a função `whatsapp` com o remendo. 4. Levar o painel para o `main`. 5. Testar só com o número da equipe.
 O remendo do servidor não pode ir ao ar antes do banco: sem a função da trava, ele não envia nada.
 
 ## Conferido no histórico de 30 dias (só leitura, 23/12)

@@ -15,7 +15,7 @@ insert into wa_contatos (conta_id, telefone, telefone_chave, nome, origem, optin
 select '00000000-0000-0000-0000-0000000000aa', '55819000000' || lpad(n::text, 2, '0'), private.wa_fone_chave('55819000000' || lpad(n::text, 2, '0')), k, o, true, k like 'saiu%', e::text[]
 from (values (1,'planilha','painel','{}'),(2,'escreveu','whatsapp','{}'),(3,'respondeu','painel','{}'),(4,'site','site','{}'),(5,'jogo','jogo','{}'),(6,'raiox','raio-x','{}'),(7,'inscrita','inscricao','{}'),
   (8,'saiu','painel','{}'),(9,'saiu_devendo','painel','{}'),(10,'bloqueada','painel','{}'),(11,'bloqueada_reuniao','painel','{}'),(12,'devedora','painel','{}'),(13,'contrato','painel','{}'),(14,'reuniao','painel','{}'),
-  (15,'aula','painel','{aulas-inscrito}'),(16,'aula_velha','painel','{aulas-inscrito}'),(17,'parou_promo','jogo','{pediu-para-sair}'),(18,'equipe','painel','{}'),(19,'lgpd','painel','{nao-contatar-lgpd}'),(20,'retro_jogo','jogo','{}'),(21,'retro_resp','painel','{}'),(22,'retro_recusa','painel','{}')) x(n, k, o, e);
+  (15,'aula','painel','{aulas-inscrito}'),(16,'aula_velha','painel','{aulas-inscrito}'),(17,'parou_promo','jogo','{pediu-para-sair}'),(18,'equipe','painel','{}'),(19,'lgpd','painel','{nao-contatar-lgpd}'),(20,'retro_jogo','jogo','{}'),(21,'retro_resp','painel','{}'),(22,'retro_recusa','painel','{}'),(23,'retro_texto','painel','{}')) x(n, k, o, e);
 insert into bloq select telefone_chave from wa_contatos where nome like 'bloqueada%';
 insert into wa_templates (conta_id, nome, categoria, status) values ('00000000-0000-0000-0000-0000000000aa','aulas_10x_dezembro','MARKETING','APPROVED'),('00000000-0000-0000-0000-0000000000aa','cobranca_lia_hoje_link','UTILITY','APPROVED'),('00000000-0000-0000-0000-0000000000aa','video_sistema_disponivel','UTILITY','APPROVED');
 insert into perfis (id, telefone) values ('00000000-0000-0000-0000-000000000901','(81) 90000-0012'),('00000000-0000-0000-0000-000000000902','81 90000-0013'),('00000000-0000-0000-0000-000000000903','5581900000009');
@@ -26,8 +26,8 @@ insert into wa_etiqueta_entradas (conta_id, contato_id, etiqueta, em) select con
 insert into wa_alerta_destinos (conta_id, contato_id) select conta_id, id from wa_contatos where nome = 'equipe';
 -- o que já existia antes das fases
 insert into jogo_leads (codigo, contato_id, origem) values ('J-VELHO', pg_temp.c('retro_jogo'), 'instagram');
-insert into wa_mensagens (contato_id, conta_id, direcao, tipo, template_nome, criado_em) select id, conta_id, 'saida', 'template', 'aulas_10x_dezembro', now() - interval '3 days' from wa_contatos where nome in ('retro_resp', 'retro_recusa');
-insert into wa_mensagens (contato_id, conta_id, direcao, tipo, texto, criado_em) values (pg_temp.c('retro_resp'), '00000000-0000-0000-0000-0000000000aa', 'entrada', 'button', 'Quero ver', now() - interval '2 days'), (pg_temp.c('retro_recusa'), '00000000-0000-0000-0000-0000000000aa', 'entrada', 'button', 'Parar promoções', now() - interval '2 days');
+insert into wa_mensagens (contato_id, conta_id, direcao, tipo, template_nome, criado_em) select id, conta_id, 'saida', 'template', 'aulas_10x_dezembro', '2026-12-10 10:00-03' from wa_contatos where nome in ('retro_resp', 'retro_recusa', 'retro_texto');
+insert into wa_mensagens (contato_id, conta_id, direcao, tipo, texto, criado_em) values (pg_temp.c('retro_resp'), '00000000-0000-0000-0000-0000000000aa', 'entrada', 'button', 'Quero participar', '2026-12-11 10:00-03'), (pg_temp.c('retro_recusa'), '00000000-0000-0000-0000-0000000000aa', 'entrada', 'button', 'Parar promoções', '2026-12-11 10:00-03'), (pg_temp.c('retro_texto'), '00000000-0000-0000-0000-0000000000aa', 'entrada', 'text', 'bom dia', '2026-12-11 10:00-03');
 
 \ir ../1-migracao.sql
 \set ON_ERROR_STOP on
@@ -93,8 +93,10 @@ select pg_temp.t('envio grava a base: vínculo, consentimento ou sem base', (sel
 -- preenchimento retroativo
 \ir ../3-gravar-provas.sql
 select pg_temp.t('retroativo: jogo vira marketing; resposta vira conversa; recusa não vira prova', (pg_temp.g('retro_jogo', 'aulas_10x_dezembro') ->> 'pode')::boolean and not (pg_temp.g('retro_resp', 'aulas_10x_dezembro') ->> 'pode')::boolean and exists (select 1 from wa_contatos where nome = 'retro_resp' and optin_prova_id is not null) and exists (select 1 from wa_contatos where nome = 'retro_recusa' and optin_prova_id is null));
-\ir ../4-opcional-validar-respostas.sql
-select pg_temp.t('opcional: quem respondeu passa a receber e fica escrito que foi decisão do dono', pg_temp.g('retro_resp', 'aulas_10x_dezembro') -> 'prova' ->> 'validacao' like 'Validado pelo dono%' and not (pg_temp.g('escreveu', 'aulas_10x_dezembro') ->> 'pode')::boolean);
+\ir ../4-aceites-confirmados.sql
+select pg_temp.t('confirmados: quem tocou num botão recebe, com botão, modelo e data na prova', (pg_temp.g('retro_resp', 'aulas_10x_dezembro') ->> 'pode')::boolean and pg_temp.g('retro_resp', 'aulas_10x_dezembro') -> 'prova' ->> 'validacao' like 'Tocou em "Quero participar" em 11/12/2026 10:00, modelo aulas_10x_dezembro%confirmado pelo dono%');
+select pg_temp.t('confirmados: quem não tocou recebe, e a prova diz que não há registro', (pg_temp.g('retro_texto', 'aulas_10x_dezembro') ->> 'pode')::boolean and pg_temp.g('retro_texto', 'aulas_10x_dezembro') -> 'prova' ->> 'validacao' like '%sem registro do aceite no CRM.' and exists (select 1 from wa_optin_provas p join wa_contatos c on c.optin_prova_id = p.id where c.nome = 'retro_texto' and p.aceite_texto is null));
+select pg_temp.t('confirmados: quem só escreveu, recusou, veio de planilha ou respondeu depois continua fora', not exists (select 1 from (values ('escreveu'), ('retro_recusa'), ('planilha'), ('respondeu')) x(k) where (pg_temp.g(k, 'aulas_10x_dezembro') ->> 'pode')::boolean));
 insert into raiox_express (contato_id) values (pg_temp.c('escreveu'));
 select pg_temp.t('quem só escreveu e depois faz o Raio-X passa a receber', (pg_temp.g('escreveu', 'aulas_10x_dezembro') ->> 'pode')::boolean);
 select pg_temp.t('nenhum erro nos gatilhos', (select count(*) = 0 from wa_log));

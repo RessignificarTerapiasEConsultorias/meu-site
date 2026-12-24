@@ -414,4 +414,4 @@ begin
 end $p$;
 
 commit;
--- Depois de aplicar: 2-conferir-antes.sql (só leitura) e, com OK, 3-gravar-provas.sql.
+-- Depois de aplicar: 2-conferir-antes.sql (só leitura) e, com OK, 3-gravar-provas.sql e 4-aceites-confirmados.sql.
