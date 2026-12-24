@@ -669,17 +669,17 @@
     const dimsDe = function (nome) { const r = antes.slice().reverse().find(function (x) { return x.teste === nome && Array.isArray(x.dimensoes) && x.dimensoes.length; }); return r ? r.dimensoes.map(function (d) { return linhaDim(d.nome, ""); }).join("") : linhaDim("", ""); };
     const ini = antes.length ? antes[antes.length - 1].teste : "";
     const j = C.janela({ titulo: "Lançar resultado", selo: C.primeiro(c.nome), corpo:
-      '<p class="k-mini" style="margin:0 0 14px">Para um teste feito fora do site, em papel ou em outro sistema. Os testes agendados aqui guardam o resultado sozinhos.</p>' +
+      '<p class="k-mini" style="margin:0 0 10px">Para um teste feito fora do site, em papel ou em outro sistema. Os testes agendados aqui guardam o resultado sozinhos.</p>' +
+      /* quem vê: o mesmo que vale para a parte Testes da ficha (a regra é do banco; aqui só fica à vista antes de salvar) */
+      (C.f && C.f.id === pid && verSecao("testes")
+        ? '<div class="t-aviso atencao" id="krVe" style="margin:0 0 14px">👁 ' + esc(C.primeiro(c.nome)) + " vê este resultado na área dela, com as dimensões e a observação, porque a parte Testes está liberada. Para mudar, abra “O que o cliente vê”, na ficha.</div>"
+        : '<p class="k-mini" id="krVe" style="margin:0 0 14px">🔒 Só você vê: a parte Testes não está liberada para ' + esc(C.primeiro(c.nome)) + ".</p>") +
       '<div class="t-campo"><label for="krNome">Teste</label><input id="krNome" maxlength="80" list="krLista" placeholder="Ex.: Teste de Travas Mentais" value="' + esc(ini) + '"><datalist id="krLista">' + nomes.map(function (n) { return '<option value="' + esc(n) + '">'; }).join("") + "</datalist></div>" +
       '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px"><div class="t-campo"><label for="krData">Data</label><input id="krData" type="date" value="' + C.hoje + '" max="' + C.hoje + '"></div>' +
       '<div class="t-campo"><label for="krPont">Pontuação geral</label><input id="krPont" inputmode="decimal" maxlength="10" placeholder="Ex.: 62"></div></div>' +
-      '<label class="k-check" style="margin-bottom:14px">' + C.chave("menor", false, "Quanto menor a pontuação, melhor") + "<span>Neste teste, quanto menor a pontuação, melhor</span></label>" +
+      '<label class="k-check" style="margin-bottom:14px">' + C.chave("menor", !!(antes.length && antes[antes.length - 1].menor_melhor), "Quanto menor a pontuação, melhor") + "<span>Neste teste, quanto menor a pontuação, melhor</span></label>" +
       '<div class="t-campo"><span class="t-rot">Dimensões (opcional)</span><div id="krDims">' + dimsDe(ini) + '</div><button class="t-btn sec mini" type="button" id="krMais">+ Adicionar dimensão</button><div class="ajuda">Cada parte do teste com a sua nota. Ao repetir o mesmo teste, os nomes já vêm preenchidos.</div></div>' +
-      '<div class="t-campo"><label for="krObs">Observação</label><textarea id="krObs" rows="2" maxlength="600"></textarea></div>' +
-      /* quem vê: o mesmo que vale para a parte Testes da ficha (a regra é do banco; aqui só fica à vista antes de salvar) */
-      (C.f && C.f.id === pid && verSecao("testes")
-        ? '<div class="t-aviso atencao" id="krVe" style="margin:0">👁 ' + esc(C.primeiro(c.nome)) + " vê este resultado na área dela, com as dimensões e a observação, porque a parte Testes está liberada. Para mudar, abra “O que o cliente vê”, na ficha.</div>"
-        : '<p class="k-mini" id="krVe" style="margin:0">🔒 Só você vê: a parte Testes não está liberada para ' + esc(C.primeiro(c.nome)) + ".</p>"),
+      '<div class="t-campo" style="margin-bottom:0"><label for="krObs">Observação</label><textarea id="krObs" rows="2" maxlength="600"></textarea></div>',
       botoes: [{ txt: "Salvar resultado", acao: async function (j) {
         const nome = j.q("#krNome").value.trim();
         if (nome.length < 2) { C.toast("Escreva o nome do teste.", true); j.q("#krNome").focus(); return; }
