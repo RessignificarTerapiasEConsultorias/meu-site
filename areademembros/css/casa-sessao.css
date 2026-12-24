@@ -106,6 +106,21 @@ html.ks-mini.tera .ks-volta-mini>span{white-space:nowrap;overflow:hidden;text-ov
 .tera .ks-cont.ok{background:var(--t-ok-fundo);color:var(--t-ok);border-color:transparent}
 .tera .ks-linha2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 
+/* tela da cliente: a faixa "Ana vê: …" e os botões de projetar */
+.tera .ks-tela-barra{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:0 0 12px;padding:9px 12px 9px 14px;border-radius:16px;background:var(--t-ouro-fundo);border:1px solid var(--t-ouro-borda)}
+.tera .ks-tela-barra[hidden]{display:none}
+.tera .ks-tela-ver{flex:1 1 180px;min-width:0;font-size:14px;color:var(--t-texto)}
+.tera .ks-tela-ver i{display:inline-block;width:9px;height:9px;margin-right:8px;border-radius:50%;background:var(--t-ouro-bruto);box-shadow:0 0 0 4px var(--t-ouro-fundo);vertical-align:baseline}
+.tera .ks-tela-ver b{color:var(--t-titulo)}
+.tera .ks-tela-ver small{color:var(--t-suave);font-size:13px}
+.tera .ks-tela-acs{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tera .ks-ritmo{min-height:36px;padding:0 10px;border-radius:999px;border:1.5px solid var(--t-campo-borda);background:var(--t-campo);color:var(--t-texto);font:600 13.5px var(--t-sans)}
+.tera .ks-proj{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.tera .ks-proj>span{font-size:13.5px;color:var(--t-suave);margin-right:2px}
+.tera .ks-dois{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end}
+.tera .ks-tela-btn.ativo{border-color:var(--t-ouro-borda);background:var(--t-ouro-fundo);color:var(--t-ouro)}
+.tera .ks-mapa>.t-btn{flex:none}
+
 /* roteiro */
 .tera .ks-passos{display:grid}
 .tera .ks-passo{display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-bottom:1px dashed var(--t-linha)}
@@ -202,6 +217,7 @@ html.ks-mini.tera .ks-volta-mini>span{white-space:nowrap;overflow:hidden;text-ov
   .tera .ks-tempo small{display:none}
   .tera .ks-lg{display:none}
   .tera .ks-cab-acs .t-btn{padding:0 14px}
+  .tera .ks-cab-acs .ks-tela-btn{width:42px;padding:0}
   .tera .ks-fusos{order:9;flex:1 1 100%;text-align:center}
   html.ks-foco.tera .ks-coluna>.t-corpo{padding:12px 12px 48px}
   .tera .ks-video{padding:12px 12px 0}

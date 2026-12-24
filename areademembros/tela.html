@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="tera noite">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Projeção da sessão | Ressignificar</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Karla:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/terapia-tema.css?v=202612031">
+<link rel="stylesheet" href="css/tela.css?v=20261224a">
+</head>
+<body>
+<!-- Tela da cliente: o que quem atende escolhe projetar durante a sessão (evolução, roda da vida, ações, plano e mapas).
+     Esta página não tem login e não lê o banco: só desenha o que a tela da sessão (Minha Clínica) manda, nesta mesma máquina.
+     Quem atende compartilha esta janela na chamada, ou a leva para a TV no atendimento presencial. -->
+<main class="tl" id="tela" data-cena="espera">
+  <header class="tl-cab">
+    <div class="tl-tit"><p class="tl-olho" id="tlOlho"></p><h1 id="tlTitulo"></h1></div>
+    <div class="tl-quem" id="tlQuem"></div>
+  </header>
+  <section class="tl-cena" id="tlCena">
+    <div class="tl-capa"><p class="tl-olho-g">Projeção da sessão</p><h2>Aguardando</h2><p>Esta janela mostra o que for escolhido na tela da sessão, na Minha Clínica.</p></div>
+  </section>
+  <footer class="tl-pe"><span id="tlPe"></span><button class="tl-cheia" type="button" id="tlCheia" aria-label="Tela cheia (tecla F)">Tela cheia</button></footer>
+</main>
+<script src="js/terapia-cores.js?v=202612031"></script>
+<script src="js/tela-cenas.js?v=20261224a"></script>
+<script src="js/tela.js?v=20261224a"></script>
+</body>
+</html>
