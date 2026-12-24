@@ -13,6 +13,8 @@ NO AR desde 23/12/2026, com OK do Mauricio: banco, provas, função `whatsapp` e
 | Sem rastro (planilha) | não | só com vínculo | sim |
 
 - Vínculo: cobrança aberta, contrato ativo, reunião confirmada em `wa_agenda`, ou etiqueta de inscrição na aula dos últimos 60 dias. Fica gravado em `wa_envio_bases` como base transacional.
+- Teste de 7 dias (OK do Mauricio em 23/12): o acesso registrado em `acessos_temporarios` é vínculo para `mapas_teste_pagina_liberada` e `mapas_teste_fim_decisao` (teste valendo) e para `mapas_pagamento_apos_teste` (teste valendo ou encerrado há até 3 dias, porque a rotina manda logo depois do fim). A etiqueta `teste-7d` não serve: marca também quem só foi convidado.
+- Ainda contam como marketing, sem decisão: `mapas_teste_passo_do_dia`, `mapas_cliente_respondeu` e `mapas_cadastro_continuar` (em análise na Meta em 23/12).
 - Aceite de marketing não substitui vínculo: ninguém recebe cobrança sem ter cobrança.
 - Modelo fora da tabela `wa_modelo_finalidades` conta como marketing, mesmo que a Meta diga "utilidade". Caso do `video_sistema_disponivel`.
 - Contas de clientes do CRM, inclusive a de demonstração em análise na Meta: só o bloqueio geral vale. Prova e vínculo são só da conta principal.
@@ -24,15 +26,17 @@ NO AR desde 23/12/2026, com OK do Mauricio: banco, provas, função `whatsapp` e
 2. `2-conferir-antes.sql`: só leitura, mostra as contagens.
 3. `3-gravar-provas.sql`: preenche as provas que já existem.
 4. `4-aceites-confirmados.sql`: libera marketing para as 181 pessoas que responderam a um modelo até 23/12, aceite confirmado pelo Mauricio em 23/12. A prova guarda o botão tocado (124) ou diz que não há registro no CRM (57).
-5. `9-desfazer.sql`: volta tudo.
+5. `5-teste-7-dias.sql`: o teste de 7 dias como vínculo. O topo do arquivo diz como voltar só esta parte.
+6. `9-desfazer.sql`: volta tudo.
 - `servidor/remendo.py`: gera a versão nova da função `whatsapp`. Qualquer versão futura (como o rascunho do "Conectar WhatsApp") precisa passar por ele antes de subir, senão a trava some do servidor. `whatsapp-teste` precisa do mesmo remendo ou ser desligada.
-- `teste-local/`: 64 conferências em banco local, com o texto real das funções do ar.
+- `teste-local/`: 64 conferências (`teste.sql`) e mais 19 do teste de 7 dias (`teste-7-dias.sql`), em banco local, com o texto real das funções do ar.
 
 ## Como foi ligado (23/12/2026)
 1. Banco: migrações `optin_provas_e_envio_por_finalidade`, `optin_numero_da_equipe_passa_na_trava` e `optin_funcoes_internas_sem_acesso_publico` (o `1-migracao.sql` já traz as três juntas).
 2. Provas: `3-gravar-provas.sql` e `4-aceites-confirmados.sql`. Resultado: 184 pessoas podem receber marketing.
 3. Servidor: função `whatsapp`, publicação 18 no Supabase (a 17 com o remendo), conferida igual ao arquivo testado.
 4. Painel: `main`, commit `2d549cf`.
+5. Teste de 7 dias: migração `optin_teste_7_dias_como_vinculo`.
 
 ## Como desfazer
 Nesta ordem: 1. publicar de novo a função `whatsapp` sem o remendo; 2. voltar os 3 arquivos do painel; 3. rodar `9-desfazer.sql`.

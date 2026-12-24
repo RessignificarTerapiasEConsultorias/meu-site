@@ -32,6 +32,7 @@ drop function if exists private.wa_envio_base_registrar();
 drop function if exists private.wa_modelo_tem_base(uuid, text);
 drop function if exists public.wa_modelo_pode_enviar(uuid, text, text);
 drop function if exists private.wa_vinculo(uuid, text);
+drop function if exists private.wa_vinculo_teste(uuid, text);
 drop function if exists private.wa_modelo_finalidade(uuid, text);
 drop table if exists public.wa_modelo_finalidades;
 drop function if exists private.wa_optin_prova_mensagem();
