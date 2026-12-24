@@ -17,7 +17,8 @@
     fora: svg('<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'),
     certo: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
     xis: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
-    voltar: svg('<path d="M15 5l-7 7 7 7"/>')
+    voltar: svg('<path d="M15 5l-7 7 7 7"/>'),
+    tela: svg('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>')
   };
   const z2 = function (n) { return String(n).padStart(2, "0"); };
   const mmss = function (seg) { seg = Math.max(0, Math.floor(seg)); const h = Math.floor(seg / 3600), m = Math.floor(seg % 3600 / 60); return (h ? h + ":" + z2(m) : z2(m)) + ":" + z2(seg % 60); };
@@ -48,6 +49,7 @@
   document.addEventListener("click", function (e) {
     if (!e.target.closest("[data-sair-casa]")) return;
     try { for (let i = sessionStorage.length - 1; i >= 0; i--) { const k = sessionStorage.key(i); if (k && k.indexOf(CHAVE) === 0) sessionStorage.removeItem(k); } } catch (x) {}
+    mandarTela({ tipo: "fechar" });   /* e a tela da cliente fecha */
   });
 
   /* ---------- quem, quando ---------- */
@@ -195,6 +197,9 @@
       if (!S.r.passos) S.r.passos = {};
       if (S.r.sala && S.r.sala.codigo && !S.fim) S.sala = { codigo: S.r.sala.codigo, link: S.r.sala.link, estado: "", gente: 0 };
     }
+    /* tela da cliente: se a janela está aberta com outra sessão, volta para a capa desta; depois pergunta em que pé ela está */
+    if (T.sessao !== id) { const outra = !!T.sessao; T.sessao = id; T.cena = ""; T.mapa = ""; if (outra && telaViva()) enviarCena("capa", true); }
+    if (canalTela()) mandarTela({ tipo: "ola" });
     /* a sessão deixou de estar agendada por outro caminho (falta, cancelada, registrada pela janela): fecha a sala */
     if (s.situacao !== "agendada" && S.sala && !S.fechando) { S.fechando = true; fecharSala(); }
     if (s.situacao !== "agendada" && !S.fim) { S.fim = true; esquecer(S.id); }
@@ -208,6 +213,7 @@
     if (!C.f || C.f.id !== S.pid || C.f.velho) tarefas.push(P().carregar(S.pid));
     if (S.notaBanco === null && !S.fim) tarefas.push(carregarNotas(s));
     if (videoSite === null) tarefas.push(perguntarVideo());
+    if (S.mapas === undefined && !S.fim) tarefas.push(carregarMapas());
     if (!tarefas.length) return;
     await Promise.all(tarefas);
     if (!S || S.id !== id || !naRota()) return;
@@ -260,8 +266,9 @@
       '<a class="ks-quem" href="#/clientes/' + S.pid + '" title="Abrir a ficha">' + C.foto(c.nome) + '<span class="ks-quem-t"><b>' + esc(c.nome || "—") + "</b><small>Sessão " + C.numSessao(s) + " · " + esc(quando) + "</small></span></a>" +
       '<div class="ks-tempo" id="ksTempo" role="timer"></div><div class="ks-fusos" id="ksFusos"></div>' +
       '<div class="ks-cab-acs">' + (s.situacao === "agendada" ?
+        '<button class="t-btn sec ks-tela-btn" type="button" id="ksTelaBtn" data-ks-tela aria-label="Projetar para ' + esc(C.primeiro(c.nome)) + '">' + IC.tela + '<span class="ks-lg">Projetar</span></button>' +
         '<button class="t-btn sec redondo" type="button" data-ks-mais aria-label="Mais opções da sessão">⋯</button><button class="t-btn" type="button" data-ks-encerrar><span>Encerrar<span class="ks-lg"> sessão</span></span></button>' : "") + "</div>";
-    bater(); medirCab();
+    bater(); medirCab(); pintarTela();
   }
   /* a altura do cabeçalho: no celular o vídeo gruda logo abaixo dele */
   function medirCab() { const cab = el("ksCab"); if (cab && !cab.hidden && cab.offsetHeight) raizHtml.style.setProperty("--ks-cab-h", cab.offsetHeight + "px"); }
@@ -432,6 +439,167 @@
     }
   }
 
+  /* ================= TELA DA CLIENTE: o que quem atende projeta ================= */
+  /* Uma janela à parte (tela.html), que quem atende compartilha na chamada ou leva para a TV do consultório. Ela só desenha
+     o que recebe daqui, por um canal entre páginas deste site, nesta máquina. Nunca vão para lá notas privadas, o comentário
+     que o cliente deixou numa ação, nem valores. Ela só muda quando quem atende escolhe o que projetar. */
+  const T = { canal: null, janela: null, vista: 0, cena: "", mapa: "", estado: null, sessao: "" };
+  const NOME_CENA = { capa: "a capa", evolucao: "Evolução", roda: "Roda da vida", acoes: "Ações", plano: "Plano" };
+  const MAPAS_COM_AREAS = ["vida", "autoestima", "dinheiro", "procrastinacao", "profissional"];
+  function codigoTela() {
+    try {
+      let t = sessionStorage.getItem("casa_tela");
+      if (!t) { const b = new Uint8Array(18); crypto.getRandomValues(b); t = Array.from(b).map(function (x) { return "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789"[x % 56]; }).join(""); sessionStorage.setItem("casa_tela", t); }
+      return t;
+    } catch (e) { return T.codigo || (T.codigo = "t" + Math.random().toString(36).slice(2, 12) + Date.now().toString(36)); }
+  }
+  const telaViva = function () { return T.vista > 0 && Date.now() - T.vista < 5000 && !(T.janela && T.janela.closed); };
+  function canalTela() {
+    if (!T.canal && "BroadcastChannel" in window) { T.canal = new BroadcastChannel("ks-tela-" + codigoTela()); T.canal.onmessage = function (e) { receberTela(e.data); }; }
+    return T.canal;
+  }
+  function mandarTela(m) { m.de = "painel"; try { const c = canalTela(); if (c) c.postMessage(m); else if (T.janela && !T.janela.closed) T.janela.postMessage(m, location.origin); } catch (e) {} }
+  function receberTela(m) {
+    if (!m || m.de !== "tela") return;
+    if (m.tipo === "tchau") { T.vista = 0; T.estado = null; pintarTela(); return; }
+    T.vista = Date.now();
+    if (m.tipo === "pronta") { T.estado = null; T.pendente = false; enviarCena(S && !S.fim && T.sessao === S.id && T.cena ? T.cena : "capa", true); }
+    else if (m.tipo === "estado") {
+      T.estado = m;
+      if (T.pendente && S && !S.fim) { T.pendente = false; enviarCena(T.cena || "capa", true); }   /* a janela já estava aberta: manda o que acabou de ser pedido */
+      else if (S && !S.fim) {
+        if (m.sessao && m.sessao !== S.id) enviarCena("capa", true);                         /* a janela ainda mostrava outra sessão */
+        else if (m.sessao === S.id && !T.cena && m.cena && m.cena !== "capa") { T.cena = m.cena; T.mapa = m.mapa || ""; }   /* a Clínica foi recarregada: retoma o que estava projetado */
+        else if (!m.cena) enviarCena(T.cena || "capa", true);
+      }
+    }
+    pintarTela();
+  }
+  window.addEventListener("message", function (e) { if (e.origin === location.origin && T.janela && e.source === T.janela) receberTela(e.data); });
+  function abrirTela() {
+    canalTela();
+    const w = window.open("tela.html#c=" + codigoTela(), "ks-tela", "popup=yes,width=1280,height=760");
+    if (!w) { C.toast("O navegador bloqueou a janela. Permita pop-ups deste site e toque de novo.", true); return false; }
+    T.janela = w; return true;
+  }
+  const quemTela = function () { const d = (C.pagina && C.pagina.dados) || {}; return { cliente: C.primeiro(cliente().nome), terapeuta: d.nome || (C.eu && C.eu.nome) || "", foto: d.foto_url || d.foto || "" }; };
+  const temaTela = function () { return { paleta: C.paleta || null, modo: window.TeraCores ? TeraCores.temaSalvo("noite") : "noite" }; };
+  /* monta só o que pode ir para a tela da cliente */
+  function pacote(cena, mapaId, quieto) {
+    const s = sessao(), f = F(), p = P(); if (!s || !S) return null;
+    const avisa = function (t) { if (!quieto) C.toast(t, true); return null; };
+    if (cena === "mapa") { const m = (S.mapas || []).find(function (x) { return x.id === mapaId; }); return m ? { id: m.id, nome: m.nome, em: m.em, areas: m.areas, legenda: m.legenda } : avisa("Não encontrei este mapa para projetar."); }
+    if (!f) return avisa("Os dados ainda estão abrindo. Tente de novo em instantes.");
+    const acs = acoesDe(), nomeArea = function (id) { const a = f.areas.find(function (x) { return x.id === id; }); return a ? a.nome : ""; };
+    const aberta = function (a) { return a.status === "a_fazer" || a.status === "em_andamento"; };
+    if (cena === "acoes") {
+      if (!acs.length) return avisa("Ainda não há ações para projetar.");
+      const item = function (a) { return { titulo: a.titulo, area: nomeArea(a.area_id), prazo: a.prazo || "", em: a.concluida_em || "" }; };
+      return { atrasadas: acs.filter(C.atrasada).sort(function (a, b) { return a.prazo < b.prazo ? -1 : 1; }).map(item),
+        andamento: acs.filter(function (a) { return aberta(a) && !C.atrasada(a); }).sort(function (a, b) { return (a.prazo || "9999") < (b.prazo || "9999") ? -1 : 1; }).map(item),
+        feitas: acs.filter(function (a) { return a.status === "feito"; }).sort(function (a, b) { return String(a.concluida_em || "") < String(b.concluida_em || "") ? 1 : -1; }).map(item) };
+    }
+    if (cena === "plano") {
+      if (!f.areas.length) return avisa("O plano aparece quando as áreas forem escolhidas.");
+      return { areas: f.areas.map(function (a) { const ag = p.ultima(a.id), ini = p.primeira(a.id); return { nome: a.nome, meta: a.meta || "", agora: ag, ini: ag != null && ini != null && ini !== ag ? ini : null, acoes: acs.filter(function (x) { return aberta(x) && x.area_id === a.id; }).map(function (x) { return x.titulo; }) }; }) };
+    }
+    if (cena === "roda") {
+      const com = f.areas.filter(function (a) { return p.ultima(a.id) !== null; });
+      if (com.length < 3) return avisa("A roda aparece quando pelo menos 3 áreas tiverem nota.");
+      return { areas: com.map(function (a) { const ag = p.ultima(a.id), ini = p.primeira(a.id); return { nome: a.nome, agora: ag, ini: ini !== ag ? ini : null, foco: acs.some(function (x) { return aberta(x) && x.area_id === a.id; }) }; }) };
+    }
+    if (cena === "evolucao") {
+      const real = C.d.sessoes.filter(function (x) { return x.perfil_id === S.pid && x.situacao === "realizada" && x.id !== s.id; });
+      if (!real.length) return avisa("A evolução aparece depois da primeira sessão registrada.");
+      const mediaAte = function (data) { let soma = 0, n = 0; f.areas.forEach(function (a) { let u = null; f.aval.forEach(function (v) { if (v.area_id === a.id && v.data <= data) u = v.nota; }); if (u != null) { soma += u; n++; } }); return n ? soma / n : null; };
+      const lista = real.map(function (x, i) { return { n: i + 1, data: x.data, antes: x.humor_antes, depois: x.humor_depois, linha: mediaAte(x.data) }; });
+      if (s.situacao === "agendada") lista.push({ n: real.length + 1, data: C.hoje > real[real.length - 1].data ? C.hoje : real[real.length - 1].data, antes: S.r.antes == null ? null : S.r.antes, depois: null, hoje: true, linha: mediaAte(C.hoje) });
+      const temLinha = lista.some(function (x) { return x.linha != null; });
+      if (!temLinha) lista.forEach(function (x) { x.linha = x.depois == null ? null : x.depois; });
+      const ini = lista[0].data, ev = [];
+      acs.forEach(function (a) { if (a.status === "feito" && a.concluida_em && a.concluida_em >= ini && a.concluida_em <= C.hoje) ev.push({ data: a.concluida_em, tipo: "feita" }); else if (C.atrasada(a) && a.prazo >= ini) ev.push({ data: a.prazo, tipo: "atraso" }); });
+      return { sessoes: lista, rotulo: temLinha ? "Média das áreas" : "Como você saiu", eventos: ev, pe: temLinha ? "A linha é a média das notas das suas áreas, sessão a sessão." : "A linha é a nota de como você saiu de cada sessão." };
+    }
+    return null;
+  }
+  /* manda a cena. Sem dados para ela: a capa (só o nome, o dia e quem atende) */
+  function enviarCena(cena, recomecar) {
+    if (!S) return;
+    let d = !cena || cena === "capa" ? null : pacote(cena, T.mapa, true);
+    if (!d) { cena = "capa"; const q = quemTela(); d = S.fim ? { linha1: "Até a próxima sessão", linha2: q.terapeuta ? "com " + q.terapeuta : "" } : { linha1: C.diaLongo(C.hoje), linha2: q.terapeuta ? "com " + q.terapeuta : "" }; }
+    T.ultima = cena + "|" + T.mapa + "|" + JSON.stringify(d) + JSON.stringify(temaTela());
+    mandarTela({ tipo: "cena", cena: cena, dados: d, recomecar: !!recomecar, sessao: S.id, quem: quemTela(), tema: temaTela(), titulo: "Sessão de " + C.primeiro(cliente().nome) });
+  }
+  /* algo mudou na ficha (ação nova, nota, como chegou): a cena que está na tela se atualiza, sem recomeçar */
+  function telaAoVivo() {
+    if (!S || S.fim || !telaViva() || T.sessao !== S.id || !T.cena || T.cena === "capa") return;
+    const d = pacote(T.cena, T.mapa, true); if (!d) return;
+    const marca = T.cena + "|" + T.mapa + "|" + JSON.stringify(d) + JSON.stringify(temaTela()); if (marca === T.ultima) return; T.ultima = marca;   /* nada mudou: não manda de novo */
+    mandarTela({ tipo: "cena", cena: T.cena, dados: d, recomecar: false, sessao: S.id, quem: quemTela(), tema: temaTela(), titulo: "Sessão de " + C.primeiro(cliente().nome) });
+  }
+  function projetar(cena, mapaId) {
+    if (!S || S.fim) return;
+    if (cena !== "capa" && !pacote(cena, mapaId)) return;        /* sem dados para esta cena: já avisou */
+    T.cena = cena; T.mapa = cena === "mapa" ? (mapaId || "") : ""; T.sessao = S.id;
+    if (!telaViva()) { if (abrirTela()) { T.pendente = true; mandarTela({ tipo: "ola" }); pintarTela(); } return; }  /* a cena vai quando a janela responder */
+    enviarCena(cena, true); pintarTela();
+  }
+  /* os Mapas do cliente que têm áreas com nota (os mesmos números que os Mapas já mostram) */
+  async function carregarMapas() {
+    const id = S.id, email = String(cliente().email || "").trim().toLowerCase(); S.mapas = [];
+    if (!email) return;
+    const r = await Promise.all(MAPAS_COM_AREAS.map(function (t) {
+      return supa().from(t + "_respostas").select("id,dados,criado_em").eq("terapeuta_id", C.eu.id).eq("dados->>email", email).order("criado_em", { ascending: false }).limit(3).then(function (x) { return x; }, function () { return { data: [] }; });
+    }));
+    if (!S || S.id !== id) return;
+    const valida = function (l) { return Array.isArray(l) && l.length > 0 && l.every(function (a) { return a && typeof a === "object" && a.nome && a.nota != null && isFinite(Number(a.nota)); }); };
+    MAPAS_COM_AREAS.forEach(function (t, i) {
+      const linhas = ((r[i] && r[i].data) || []).filter(function (x) { return x && x.dados && valida(x.dados.areas); }); if (!linhas.length) return;
+      const agora = linhas[0], antes = linhas[1] || null, ant = {}, baixa = t === "vida" ? ["tranquilo", "Tranquilo"] : ["leve", "Leve"];
+      if (antes) antes.dados.areas.forEach(function (a) { ant[a.id || a.nome] = Number(a.nota); });
+      S.mapas.push({ id: t + ":" + agora.id, teste: t, nome: (C.TESTE[t] || ["", "Mapa"])[1], em: agora.criado_em, refeito: !!antes,
+        /* as faixas são as dos próprios Mapas: até 3,9, de 4 a 6,9 e de 7 a 10 */
+        areas: agora.dados.areas.map(function (a) { const v = Number(a.nota), an = ant[a.id || a.nome]; return { nome: String(a.nome), agora: v, ini: an != null && an !== v ? an : null, faixa: v >= 7 ? "prioridade" : v >= 4 ? "atencao" : baixa[0] }; }).sort(function (a, b) { return b.agora - a.agora; }),
+        legenda: "De 0 a 10: quanto maior, mais a área pesa hoje. Até 3,9 " + baixa[1] + " · de 4 a 6,9 Atenção · de 7 a 10 Prioridade." + (antes ? " Anel tracejado: a aplicação anterior." : "") });
+    });
+  }
+  /* a faixa "Ana vê: …" no alto do painel, com os comandos da animação */
+  function pintarTela() {
+    const viva = telaViva(), e = T.estado, b = el("ksTelaBtn");
+    if (b) b.classList.toggle("ativo", viva && !!S && T.sessao === S.id && !!T.cena && T.cena !== "capa");
+    const barra = el("ksTelaBarra"); if (!barra || !S) return;
+    if (!viva || S.fim || T.sessao !== S.id) { if (!barra.hidden) { barra.hidden = true; barra.innerHTML = ""; barra._a = ""; } return; }
+    const pri = esc(C.primeiro(cliente().nome)), cena = (e && e.cena) || T.cena || "capa";
+    const nome = cena === "mapa" ? esc((((S.mapas || []).find(function (m) { return m.id === ((e && e.mapa) || T.mapa); }) || {}).nome) || "Mapa") : NOME_CENA[cena] || "a capa";
+    const anima = cena === "evolucao" || cena === "roda" || cena === "mapa", toca = !!(e && e.tocando), fim = !!(e && e.fim);
+    if (barra.hidden || !barra.firstChild) { barra.hidden = false; barra.innerHTML = '<span class="ks-tela-ver" role="status"></span><span class="ks-tela-acs"></span>'; barra._a = ""; }
+    const txt = "<i></i>" + pri + " vê: <b>" + nome + "</b>" + (cena === "evolucao" && e && e.total ? "<small> · " + (fim ? "até a última sessão" : "sessão " + Math.min(e.passo, e.total) + " de " + e.total) + "</small>" : "");
+    const ver = barra.querySelector(".ks-tela-ver"); if (ver._h !== txt) { ver._h = txt; ver.innerHTML = txt; }
+    const chave = cena + "|" + toca + "|" + fim + "|" + ((e && e.ritmo) || "");
+    if (barra._a !== chave) {
+      barra._a = chave;
+      barra.querySelector(".ks-tela-acs").innerHTML =
+        (anima ? '<button class="t-btn sec mini" type="button" data-ks-tela-cmd="' + (toca ? "pausar" : fim ? "repetir" : "tocar") + '">' + (toca ? "Pausar" : fim ? "Repetir" : "Continuar") + "</button>" : "") +
+        (cena === "evolucao" ? '<select class="ks-ritmo" data-ks-ritmo aria-label="Ritmo da evolução"><option value="sessao"' + (!e || e.ritmo !== "dia" ? " selected" : "") + '>1 segundo por sessão</option><option value="dia"' + (e && e.ritmo === "dia" ? " selected" : "") + ">1 segundo por dia</option></select>" : "") +
+        (cena !== "capa" ? '<button class="t-btn sec mini" type="button" data-ks-projetar="capa">Esconder</button>' : "");
+    }
+  }
+  /* o botão Projetar do cabeçalho: tudo o que dá para mostrar */
+  function telaJanela() {
+    if (!S || S.fim) return;
+    const nomeC = C.primeiro(cliente().nome), pri = esc(nomeC), viva = telaViva();
+    const linha = function (x, ic, b, small) { return '<button class="k-linha" type="button" data-x="' + x + '"><span class="t-foto"><b>' + ic + '</b></span><span class="k-meio"><b>' + b + "</b><small>" + small + "</small></span></button>"; };
+    const j = C.janela({ titulo: "Projetar para " + nomeC, semFoco: true, corpo:
+      '<p style="margin:0 0 12px">' + pri + " vê só o que você escolher aqui, numa janela à parte. As suas notas privadas e os valores nunca aparecem nela.</p>" +
+      '<div class="k-lista">' +
+      linha("evolucao", "📈", "Evolução", "A linha anda sessão a sessão") + linha("roda", "🎡", "Roda da vida", "As áreas em colunas, do início até agora") +
+      linha("acoes", "✅", "Ações", "Em andamento, fora do prazo e feitas") + linha("plano", "🧭", "Plano", "Áreas, metas e próximos passos") +
+      (S.mapas || []).map(function (m) { return linha("mapa|" + m.id, (C.TESTE[m.teste] || ["🗺️"])[0], esc(m.nome), "As áreas do mapa, com as notas de " + C.data(m.em)); }).join("") +
+      (viva ? linha("capa", "🌙", "Esconder", "Volta para a capa: só o nome e o dia") : "") + "</div>" +
+      '<details class="ks-mais" style="margin-top:14px"><summary>Como ' + pri + " vê esta janela</summary><p>Por vídeo: na chamada, compartilhe a janela “Sessão de " + pri + "”. No Meet, toque em Apresentar e escolha Uma guia; na sala do site, toque em Mostrar tela. No consultório: arraste a janela para a TV ou para o segundo monitor e aperte a tecla F para tela cheia.</p></details>" });
+    j.el.addEventListener("click", function (e) { const x = e.target.closest("[data-x]"); if (!x) return; j.fechar(); const p = x.dataset.x.split("|"); projetar(p[0], p[1] || ""); });
+  }
+
   /* ================= O PAINEL ================= */
   const ABA = {};
   const bh = function (titulo, dir) { return '<div class="ks-bh"><h3>' + titulo + "</h3>" + (dir || "") + "</div>"; };
@@ -446,8 +614,9 @@
       '<nav class="ks-abas" role="tablist" aria-label="Partes da sessão">' + ABAS.map(function (a) {
         return '<button type="button" role="tab" id="ksAba-' + a[0] + '" aria-selected="' + (a[0] === S.aba) + '"' + (a[0] === S.aba ? ' class="at"' : "") + ' data-ks-aba="' + a[0] + '">' + a[1] + (a[0] === "acoes" && atr ? '<em class="erro" aria-label="' + atr + ' atrasadas">' + atr + "</em>" : "") + "</button>";
       }).join("") + "</nav>" +
+      '<div class="ks-tela-barra" id="ksTelaBarra" hidden></div>' +
       '<div class="ks-aba" role="tabpanel" aria-labelledby="ksAba-' + S.aba + '">' + (ABA[S.aba] || ABA.roteiro)(s, cliente()) + "</div>";
-    pintarNotaEstado();
+    pintarNotaEstado(); pintarTela(); telaAoVivo();
     const corpo = el("corpo"); if (corpo && S.rolagem) corpo.scrollTop = S.rolagem;
   }
 
@@ -466,7 +635,7 @@
       p("tarefa-ant", "Retomar a tarefa da última sessão", "“" + ant.tarefa + "”" + (a ? (a.status === "feito" ? " · marcada como feita" : C.atrasada(a) ? " · passou do prazo" : "") : ""), false);
     }
     if (atr.length) p("atrasadas", atr.length === 1 ? "Olhar a ação que passou do prazo" : "Olhar as " + atr.length + " ações que passaram do prazo", "“" + atr[0].titulo + "”" + (atr.length > 1 ? " e mais " + (atr.length - 1) : ""), false, "", '<button type="button" class="t-btn sec mini" data-ks-aba="acoes">Ver</button>');
-    if (f && f.areas.some(function (a) { return P().ultima(a.id) !== null; })) p("evolucao", "Ver a evolução das áreas", "", false, "", '<button type="button" class="t-btn sec mini" data-ks-aba="evolucao">Abrir</button>');
+    if (f && f.areas.some(function (a) { return P().ultima(a.id) !== null; })) p("evolucao", "Ver a evolução das áreas", "", false, "", '<span class="ks-dois"><button type="button" class="t-btn sec mini" data-ks-aba="evolucao">Abrir</button><button type="button" class="t-btn sec mini" data-ks-projetar="evolucao">Projetar</button></span>');
     const mapa = mapaRecente();
     if (mapa) p("mapa", "Conversar sobre o " + mapa.nome, "Feito em " + C.data(mapa.em) + ".", false, "", '<button type="button" class="t-btn sec mini" data-ks-aba="mapas">Ver</button>');
     p("tema", "Tema de hoje", "", !!String(S.r.tema).trim(), '<input class="ks-campo-l" data-ks="tema" maxlength="160" placeholder="Sobre o que foi a sessão" value="' + esc(S.r.tema) + '" aria-label="Tema de hoje">');
@@ -516,7 +685,8 @@
     const real = C.d.sessoes.filter(function (x) { return x.perfil_id === S.pid && x.situacao === "realizada"; });
     const comHumor = real.filter(function (x) { return x.humor_antes != null || x.humor_depois != null; });
     const acs = acoesDe(), feitas = acs.filter(function (a) { return a.status === "feito"; }).length, atr = acs.filter(C.atrasada).length;
-    return '<div class="ks-kpis">' +
+    return '<div class="ks-proj"><span>Mostrar para ' + pri + ':</span><button type="button" class="t-btn sec mini" data-ks-projetar="evolucao">' + IC.tela + 'Evolução</button><button type="button" class="t-btn sec mini" data-ks-projetar="roda">' + IC.tela + "Roda da vida</button></div>" +
+      '<div class="ks-kpis">' +
       '<div class="ks-kpi"><small>Média das áreas</small><b>' + (mA === null ? "–" : num1(mA)) + "</b>" + (mA !== null && mI !== null && mA !== mI ? '<span class="' + (mA > mI ? "sobe" : "desce") + '">' + (mA > mI ? "▲ " : "▼ ") + num1(Math.abs(mA - mI)) + " desde o início</span>" : "<span>" + (comNota.length ? "sem comparação ainda" : "sem notas ainda") + "</span>") + "</div>" +
       '<div class="ks-kpi"><small>Sessões feitas</small><b>' + real.length + "</b><span>" + (real.length ? "desde " + C.dataCurta(real[0].data) : "esta é a primeira") + "</span></div>" +
       '<div class="ks-kpi"><small>Ações feitas</small><b>' + feitas + ' <i>de ' + acs.length + "</i></b><span>" + (atr ? atr + (atr === 1 ? " passou do prazo" : " passaram do prazo") : "nenhuma atrasada") + "</span></div></div>" +
@@ -544,7 +714,8 @@
     const atr = acs.filter(C.atrasada).sort(function (a, b) { return a.prazo < b.prazo ? -1 : 1; });
     const pend = acs.filter(function (a) { return (a.status === "a_fazer" || a.status === "em_andamento") && !C.atrasada(a); }).sort(function (a, b) { return (a.prazo || "9999") < (b.prazo || "9999") ? -1 : 1; });
     const feitas = acs.filter(function (a) { return a.status === "feito"; }).sort(function (a, b) { return String(a.concluida_em || "") < String(b.concluida_em || "") ? 1 : -1; });
-    return '<form class="t-cartao ks-bloco ks-nova" data-ks-nova novalidate>' + bh("Nova ação") +
+    return '<div class="ks-proj"><span>Mostrar para ' + pri + ':</span><button type="button" class="t-btn sec mini" data-ks-projetar="acoes">' + IC.tela + 'Ações</button><button type="button" class="t-btn sec mini" data-ks-projetar="plano">' + IC.tela + "Plano</button></div>" +
+      '<form class="t-cartao ks-bloco ks-nova" data-ks-nova novalidate>' + bh("Nova ação") +
         '<div class="t-campo"><label for="ksAcTit">O que ficou combinado</label><input id="ksAcTit" maxlength="140" autocomplete="off"></div>' +
         '<div class="ks-linha2"><div class="t-campo"><label for="ksAcArea">Área</label><select id="ksAcArea"><option value="">Sem área</option>' + f.areas.map(function (a) { return '<option value="' + a.id + '">' + esc(a.nome) + "</option>"; }).join("") + "</select></div>" +
         '<div class="t-campo"><label for="ksAcPrazo">Prazo</label><input id="ksAcPrazo" type="date" value="' + prazoPadrao(s) + '"></div></div>' +
@@ -565,6 +736,9 @@
           return '<div class="ks-mapa"><span class="ks-mapa-ic">' + T[0] + '</span><div class="ks-mapa-m"><b>' + esc(T[1]) + "</b><small>" + (t.status === "feito" ? "Feito em " + C.data(t.feito_em || t.disponivel_em) : t.disponivel_em > C.hoje ? "Agendado para " + C.data(t.disponivel_em) : "Liberado desde " + C.data(t.disponivel_em) + " · ainda não fez") + "</small></div>" +
             (t.status === "feito" ? '<label class="k-check ks-mapa-v"><button type="button" class="t-chave' + (t.mostrar_resultado ? " on" : "") + '" role="switch" aria-checked="' + !!t.mostrar_resultado + '" aria-label="' + pri + ' vê o resultado" data-liberar="' + t.id + '"></button><span>' + pri + " vê o resultado</span></label>" : '<span class="t-selo atencao">Aguardando</span>') + "</div>";
         }).join("") : '<p class="ks-apoio" style="margin:0">Nenhum mapa agendado para ' + pri + " pela Clínica.</p>") + "</section>" +
+      ((S.mapas || []).length ? '<section class="t-cartao ks-bloco">' + bh("Mapas para projetar") + S.mapas.map(function (m) {
+        return '<div class="ks-mapa"><span class="ks-mapa-ic">' + (C.TESTE[m.teste] || ["🗺️"])[0] + '</span><div class="ks-mapa-m"><b>' + esc(m.nome) + "</b><small>Respondido em " + C.data(m.em) + " · " + m.areas.length + " áreas" + (m.refeito ? " · com a aplicação anterior" : "") + '</small></div><button type="button" class="t-btn sec mini" data-ks-projetar="mapa" data-ks-mapa="' + esc(m.id) + '">' + IC.tela + "Projetar</button></div>";
+      }).join("") + '<p class="ks-apoio" style="margin:10px 0 0">Mostra as áreas e as notas do mapa, com as mesmas faixas. A leitura completa e a apresentação continuam na área dos mapas.</p></section>' : "") +
       (f.travas.length ? '<section class="t-cartao ks-bloco">' + bh("Respostas no seu link") + f.travas.map(function (r) {
         const d = r.dados || {};
         return '<div class="ks-mapa"><span class="ks-mapa-ic">🗝️</span><div class="ks-mapa-m"><b>Respondeu em ' + C.data(r.criado_em) + "</b><small>" + [d.travaMaisForte ? "Ponto de maior atenção: " + esc(d.travaMaisForte) : "", d.geral != null ? "índice geral " + esc(d.geral) : ""].filter(Boolean).join(" · ") + "</small></div></div>";
@@ -638,6 +812,7 @@
         if (!g.ok) { C.toast("Não consegui salvar a sessão. Tente de novo.", true); return; }
         S.fim = true; esquecer(S.id);
         j.fechar();
+        if (telaViva()) { T.cena = ""; T.mapa = ""; enviarCena("capa", true); }   /* a tela da cliente volta para a capa */
         if (S.sala) await fecharSala();
         C.toast(g.semNota ? "A sessão foi salva, mas as notas privadas não. Abra o registro e tente de novo." : g.semAcao ? "A sessão foi salva, mas a tarefa não entrou no plano." : "Sessão salva na ficha.", g.semNota || g.semAcao);
         await C.atualizar();
@@ -681,6 +856,7 @@
     raiz.addEventListener("change", function (e) {
       const b = e.target.closest && e.target.closest('[data-chave="ksTarefaAcao"]');
       if (b && S) { S.r.tarefaAcao = b.classList.contains("on"); guardar(); }
+      if (e.target.matches && e.target.matches("[data-ks-ritmo]")) mandarTela({ tipo: "comando", ritmo: e.target.value });
     });
     raiz.addEventListener("submit", async function (e) {
       const f = e.target.closest("[data-ks-nova]"); if (!f || !S) return;
@@ -699,9 +875,12 @@
     if (!S) return;
     if ((b = t.closest("[data-ks-aba]"))) { S.aba = b.dataset.ksAba; S.rolagem = 0; pintar(); const at = document.querySelector("#ksPainel .ks-abas .at"); if (at) at.focus(); return; }
     if ((b = t.closest("[data-ks-passo]"))) { const k = b.dataset.ksPasso, p = passos(sessao(), cliente()).find(function (x) { return x.k === k; }); if (p) { S.r.passos[k] = !p.ok; guardar(); atualizarPassos(); } return; }
-    if ((b = t.closest('[data-escala="ksAntes"] button'))) { S.r.antes = C.lerEscala(el("ksPainel"), "ksAntes"); guardar(); atualizarPassos(); agendarHumor(); return; }
+    if ((b = t.closest('[data-escala="ksAntes"] button'))) { S.r.antes = C.lerEscala(el("ksPainel"), "ksAntes"); guardar(); atualizarPassos(); agendarHumor(); telaAoVivo(); return; }
     if (t.closest("[data-ks-encerrar]")) { encerrar(); return; }
     if (t.closest("[data-ks-mais]")) { mais(); return; }
+    if ((b = t.closest("[data-ks-projetar]"))) { projetar(b.dataset.ksProjetar, b.dataset.ksMapa || ""); return; }
+    if (t.closest("[data-ks-tela]")) { telaJanela(); return; }
+    if ((b = t.closest("[data-ks-tela-cmd]"))) { mandarTela({ tipo: "comando", comando: b.dataset.ksTelaCmd }); return; }
     if ((b = t.closest("[data-ks-nota]"))) { const f = F(), a = f && f.areas.find(function (x) { return x.id === b.dataset.ksNota; }); if (a) P().janelaNota(S.pid, a); return; }
     if ((b = t.closest("[data-ks-sala]"))) { acaoSala(b.dataset.ksSala, b); return; }
   });
