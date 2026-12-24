@@ -120,7 +120,10 @@ window.TelaCenas = (function () {
     const va = u < 1 && this.pri === 0 ? L[0] * suave(u) : this.valorEm(cab);
     if (va != null) {
       const txt = num(va); ctx.font = "700 " + fs * 1.15 + "px " + SANS;
-      const lw = ctx.measureText(txt).width + fs * 1.3, lh = fs * 1.9, lx = limita(pc[0] - lw / 2, ML, w - lw - 2), ly = Math.max(2, pc[1] - lh - fs * 1.1);
+      const lw = ctx.measureText(txt).width + fs * 1.3, lh = fs * 1.9, lx = limita(pc[0] - lw / 2, ML, w - lw - 2); let ly = Math.max(2, pc[1] - lh - fs * 1.1);
+      /* se a etiqueta cairia em cima da bolinha de como chegou ou saiu desta sessão, ela vai para baixo da ponta */
+      const perto = Math.round(cab), sp = S[perto];
+      if (sp && Math.abs(cab - perto) < 0.35 && [sp.antes, sp.depois].some(function (v) { if (v == null) return false; const y = Y(v); return y > ly - fs * 0.5 && y < ly + lh + fs * 0.5 && Math.abs(y - pc[1]) > fs * 0.7; })) ly = Math.min(h - MB - lh - 2, pc[1] + fs * 1.1);
       caixa(ctx, lx, ly, lw, lh, fs * 0.6); ctx.fillStyle = rgb(c.linha); ctx.fill();
       ctx.fillStyle = c.claro ? "#fff" : "#1A1405"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(txt, lx + lw / 2, ly + lh / 2 + 1);
     }
