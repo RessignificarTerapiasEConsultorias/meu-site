@@ -1,6 +1,6 @@
 /* CRM · Prospecção B2B (Fase 3): abordagem humana, uma empresa por vez.
-   Esta tela NÃO envia mensagem: abre o canal (Instagram, ligação, WhatsApp de outro aparelho) e registra o que a pessoa fez.
-   As regras que valem (teto de 15 por dia, cruzamento, um retorno só) moram no banco: crm-prospeccao/migracao.sql.
+   Esta tela NÃO envia mensagem: abre o canal (Instagram ou ligação) e registra o que a pessoa fez.
+   As regras que valem (15 empresas por dia, cruzamento, um retorno só) moram no banco: crm-prospeccao/migracao.sql.
    A tela conversa com uma "fonte de dados": no CRM é o Supabase; na prévia é window.ProspeccaoDados, com empresas inventadas. */
 (function () {
   "use strict";
@@ -75,8 +75,7 @@
     var $ = function (id) { return raiz.querySelector("#" + id); };
     var ic = {
       instagram: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17 7h.01"/></svg>',
-      telefone: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h3l2 5-2.5 1.8a13 13 0 0 0 5.7 5.7L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/></svg>',
-      whatsapp_externo: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>'
+      telefone: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h3l2 5-2.5 1.8a13 13 0 0 0 5.7 5.7L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/></svg>'
     };
 
     raiz.innerHTML =
@@ -112,19 +111,20 @@
       if (!x) return ""; var c = x.acao === "bloqueia" ? "ruim" : x.acao === "avisa" ? "atencao" : "bom";
       return '<div class="pp-marca ' + c + '"><b>' + esc(MARCA[x.nivel] || "") + "</b>" + (curto ? "" : " " + esc(x.motivo || "")) + "</div>";
     }
-    function copiar(texto, msg) {
-      function velho() { var a = document.createElement("textarea"); a.value = texto; a.style.position = "fixed"; a.style.opacity = "0"; document.body.appendChild(a); a.select(); var ok = false; try { ok = document.execCommand("copy"); } catch (e) { /* sem cópia automática */ } a.remove(); aviso(ok ? msg : "Não consegui copiar. Selecione o texto e copie.", !ok); }
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(function () { aviso(msg); }, velho); else velho();
+    /* ja = copia na hora, antes de o link abrir outra aba e esta perder o foco */
+    function copiar(texto, msg, ja) {
+      function velho() { var a = document.createElement("textarea"); a.value = texto; a.style.position = "fixed"; a.style.opacity = "0"; document.body.appendChild(a); a.select(); var ok = false; try { ok = document.execCommand("copy"); } catch (e) { /* sem cópia automática */ } a.remove(); if (!ok && ja) { ja = false; return copiar(texto, msg); } aviso(ok ? msg : "Não consegui copiar. Selecione o texto e copie.", !ok); }
+      if (ja) velho(); else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(function () { aviso(msg); }, velho); else velho();
     }
     async function tentar(fn) { try { return await fn(); } catch (e) { if (P && P.falha) P.falha(e, "Não consegui concluir."); else aviso("Não consegui concluir.", true); return null; } }
 
     /* ---------- topo: teto do dia ---------- */
     function pintarTopo() {
       var u = placar.usadas, t = placar.teto, r = Math.max(0, t - u), g = "";
-      $("ppUsadas").textContent = u + " de " + t + " abordagens hoje";
-      $("ppRestam").textContent = r ? (r === 1 ? "Resta 1." : "Restam " + r + ".") + " Zera à meia-noite." : "Teto do dia atingido. Volta amanhã.";
+      $("ppUsadas").textContent = u + " de " + t + " empresas hoje";
+      $("ppRestam").textContent = r ? (r === 1 ? "Resta 1." : "Restam " + r + ".") + " Zera à meia-noite." : "Limite do dia atingido. Volta amanhã.";
       for (var i = 0; i < t; i++) g += '<i class="' + (i < u ? "on" : "") + '"></i>';
-      $("ppRegua").innerHTML = g; $("ppRegua").setAttribute("aria-label", u + " de " + t + " abordagens feitas hoje"); $("ppRegua").classList.toggle("cheia", !r);
+      $("ppRegua").innerHTML = g; $("ppRegua").setAttribute("aria-label", u + " de " + t + " empresas abordadas hoje"); $("ppRegua").classList.toggle("cheia", !r);
       var v = lista.filter(vencido).length;
       $("ppRetornos").textContent = v ? (v === 1 ? "1 empresa espera" : v + " empresas esperam") + " o seu próximo passo hoje." : "Nenhum retorno marcado para hoje.";
       $("ppConferidos").textContent = "Cada número é conferido com os " + Number(placar.contatos_conferidos || 0).toLocaleString("pt-BR") + " contatos atuais ao cadastrar e de novo na hora de abordar.";
@@ -146,19 +146,18 @@
     }
 
     /* ---------- ficha ---------- */
+    function contouHoje(e) { return (e.eventos || []).some(function (v) { var d = new Date(v.em); return /^(abordagem|retorno|tentativa)$/.test(v.tipo) && d.toDateString() === new Date().toDateString(); }); }
     function linkCanal(e, c) {
-      if (c === "instagram") return e.instagram ? "https://ig.me/m/" + e.instagram : "";
-      if (c === "telefone") return e.telefone ? "tel:" + (e.telefone_tipo === "central" ? e.telefone : "+" + e.telefone) : "";
-      return e.telefone && e.telefone_tipo === "celular" ? "https://wa.me/" + e.telefone : "";
+      if (c === "instagram") return !e.instagram ? "" : window.matchMedia("(pointer:coarse)").matches ? "https://ig.me/m/" + e.instagram : "https://www.instagram.com/" + e.instagram + "/";   // o link direto da conversa só vale no celular
+      return e.telefone ? "tel:" + (e.telefone_tipo === "central" ? e.telefone : "+" + e.telefone) : "";
     }
-    function motivoSemCanal(e, c) { return c === "instagram" ? "Sem Instagram" : c === "telefone" ? "Sem telefone" : e.telefone ? "Não é celular" : "Sem celular"; }
     function podeAbordar(e) {
       if (barrada(e)) return "Abordagem bloqueada: " + (e.nao_contatar ? "a empresa pediu para não ser contatada." : e.cruzamento.motivo);
       if (e.status === "descartado") return "Empresa descartada. Reabra para abordar.";
       if (e.status === "promovido") return "Já está no CRM. Continue pela conversa.";
       if (e.status === "respondeu") return "conversa";
       if (tem(e, "retorno")) return "A abordagem e o único retorno já foram feitos. Agora é esperar a resposta ou descartar.";
-      if (placar.usadas >= placar.teto) return "As " + placar.teto + " abordagens de hoje já foram feitas. Os canais voltam amanhã.";
+      if (placar.usadas >= placar.teto && !contouHoje(e)) return "As " + placar.teto + " empresas de hoje já foram abordadas. Esta fica para amanhã.";
       return "";
     }
     function textoConvite(e, link) {
@@ -181,11 +180,11 @@
       if (!conversa) h += '<div class="f"><label for="ppGancho">Gancho: por que esta empresa</label><textarea id="ppGancho" rows="2" maxlength="400" placeholder="Em uma frase, o que você viu no site, no Instagram ou na cidade que justifica o contato"' + (trava ? " disabled" : "") + ">" + esc(r.gancho) + "</textarea></div>";
       if (!conversa && !segunda && !trava && e.mensagem) h += '<div class="f"><label for="ppMsg">Mensagem pronta</label><textarea id="ppMsg" rows="6" maxlength="900">' + esc(r.mensagem) + '</textarea><small>Ao tocar em Mandar DM, o texto já sai copiado: é só colar e enviar. Na ligação, use como roteiro.</small></div><div class="acoes"><button class="btn peq contorno" type="button" data-a="copiarMsg">Copiar mensagem</button></div>';
       if (trava && !conversa) h += '<p class="pp-trava">' + esc(trava) + "</p>";
-      h += '<div class="pp-canais">' + ["instagram", "telefone", "whatsapp_externo"].map(function (c) {
+      h += '<div class="pp-canais">' + ["instagram", "telefone"].map(function (c) {
         var u = linkCanal(e, c), fora = !u || (trava && !conversa), det = c === "instagram" ? (e.instagram ? "@" + e.instagram : "") : u ? foneBonito(e.telefone) : "";
-        var miolo = ic[c] + "<span><b>" + (c === "instagram" ? "Mandar DM" : c === "telefone" ? "Ligar" : "WhatsApp em outro aparelho") + "</b><small>" + esc(u ? det : motivoSemCanal(e, c)) + "</small></span>";
-        if (fora) return '<span class="pp-canal fora' + (c === "whatsapp_externo" ? " sec" : "") + '">' + miolo + "</span>";
-        return c === "whatsapp_externo" ? '<button type="button" class="pp-canal sec" data-canal="' + c + '">' + miolo + "</button>" : '<a class="pp-canal" data-canal="' + c + '" href="' + esc(u) + '"' + (c === "instagram" ? ' target="_blank" rel="noopener"' : "") + ">" + miolo + "</a>";
+        var miolo = ic[c] + "<span><b>" + (c === "instagram" ? "Mandar DM" : "Ligar") + "</b><small>" + esc(u ? det : c === "instagram" ? "Sem Instagram" : "Sem telefone") + "</small></span>";
+        if (fora) return '<span class="pp-canal fora">' + miolo + "</span>";
+        return '<a class="pp-canal" data-canal="' + c + '" href="' + esc(u) + '"' + (c === "instagram" ? ' target="_blank" rel="noopener"' : "") + ">" + miolo + "</a>";
       }).join("") + "</div>";
       if (canalAberto && (!trava || conversa)) h += registro(e, conversa);
       if (e.status === "abordado" || conversa) h += '<div class="acoes pp-ac"><button class="btn peq contorno" type="button" data-a="respondeu">' + (conversa ? "Anotar nova resposta" : "A empresa respondeu") + "</button></div>";
@@ -212,9 +211,8 @@
     }
     function registro(e, conversa) {
       var c = canalAberto, h = '<div class="pp-registro" role="group" aria-label="Registrar o canal usado">';
-      if (c === "whatsapp_externo") h += "<p>Use o seu WhatsApp pessoal ou comercial, em outro aparelho. <b>Nunca o número da Lia.</b></p><div class=\"pp-num\"><strong>" + esc(foneBonito(e.telefone)) + '</strong><button class="btn peq contorno" type="button" data-a="copiarNumero">Copiar número</button><a class="btn peq contorno" href="' + esc(linkCanal(e, c)) + '" target="_blank" rel="noopener">Abrir o WhatsApp daqui</a></div>';
-      if (conversa) return h + '<p class="ajuda">A empresa já respondeu: esta conversa não conta no teto do dia.</p><div class="acoes"><button class="btn peq contorno" type="button" data-a="cancelarCanal">Fechar</button></div></div>';
-      h += "<p><b>" + (c === "telefone" ? "Como foi a ligação?" : "Você mandou a mensagem pelo " + CANAL[c] + "?") + "</b> Só conta no teto quando você registra.</p>";
+      if (conversa) return h + '<p class="ajuda">A empresa já respondeu: esta conversa não conta no limite do dia.</p><div class="acoes"><button class="btn peq contorno" type="button" data-a="cancelarCanal">Fechar</button></div></div>';
+      h += "<p><b>" + (c === "telefone" ? "Como foi a ligação?" : "Você mandou a mensagem pelo " + CANAL[c] + "?") + "</b> Só conta no limite quando você registra, e a mesma empresa conta uma vez por dia.</p>";
       h += '<div class="f"><label for="ppFala">O que você disse <span class="vazio">(opcional)</span></label><input id="ppFala" maxlength="600"></div><div class="acoes"><button class="btn peq" type="button" data-a="feita">' + (c === "telefone" ? "Falei com a empresa" : "Sim, registrar") + "</button>" + (c === "telefone" ? '<button class="btn peq contorno" type="button" data-a="naoAtendeu">Não atendeu</button>' : "") + '<button class="btn peq contorno" type="button" data-a="cancelarCanal">' + (c === "telefone" ? "Não liguei" : "Não mandei") + "</button></div></div>";
       return h;
     }
@@ -239,7 +237,7 @@
       var r = rascunhos[e.id], c = ev.target.closest("[data-canal]");
       if (c) {
         if (e.status !== "respondeu" && (r.gancho || "").trim().length < 10) { ev.preventDefault(); aviso("Escreva o gancho antes: por que esta empresa, em uma frase.", true); $("ppGancho").focus(); return; }
-        if (e.status === "novo" && e.mensagem && (r.mensagem || "").trim() && c.dataset.canal !== "telefone") copiar(r.mensagem.trim(), "Mensagem copiada. É só colar e enviar.");
+        if (e.status === "novo" && e.mensagem && (r.mensagem || "").trim() && c.dataset.canal !== "telefone") copiar(r.mensagem.trim(), "Mensagem copiada. É só colar e enviar.", true);
         canalAberto = c.dataset.canal; setTimeout(function () { pintarFicha(); var g = raiz.querySelector(".pp-registro"); if (g) g.scrollIntoView({ block: "nearest" }); }, 0); return;   // o link abre sozinho; a ficha já fica pronta para registrar
       }
       var b = ev.target.closest("[data-a]"); if (!b) return; var a = b.dataset.a, x;
@@ -248,10 +246,9 @@
       else if (a === "conversa") { if (P && P.abrirConversaDe) P.abrirConversaDe(e.cruzamento.contato_id); else aviso("No CRM, este botão abre a conversa da pessoa na Lia."); }
       else if (a === "cancelarCanal") { canalAberto = null; pintarFicha(); }
       else if (a === "copiarMsg") copiar((r.mensagem || "").trim(), "Mensagem copiada.");
-      else if (a === "copiarNumero") copiar(foneBonito(e.telefone), "Número copiado.");
       else if (a === "feita" || a === "naoAtendeu") {
         b.disabled = true; x = $("ppFala").value; var canal = canalAberto;
-        if (await fazer(function () { return D.abordar(e.id, canal, r.gancho, x, a === "feita" ? "feita" : "nao_atendeu"); }, function (k) { return "Registrado. " + k.usadas + " de " + k.teto + " hoje."; })) { canalAberto = null; filtro = filtro === "novo" && a === "feita" ? "abordado" : filtro; await recarregar(); }
+        if (await fazer(function () { return D.abordar(e.id, canal, r.gancho, x, a === "feita" ? "feita" : "nao_atendeu"); }, function (k) { return "Registrado. " + k.usadas + " de " + k.teto + " empresas hoje."; })) { canalAberto = null; filtro = filtro === "novo" && a === "feita" ? "abordado" : filtro; await recarregar(); }
       }
       else if (a === "respondeu") { r.caixa = "resposta"; pintarFicha(); $("ppResp").focus(); }
       else if (a === "gravarResposta") { x = $("ppResp").value; if (!x.trim()) return aviso("Escreva o que a empresa disse.", true); if (await fazer(function () { return D.anotar(e.id, "resposta", x); }, "Resposta anotada.")) { r.caixa = null; canalAberto = null; filtro = "respondeu"; await recarregar(); } }
@@ -299,7 +296,10 @@
       if (r) { if (!editando) { filtro = "novo"; busca = ""; $("ppBusca").value = ""; } aberta = r.id; canalAberto = null; dlg.close(); await recarregar(); }
     });
 
-    window.WaProspeccao = { abrir: recarregar, novo: abrirForm, estado: function () { return { aberta: aberta, filtro: filtro }; }, ir: function (id, f) { aberta = id; filtro = f || filtro; canalAberto = null; return recarregar(); } };
+    window.WaProspeccao = { abrir: recarregar, novo: abrirForm, estado: function () { return { aberta: aberta, filtro: filtro }; }, ir: function (id, f) { aberta = id; filtro = f || filtro; canalAberto = null; return recarregar(); },
+      /* usados pela aba Instagram (whatsapp-instagram.js) */
+      dados: function () { return { lista: lista, placar: placar }; }, trava: podeAbordar, barrada: barrada, copiar: copiar, icone: ic.instagram,
+      registrar: async function (id, canal, gancho, texto) { var r = await fazer(function () { return D.abordar(id, canal, gancho, texto, "feita"); }, function (k) { return "Registrado. " + k.usadas + " de " + k.teto + " empresas hoje."; }); if (r) await recarregar(); return r; } };
     if (window.ProspeccaoDados) recarregar();
   }
   window.ProspeccaoEntender = entender; window.ProspeccaoFone = foneBonito;
