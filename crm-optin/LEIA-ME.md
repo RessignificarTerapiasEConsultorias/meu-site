@@ -15,6 +15,7 @@ NADA DAQUI ESTÁ NO AR. Substitui a prévia de 20/12 ("Etapa 1"), que barrava co
 - Vínculo: cobrança aberta, contrato ativo, reunião confirmada em `wa_agenda`, ou etiqueta de inscrição na aula dos últimos 60 dias. Fica gravado em `wa_envio_bases` como base transacional.
 - Aceite de marketing não substitui vínculo: ninguém recebe cobrança sem ter cobrança.
 - Modelo fora da tabela `wa_modelo_finalidades` conta como marketing, mesmo que a Meta diga "utilidade". Caso do `video_sistema_disponivel`.
+- Contas de clientes do CRM, inclusive a de demonstração em análise na Meta: só o bloqueio geral vale. Prova e vínculo são só da conta principal.
 - O número da equipe (destino de alertas) recebe tudo, para testes e relatórios.
 - A Lia deixa de responder sozinha quem saiu ou está bloqueado. A confirmação de "sair" e de "voltar" continua.
 
@@ -25,7 +26,7 @@ NADA DAQUI ESTÁ NO AR. Substitui a prévia de 20/12 ("Etapa 1"), que barrava co
 4. `4-aceites-confirmados.sql`: libera marketing para as 181 pessoas que responderam a um modelo até 23/12, aceite confirmado pelo Mauricio em 23/12. A prova guarda o botão tocado (124) ou diz que não há registro no CRM (57).
 5. `9-desfazer.sql`: volta tudo.
 - `servidor/remendo.py`: gera a versão nova da função `whatsapp` (testado na que está no ar e no rascunho v18). `whatsapp-teste` precisa do mesmo remendo ou ser desligada.
-- `teste-local/`: 59 conferências em banco local, com o texto real das funções do ar.
+- `teste-local/`: 62 conferências em banco local, com o texto real das funções do ar.
 
 ## Ordem para ligar (só com OK)
 1. Rodar `2-conferir-antes.sql`. 2. `1-migracao.sql`, `3-gravar-provas.sql` e `4-aceites-confirmados.sql` em seguida. 3. Publicar a função `whatsapp` com o remendo. 4. Levar o painel para o `main`. 5. Testar só com o número da equipe.

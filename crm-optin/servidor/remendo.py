@@ -28,7 +28,8 @@ troca('''      if (!c) return { ok: false, erro: "Contato não encontrado." };
       const dentro =''')
 troca('''  if (c.optout) return { ok: false, erro: "Este contato pediu para sair da lista. Escolha outro para o teste." };
   if (!c.optin) return { ok: false, erro: "Este contato não tem aceite para receber mensagens. Marque o aceite no cadastro dele ou escolha outro." };
-''', '''  const travaT = await travaEnvio(c.id, "modelo", String(base.template_nome || "") || null); if (travaT) return travaT;
+''', '''  if (!c.optin && cfg.conta_id !== await contaPrincipal()) return { ok: false, erro: "Este contato não tem aceite para receber mensagens. Marque o aceite no cadastro dele ou escolha outro." };
+  const travaT = await travaEnvio(c.id, "modelo", String(base.template_nome || "") || null); if (travaT) return travaT;
 ''')
 troca('''      if (c.optout) return { ok: false, erro: "Esta pessoa pediu para sair da lista." };
 ''', '''      const travaE = await travaEnvio(c.id, "modelo", t.nome); if (travaE) return travaE;

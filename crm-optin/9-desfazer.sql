@@ -11,7 +11,7 @@ declare v text;
 begin
   v := pg_get_functiondef('public.wa_disparo_reservar(uuid)'::regprocedure);
   v := regexp_replace(v, E'  -- \\[Fase 1\\] trava única por finalidade.*?  end if;\n', '');
-  v := replace(v, E'if c.id is null then   -- [Fase 1] saída da lista é conferida logo abaixo, na trava única', 'if c.id is null or not c.optin or c.optout then');
+  v := replace(v, E'if c.id is null or (not c.optin and c.conta_id is distinct from private.crm_conta_principal()) then   -- [Fase 1] o resto é conferido logo abaixo, na trava única', 'if c.id is null or not c.optin or c.optout then');
   execute replace(v, ' v_bq text; v_g jsonb;', ' v_bq text;');
   v := pg_get_functiondef('public.wa_automacao_pode_enviar(uuid,text,text)'::regprocedure);
   execute regexp_replace(v, E'    -- \\[Fase 1\\] marketing só com prova.*?    end if;\n', '');

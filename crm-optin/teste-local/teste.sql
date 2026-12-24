@@ -100,6 +100,13 @@ select pg_temp.t('confirmados: quem só escreveu, recusou, veio de planilha ou r
 insert into raiox_express (contato_id) values (pg_temp.c('escreveu'));
 select pg_temp.t('quem só escreveu e depois faz o Raio-X passa a receber', (pg_temp.g('escreveu', 'aulas_10x_dezembro') ->> 'pode')::boolean);
 select pg_temp.t('nenhum erro nos gatilhos', (select count(*) = 0 from wa_log));
+-- conta de cliente do CRM (e a de demonstração): segue como hoje
+insert into wa_contatos (conta_id, telefone, telefone_chave, nome, optin, optout) values ('00000000-0000-0000-0000-0000000000bb', '5581900000091', 'k91', 'cli_com', true, false), ('00000000-0000-0000-0000-0000000000bb', '5581900000092', 'k92', 'cli_sem', false, false), ('00000000-0000-0000-0000-0000000000bb', '5581900000093', 'k93', 'cli_saiu', true, true);
+insert into wa_disparo_itens (disparo_id, contato_id) select '00000000-0000-0000-0000-000000000d01', id from wa_contatos where nome like 'cli%';
+create temp table fila2 as select c.nome, public.wa_disparo_reservar(i.id) ->> 'acao' acao from wa_disparo_itens i join wa_contatos c on c.id = i.contato_id where c.nome like 'cli%';
+select pg_temp.t('conta de cliente: fila segue a marca de aceite, sem exigir prova', (select string_agg(nome || '=' || acao, ',' order by nome) from fila2) = 'cli_com=enviar,cli_saiu=pulado,cli_sem=pulado');
+select pg_temp.t('conta de cliente: envio individual continua; quem saiu fica bloqueado', (pg_temp.g('cli_com', 'teste_analise_app') ->> 'pode')::boolean and (pg_temp.g('cli_sem', 'teste_analise_app') ->> 'pode')::boolean and pg_temp.g('cli_saiu', 'teste_analise_app') ->> 'codigo' = 'optout');
+select pg_temp.t('conta de cliente: automação e contagem seguem como hoje', (public.wa_automacao_pode_enviar(pg_temp.c('cli_com'), 'marketing') ->> 'pode')::boolean and private.wa_modelo_tem_base(pg_temp.c('cli_com'), 'x') and not private.wa_modelo_tem_base(pg_temp.c('cli_sem'), 'x'));
 -- outra conta não vê
 select set_config('t.uid', '00000000-0000-0000-0000-0000000000ff', false), set_config('t.conta', '00000000-0000-0000-0000-0000000000bb', false);
 select pg_temp.t('conta de cliente não consulta pessoa da principal', pg_temp.g('raiox', 'aulas_10x_dezembro') ->> 'codigo' = 'nao_encontrado');

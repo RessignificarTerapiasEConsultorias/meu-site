@@ -10,6 +10,7 @@
 --     Quem só escreveu para o número tem prova de nível "conversa": é atendido em 24 h e não recebe marketing.
 --  c) Cobrança, contrato, reunião e aula: passam com vínculo encontrado no banco, e o vínculo fica gravado como base transacional.
 --  Modelo sem finalidade definida é tratado como marketing, mesmo que a Meta o chame de utilidade.
+--  Contas de clientes do CRM (e a de demonstração, em análise na Meta): só o bloqueio geral vale. Prova e vínculo são da conta principal.
 -- =====================================================================
 begin;
 
@@ -187,6 +188,8 @@ begin
         || case when v_hum is null then '{}'::jsonb else jsonb_build_object('contato_humano', v_hum || jsonb_build_object('aviso', (v_hum ->> 'texto') || '. Fale você mesmo, por ligação ou outro aparelho.')) end;
   end if;
   if lower(coalesce(p_modo, 'modelo')) = 'texto' then return jsonb_build_object('pode', true, 'codigo', 'ok'); end if;
+  -- conta de cliente do CRM: segue a regra de hoje, com a marca de aceite conferida na fila e no teste
+  if c.conta_id is distinct from private.crm_conta_principal() then return jsonb_build_object('pode', true, 'codigo', 'ok'); end if;
   v_fin := private.wa_modelo_finalidade(c.conta_id, p_template);
   -- número da própria equipe (recebe alertas, relatórios e testes)
   v_vin := private.wa_vinculo(c.id, 'interno');
@@ -224,7 +227,9 @@ grant execute on function public.wa_modelo_pode_enviar(uuid, text, text) to auth
 -- contagem da tela de campanha: "sem aceite" passa a ser quem a trava barraria (saída e lista de não enviar já têm contagem própria)
 create or replace function private.wa_modelo_tem_base(p_contato uuid, p_template text)
 returns boolean language sql stable security definer set search_path to '' as $f$
-  select coalesce(public.wa_modelo_pode_enviar(p_contato, 'modelo', p_template) ->> 'codigo', '') in ('ok', 'bloqueado')
+  select case when c.conta_id is distinct from private.crm_conta_principal() then coalesce(c.optin, false)
+              else coalesce(public.wa_modelo_pode_enviar(p_contato, 'modelo', p_template) ->> 'codigo', '') in ('ok', 'bloqueado') end
+    from public.wa_contatos c where c.id = p_contato
 $f$;
 
 -- 7) registro da base de cada modelo enviado (consentimento ou vínculo). Vale para qualquer porta de saída, porque olha a mensagem gravada.
@@ -252,7 +257,7 @@ declare g jsonb; v_conta uuid;
 begin
   begin
     select conta_id into v_conta from public.wa_contatos where id = new.contato_id;
-    if v_conta is null then return new; end if;
+    if v_conta is distinct from private.crm_conta_principal() then return new; end if;
     g := public.wa_modelo_pode_enviar(new.contato_id, 'modelo', new.template_nome);
     insert into public.wa_envio_bases (conta_id, contato_id, mensagem_id, template_nome, finalidade, base, prova_id, vinculo_tabela, vinculo_id, vinculo_texto)
     values (v_conta, new.contato_id, new.id, new.template_nome, coalesce(g ->> 'finalidade', 'bloqueado'), coalesce(g ->> 'base', 'sem_base'),
@@ -357,13 +362,13 @@ declare v text; n text;
     || E'  end if;\n';
   -- a marca antiga "aceite" (optin) deixa de decidir: quem decide é a prova ou o vínculo
   a_opt constant text := E'if c.id is null or not c.optin or c.optout then';
-  b_opt constant text := E'if c.id is null then   -- [Fase 1] saída da lista é conferida logo abaixo, na trava única';
+  b_opt constant text := E'if c.id is null or (not c.optin and c.conta_id is distinct from private.crm_conta_principal()) then   -- [Fase 1] o resto é conferido logo abaixo, na trava única';
   a_dec constant text := E'm public.wa_mensagens; v_bq text;\n';
   b_dec constant text := E'm public.wa_mensagens; v_bq text; v_g jsonb;\n';
   a_aut constant text := E'  if v_tipo = ''marketing'' then\n    v_dias := ';
   b_aut constant text := E'  if v_tipo = ''marketing'' then\n'
     || E'    -- [Fase 1] marketing só com prova de opt-in de nível marketing\n'
-    || E'    if not private.wa_optin_prova_valida(c.optin_prova_id, ''marketing'') then\n'
+    || E'    if c.conta_id = private.crm_conta_principal() and not private.wa_optin_prova_valida(c.optin_prova_id, ''marketing'') then\n'
     || E'      return jsonb_build_object(''pode'', false, ''acao'', ''parar'', ''motivo'', ''Sem prova de opt-in para marketing'');\n'
     || E'    end if;\n'
     || E'    v_dias := ';
