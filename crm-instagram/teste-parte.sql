@@ -1,5 +1,6 @@
 -- Parte do teste local. Roda dentro de crm-prospeccao/teste-local.sql: psql -v instagram=1 -f crm-prospeccao/teste-local.sql
 -- Aplica esta mudança por cima da Prospecção, como vai ser em produção (e confere que o desfazer volta).
+create table public.crm_ia_uso (tipo text, constraint crm_ia_uso_tipo_check check (tipo in ('auto')));
 \ir migracao.sql
 \ir desfazer.sql
 \ir migracao.sql
@@ -22,16 +23,32 @@ reset role; update crm_prospeccao_eventos set dia = dia - 1; set role authentica
 select t('no outro dia zera', prospeccao_placar()->>'usadas' = '0');
 select t('e a mesma empresa conta de novo em outro dia', r->>'usadas' = '1') from dia, prospeccao_abordar(id, 'instagram') r where empresa = 'Dia 03';
 -- Lia no Instagram
-select t('começa pausada, sem roteiro e sem conta', e->>'lia_ativa' = 'false' and e->>'conectado' = 'false' and e->>'roteiro' = '') from instagram_estado() e;
-select t('salva o roteiro', instagram_roteiro_salvar('  Oi, eu sou a Lia.  ')->>'ok' = 'true');
-select t('e continua pausada', e->>'lia_ativa' = 'false' and e->>'roteiro' = 'Oi, eu sou a Lia.') from instagram_estado() e;
-select t('salvar de novo troca o texto', instagram_roteiro_salvar('Outro')->>'ok' = 'true');
-select t('uma linha só por conta', count(*) = 1 and bool_and(roteiro = 'Outro')) from crm_instagram;
-select t('roteiro grande demais é recusado', instagram_roteiro_salvar(repeat('a', 12001))->>'ok' = 'false');
-select t('a tela não escreve direto na tabela', erro($q$update crm_instagram set roteiro = 'x'$q$) is not null);
+select t('começa pausada, sem regras e sem conta', e->>'lia_ativa' = 'false' and e->>'conectado' = 'false' and e->>'regras' = '' and e->'esperando' = '[]') from instagram_estado() e;
+select t('sem nada, não liga', r->>'erro' like 'Escreva as regras%') from instagram_lia(true) r;
+select t('salva as regras e segue pausada', r->>'ok' = 'true' and r->>'lia_ativa' = 'false') from instagram_regras_salvar('  Regra de teste, só para conferir o tamanho mínimo.  ') r;
+select t('sem conta conectada, não liga', r->>'erro' like 'Conecte a conta%') from instagram_lia(true) r;
+select t('regras grandes demais são recusadas', instagram_regras_salvar(repeat('a', 12001))->>'ok' = 'false');
+select t('a tela não escreve direto na tabela', erro($q$update crm_instagram set lia_ativa = true$q$) is not null);
 reset role;
-select t('nem o banco aceita ligar a Lia por engano', erro($q$update crm_instagram set lia_ativa = true$q$) is not null);
-select t('visitante sem login não usa as funções', not has_function_privilege('anon', 'public.instagram_estado()', 'execute') and not has_function_privilege('anon', 'public.instagram_roteiro_salvar(text)', 'execute') and not has_table_privilege('anon', 'public.crm_instagram', 'select'));
+select t('nem o banco aceita ligar sem a conta conectada', erro($q$update crm_instagram set lia_ativa = true$q$) is not null);
+update crm_instagram set ig_user_id = '178', ig_usuario = 'conta.teste', conectado_em = now();
+insert into crm_ig_conversas (conta_id, pessoa_id, usuario, precisa_voce, motivo) values ('00000000-0000-0000-0000-00000000000a', '900', 'pessoa.teste', true, 'pediu preço');
+set role authenticated;
+select t('conectar não liga sozinho', e->>'conectado' = 'true' and e->>'lia_ativa' = 'false' and e->>'usuario' = 'conta.teste') from instagram_estado() e;
+select t('mostra quem espera por você', e->'esperando'->0->>'usuario' = 'pessoa.teste') from instagram_estado() e;
+select t('com tudo pronto, o dono liga', r->>'lia_ativa' = 'true') from instagram_lia(true) r;
+select t('e pausa', r->>'lia_ativa' = 'false') from instagram_lia(false) r;
+select instagram_lia(true) \g /dev/null
+select t('apagar as regras pausa sozinha', r->>'ok' = 'true' and r->>'lia_ativa' = 'false') from instagram_regras_salvar('') r;
+select t('marca como resolvido', instagram_resolvido((select id from crm_ig_conversas))->>'ok' = 'true' and instagram_estado()->'esperando' = '[]' is not null);
+reset role;
+insert into crm_conta_membros values ('00000000-0000-0000-0000-00000000000a', '00000000-0000-0000-0000-000000000003', 'atendente');
+set t.uid = '00000000-0000-0000-0000-000000000003'; set role authenticated;
+select t('atendente não escreve regra nem liga, mas pode pausar', instagram_regras_salvar('Regra de outra pessoa, com tamanho bastante para valer.')->>'ok' = 'false' and instagram_lia(true)->>'ok' = 'false' and instagram_lia(false)->>'ok' = 'true');
+reset role; set t.uid = '00000000-0000-0000-0000-000000000002'; set role authenticated;
+select t('outra conta não vê nada', (select count(*) from crm_instagram) = 0 and (select count(*) from crm_ig_conversas) = 0 and erro('select instagram_estado()') is not null);
+reset role; set t.uid = '00000000-0000-0000-0000-000000000001';
+select t('visitante sem login não usa nada', not has_function_privilege('anon', 'public.instagram_estado()', 'execute') and not has_function_privilege('anon', 'public.instagram_lia(boolean)', 'execute') and not has_function_privilege('anon', 'public.instagram_regras_salvar(text)', 'execute') and not has_table_privilege('anon', 'public.crm_ig_mensagens', 'select'));
 drop view dia;
 \ir desfazer.sql
 select t('desfazer volta a contar por tentativa e tira o Instagram', not exists (select 1 from pg_class where relname = 'crm_instagram') and pg_get_functiondef('private.prospeccao_usadas(uuid)'::regprocedure) not like '%distinct%');

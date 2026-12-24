@@ -46,7 +46,7 @@
     inscricoes: ["Inscrições", "Páginas para as pessoas entrarem na sua lista com autorização."],
     email: ["E-mail", "Modelos, campanhas e quem pode receber e-mail."],
     sms: ["SMS", "Configuração do SMS e os últimos envios."],
-    instagram: ["Instagram", "A mensagem pronta para você enviar, e o roteiro da Lia, que por aqui está pausada."],
+    instagram: ["Instagram", "A mensagem pronta para você enviar, e as regras da Lia, que por aqui só responde quando você ligar."],
     prospeccao: ["Prospecção", "Empresas para abordar uma a uma, por Instagram ou ligação. A Lia não participa."],
     vendas: ["Vendas", "Quanto entrou, por onde, e quem começou e não pagou."],
     contatos: ["Contatos", "Todas as pessoas, listas e etiquetas."],

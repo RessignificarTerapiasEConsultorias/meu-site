@@ -1,7 +1,8 @@
--- Volta ao que está no ar: limite por tentativa e sem a parte do Instagram. O roteiro escrito é perdido: copie antes.
+-- Volta ao que está no ar: limite por tentativa e sem a parte do Instagram. As regras e as conversas guardadas são perdidas: copie antes.
 begin;
-drop function if exists public.instagram_estado(), public.instagram_roteiro_salvar(text);
-drop table if exists public.crm_instagram;
+drop function if exists public.instagram_estado(), public.instagram_regras_salvar(text), public.instagram_lia(boolean), public.instagram_resolvido(uuid), private.instagram_dono(uuid);
+drop table if exists public.crm_ig_mensagens, public.crm_ig_conversas, public.crm_instagram;
+-- o tipo 'instagram' fica na lista de gastos (os registros antigos continuam valendo no crédito)
 create or replace function private.prospeccao_usadas(p_conta uuid) returns integer language sql stable security definer set search_path to '' as $$
   select count(*)::integer from public.crm_prospeccao_eventos where conta_id = p_conta and dia = private.prospeccao_hoje() and tipo in ('abordagem','retorno','tentativa')
 $$;

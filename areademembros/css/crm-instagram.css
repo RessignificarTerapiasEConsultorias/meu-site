@@ -30,6 +30,13 @@ html.crm .ig-outras p{margin-bottom:0}
 html.crm .ig-lia-cab{display:flex;justify-content:space-between;gap:12px;align-items:center}
 html.crm .ig-falta{list-style:none;padding:0;margin:0;display:grid;gap:8px}
 html.crm .ig-falta li{display:flex;gap:10px;align-items:center;font-size:15.5px}
+html.crm .ig-falta li{min-height:40px}
+html.crm .ig-falta li div{flex:1;min-width:0}
+html.crm .ig-falta .btn,html.crm .ig-dois .btn{flex:none;width:auto}
+html.crm .ig-dois{display:flex;gap:8px;flex:none}
+html.crm #igChave{margin-top:14px}
+html.crm #igErro{color:var(--c-erro);font-weight:600}
+html.crm #igForm label{margin-top:12px;display:block}
 html.crm .ig-falta span{flex:none;width:12px;height:12px;border-radius:50%;border:2px solid var(--c-campo)}
 html.crm .ig-falta .ok span{background:var(--c-ok);border-color:var(--c-ok)}
 html.crm .ig-falta em{margin-left:auto;font-style:normal;font-weight:700;font-size:14px;color:var(--c-at)}
