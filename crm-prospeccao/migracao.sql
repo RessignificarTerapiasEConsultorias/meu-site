@@ -1,6 +1,6 @@
 -- =====================================================================
 -- FASE 3 · PROSPECÇÃO B2B (abordagem humana, 1 a 1)
--- RASCUNHO: NÃO FOI APLICADO EM PRODUÇÃO. Testado só em banco local (crm-prospeccao/teste-local.sql).
+-- NO AR desde 24/12/2026 (migração crm_prospeccao_b2b_fase3), com o OK do Mauricio. Testado em banco local (crm-prospeccao/teste-local.sql) e ensaiado em produção sem deixar dados.
 --
 -- O que garante:
 --  * empresa em prospecção mora em tabela própria e NÃO vira contato da Lia;
@@ -317,14 +317,23 @@ end $$;
 
 -- ---------- isolamento: empresa em prospecção não entra na base da Lia pela mão de ninguém ----------
 create function private.prospeccao_isolar() returns trigger language plpgsql security definer set search_path to '' as $$
+declare v_manual boolean; v_empresa text;
 begin
   if coalesce(new.origem, '') ilike 'prospec%' or exists (select 1 from unnest(coalesce(new.etiquetas, '{}')) t where t ilike 'prospec%') then
     raise exception 'Empresa em prospecção não vira contato da Lia. Ela entra quando escrever para o número ou preencher o Raio-X.' using errcode = '42501';
   end if;
-  -- cadastro à mão ou planilha com número que está na prospecção. Quem escreve ou preenche formulário entra por outra origem e passa.
-  if (new.origem is null or new.origem in ('painel','manual') or new.origem ilike 'planilha%' or new.origem ilike 'import%')
-     and exists (select 1 from public.crm_prospeccao_b2b e where e.conta_id = new.conta_id and e.status <> 'promovido' and e.telefone_chave = private.wa_fone_chave(coalesce(private.crm_celular_br(new.telefone), new.telefone))) then
-    raise exception 'Este número está na prospecção. Ele entra na Lia quando a empresa escrever para o número ou preencher o Raio-X.' using errcode = '42501';
+  -- quem escreve ou preenche formulário entra por outra origem e passa; quem já tem cadastro de cliente (perfil_id) também passa
+  if new.perfil_id is not null then return new; end if;
+  -- cadastro à mão, planilha, ou lead criado no Funil por quem está logado no painel (ali a origem é escolhida numa lista)
+  v_manual := new.origem is null or new.origem in ('painel','manual') or new.origem ilike 'planilha%' or new.origem ilike 'import%';
+  if not v_manual and new.origem in ('indicacao','instagram','evento','site','outro') and not ('site-sessao' = any (coalesce(new.etiquetas, '{}'))) then
+    v_manual := (select auth.uid()) is not null and private.crm_membro_algum();
+  end if;
+  if not v_manual then return new; end if;
+  select e.empresa into v_empresa from public.crm_prospeccao_b2b e
+   where e.conta_id = new.conta_id and e.status <> 'promovido' and e.telefone_chave = private.wa_fone_chave(coalesce(private.crm_celular_br(new.telefone), new.telefone)) limit 1;
+  if v_empresa is not null then
+    raise exception 'O número com final % (%) está na prospecção. Ele entra na Lia quando a empresa escrever para o número ou preencher o Raio-X. Se for uma lista, tire este número e tente de novo.', right(new.telefone, 4), v_empresa using errcode = '42501';
   end if;
   return new;
 end $$;

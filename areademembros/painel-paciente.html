@@ -12,6 +12,7 @@
 <!-- área do cliente da terapeuta: usa só as peças da terapia (Fase B), com as cores da terapeuta -->
 <link rel="stylesheet" href="css/terapia-tema.css?v=202612023">
 <link rel="stylesheet" href="css/terapia-componentes.css?v=202612023">
+<link rel="stylesheet" href="css/proxima-sessao.css?v=20261223a">
 <style>
   .c-topo .dir{display:flex;align-items:center;gap:10px}
   #area>section,#area>div{margin-bottom:16px}
@@ -32,6 +33,8 @@
     <div class="t-aviso erro" id="falha" hidden><span id="falhaMsg"></span></div>
     <div id="area" hidden>
       <section class="t-cartao c-hero" id="hero"></section>
+      <!-- a próxima sessão, no horário do aparelho da cliente (só aparece quando há sessão agendada) -->
+      <section class="t-cartao" id="proximaSessao" hidden></section>
 
       <section class="t-cartao" id="cartaoTestes">
         <p class="c-olho">Meus testes</p>
@@ -61,8 +64,10 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="js/config.js?v=202611120412"></script>
-<script src="js/auth.js?v=20261222a"></script>
+<script src="js/auth.js?v=20261223a"></script>
 <script src="js/terapia-cores.js?v=202612023"></script>
-<script src="js/painel-paciente.js?v=202612041"></script>
+<script src="js/fuso.js?v=20261223a"></script>
+<script src="js/proxima-sessao.js?v=20261223a"></script>
+<script src="js/painel-paciente.js?v=20261223a"></script>
 </body>
 </html>

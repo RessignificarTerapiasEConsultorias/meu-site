@@ -67,6 +67,8 @@
   $("ctaTexto").textContent = nLib ? "O seu acompanhamento já começou: toque nas partes liberadas acima para ver as suas ações, sessões e a sua evolução." : "Aqui você vê o resultado dos seus testes. O acompanhamento completo, com anamnese, ações e sessões, a sua terapeuta libera quando começarem. Chame para entender como funciona.";
 
   $("area").hidden = false;
+  /* a próxima sessão, no horário do aparelho de quem está vendo */
+  if (window.ProximaSessao) ProximaSessao.montar($("proximaSessao"), { tema: "tera" });
 
   /* ---------- orientação guiada: um passo de cada vez, com o trecho em destaque ---------- */
   const PASSOS = [

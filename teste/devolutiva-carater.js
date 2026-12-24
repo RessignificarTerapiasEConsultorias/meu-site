@@ -852,7 +852,7 @@ const CV_CADEADO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none
 function dvBotaoEditar(){
   if(!dvCad() || document.getElementById('dv-editar')) return;
   const cab = document.querySelector('#painel-admin .cabecalho-admin'); if(!cab) return;
-  cab.insertAdjacentHTML('afterend', '<div class="dv-editar-linha nao-imprimir"><a class="dv-editar" id="dv-editar" href="/teste/editar/">✎ Editar minha página <small>texto, foto e cores</small></a>'
+  (document.getElementById('btn-area-membros') || cab).insertAdjacentHTML('afterend', '<div class="dv-editar-linha nao-imprimir"><a class="dv-editar" id="dv-editar" href="/teste/editar/">✎ Editar minha página <small>texto, foto e cores</small></a>'
     + '<a class="dv-editar" id="dv-pixel" href="/teste/pixel/">◎ Pixel do Meta <small>anúncios e link da estratégia</small></a>'
     + '<a class="dv-editar" id="dv-venda" href="/teste/venda/">$ Vender meus mapas <small>preços e recebimento</small></a></div>');   // /teste/venda/: liberação (R$ 97), cadastro no Stripe e preços   // /teste/pixel/: a terapeuta cola o ID do pixel dela (dados.pixel_meta)
 }
@@ -1525,7 +1525,8 @@ function dvEsqueciSenha(){
   const RS = 'https://ressignificarterapiaseconsultorias.com/areademembros/nova-senha.html', mesmo = /ressignificarterapiaseconsultorias\.com$/.test(location.hostname);
   b.insertAdjacentHTML('afterend', '<p class="dv-esqueci"><a href="' + RS + '" id="dv-esqueci">Esqueci minha senha</a></p>');
   document.getElementById('dv-esqueci').addEventListener('click', function(){
-    const em = typeof EMAIL_MEMBROS !== 'undefined' && EMAIL_MEMBROS ? String(EMAIL_MEMBROS) : '';
+    const campo = document.getElementById('campo-email-area'), digitado = campo ? campo.value.trim() : '';   // [23/12] vale o e-mail que está no campo (o de acesso), não o de contato da página
+    const em = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(digitado) ? digitado : (typeof EMAIL_MEMBROS !== 'undefined' && EMAIL_MEMBROS ? String(EMAIL_MEMBROS) : '');
     const volta = location.pathname + location.search + '#admin';
     const ps = []; if(mesmo) ps.push('v=' + encodeURIComponent(volta)); if(em) ps.push('email=' + encodeURIComponent(em));
     this.href = RS + (ps.length ? '?' + ps.join('&') : '');

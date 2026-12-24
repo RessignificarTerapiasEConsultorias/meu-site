@@ -31,6 +31,17 @@
     <a class="voltar" id="voltar" href="index.html">← Voltar ao painel</a>
     <div class="empresa-titulo"><h1>Terapia</h1><span class="selo ouro">Clientes de terapia</span></div>
     <p class="sub">Todos os seus pacientes de terapia. Abra um para ver e preencher tudo: áreas e ações, sessões, testes, anamnese, cadastro e acessos de acompanhantes.</p>
+    <p class="ajuda" style="margin:0 0 16px;padding:10px 14px;border:1px solid var(--line);border-radius:12px">Sala de sessão, Fase 0: <a href="teste-sessao.html">abrir o teste de gravação deste computador</a>. Agenda das sessões, com o horário de cada cliente: <a href="minha-clinica.html#/agenda">abrir a agenda</a>. Só você vê este aviso.</p>
+
+    <!-- Videochamada na hora (em teste, só o master): cria a sala, manda o link e atende dentro do site -->
+    <div class="cartao" id="salaCartao">
+      <h2>Videochamada na hora</h2>
+      <p class="ajuda">Crie uma sala, mande o link e atenda aqui dentro do site. A pessoa entra sem login, pelo celular ou pelo computador. Está em teste: só você vê este cartão.</p>
+      <div id="salaEstado" role="status" style="margin-bottom:12px">Conferindo…</div>
+      <button class="btn auto" type="button" id="salaCriar" disabled>Criar sala agora</button>
+      <div id="salaNova" hidden></div>
+      <div id="salaAbertas" hidden></div>
+    </div>
 
     <div class="cartao">
       <h2>Adicionar paciente</h2>
@@ -50,9 +61,10 @@
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="js/config.js?v=202611120412"></script>
-<script src="js/auth.js?v=20261222a"></script>
+<script src="js/auth.js?v=20261223a"></script>
 <script src="js/app.js?v=202611120412"></script>
 <script src="js/i18n.js?v=202611110736"></script>
 <script src="js/terapia-lista.js?v=202611120412"></script>
+<script src="js/sala-master.js?v=20261224a"></script>
 </body>
 </html>

@@ -88,14 +88,11 @@
         '<input id="ppBusca" type="search" placeholder="Buscar empresa, cidade ou segmento" aria-label="Buscar empresa"><button class="btn auto" type="button" id="ppNova">Adicionar empresa</button></div>' +
       '<div class="pp-corpo"><div class="pp-lista" id="ppLista"></div><div class="pp-ficha cartao" id="ppFicha"></div></div>' +
       '<dialog class="janela pp-janela" id="ppDlg" aria-labelledby="ppDlgT"><h2 id="ppDlgT">Adicionar empresa</h2>' +
-        '<div class="pp-fonte" role="group" aria-label="De onde vem"><button type="button" class="wa-chip" aria-pressed="true" id="ppFonteM">Cadastro rápido</button><button type="button" class="wa-chip" aria-pressed="false" id="ppFonteG">Buscar no Google</button></div>' +
         '<form id="ppForm" class="f"><div id="ppColarBox"><label for="ppColar">Cole o que você tem</label><textarea id="ppColar" rows="4" placeholder="Nome, telefone, site, @instagram, endereço ou o link do Google Maps, na ordem que vier"></textarea><small id="ppEntendi">A tela separa cada coisa no campo certo. Você confere antes de salvar.</small></div>' +
           '<div class="pp-campos">' +
             campo("empresa", "Nome da empresa", "", 120, "largo") + campo("telefone", "Telefone com DDD", "tel", 30) + campo("instagram", "Instagram", "", 60) + campo("site", "Site", "url", 200) + campo("maps_url", "Link do Google Maps", "url", 500) +
             campo("segmento", "Segmento", "", 60) + campo("responsavel", "Com quem falar", "", 80) + campo("endereco", "Endereço", "", 200) + '<div class="pp-cid">' + campo("cidade", "Cidade", "", 80) + campo("uf", "UF", "", 2) + '</div></div>' +
           '<div class="acoes pp-rodape"><div class="pp-marca" id="ppConf" role="status" hidden></div><button class="btn auto" id="ppSalvar">Salvar e abrir a ficha</button><button class="btn auto contorno" type="button" data-fecha>Fechar</button></div></form>' +
-        '<div id="ppGoogle" hidden><div class="pp-campos f"><div><label for="ppGs">Segmento</label><input id="ppGs" disabled placeholder="Clínica odontológica"></div><div><label for="ppGc">Cidade</label><input id="ppGc" disabled placeholder="Recife"></div><div><label for="ppGb">Bairro</label><input id="ppGb" disabled placeholder="Boa Viagem"></div></div>' +
-          '<p class="ajuda">A busca automática entra na Fase 4. Ela vai trazer nome, telefone, site, nota e link do mapa para esta mesma lista, com o mesmo cruzamento e o mesmo teto por dia.</p><div class="acoes"><button class="btn auto" type="button" disabled>Buscar</button><button class="btn auto contorno" type="button" data-fecha>Fechar</button></div></div>' +
       '</dialog>';
     function campo(id, rot, tipo, max, cls) {
       return '<div class="' + (cls || "") + '"><label for="pp_' + id + '">' + rot + '</label><input id="pp_' + id + '" maxlength="' + max + '"' + (tipo === "tel" ? ' inputmode="tel"' : tipo === "url" ? ' inputmode="url"' : "") + ' autocomplete="off"></div>';
@@ -195,10 +192,10 @@
 
       if (e.status !== "descartado" && !barrada(e)) {
         h += '<section class="pp-sec pp-raiox"><h3>Convite do Raio-X Express</h3>';
-        if (!link) h += '<p class="ajuda">Gera um link só desta empresa. Quando ela preencher e aceitar, passa a existir a autorização para entrar no CRM (Fase 5).</p><div class="acoes"><button class="btn peq" type="button" data-a="convite">Gerar o convite</button></div>';
+        if (!link) h += '<p class="ajuda">Gera um link só desta empresa. Quando ela preencher e aceitar, ela entra no CRM com a autorização registrada.</p><div class="acoes"><button class="btn peq" type="button" data-a="convite">Gerar o convite</button></div>';
         else {
           if (r.convite === undefined) r.convite = textoConvite(e, link);
-          h += '<p class="pp-rx ' + (e.raiox || "") + '">' + (e.raiox === "concluido" ? "A empresa concluiu o Raio-X. Na Fase 5, ela vai para o CRM com um toque." : e.raiox === "comecou" ? "A empresa começou a responder." : "Ainda não respondeu.") + "</p>";
+          h += '<p class="pp-rx ' + (e.raiox || "") + '">' + (e.raiox === "concluido" ? "A empresa concluiu o Raio-X e já está nos contatos da Lia, com a autorização registrada." : e.raiox === "comecou" ? "A empresa começou a responder." : "Ainda não respondeu.") + "</p>";
           h += '<div class="pp-link"><code>' + esc(link) + '</code><button class="btn peq" type="button" data-a="copiarLink">Copiar link</button></div>';
           h += '<div class="f"><label for="ppConvite">Texto do convite</label><textarea id="ppConvite" rows="4">' + esc(r.convite) + '</textarea></div><div class="acoes"><button class="btn peq contorno" type="button" data-a="copiarConvite">Copiar texto com o link</button></div>';
         }
@@ -266,15 +263,13 @@
     /* ---------- cadastro rápido ---------- */
     var dlg = $("ppDlg");
     function abrirForm(e) {
-      editando = e || null; extras = {}; conferencia = null; $("ppConf").hidden = true; $("ppColar").value = ""; $("ppColarBox").hidden = !!e; fonte(false);
+      editando = e || null; extras = {}; conferencia = null; $("ppConf").hidden = true; $("ppColar").value = ""; $("ppColarBox").hidden = !!e;
       $("ppEntendi").textContent = "A tela separa cada coisa no campo certo. Você confere antes de salvar.";
-      $("ppDlgT").textContent = e ? "Editar dados" : "Adicionar empresa"; raiz.querySelector(".pp-fonte").hidden = !!e; $("ppSalvar").textContent = e ? "Salvar" : "Salvar e abrir a ficha";
+      $("ppDlgT").textContent = e ? "Editar dados" : "Adicionar empresa"; $("ppSalvar").textContent = e ? "Salvar" : "Salvar e abrir a ficha";
       CAMPOS.forEach(function (k) { $("pp_" + k).value = e ? (k === "telefone" ? foneBonito(e[k]) : e[k] || "") : ""; });
       dlg.showModal(); (e ? $("pp_empresa") : $("ppColar")).focus();
     }
-    function fonte(google) { $("ppForm").hidden = google; $("ppGoogle").hidden = !google; $("ppFonteM").setAttribute("aria-pressed", !google); $("ppFonteG").setAttribute("aria-pressed", google); }
     $("ppNova").addEventListener("click", function () { abrirForm(); });
-    $("ppFonteM").addEventListener("click", function () { fonte(false); }); $("ppFonteG").addEventListener("click", function () { fonte(true); });
     dlg.addEventListener("click", function (ev) { if (ev.target.closest("[data-fecha]")) dlg.close(); });
     $("ppColar").addEventListener("input", function () {
       var r = entender(this.value), n = [];

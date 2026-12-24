@@ -1601,15 +1601,17 @@
       if (id !== conversaId) return;   // trocou de conversa enquanto carregava
       conversaCont = c;
       descartarAnexo();
+      const trava = await travaEnvio(id, "texto"), presa = !!(trava && trava.pode === false);
+      if (id !== conversaId) return;
       const aberta = janelaMs(c) > 0;
-      $("cvThread").innerHTML = '<div class="chat-caixa" id="cvCaixa"><div class="wa-topo" id="cvTopo">' + topoHtml(c) + '</div><div class="chat-lista" id="cvMsgs" style="height:min(52vh,500px)"></div>' + (aberta ? comporHtml() : fechadaHtml(c)) + "</div>";
+      $("cvThread").innerHTML = '<div class="chat-caixa" id="cvCaixa"><div class="wa-topo" id="cvTopo">' + topoHtml(c) + '</div><div class="chat-lista" id="cvMsgs" style="height:min(52vh,500px)"></div>' + (presa ? travadaHtml(trava) : aberta ? comporHtml() : fechadaHtml(c)) + "</div>";
       desenharMensagens(msgs);
       const caixa = $("cvMsgs"), alvo = ancora ? caixa.querySelector('[data-msg-id="' + ancora + '"]') : null;
       caixa.scrollTop = alvo ? Math.max(0, alvo.offsetTop - caixa.offsetTop - caixa.clientHeight / 2 + alvo.clientHeight / 2) : caixa.scrollHeight;
       ancora = null;
       ultimaAssinatura = assinaturaDe(msgs);
       if (c.nao_lidas) { await supa().from("wa_contatos").update({ nao_lidas: 0 }).eq("id", id); c.nao_lidas = 0; }
-      if (aberta) ligarCompor();
+      if (aberta && !presa) ligarCompor();
       /* no celular a conversa ocupa a tela toda; o "voltar" do aparelho fecha a conversa em vez de sair do CRM */
       document.body.classList.add("cv-aberta");
       if (celular()) { fichaAberta = false; try { if (!(history.state && history.state.cv)) history.pushState({ cv: 1 }, ""); } catch (e) { /* sem histórico: a seta da tela resolve */ } }
@@ -2160,6 +2162,17 @@
     const m = $("cvPausaMenu"); if (m && m.open && !ev.target.closest("#cvPausaMenu")) m.open = false;
   });
 
+  /* ---------- trava única de envio (Fase 1) ----------
+     Devolve a resposta do banco, ou null se a função ainda não existir (aí o painel segue como antes). */
+  async function travaEnvio(contatoId, modo, modelo) {
+    try { return await ler(supa().rpc("wa_modelo_pode_enviar", { p_contato: contatoId, p_modo: modo, p_template: modelo || null })); } catch (e) { return null; }
+  }
+  function motivoTrava(g) { return (g.motivo || "") + (g.contato_humano && g.contato_humano.aviso ? " " + g.contato_humano.aviso : ""); }
+  function travadaHtml(g) {
+    return '<div class="chat-form" style="flex-wrap:wrap" role="status"><p style="flex:1;min-width:220px;margin:0">' + esc(g.motivo || "A Lia não envia para esta pessoa.") +
+      (g.contato_humano && g.contato_humano.aviso ? '<br><b>Precisa de contato seu:</b> ' + esc(g.contato_humano.aviso) : "") + "</p></div>";
+  }
+
   /* ---------- enviar template (conversa individual) ---------- */
   let lerVarsJt = function () { return { vars: [], midia: "" }; };
   async function abrirEnvioTemplate(c) {
@@ -2168,18 +2181,31 @@
     if (!ok.length) return aviso("Ainda não há template aprovado. Crie um na aba Templates e espere a aprovação do Meta.", true);
     $("jtPara").textContent = "Para: " + nomeDe(c) + (c.telefone && (c.nome || c.username) ? " · " + foneDe(c) : "");
     $("jtSel").innerHTML = ok.map(function (t) { return '<option value="' + esc(t.nome) + '|' + esc(t.idioma) + '">' + esc(t.nome) + " (" + esc(ROT_CAT[t.categoria] || "") + ")</option>"; }).join("");
-    $("jtRes").textContent = "";
+    /* trava única por finalidade (Fase 1): marketing só com prova de opt-in; cobrança, contrato, reunião e aula só com vínculo;
+       quem saiu da lista ou está em não enviar não recebe nada. Confere a cada modelo escolhido, e o servidor confere de novo. */
+    let travado = false, vez = 0;
+    async function conferir(nome) {
+      const minha = ++vez;
+      travado = true; $("jtEnviar").disabled = true; $("jtRes").textContent = "Conferindo se esta pessoa pode receber este modelo...";
+      const g = await travaEnvio(c.id, "modelo", nome);
+      if (minha !== vez) return;
+      travado = !!(g && g.pode === false);
+      $("jtEnviar").disabled = travado;
+      $("jtRes").textContent = travado ? "Envio bloqueado. " + motivoTrava(g) : g && g.vinculo ? "Pode enviar: " + g.vinculo.texto + "." : g && g.prova ? "Pode enviar: tem prova de opt-in." : "";
+    }
     function trocar() {
       const [n, i] = $("jtSel").value.split("|");
       const t = ok.find(function (x) { return x.nome === n && x.idioma === i; });
       lerVarsJt = montarVars($("jtVars"), t, []);
       const prev = function () { $("jtPrev").textContent = preencherPrev(t, lerVarsJt().vars); };
       $("jtVars").oninput = prev; prev();
+      conferir(n);
     }
     $("jtSel").onchange = trocar; trocar();
     $("jtEnviar").onclick = async function () {
       const [n, i] = $("jtSel").value.split("|"), v = lerVarsJt();
       if (v.vars.some(function (x) { return !x; })) return ($("jtRes").textContent = "Preencha todas as variáveis.");
+      if (travado) return;
       this.disabled = true;
       const r = await wa({ acao: "enviar_template", contato_id: c.id, template_nome: n, idioma: i, variaveis: v.vars, midia: v.midia });
       this.disabled = false;

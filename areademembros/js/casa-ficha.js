@@ -74,7 +74,7 @@
     const reg = Object.assign({ perfil_id: id, situacao: atual.situacao || "ativo", valor_sessao: atual.valor_sessao == null ? null : atual.valor_sessao, anamnese_lida_em: atual.anamnese_lida_em || null }, mud, { atualizado_em: new Date().toISOString() });
     const r = await supa().from("terapia_fichas").upsert(reg, { onConflict: "perfil_id" });
     if (r.error) { C.toast("Não consegui salvar. Tente de novo.", true); return false; }
-    C.d.fichas[id] = reg; return true;
+    C.d.fichas[id] = Object.assign({}, atual, reg); return true;
   }
   const notasDe = function (aid) { return C.f.aval.filter(function (v) { return v.area_id === aid; }); };
   const ultima = function (aid) { const l = notasDe(aid); return l.length ? l[l.length - 1].nota : null; };
@@ -415,6 +415,7 @@
       '<div class="t-linha2">' + campo("cdCpf", "CPF", d.cpf, ' maxlength="20" inputmode="numeric"') + '<div class="t-campo"><label for="cdValor">Valor da sessão deste cliente</label><input id="cdValor" inputmode="decimal" value="' + esc(fi.valor_sessao != null ? String(Number(fi.valor_sessao).toFixed(2)).replace(".", ",") : "") + '" placeholder="' + (C.d.ajustes.valor_sessao != null ? "Padrão: " + esc(brl(C.d.ajustes.valor_sessao)) : "Sem valor") + '"><div class="ajuda">Em branco: usa o seu valor padrão.</div></div></div>' +
       '<div class="t-campo"><label for="cdEnd">Endereço</label><textarea id="cdEnd" maxlength="400" style="min-height:64px">' + esc(d.endereco || "") + "</textarea></div>" +
       '<div class="t-campo"><label for="cdSit">Situação</label><select id="cdSit">' + ["ativo", "pausado", "encerrado"].map(function (s) { return '<option value="' + s + '"' + (c.situacao === s ? " selected" : "") + ">" + C.SITUACAO[s][0] + "</option>"; }).join("") + "</select></div>" +
+      (C.temFuso ? C.fusoCampo(c.id, "cdFuso").replace("</select></div>", '</select><div class="ajuda">Serve para mostrar o horário do cliente ao lado do seu na hora de agendar. No automático, vale o do aparelho dele.</div></div>') : "") +
       '<p class="k-mini">' + (c.desde ? "Cliente desde " + C.data(c.desde) : "") + (c.origem ? " · veio " + ({ terapeuta: "do seu cadastro", teste: "do seu teste", venda: "de uma compra" }[c.origem] || "de " + esc(c.origem)) : "") + "</p>" +
       '<button class="t-btn" type="button" id="cdSalvar"' + (podeDados ? "" : " disabled") + ">Salvar cadastro</button></section>";
     f.querySelector("#cdSalvar").addEventListener("click", async function (e) {
@@ -430,7 +431,8 @@
         }
         const r2 = await supa().rpc("perfil_dados_salvar", { p_perfil: c.id, p_endereco: f.querySelector("#cdEnd").value.trim(), p_cpf: f.querySelector("#cdCpf").value.trim(), p_profissao: f.querySelector("#cdProf").value.trim(), p_estado_civil: f.querySelector("#cdCivil").value.trim() });
         if (r2.error || (r2.data && (r2.data.erro || r2.data.ok === false))) throw new Error((r2.data && r2.data.erro) || "Não consegui salvar os dados pessoais.");
-        if (!(await salvarFicha(c.id, { valor_sessao: v, situacao: f.querySelector("#cdSit").value }))) throw new Error("Não consegui salvar a situação e o valor.");
+        const fz = C.temFuso && f.querySelector("#cdFuso") ? { fuso: f.querySelector("#cdFuso").value || null } : {};
+        if (!(await salvarFicha(c.id, Object.assign({ valor_sessao: v, situacao: f.querySelector("#cdSit").value }, fz)))) throw new Error("Não consegui salvar a situação e o valor.");
         C.toast("Cadastro salvo."); C.atualizar();
       } catch (err) { C.toast(err.message, true); }
       e.target.classList.remove("carregando");

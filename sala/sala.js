@@ -1,0 +1,371 @@
+/* Sala de sessão: videochamada dentro do site, pela Daily.
+   Quem recebe o link entra sem login: escreve o nome, confere câmera e microfone e entra.
+   Quem atende abre o MESMO endereço já logado na área: entra como dono da sala, vê o link para mandar e pode encerrar.
+   O endereço é igual para os dois de propósito: copiar a barra do navegador e mandar nunca entrega poder de dono.
+   Nada é gravado aqui. A chave da Daily fica no servidor (função "sala"); esta página só recebe a entrada da sala. */
+(function () {
+  "use strict";
+  const DAILY_JS = "https://cdn.jsdelivr.net/npm/@daily-co/daily-js@0.95.0/dist/daily.js";
+  const SUPABASE_JS = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js";
+  const $ = function (id) { return document.getElementById(id); };
+  const esc = function (t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  const codigo = (new URLSearchParams(location.search).get("c") || "").trim();
+  const LINK = location.origin + location.pathname + "?c=" + encodeURIComponent(codigo);
+  const AREA = "/areademembros/terapia-lista.html";
+  const IC = {
+    mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
+    micOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9V6a3 3 0 0 1 6 0v5m-1.5 2.6A3 3 0 0 1 9 11M5 11a7 7 0 0 0 11.5 5.4M19 11a7 7 0 0 1-.6 2.8M12 18v3M4 4l16 16"/></svg>',
+    cam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3"/></svg>',
+    camOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 6h6.5A2.5 2.5 0 0 1 16 8.5v2l5-3v9l-3.2-1.9M16 16.5A2.5 2.5 0 0 1 13.5 18h-8A2.5 2.5 0 0 1 3 15.5v-7c0-.7.3-1.3.7-1.8M4 4l16 16"/></svg>',
+    virar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14.5-3M20 15a8 8 0 0 1-14.5 3M18 2v4h-4M6 22v-4h4"/></svg>',
+    tela: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M12 13V8m-2.5 2.5L12 8l2.5 2.5"/></svg>',
+    link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/></svg>',
+    sair: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13.500c5.500-4.700 12.500-4.700 18 0l-1.800 2.700-4-1.500v-2.400a9 9 0 0 0-6.400 0v2.400l-4 1.500z"/></svg>'
+  };
+
+  let painelAberto = true, tinhaGente = false, sozinhoDesde = 0;
+  const SOZINHO_MIN = { convidado: 30, anfitriao: 120 };   /* a chamada é cobrada por minuto de cada pessoa: ninguém fica horas numa sala vazia por esquecimento */
+  let call = null, info = null, anfitriao = false, emChamada = false, entrouEm = 0, relogio = null, trava = null, motivoSaida = "", movel = false, podeTela = false, somTravado = false;
+  const quadros = new Map(), sons = new Map();
+
+  /* ---------- telas ---------- */
+  function mostrar(tela) {
+    $("sala").dataset.estado = tela;
+    document.querySelectorAll("[data-tela]").forEach(function (s) { s.hidden = s.dataset.tela !== tela; });
+  }
+  function fim(motivo, texto) {
+    const dono = anfitriao || temLogin();
+    const T = {
+      terminou: ["Este link já terminou", dono ? "Crie uma sala nova na sua área e mande o link novo." : "Peça um link novo a quem atende você."],
+      invalido: ["Este link não é de uma sala", "Confira se o endereço foi copiado inteiro."],
+      indisponivel: ["A sala não abriu agora", texto || "Tente de novo em instantes."],
+      rede: ["Sem conexão", "Confira a internet e tente de novo."],
+      calma: ["Muitas tentativas", "Espere um minuto e tente de novo."],
+      navegador: ["Este navegador não faz videochamada", "Abra o link no Chrome ou no Safari. Se você abriu por dentro de um aplicativo, toque nos três pontinhos e escolha abrir no navegador."]
+    }[motivo] || ["A sala não abriu agora", texto || "Tente de novo em instantes."];
+    $("fimTitulo").textContent = T[0]; $("fimTexto").textContent = T[1];
+    $("fimAcoes").innerHTML = (motivo === "indisponivel" || motivo === "rede" || motivo === "calma" ? '<button class="sl-btn" type="button" data-de-novo>Tentar de novo</button>' : "") +
+      (dono && motivo !== "navegador" ? '<a class="sl-btn sec" href="' + AREA + '">Voltar para Terapia</a>' : "");
+    mostrar("fim");
+  }
+  function aviso(id, texto, classe) { const e = $(id); e.textContent = texto || ""; e.hidden = !texto; e.className = "sl-aviso" + (classe ? " " + classe : ""); }
+
+  /* ---------- conversa com o servidor ---------- */
+  function temLogin() { try { for (let i = 0; i < sessionStorage.length; i++) if (/^sb-.+-auth-token$/.test(sessionStorage.key(i))) return true; } catch (e) {} return false; }
+  function carregarScript(src) { return new Promise(function (ok, falha) { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = function () { falha(new Error("não carregou")); }; document.head.appendChild(s); }); }
+  let sb = null;
+  /* quem atende já está logado nesta aba: a função o reconhece pelo login. Convidado vai sem login. */
+  async function credencial() {
+    if (!temLogin()) return SUPABASE_ANON_KEY;
+    try {
+      if (!sb) {
+        if (!window.supabase) await carregarScript(SUPABASE_JS);
+        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { storage: window.sessionStorage, persistSession: true, autoRefreshToken: true, detectSessionInUrl: false } });
+      }
+      const s = await sb.auth.getSession();
+      return (s.data && s.data.session && s.data.session.access_token) || SUPABASE_ANON_KEY;
+    } catch (e) { return SUPABASE_ANON_KEY; }
+  }
+  async function funcao(corpo) {
+    const tk = await credencial();
+    let r;
+    try { r = await fetch(SUPABASE_URL + "/functions/v1/sala", { method: "POST", headers: { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + tk }, body: JSON.stringify(corpo) }); }
+    catch (e) { return { erro: "Sem conexão. Confira a internet e tente de novo.", motivo: "rede" }; }
+    let j = {};
+    try { j = await r.json(); } catch (e) {}
+    if (!j || typeof j !== "object") j = {};
+    if (!r.ok && !j.erro) j.erro = "A sala não respondeu agora.";
+    return j;
+  }
+
+  /* ---------- link de quem atende ---------- */
+  function painelLink(comEncerrar) {
+    const msg = "Oi! Para a nossa sessão por vídeo, toque neste link e permita a câmera e o microfone: " + LINK;
+    return '<div class="sl-link"><b>Link para mandar</b><input readonly value="' + esc(LINK) + '" aria-label="Link da sala" data-link>' +
+      '<div class="sl-linha"><button class="sl-btn" type="button" data-copiar>Copiar link</button>' +
+      '<a class="sl-btn zap" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(msg) + '">Mandar pelo WhatsApp</a>' +
+      (comEncerrar ? '<button class="sl-btn perigo" type="button" data-encerrar>Encerrar a sala</button>' : "") + "</div>" +
+      '<span class="sl-mini" data-link-nota>A pessoa entra sem login. O link vale ' + validadeTexto() + ".</span></div>";
+  }
+  function validadeTexto() {
+    if (!info || !info.expira_em) return "enquanto a sala estiver aberta";
+    const d = new Date(info.expira_em), hoje = new Date(), amanha = new Date(Date.now() + 864e5);
+    const dia = d.toDateString() === hoje.toDateString() ? "hoje" : d.toDateString() === amanha.toDateString() ? "amanhã" : d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+    return "até " + dia + ", " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  }
+  async function copiar(botao) {
+    const diz = function (t) { const o = botao.textContent; botao.textContent = t; setTimeout(function () { botao.textContent = o === "Copiado" ? "Copiar link" : o; }, 1800); };
+    try { await navigator.clipboard.writeText(LINK); diz("Copiado"); }
+    catch (e) {
+      const campo = botao.closest(".sl-link").querySelector("[data-link]"); campo.focus(); campo.select();
+      try { diz(document.execCommand("copy") ? "Copiado" : "Selecionei: copie"); } catch (e2) { diz("Selecionei: copie"); }
+    }
+  }
+
+  /* ---------- imagem e som ---------- */
+  function faixa(p, tipo) {
+    const t = p && p.tracks && p.tracks[tipo];
+    if (!t || t.state === "off" || t.state === "blocked") return null;
+    if (!p.local && t.state !== "playable" && t.state !== "interrupted" && t.state !== "loading") return null;
+    return t.persistentTrack || t.track || null;
+  }
+  function ligar(el, track) {
+    if ((el._track || null) === (track || null)) return;
+    el._track = track || null;
+    el.srcObject = track ? new MediaStream([track]) : null;
+    if (track) { const p = el.play(); if (p && p.catch) p.catch(function (e) { if (el.tagName === "AUDIO" && e && e.name === "NotAllowedError") { somTravado = true; pintarFaixa(); } }); }
+  }
+  /* celular em pé visto num quadro deitado (ou o contrário): mostra a imagem inteira em vez de cortar a pessoa */
+  function encaixar(el) {
+    const v = el.querySelector("video"), r = el.getBoundingClientRect();
+    if (!v || !v.videoWidth || !r.width || !r.height) return;
+    el.classList.toggle("inteira", (v.videoWidth >= v.videoHeight) !== (r.width >= r.height));
+  }
+  window.addEventListener("resize", function () { quadros.forEach(encaixar); });
+  const iniciais = function (n) { const p = String(n || "?").trim().split(/\s+/); return ((p[0] || "?")[0] + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase(); };
+
+  function pintarPrevia() {
+    if (!call) return;
+    const eu = call.participants().local, v = faixa(eu, "video"), semCam = !v;
+    ligar($("previa"), v);
+    const bloq = eu && eu.tracks && eu.tracks.video && eu.tracks.video.state === "blocked";
+    $("previaMsg").hidden = !semCam;
+    $("previaMsg").textContent = bloq ? "O navegador bloqueou a câmera. Toque no cadeado ao lado do endereço, permita a câmera e o microfone e atualize a página." : "Câmera desligada";
+    botoes();
+  }
+  function pintar() {
+    if (!call) return;
+    if (!emChamada) return pintarPrevia();
+    const ps = call.participants(), eu = ps.local, remotos = Object.keys(ps).filter(function (k) { return k !== "local"; }).map(function (k) { return ps[k]; });
+    const vEu = faixa(eu, "video"); ligar($("eu"), vEu); $("euSemCam").hidden = !!vEu;
+    /* quadros: a tela de alguém (se houver) e a câmera de cada pessoa */
+    const querem = [];
+    remotos.forEach(function (p) {
+      const tela = faixa(p, "screenVideo");
+      if (tela) querem.push({ id: p.session_id + ":tela", p: p, track: tela, tela: true });
+      querem.push({ id: p.session_id, p: p, track: faixa(p, "video"), tela: false });
+    });
+    querem.sort(function (a, b) { return (b.tela ? 1 : 0) - (a.tela ? 1 : 0); });
+    const grade = $("grade"), vivos = {};
+    querem.forEach(function (q) {
+      vivos[q.id] = 1;
+      let el = quadros.get(q.id);
+      if (!el) {
+        el = document.createElement("div"); el.className = "sl-quadro" + (q.tela ? " tela" : "");
+        el.innerHTML = '<span class="sl-iniciais"></span><video playsinline autoplay muted></video><span class="sl-rotulo"></span>';
+        const vd = el.querySelector("video"); vd.addEventListener("loadedmetadata", function () { encaixar(el); }); vd.addEventListener("resize", function () { encaixar(el); });
+        quadros.set(q.id, el);
+      }
+      if (el.parentNode !== grade || el !== grade.children[querem.indexOf(q)]) grade.insertBefore(el, grade.children[querem.indexOf(q)] || null);
+      const nome = q.p.user_name || "Convidado", semSom = !q.tela && !faixa(q.p, "audio");
+      el.querySelector(".sl-iniciais").textContent = iniciais(nome); el.querySelector(".sl-iniciais").hidden = !!q.track;
+      el.querySelector("video").hidden = !q.track; ligar(el.querySelector("video"), q.track);
+      const rot = (q.tela ? "Tela de " + nome : nome), marca = rot + "|" + semSom;
+      if (el._rot !== marca) { el._rot = marca; el.querySelector(".sl-rotulo").innerHTML = (semSom ? IC.micOff : "") + "<span>" + esc(rot) + "</span>"; }
+    });
+    quadros.forEach(function (el, id) { if (!vivos[id]) { ligar(el.querySelector("video"), null); el.remove(); quadros.delete(id); } });
+    grade.dataset.n = String(Math.min(4, querem.length)); grade.style.gridTemplateColumns = querem.length > 4 ? "repeat(3,minmax(0,1fr))" : "";
+    /* som de cada pessoa (o seu próprio nunca toca para você) */
+    const somVivo = {};
+    remotos.forEach(function (p) {
+      ["audio", "screenAudio"].forEach(function (tipo) {
+        const t = faixa(p, tipo), id = p.session_id + ":" + tipo; if (!t) return;
+        somVivo[id] = 1;
+        let a = sons.get(id); if (!a) { a = document.createElement("audio"); a.autoplay = true; a.setAttribute("playsinline", ""); $("audios").appendChild(a); sons.set(id, a); }
+        ligar(a, t);
+      });
+    });
+    sons.forEach(function (a, id) { if (!somVivo[id]) { ligar(a, null); a.remove(); sons.delete(id); } });
+    quadros.forEach(encaixar);
+    /* quem atende: o link fica à vista enquanto espera e recolhe quando alguém entra (o botão Sala abre de novo) */
+    if (anfitriao) {
+      const temGente = remotos.length > 0;
+      if (temGente !== tinhaGente) { tinhaGente = temGente; painelAberto = !temGente; }
+      $("painelHost").hidden = !painelAberto; $("cSala").classList.toggle("ativo", painelAberto); $("cSala").setAttribute("aria-expanded", String(painelAberto));
+    }
+    /* espera */
+    const so = remotos.length === 0;
+    if (!so) sozinhoDesde = 0; else if (!sozinhoDesde) sozinhoDesde = Date.now();
+    $("espera").hidden = !so;
+    if (so) {
+      $("esperaTexto").textContent = anfitriao ? "Esperando a pessoa entrar" : "Esperando " + ((info && info.com) || "quem atende você") + " entrar";
+      $("esperaNota").textContent = anfitriao ? "Ela entra pelo link que você mandou." : "Pode deixar esta tela aberta.";
+    }
+    botoes(); pintarFaixa();
+  }
+  let redeRuim = false, reconectando = false;
+  function pintarFaixa() {
+    const f = $("faixa"); let h = "";
+    if (reconectando) h = "Reconectando…";
+    else if (somTravado) h = 'O som está parado. <button type="button" data-som>Tocar o som</button>';
+    else if (call && emChamada && call.participants().local && faixa(call.participants().local, "screenVideo")) h = 'Você está mostrando a sua tela. <button type="button" data-parar-tela>Parar</button>';
+    else if (redeRuim) h = "Sua internet está fraca: a imagem pode travar.";
+    if (f._h !== h) { f._h = h; f.innerHTML = h; }
+    f.hidden = !h;
+  }
+  function botoes() {
+    if (!call) return;
+    const eu = call.participants().local, mudo = !faixa(eu, "audio"), semCam = !faixa(eu, "video");
+    document.querySelectorAll("[data-mic]").forEach(function (b) { b.setAttribute("aria-pressed", String(mudo)); b.setAttribute("aria-label", mudo ? "Ligar o microfone" : "Desligar o microfone"); b.querySelector("i").innerHTML = mudo ? IC.micOff : IC.mic; });
+    document.querySelectorAll("[data-cam]").forEach(function (b) { b.setAttribute("aria-pressed", String(semCam)); b.setAttribute("aria-label", semCam ? "Ligar a câmera" : "Desligar a câmera"); b.querySelector("i").innerHTML = semCam ? IC.camOff : IC.cam; });
+    const mostrando = !!faixa(eu, "screenVideo"); const bt = $("cTela"); if (bt) { bt.classList.toggle("ativo", mostrando); bt.querySelector("span").textContent = mostrando ? "Parar tela" : "Mostrar tela"; }
+  }
+
+  /* ---------- a chamada ---------- */
+  function eventos() {
+    ["participant-joined", "participant-updated", "participant-left", "track-started", "track-stopped", "started-camera", "joined-meeting", "local-screen-share-started", "local-screen-share-stopped"].forEach(function (n) { call.on(n, pintar); });
+    call.on("camera-error", function (ev) {
+      const t = ev && ev.error && ev.error.type;
+      const txt = t === "permissions" ? "O navegador bloqueou a câmera ou o microfone. Toque no cadeado ao lado do endereço, permita os dois e atualize a página."
+        : t === "not-found" ? "Não encontrei câmera ou microfone neste aparelho. Dá para entrar e só ouvir."
+        : t === "cam-in-use" || t === "mic-in-use" || t === "cam-mic-in-use" ? "A câmera ou o microfone está em uso por outro programa. Feche o outro programa e atualize a página."
+        : "Não consegui ligar a câmera ou o microfone. Atualize a página e permita os dois.";
+      if (emChamada) { const f = $("faixa"); f._h = ""; f.textContent = txt; f.hidden = false; } else aviso("antesAviso", txt);
+      pintar();
+    });
+    call.on("local-audio-level", function (ev) { const n = $("nivel"); if (n) n.style.width = Math.min(100, Math.round((ev && ev.audioLevel || 0) * 300)) + "%"; });
+    call.on("network-connection", function (ev) { if (!ev) return; if (ev.event === "interrupted") reconectando = true; else if (ev.event === "connected") reconectando = false; pintarFaixa(); });
+    call.on("network-quality-change", function (ev) { const q = ev && (ev.networkState || ev.threshold); redeRuim = q === "bad" || q === "very-low"; pintarFaixa(); });
+    call.on("error", function (ev) {
+      const t = ev && ev.error && ev.error.type;
+      motivoSaida = t === "ejected" ? "ejetado" : t === "exp-room" || t === "exp-token" ? "venceu" : t === "no-room" ? "terminou" : t === "meeting-full" ? "cheia" : t === "not-allowed" ? "recusada" : t === "end-of-life" ? "antiga" : "conexao";
+      if (!emChamada) { $("entrar").disabled = false; $("entrar").textContent = "Entrar na sala"; if (motivoSaida === "terminou" || motivoSaida === "venceu") fim("terminou"); else aviso("antesAviso", "Não consegui entrar na sala. " + (motivoSaida === "cheia" ? "Ela está cheia." : "Tente de novo.")); }
+    });
+    call.on("left-meeting", function () { if (emChamada) saiu(); });
+  }
+  async function prepararChamada() {
+    try { await carregarScript(DAILY_JS); } catch (e) { aviso("antesAviso", "Não consegui carregar a chamada. Confira a internet e atualize a página."); return; }
+    const D = window.Daily || window.DailyIframe;
+    if (!D || typeof D.createCallObject !== "function") { aviso("antesAviso", "Não consegui carregar a chamada. Atualize a página."); return; }
+    let sup = { supported: true };
+    try { if (typeof D.supportedBrowser === "function") sup = D.supportedBrowser() || sup; } catch (e) {}
+    if (sup.supported === false) return fim("navegador");
+    movel = !!sup.mobile || /Android|iPhone|iPad/i.test(navigator.userAgent); podeTela = !!sup.supportsScreenShare && !movel;
+    $("cVirar").hidden = !movel; $("cTela").hidden = !(podeTela && anfitriao);
+    try { call = D.createCallObject({ subscribeToTracksAutomatically: true }); } catch (e) { aviso("antesAviso", "Não consegui abrir a chamada. Atualize a página."); return; }
+    eventos();
+    /* se a pessoa ainda não respondeu ao pedido do navegador, explica o que fazer */
+    const lembrete = setTimeout(function () { if (!$("antesAviso").textContent) aviso("antesAviso", "O navegador está pedindo para usar a câmera e o microfone. Toque em Permitir.", "info"); }, 1800);
+    try { await call.startCamera(); } catch (e) { /* o aviso vem pelo evento camera-error */ }
+    clearTimeout(lembrete); if (/Toque em Permitir\.$/.test($("antesAviso").textContent)) aviso("antesAviso", "");
+    try { if (typeof call.startLocalAudioLevelObserver === "function") call.startLocalAudioLevelObserver(150); } catch (e) {}
+    $("entrar").disabled = false;
+    pintar();
+  }
+  async function entrar() {
+    const b = $("entrar"), nome = anfitriao ? "" : $("nome").value.replace(/\s+/g, " ").trim();
+    aviso("antesAviso", "");
+    if (!anfitriao && nome.length < 2) { aviso("antesAviso", "Escreva o seu nome para entrar."); $("nome").focus(); return; }
+    if (!call) { aviso("antesAviso", "A chamada ainda está carregando. Espere um instante e toque de novo."); return; }
+    b.disabled = true; b.textContent = "Entrando…";
+    const r = await funcao({ acao: "entrar", codigo: codigo, nome: nome });
+    if (!r.ok) {
+      b.disabled = false; b.textContent = "Entrar na sala";
+      if (r.motivo === "terminou" || r.motivo === "invalido") return fim(r.motivo);
+      aviso("antesAviso", r.erro || "Não consegui abrir a entrada da sala. Tente de novo."); return;
+    }
+    if (r.expira_em) info.expira_em = r.expira_em;
+    try { if (!anfitriao) localStorage.setItem("sala_nome", nome); } catch (e) {}
+    motivoSaida = "";
+    try { await call.join({ url: r.url, token: r.token }); }
+    catch (e) { if ($("sala").dataset.estado === "antes") { b.disabled = false; b.textContent = "Entrar na sala"; if (!$("antesAviso").textContent) aviso("antesAviso", "Não consegui entrar na sala. Tente de novo."); } return; }
+    emChamada = true; entrouEm = Date.now(); sozinhoDesde = 0;
+    try { if (typeof call.stopLocalAudioLevelObserver === "function") call.stopLocalAudioLevelObserver(); } catch (e) {}
+    ligar($("previa"), null);
+    $("painelHost").hidden = !anfitriao; $("cSala").hidden = !anfitriao; painelAberto = true; tinhaGente = false; if (anfitriao) $("painelHost").innerHTML = painelLink(true);
+    $("slTitulo").textContent = anfitriao ? "Sua sala" : (info && info.com ? "Sessão com " + info.com : "Sala de sessão");
+    mostrar("chamada"); travarTela(); contar(); pintar();
+  }
+  function contar() {
+    const t = $("slTempo"); t.hidden = false; clearInterval(relogio);
+    const volta = function () {
+      if (emChamada && sozinhoDesde && Date.now() - sozinhoDesde > (anfitriao ? SOZINHO_MIN.anfitriao : SOZINHO_MIN.convidado) * 60000) { sozinhoDesde = 0; motivoSaida = "sozinho"; try { call.leave(); } catch (e) { saiu(); } return; }
+      const s = Math.max(0, Math.floor((Date.now() - entrouEm) / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), z = function (n) { return String(n).padStart(2, "0"); }; t.textContent = (h ? h + ":" : "") + z(m) + ":" + z(s % 60);
+    };
+    volta(); relogio = setInterval(volta, 1000);
+  }
+  /* a tela não apaga durante a chamada (onde o aparelho deixa) */
+  async function travarTela() { try { if (navigator.wakeLock && document.visibilityState === "visible") trava = await navigator.wakeLock.request("screen"); } catch (e) {} }
+  document.addEventListener("visibilitychange", function () { if (emChamada && document.visibilityState === "visible") travarTela(); });
+
+  function saiu() {
+    emChamada = false; clearInterval(relogio); $("slTempo").hidden = true;
+    try { if (trava) trava.release(); } catch (e) {} trava = null;
+    quadros.forEach(function (el) { ligar(el.querySelector("video"), null); el.remove(); }); quadros.clear();
+    sons.forEach(function (a) { ligar(a, null); a.remove(); }); sons.clear(); ligar($("eu"), null);
+    const T = {
+      encerrou: ["Sala encerrada", "O link deixou de funcionar. Para outra sessão, crie uma sala nova."],
+      ejetado: ["A sessão foi encerrada", anfitriao ? "A sala foi fechada." : "Quem atende você fechou a sala."],
+      venceu: ["O tempo desta sala terminou", anfitriao ? "Crie uma sala nova na sua área." : "Peça um link novo a quem atende você."],
+      terminou: ["Este link já terminou", anfitriao ? "Crie uma sala nova na sua área." : "Peça um link novo a quem atende você."],
+      conexao: ["A conexão caiu", "Confira a internet e entre de novo."],
+      antiga: ["Esta página está desatualizada", "Atualize a página para entrar de novo."],
+      sozinho: ["A chamada foi fechada", "Passou muito tempo sem mais ninguém na sala. Se ainda for usar, é só entrar de novo."]
+    }[motivoSaida] || ["Você saiu da sala", "Se foi sem querer, é só entrar de novo."];
+    const volta = motivoSaida === "" || motivoSaida === "saiu" || motivoSaida === "conexao" || motivoSaida === "antiga" || motivoSaida === "sozinho";
+    /* quem atende saiu sem encerrar: a sala continua aberta e o link continua valendo. Lembra de encerrar. */
+    const aberta = anfitriao && volta;
+    $("saiuTitulo").textContent = T[0]; $("saiuTexto").textContent = T[1] + (aberta ? " A sala continua aberta e o link ainda funciona. Se a sessão acabou, encerre a sala." : "");
+    $("saiuAcoes").innerHTML = (volta ? '<button class="sl-btn" type="button" data-de-novo>Entrar de novo</button>' : "") + (aberta ? '<button class="sl-btn perigo" type="button" data-encerrar-depois>Encerrar a sala</button>' : "") + (anfitriao ? '<a class="sl-btn sec" href="' + AREA + '">Voltar para Terapia</a>' : "");
+    mostrar("saiu");
+    try { if (call && typeof call.destroy === "function") call.destroy(); } catch (e) {} call = null;
+  }
+  async function sair() { if (!call) return; motivoSaida = "saiu"; try { await call.leave(); } catch (e) { saiu(); } }
+  async function encerrar(botao) {
+    if (!botao._certeza) { botao._certeza = true; const o = botao.textContent; botao.textContent = "Confirmar: encerrar para todos"; setTimeout(function () { botao._certeza = false; botao.textContent = o; }, 5000); return; }
+    botao.disabled = true; botao.textContent = "Encerrando…"; motivoSaida = "encerrou";
+    try { const ps = call.participants(); Object.keys(ps).forEach(function (k) { if (k !== "local") call.updateParticipant(k, { eject: true }); }); } catch (e) {}
+    const r = await funcao({ acao: "encerrar", codigo: codigo });
+    if (!r.ok) { motivoSaida = ""; botao.disabled = false; botao.textContent = "Encerrar a sala"; const f = $("faixa"); f._h = ""; f.textContent = r.erro || "Não consegui encerrar a sala. Tente de novo."; f.hidden = false; return; }
+    try { await call.leave(); } catch (e) { saiu(); }
+  }
+
+  /* ---------- cliques ---------- */
+  document.addEventListener("click", function (e) {
+    const b = e.target.closest("button,a"); if (!b) return;
+    if (b.hasAttribute("data-copiar")) return void copiar(b);
+    if (b.hasAttribute("data-de-novo")) return void location.reload();
+    if (b.hasAttribute("data-encerrar")) return void encerrar(b);
+    if (b.hasAttribute("data-encerrar-depois")) {   /* quem atende já saiu da chamada e encerra a sala pela tela de saída */
+      b.disabled = true; b.textContent = "Encerrando…";
+      return void funcao({ acao: "encerrar", codigo: codigo }).then(function (r) {
+        if (!r.ok) { b.disabled = false; b.textContent = "Encerrar a sala"; $("saiuTexto").textContent = r.erro || "Não consegui encerrar a sala. Tente de novo."; return; }
+        $("saiuTitulo").textContent = "Sala encerrada"; $("saiuTexto").textContent = "O link deixou de funcionar. Para outra sessão, crie uma sala nova.";
+        $("saiuAcoes").innerHTML = '<a class="sl-btn" href="' + AREA + '">Voltar para Terapia</a>';
+      });
+    }
+    if (b.hasAttribute("data-som")) { somTravado = false; sons.forEach(function (a) { const p = a.play(); if (p && p.catch) p.catch(function () {}); }); return void pintarFaixa(); }
+    if (b.hasAttribute("data-parar-tela")) { try { call.stopScreenShare(); } catch (e2) {} return; }
+    if (!call) return;
+    if (b.hasAttribute("data-mic")) { try { call.setLocalAudio(!call.localAudio()); } catch (e2) {} return; }
+    if (b.hasAttribute("data-cam")) { try { call.setLocalVideo(!call.localVideo()); } catch (e2) {} return; }
+    if (b.id === "cVirar") { try { call.cycleCamera({ preferDifferentFacingMode: true }); } catch (e2) {} return; }
+    if (b.id === "cTela") { try { if (faixa(call.participants().local, "screenVideo")) call.stopScreenShare(); else call.startScreenShare(); } catch (e2) {} return; }
+    if (b.id === "cSala") { painelAberto = !painelAberto; return void pintar(); }
+    if (b.id === "cSair") return void sair();
+  });
+  $("entrar").addEventListener("click", entrar);
+  $("nome").addEventListener("keydown", function (e) { if (e.key === "Enter") entrar(); });
+  window.addEventListener("pagehide", function () { try { if (call && emChamada) call.leave(); } catch (e) {} });
+
+  /* ---------- começar ---------- */
+  (async function () {
+    document.querySelectorAll("[data-mic] i").forEach(function (i) { i.innerHTML = IC.mic; }); document.querySelectorAll("[data-cam] i").forEach(function (i) { i.innerHTML = IC.cam; });
+    $("cVirar").querySelector("i").innerHTML = IC.virar; $("cTela").querySelector("i").innerHTML = IC.tela; $("cSala").querySelector("i").innerHTML = IC.link; $("cSair").querySelector("i").innerHTML = IC.sair;
+    if (!/^[A-Za-z0-9]{16,40}$/.test(codigo)) return fim("invalido");
+    if (typeof SUPABASE_URL !== "string") return fim("indisponivel");
+    const r = await funcao({ acao: "ver", codigo: codigo });
+    if (!r.ok) return fim(r.motivo || "indisponivel", r.motivo === "indisponivel" ? "" : r.erro);
+    info = r; anfitriao = !!r.anfitriao;
+    $("antesTitulo").textContent = anfitriao ? "A sua sala está pronta" : (r.com ? "Sessão com " + r.com : "Sala de sessão");
+    $("antesTexto").textContent = anfitriao ? "Mande o link para a pessoa e entre. Ela entra sem login, pelo celular ou pelo computador." : "Confira a câmera e o microfone e toque em entrar.";
+    $("campoNome").hidden = anfitriao;
+    if (!anfitriao) { try { $("nome").value = localStorage.getItem("sala_nome") || ""; } catch (e) {} }
+    $("painelLinkAntes").hidden = !anfitriao; if (anfitriao) $("painelLinkAntes").innerHTML = painelLink(false);
+    $("slTitulo").textContent = anfitriao ? "Sua sala" : (r.com ? "Sessão com " + r.com : "Sala de sessão");
+    document.title = $("slTitulo").textContent + " | Ressignificar";
+    if (/FBAN|FBAV|Instagram|Line\//i.test(navigator.userAgent)) aviso("antesAviso", "Se a câmera não abrir aqui, toque nos três pontinhos e escolha abrir no navegador.", "info");
+    mostrar("antes");
+    prepararChamada();
+  })();
+})();
