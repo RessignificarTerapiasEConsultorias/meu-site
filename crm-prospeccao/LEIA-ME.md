@@ -1,6 +1,6 @@
 # Fase 3 · Prospecção B2B
 
-NO AR desde 24/12/2026, com o OK do Mauricio: migração `crm_prospeccao_b2b_fase3` no banco e aba Prospecção no painel. Esta pasta fica só neste ramo, porque tudo que vai para o `main` é público.
+NO AR desde 23/12/2026, com o OK do Mauricio: migração `crm_prospeccao_b2b_fase3` no banco e aba Prospecção no painel. Esta pasta fica só neste ramo, porque tudo que vai para o `main` é público.
 
 ## O que tem
 - `migracao.sql`: tabelas, regras e funções, igual ao que está em produção.

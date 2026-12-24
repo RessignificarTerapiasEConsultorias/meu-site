@@ -1,6 +1,6 @@
 -- =====================================================================
 -- FASE 3 · PROSPECÇÃO B2B (abordagem humana, 1 a 1)
--- NO AR desde 24/12/2026 (migração crm_prospeccao_b2b_fase3), com o OK do Mauricio. Testado em banco local (crm-prospeccao/teste-local.sql) e ensaiado em produção sem deixar dados.
+-- NO AR desde 23/12/2026 (migração crm_prospeccao_b2b_fase3), com o OK do Mauricio. Testado em banco local (crm-prospeccao/teste-local.sql) e ensaiado em produção sem deixar dados.
 --
 -- O que garante:
 --  * empresa em prospecção mora em tabela própria e NÃO vira contato da Lia;
