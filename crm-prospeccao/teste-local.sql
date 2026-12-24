@@ -128,6 +128,10 @@ set role authenticated;
 select t('lista da tela traz cruzamento e histórico', jsonb_array_length(prospeccao_lista()) = 17 and prospeccao_lista()->0 ? 'cruzamento');
 reset role;
 drop view emp;
+-- com -v instagram=1 confere também a mudança do limite e a aba Instagram (crm-instagram/)
+\if :{?instagram}
+\ir ../crm-instagram/teste-parte.sql
+\endif
 \ir desfazer.sql
 select t('desfazer remove tudo', not exists (select 1 from pg_class where relname like 'crm_prospeccao%') and not exists (select 1 from pg_proc where proname like 'prospeccao%'));
 \pset format unaligned
