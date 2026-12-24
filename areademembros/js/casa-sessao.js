@@ -596,7 +596,7 @@
       linha("acoes", "✅", "Ações", "Em andamento, fora do prazo e feitas") + linha("plano", "🧭", "Plano", "Áreas, metas e próximos passos") +
       (S.mapas || []).map(function (m) { return linha("mapa|" + m.id, (C.TESTE[m.teste] || ["🗺️"])[0], esc(m.nome), "As áreas do mapa, com as notas de " + C.data(m.em)); }).join("") +
       (viva ? linha("capa", "🌙", "Esconder", "Volta para a capa: só o nome e o dia") : "") + "</div>" +
-      '<details class="ks-mais" style="margin-top:14px"><summary>Como ' + pri + " vê esta janela</summary><p>Por vídeo: na chamada, compartilhe a janela “Sessão de " + pri + "”. No Meet, toque em Apresentar e escolha Uma guia; na sala do site, toque em Mostrar tela. No consultório: arraste a janela para a TV ou para o segundo monitor e aperte a tecla F para tela cheia.</p></details>" });
+      '<details class="ks-mais" style="margin-top:14px"><summary>Como ' + pri + " vê esta janela</summary><p>Por vídeo: na chamada, compartilhe a guia “Sessão de " + pri + "”. No Meet, toque em Apresentar e escolha Uma guia; na sala do site, toque em Mostrar tela e escolha a guia. Compartilhando a guia, a imagem continua andando mesmo com esta tela por cima.</p><p>No consultório: arraste a janela para a TV ou para o segundo monitor e aperte a tecla F para tela cheia.</p></details>" });
     j.el.addEventListener("click", function (e) { const x = e.target.closest("[data-x]"); if (!x) return; j.fechar(); const p = x.dataset.x.split("|"); projetar(p[0], p[1] || ""); });
   }
 
