@@ -47,3 +47,4 @@ html.crm .ig-falta .ok em{color:var(--c-ok)}
 html.crm .ig-lia .selo.off,html.crm.noite .ig-lia .selo.off{background:var(--c-neutro-bg);color:var(--c-tinta)}
 html.crm .ig-lia .selo.off::before{content:"";width:3px;height:10px;border:solid currentColor;border-width:0 3px}
 html.crm:has([data-painel="instagram"]:not([hidden])) #selStatus{visibility:hidden}
+html.crm #igDlg{margin:auto;max-height:92dvh;overflow-y:auto}
