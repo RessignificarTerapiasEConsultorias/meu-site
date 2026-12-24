@@ -33,6 +33,16 @@
     <p class="sub">Todos os seus pacientes de terapia. Abra um para ver e preencher tudo: áreas e ações, sessões, testes, anamnese, cadastro e acessos de acompanhantes.</p>
     <p class="ajuda" style="margin:0 0 16px;padding:10px 14px;border:1px solid var(--line);border-radius:12px">Sala de sessão, Fase 0: <a href="teste-sessao.html">abrir o teste de gravação deste computador</a>. Só você vê este aviso.</p>
 
+    <!-- Videochamada na hora (em teste, só o master): cria a sala, manda o link e atende dentro do site -->
+    <div class="cartao" id="salaCartao">
+      <h2>Videochamada na hora</h2>
+      <p class="ajuda">Crie uma sala, mande o link e atenda aqui dentro do site. A pessoa entra sem login, pelo celular ou pelo computador. Está em teste: só você vê este cartão.</p>
+      <div id="salaEstado" role="status" style="margin-bottom:12px">Conferindo…</div>
+      <button class="btn auto" type="button" id="salaCriar" disabled>Criar sala agora</button>
+      <div id="salaNova" hidden></div>
+      <div id="salaAbertas" hidden></div>
+    </div>
+
     <div class="cartao">
       <h2>Adicionar paciente</h2>
       <p class="ajuda">Escolha uma pessoa que já tem cadastro (em "Pessoas e acessos"). Ela passa a ter o processo terapêutico com os acessos padrão: ver e editar o próprio cadastro, as áreas e ações e a anamnese; só ver sessões e testes. Você muda isso depois, no processo dela, na aba "Acessos".</p>
@@ -55,5 +65,6 @@
 <script src="js/app.js?v=202611120412"></script>
 <script src="js/i18n.js?v=202611110736"></script>
 <script src="js/terapia-lista.js?v=202611120412"></script>
+<script src="js/sala-master.js?v=20261224a"></script>
 </body>
 </html>
