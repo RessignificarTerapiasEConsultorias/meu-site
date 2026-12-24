@@ -23,7 +23,8 @@
     sair: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13.500c5.500-4.700 12.500-4.700 18 0l-1.800 2.700-4-1.500v-2.400a9 9 0 0 0-6.400 0v2.400l-4 1.500z"/></svg>'
   };
 
-  let painelAberto = true, tinhaGente = false;
+  let painelAberto = true, tinhaGente = false, sozinhoDesde = 0;
+  const SOZINHO_MIN = { convidado: 30, anfitriao: 120 };   /* a chamada é cobrada por minuto de cada pessoa: ninguém fica horas numa sala vazia por esquecimento */
   let call = null, info = null, anfitriao = false, emChamada = false, entrouEm = 0, relogio = null, trava = null, motivoSaida = "", movel = false, podeTela = false, somTravado = false;
   const quadros = new Map(), sons = new Map();
 
@@ -184,6 +185,7 @@
     }
     /* espera */
     const so = remotos.length === 0;
+    if (!so) sozinhoDesde = 0; else if (!sozinhoDesde) sozinhoDesde = Date.now();
     $("espera").hidden = !so;
     if (so) {
       $("esperaTexto").textContent = anfitriao ? "Esperando a pessoa entrar" : "Esperando " + ((info && info.com) || "quem atende você") + " entrar";
@@ -267,7 +269,7 @@
     motivoSaida = "";
     try { await call.join({ url: r.url, token: r.token }); }
     catch (e) { if ($("sala").dataset.estado === "antes") { b.disabled = false; b.textContent = "Entrar na sala"; if (!$("antesAviso").textContent) aviso("antesAviso", "Não consegui entrar na sala. Tente de novo."); } return; }
-    emChamada = true; entrouEm = Date.now();
+    emChamada = true; entrouEm = Date.now(); sozinhoDesde = 0;
     try { if (typeof call.stopLocalAudioLevelObserver === "function") call.stopLocalAudioLevelObserver(); } catch (e) {}
     ligar($("previa"), null);
     $("painelHost").hidden = !anfitriao; $("cSala").hidden = !anfitriao; painelAberto = true; tinhaGente = false; if (anfitriao) $("painelHost").innerHTML = painelLink(true);
@@ -276,7 +278,10 @@
   }
   function contar() {
     const t = $("slTempo"); t.hidden = false; clearInterval(relogio);
-    const volta = function () { const s = Math.max(0, Math.floor((Date.now() - entrouEm) / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), z = function (n) { return String(n).padStart(2, "0"); }; t.textContent = (h ? h + ":" : "") + z(m) + ":" + z(s % 60); };
+    const volta = function () {
+      if (emChamada && sozinhoDesde && Date.now() - sozinhoDesde > (anfitriao ? SOZINHO_MIN.anfitriao : SOZINHO_MIN.convidado) * 60000) { sozinhoDesde = 0; motivoSaida = "sozinho"; try { call.leave(); } catch (e) { saiu(); } return; }
+      const s = Math.max(0, Math.floor((Date.now() - entrouEm) / 1000)), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), z = function (n) { return String(n).padStart(2, "0"); }; t.textContent = (h ? h + ":" : "") + z(m) + ":" + z(s % 60);
+    };
     volta(); relogio = setInterval(volta, 1000);
   }
   /* a tela não apaga durante a chamada (onde o aparelho deixa) */
@@ -294,11 +299,14 @@
       venceu: ["O tempo desta sala terminou", anfitriao ? "Crie uma sala nova na sua área." : "Peça um link novo a quem atende você."],
       terminou: ["Este link já terminou", anfitriao ? "Crie uma sala nova na sua área." : "Peça um link novo a quem atende você."],
       conexao: ["A conexão caiu", "Confira a internet e entre de novo."],
-      antiga: ["Esta página está desatualizada", "Atualize a página para entrar de novo."]
+      antiga: ["Esta página está desatualizada", "Atualize a página para entrar de novo."],
+      sozinho: ["A chamada foi fechada", "Passou muito tempo sem mais ninguém na sala. Se ainda for usar, é só entrar de novo."]
     }[motivoSaida] || ["Você saiu da sala", "Se foi sem querer, é só entrar de novo."];
-    $("saiuTitulo").textContent = T[0]; $("saiuTexto").textContent = T[1];
-    const volta = motivoSaida === "" || motivoSaida === "saiu" || motivoSaida === "conexao" || motivoSaida === "antiga";
-    $("saiuAcoes").innerHTML = (volta ? '<button class="sl-btn" type="button" data-de-novo>Entrar de novo</button>' : "") + (anfitriao ? '<a class="sl-btn sec" href="' + AREA + '">Voltar para Terapia</a>' : "");
+    const volta = motivoSaida === "" || motivoSaida === "saiu" || motivoSaida === "conexao" || motivoSaida === "antiga" || motivoSaida === "sozinho";
+    /* quem atende saiu sem encerrar: a sala continua aberta e o link continua valendo. Lembra de encerrar. */
+    const aberta = anfitriao && volta;
+    $("saiuTitulo").textContent = T[0]; $("saiuTexto").textContent = T[1] + (aberta ? " A sala continua aberta e o link ainda funciona. Se a sessão acabou, encerre a sala." : "");
+    $("saiuAcoes").innerHTML = (volta ? '<button class="sl-btn" type="button" data-de-novo>Entrar de novo</button>' : "") + (aberta ? '<button class="sl-btn perigo" type="button" data-encerrar-depois>Encerrar a sala</button>' : "") + (anfitriao ? '<a class="sl-btn sec" href="' + AREA + '">Voltar para Terapia</a>' : "");
     mostrar("saiu");
     try { if (call && typeof call.destroy === "function") call.destroy(); } catch (e) {} call = null;
   }
@@ -318,6 +326,14 @@
     if (b.hasAttribute("data-copiar")) return void copiar(b);
     if (b.hasAttribute("data-de-novo")) return void location.reload();
     if (b.hasAttribute("data-encerrar")) return void encerrar(b);
+    if (b.hasAttribute("data-encerrar-depois")) {   /* quem atende já saiu da chamada e encerra a sala pela tela de saída */
+      b.disabled = true; b.textContent = "Encerrando…";
+      return void funcao({ acao: "encerrar", codigo: codigo }).then(function (r) {
+        if (!r.ok) { b.disabled = false; b.textContent = "Encerrar a sala"; $("saiuTexto").textContent = r.erro || "Não consegui encerrar a sala. Tente de novo."; return; }
+        $("saiuTitulo").textContent = "Sala encerrada"; $("saiuTexto").textContent = "O link deixou de funcionar. Para outra sessão, crie uma sala nova.";
+        $("saiuAcoes").innerHTML = '<a class="sl-btn" href="' + AREA + '">Voltar para Terapia</a>';
+      });
+    }
     if (b.hasAttribute("data-som")) { somTravado = false; sons.forEach(function (a) { const p = a.play(); if (p && p.catch) p.catch(function () {}); }); return void pintarFaixa(); }
     if (b.hasAttribute("data-parar-tela")) { try { call.stopScreenShare(); } catch (e2) {} return; }
     if (!call) return;

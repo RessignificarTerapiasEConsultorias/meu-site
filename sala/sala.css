@@ -43,6 +43,7 @@ p{margin:0}
 .sl-previa video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
 .sl-previa-msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:22px;color:var(--suave);font-size:15.5px}
 .sl-previa-botoes{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:12px}
+.sl-previa-botoes .sl-c span{text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 8px rgba(0,0,0,.7)}
 .sl-nivel{position:absolute;left:14px;top:14px;width:86px;height:8px;border-radius:8px;background:rgba(255,255,255,.14);overflow:hidden}
 .sl-nivel i{display:block;height:100%;width:0;background:var(--bom);border-radius:8px}
 
