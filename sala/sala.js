@@ -24,6 +24,7 @@
     virar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9a8 8 0 0 1 14.5-3M20 15a8 8 0 0 1-14.5 3M18 2v4h-4M6 22v-4h4"/></svg>',
     tela: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M12 13V8m-2.5 2.5L12 8l2.5 2.5"/></svg>',
     link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/></svg>',
+    ajustes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M19 6h1M4 12h3M13 12h7M4 18h10M20 18h0"/><circle cx="16" cy="6" r="2.2"/><circle cx="10" cy="12" r="2.2"/><circle cx="17" cy="18" r="2.2"/></svg>',
     sair: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13.500c5.500-4.700 12.500-4.700 18 0l-1.800 2.700-4-1.500v-2.400a9 9 0 0 0-6.400 0v2.400l-4 1.500z"/></svg>'
   };
 
@@ -186,7 +187,7 @@
       ["audio", "screenAudio"].forEach(function (tipo) {
         const t = faixa(p, tipo), id = p.session_id + ":" + tipo; if (!t) return;
         somVivo[id] = 1;
-        let a = sons.get(id); if (!a) { a = document.createElement("audio"); a.autoplay = true; a.setAttribute("playsinline", ""); $("audios").appendChild(a); sons.set(id, a); }
+        let a = sons.get(id); if (!a) { a = document.createElement("audio"); a.autoplay = true; a.setAttribute("playsinline", ""); $("audios").appendChild(a); sons.set(id, a); if (podeSom && atuais.som) { try { const ps = a.setSinkId(atuais.som); if (ps && ps.catch) ps.catch(function () {}); } catch (e) {} } }
         ligar(a, t);
       });
     });
@@ -226,25 +227,163 @@
     const mostrando = !!faixa(eu, "screenVideo"); const bt = $("cTela"); if (bt) { bt.classList.toggle("ativo", mostrando); bt.querySelector("span").textContent = mostrando ? "Parar tela" : "Mostrar tela"; }
   }
 
+  /* ---------- ajustes: escolher a câmera, o microfone e onde o som sai ---------- */
+  /* A escolha fica guardada neste aparelho, pelo identificador e pelo nome da câmera: o identificador costuma ser o mesmo
+     a cada visita, mas há navegadores (e a janela anônima) que trocam ele; aí vale o nome. */
+  const TIPO = { cam: "videoinput", mic: "audioinput", som: "audiooutput" }, GUARDA = { cam: "sala_cam", mic: "sala_mic", som: "sala_som" };
+  const podeSom = typeof HTMLMediaElement !== "undefined" && typeof HTMLMediaElement.prototype.setSinkId === "function";
+  let aparelhos = [];
+  const escolha = { cam: null, mic: null, som: null }, atuais = { cam: "", mic: "", som: "" };
+  function lerEscolha() {
+    Object.keys(GUARDA).forEach(function (k) {
+      escolha[k] = null;
+      try { const j = JSON.parse(localStorage.getItem(GUARDA[k]) || "null"); if (j && typeof j.id === "string" && j.id) escolha[k] = { id: j.id, nome: String(j.nome || "") }; } catch (e) {}
+    });
+  }
+  function guardarEscolha(k, id) {
+    const d = aparelhos.find(function (x) { return x && x.kind === TIPO[k] && x.deviceId === id; });
+    escolha[k] = id ? { id: id, nome: String((d && d.label) || "") } : null;
+    try { if (id) localStorage.setItem(GUARDA[k], JSON.stringify(escolha[k])); else localStorage.removeItem(GUARDA[k]); } catch (e) {}
+  }
+  /* o aparelho guardado, como ele se chama agora neste navegador ("" se não está mais ligado) */
+  function guardadoDe(k) {
+    const g = escolha[k]; if (!g) return "";
+    if (existe(k, g.id)) return g.id;
+    const iguais = g.nome ? listaDe(k).filter(function (d) { return d.label === g.nome; }) : [];
+    return iguais.length === 1 ? iguais[0].deviceId : "";
+  }
+  const atalho = function (id) { return id === "default" || id === "communications"; };
+  /* os aparelhos de um tipo. O sistema repete o aparelho padrão com os nomes "padrão" e "comunicações": saem da lista quando há os de verdade */
+  function listaDe(k) {
+    const l = aparelhos.filter(function (d) { return d && d.kind === TIPO[k] && d.deviceId; });
+    const reais = l.filter(function (d) { return !atalho(d.deviceId); });
+    return reais.length ? reais : l;
+  }
+  const existe = function (k, id) { return !!id && aparelhos.some(function (d) { return d && d.kind === TIPO[k] && d.deviceId === id; }); };
+  /* "padrão" aponta para um aparelho de verdade: acha qual, para marcar o certo na lista */
+  function realDe(k, id) {
+    if (!atalho(id)) return id || "";
+    const a = aparelhos.find(function (d) { return d && d.kind === TIPO[k] && d.deviceId === id; });
+    const reais = aparelhos.filter(function (d) { return d && d.kind === TIPO[k] && d.deviceId && !atalho(d.deviceId); });
+    const r = a && ((a.groupId && reais.find(function (d) { return d.groupId === a.groupId; })) || (a.label && reais.find(function (d) { return d.label && a.label.slice(-d.label.length) === d.label; })));   /* "Padrão - Microfone X" é o "Microfone X" */
+    return r ? r.deviceId : id;
+  }
+  function nomesDe(l, k) {
+    const base = { cam: "Câmera", mic: "Microfone", som: "Saída de som" }[k], vistos = {};
+    return l.map(function (d, i) {
+      let n = String(d.label || "").replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*$/i, "").replace(/\s+/g, " ").trim();   /* tira o código do fabricante do fim */
+      if (k === "cam" && (/facing front/i.test(n) || (!n && d.facing === "user"))) n = "Câmera da frente";
+      else if (k === "cam" && (/facing back/i.test(n) || (!n && d.facing === "environment"))) n = "Câmera de trás";
+      if (!n) n = base + " " + (i + 1);
+      vistos[n] = (vistos[n] || 0) + 1;
+      return vistos[n] > 1 ? n + " " + vistos[n] : n;
+    });
+  }
+  function lerAtuaisDe(d) {
+    if (!d) return;
+    if (d.camera && d.camera.deviceId) atuais.cam = d.camera.deviceId;
+    if (d.mic && d.mic.deviceId) atuais.mic = d.mic.deviceId;
+  }
+  async function atualizarAparelhos() {
+    if (!call) return;
+    try { const r = await call.enumerateDevices(); aparelhos = (r && r.devices) || []; } catch (e) { aparelhos = []; }
+    try { lerAtuaisDe(await call.getInputDevices()); } catch (e) {}
+    /* o botão só aparece quando há o que escolher. No celular, durante a chamada, o Virar já troca a câmera */
+    const tem = listaDe("cam").length > 1 || listaDe("mic").length > 1 || (podeSom && listaDe("som").length > 1);
+    document.querySelectorAll("[data-ajustes]").forEach(function (b) { b.hidden = !tem || (b.id === "cAjustes" && movel); });
+    if (!$("aparelhos").hidden) pintarAparelhos();
+  }
+  function pintarAparelhos() {
+    [["cam", "apCam", "apCamCx"], ["mic", "apMic", "apMicCx"], ["som", "apSom", "apSomCx"]].forEach(function (x) {
+      const k = x[0], sel = $(x[1]), l = listaDe(k), at = realDe(k, atuais[k]), nomes = nomesDe(l, k), marcado = l.some(function (d) { return d.deviceId === at; });
+      $(x[2]).hidden = !l.length || (k === "som" && !podeSom);
+      const h = (marcado ? "" : '<option value="" selected disabled>Padrão do sistema</option>') +
+        l.map(function (d, i) { return '<option value="' + esc(d.deviceId) + '"' + (d.deviceId === at ? " selected" : "") + ">" + esc(nomes[i]) + "</option>"; }).join("");
+      if (sel._h !== h) { sel._h = h; sel.innerHTML = h; }
+      sel.value = marcado ? at : "";   /* se a troca não deu certo, a lista volta a marcar o que está em uso */
+      sel.disabled = l.length < 2 && marcado;
+    });
+    const semCam = call && call.participants().local && !faixa(call.participants().local, "video");
+    $("apNota").textContent = semCam ? "A sua câmera está desligada. Ligue no botão Câmera para ver a imagem." : "A escolha fica guardada neste aparelho para as próximas chamadas.";
+  }
+  async function aplicarSom(id) {
+    atuais.som = id || "";
+    if (!podeSom || !id) return;
+    for (const a of Array.from(sons.values())) { try { await a.setSinkId(id); } catch (e) {} }
+  }
+  async function trocarAparelho(k, id) {
+    if (!call || !id) return;
+    aviso("apAviso", "");
+    try {
+      if (k === "som") await aplicarSom(id);
+      else {
+        const d = await call.setInputDevicesAsync(k === "cam" ? { videoDeviceId: id } : { audioDeviceId: id });
+        const ficou = d && (k === "cam" ? d.camera : d.mic);
+        if (!ficou || ficou.deviceId !== id) {   /* a Daily não conseguiu abrir o aparelho pedido e ficou com o que estava */
+          lerAtuaisDe(d); pintarAparelhos();
+          return void aviso("apAviso", k === "cam" ? "Não consegui usar esta câmera. Veja se outro programa está usando ela e tente de novo." : "Não consegui usar este microfone. Veja se outro programa está usando ele e tente de novo.");
+        }
+        atuais[k] = id;
+        if (!emChamada && /câmera ou o microfone/.test($("antesAviso").textContent)) aviso("antesAviso", "");   /* o aviso de câmera com problema deixa de valer */
+      }
+      guardarEscolha(k, id);
+    } catch (e) { aviso("apAviso", "Não consegui trocar agora. Tente de novo."); }
+    pintarAparelhos(); pintar();
+  }
+  /* a escolha guardada que não deu para conferir antes de o navegador liberar a câmera: confere agora */
+  async function aplicarGuardados() {
+    for (const k of ["cam", "mic"]) {
+      const id = guardadoDe(k);
+      if (id && realDe(k, atuais[k]) !== id) {
+        try { const d = await call.setInputDevicesAsync(k === "cam" ? { videoDeviceId: id } : { audioDeviceId: id }); lerAtuaisDe(d); } catch (e) {}
+      }
+    }
+    atuais.som = guardadoDe("som");
+  }
+  let apVoltar = null;
+  function abrirAparelhos(botao) {
+    if (!call) return;
+    apVoltar = botao || null; aviso("apAviso", ""); $("aparelhos").hidden = false; pintarAparelhos();
+    atualizarAparelhos();
+    try { if (emChamada && typeof call.startLocalAudioLevelObserver === "function") call.startLocalAudioLevelObserver(150); } catch (e) {}
+    const s = ["apCam", "apMic", "apSom"].map($).find(function (x) { return !x.disabled && !x.closest(".sl-campo").hidden; });
+    try { (s || $("aparelhos").querySelector("[data-ap-fechar]")).focus(); } catch (e) {}
+  }
+  function fecharAparelhos() {
+    if ($("aparelhos").hidden) return;
+    $("aparelhos").hidden = true;
+    try { if (call && emChamada && typeof call.stopLocalAudioLevelObserver === "function") call.stopLocalAudioLevelObserver(); } catch (e) {}
+    try { if (apVoltar && document.body.contains(apVoltar)) apVoltar.focus(); } catch (e) {}
+  }
+
   /* ---------- a chamada ---------- */
   function eventos() {
     ["participant-joined", "participant-updated", "participant-left", "track-started", "track-stopped", "started-camera", "joined-meeting", "local-screen-share-started", "local-screen-share-stopped"].forEach(function (n) { call.on(n, pintar); });
+    call.on("started-camera", atualizarAparelhos); call.on("available-devices-updated", atualizarAparelhos);   /* ligou ou tirou uma câmera, um fone */
+    call.on("selected-devices-updated", function (ev) { lerAtuaisDe(ev && ev.devices); if (!$("aparelhos").hidden) pintarAparelhos(); });
     call.on("camera-error", function (ev) {
       const t = ev && ev.error && ev.error.type;
       const txt = t === "permissions" ? "O navegador bloqueou a câmera ou o microfone. Toque no cadeado ao lado do endereço, permita os dois e atualize a página."
         : t === "not-found" ? "Não encontrei câmera ou microfone neste aparelho. Dá para entrar e só ouvir."
-        : t === "cam-in-use" || t === "mic-in-use" || t === "cam-mic-in-use" ? "A câmera ou o microfone está em uso por outro programa. Feche o outro programa e atualize a página."
+        : t === "cam-in-use" || t === "mic-in-use" || t === "cam-mic-in-use" ? "A câmera ou o microfone está em uso por outro programa. Feche o outro programa e atualize a página" + (listaDe("cam").length > 1 ? ", ou escolha outra câmera em Ajustes." : ".")
         : "Não consegui ligar a câmera ou o microfone. Atualize a página e permita os dois.";
       if (emChamada) { const f = $("faixa"); f._h = ""; f.textContent = txt; f.hidden = false; } else aviso("antesAviso", txt);
-      pintar();
+      pintar(); atualizarAparelhos();
     });
-    call.on("local-audio-level", function (ev) { const n = $("nivel"); if (n) n.style.width = Math.min(100, Math.round((ev && ev.audioLevel || 0) * 300)) + "%"; });
+    call.on("local-audio-level", function (ev) { const w = Math.min(100, Math.round((ev && ev.audioLevel || 0) * 300)) + "%"; $("nivel").style.width = w; $("apNivel").style.width = w; });
     call.on("network-connection", function (ev) { if (!ev) return; if (ev.event === "interrupted") reconectando = true; else if (ev.event === "connected") reconectando = false; pintarFaixa(); });
     call.on("network-quality-change", function (ev) { const q = ev && (ev.networkState || ev.threshold); redeRuim = q === "bad" || q === "very-low"; pintarFaixa(); });
     call.on("error", function (ev) {
-      const t = ev && ev.error && ev.error.type;
-      motivoSaida = t === "ejected" ? "ejetado" : t === "exp-room" || t === "exp-token" ? "venceu" : t === "no-room" ? "terminou" : t === "meeting-full" ? "cheia" : t === "not-allowed" ? "recusada" : t === "end-of-life" ? "antiga" : "conexao";
-      if (!emChamada) { $("entrar").disabled = false; $("entrar").textContent = "Entrar na sala"; if (motivoSaida === "terminou" || motivoSaida === "venceu") fim("terminou"); else aviso("antesAviso", "Não consegui entrar na sala. " + (motivoSaida === "cheia" ? "Ela está cheia." : "Tente de novo.")); }
+      const t = ev && ev.error && ev.error.type, dito = String((ev && ev.errorMsg) || (ev && ev.error && ev.error.msg) || "").slice(0, 120);
+      try { console.log("sala: a Daily encerrou com erro:", t || "(sem tipo)", dito); } catch (e) {}
+      motivoSaida = /payment-method/i.test(dito) ? "pagamento" : t === "ejected" ? "ejetado" : t === "exp-room" || t === "exp-token" ? "venceu" : t === "no-room" ? "terminou" : t === "meeting-full" ? "cheia" : t === "not-allowed" ? "recusada" : t === "end-of-life" ? "antiga" : "conexao";
+      if (emChamada) return;
+      $("entrar").disabled = false; $("entrar").textContent = "Entrar na sala";
+      if (motivoSaida === "terminou" || motivoSaida === "venceu") return fim("terminou");
+      /* quem atende vê o motivo de verdade (é ele quem resolve); o convidado vê só o que fazer */
+      aviso("antesAviso", motivoSaida === "pagamento" ? (anfitriao ? "A Daily recusou a entrada: a conta está sem forma de pagamento. No painel da Daily, abra Billing e cadastre um cartão." : "A sala ainda não está disponível. Avise quem convidou você.")
+        : motivoSaida === "cheia" ? "Não consegui entrar na sala. Ela está cheia."
+        : "Não consegui entrar na sala. Tente de novo." + (anfitriao && dito && motivoSaida === "conexao" ? " Motivo informado pela Daily: " + dito + "." : ""));
     });
     call.on("left-meeting", function () { if (emChamada) saiu(); });
   }
@@ -261,10 +400,18 @@
     eventos();
     /* se a pessoa ainda não respondeu ao pedido do navegador, explica o que fazer */
     const lembrete = setTimeout(function () { if (!$("antesAviso").textContent) aviso("antesAviso", "O navegador está pedindo para usar a câmera e o microfone. Toque em Permitir.", "info"); }, 1800);
-    try { await call.startCamera(); } catch (e) { /* o aviso vem pelo evento camera-error */ }
+    /* se a pessoa já escolheu câmera e microfone neste aparelho, abre direto neles (quando ainda existem) */
+    lerEscolha();
+    const abrir = {};
+    try { const r0 = await Promise.race([call.enumerateDevices(), new Promise(function (r) { setTimeout(function () { r(null); }, 2500); })]); aparelhos = (r0 && r0.devices) || []; } catch (e) {}
+    if (guardadoDe("cam")) abrir.videoSource = guardadoDe("cam");
+    if (guardadoDe("mic")) abrir.audioSource = guardadoDe("mic");
+    try { await call.startCamera(abrir); } catch (e) { /* o aviso vem pelo evento camera-error */ }
     clearTimeout(lembrete); if (/Toque em Permitir\.$/.test($("antesAviso").textContent)) aviso("antesAviso", "");
     try { if (typeof call.startLocalAudioLevelObserver === "function") call.startLocalAudioLevelObserver(150); } catch (e) {}
     $("entrar").disabled = false;
+    pintar();
+    try { await atualizarAparelhos(); await aplicarGuardados(); await atualizarAparelhos(); } catch (e) {}
     pintar();
   }
   async function entrar() {
@@ -305,7 +452,7 @@
   document.addEventListener("visibilitychange", function () { if (emChamada && document.visibilityState === "visible") travarTela(); });
 
   function saiu() {
-    emChamada = false; clearInterval(relogio); $("slTempo").hidden = true;
+    emChamada = false; clearInterval(relogio); $("slTempo").hidden = true; $("aparelhos").hidden = true;
     try { if (trava) trava.release(); } catch (e) {} trava = null;
     quadros.forEach(function (el) { ligar(el.querySelector("video"), null); el.remove(); }); quadros.clear();
     sons.forEach(function (a) { ligar(a, null); a.remove(); }); sons.clear(); ligar($("eu"), null);
@@ -316,6 +463,7 @@
       terminou: ["Este link já terminou", anfitriao ? "Crie uma sala nova na sua área." : "Peça um link novo a quem atende você."],
       conexao: ["A conexão caiu", "Confira a internet e entre de novo."],
       antiga: ["Esta página está desatualizada", "Atualize a página para entrar de novo."],
+      pagamento: ["A sala não está disponível", anfitriao ? "A conta da Daily está sem forma de pagamento. No painel da Daily, abra Billing e cadastre um cartão." : "Avise quem convidou você."],
       sozinho: ["A chamada foi fechada", "Passou muito tempo sem mais ninguém na sala. Se ainda for usar, é só entrar de novo."]
     }[motivoSaida] || ["Você saiu da sala", "Se foi sem querer, é só entrar de novo."];
     const volta = motivoSaida === "" || motivoSaida === "saiu" || motivoSaida === "conexao" || motivoSaida === "antiga" || motivoSaida === "sozinho";
@@ -369,7 +517,9 @@
     }
     if (b.hasAttribute("data-som")) { somTravado = false; sons.forEach(function (a) { const p = a.play(); if (p && p.catch) p.catch(function () {}); }); return void pintarFaixa(); }
     if (b.hasAttribute("data-parar-tela")) { try { call.stopScreenShare(); } catch (e2) {} return; }
+    if (b.hasAttribute("data-ap-fechar")) return void fecharAparelhos();
     if (!call) return;
+    if (b.hasAttribute("data-ajustes")) return void abrirAparelhos(b);
     if (b.hasAttribute("data-mic")) { try { call.setLocalAudio(!call.localAudio()); } catch (e2) {} return; }
     if (b.hasAttribute("data-cam")) { try { call.setLocalVideo(!call.localVideo()); } catch (e2) {} return; }
     if (b.id === "cVirar") { try { call.cycleCamera({ preferDifferentFacingMode: true }); } catch (e2) {} return; }
@@ -377,6 +527,9 @@
     if (b.id === "cSala") { painelAberto = !painelAberto; return void pintar(); }
     if (b.id === "cSair") return void sair();
   });
+  [["cam", "apCam"], ["mic", "apMic"], ["som", "apSom"]].forEach(function (x) { $(x[1]).addEventListener("change", function () { trocarAparelho(x[0], this.value); }); });
+  $("aparelhos").addEventListener("click", function (e) { if (e.target === this) fecharAparelhos(); });   /* toque fora da janela fecha */
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") fecharAparelhos(); });
   $("entrar").addEventListener("click", entrar);
   $("nome").addEventListener("keydown", function (e) { if (e.key === "Enter") entrar(); });
   window.addEventListener("pagehide", function () { try { if (call && emChamada) call.leave(); } catch (e) {} });
@@ -385,6 +538,7 @@
   (async function () {
     document.querySelectorAll("[data-mic] i").forEach(function (i) { i.innerHTML = IC.mic; }); document.querySelectorAll("[data-cam] i").forEach(function (i) { i.innerHTML = IC.cam; });
     $("cVirar").querySelector("i").innerHTML = IC.virar; $("cTela").querySelector("i").innerHTML = IC.tela; $("cSala").querySelector("i").innerHTML = IC.link; $("cSair").querySelector("i").innerHTML = IC.sair;
+    document.querySelectorAll("[data-ajustes] i").forEach(function (i) { i.innerHTML = IC.ajustes; });
     if (!/^[A-Za-z0-9]{16,40}$/.test(codigo)) return fim("invalido");
     if (typeof SUPABASE_URL !== "string") return fim("indisponivel");
     const r = await funcao({ acao: "ver", codigo: codigo });

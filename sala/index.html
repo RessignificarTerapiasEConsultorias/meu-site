@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="sala.css?v=20261224c">
+<link rel="stylesheet" href="sala.css?v=20261224d">
 </head>
 <body>
 <!-- Sala de sessão: videochamada dentro do site. Quem recebe o link entra sem login; quem atende entra logado e tem os controles da sala. -->
@@ -36,6 +36,7 @@
       <div class="sl-previa-botoes">
         <button class="sl-c" type="button" data-mic aria-pressed="false" aria-label="Desligar o microfone"><i></i><span>Microfone</span></button>
         <button class="sl-c" type="button" data-cam aria-pressed="false" aria-label="Desligar a câmera"><i></i><span>Câmera</span></button>
+        <button class="sl-c" type="button" data-ajustes aria-haspopup="dialog" aria-label="Trocar a câmera, o microfone ou o som" hidden><i></i><span>Ajustes</span></button>
       </div>
     </div>
     <div class="sl-cartao">
@@ -61,6 +62,7 @@
       <button class="sl-c" type="button" data-cam aria-pressed="false" aria-label="Desligar a câmera"><i></i><span>Câmera</span></button>
       <button class="sl-c" type="button" id="cVirar" aria-label="Trocar entre a câmera da frente e a de trás" hidden><i></i><span>Virar</span></button>
       <button class="sl-c" type="button" id="cTela" aria-label="Mostrar a minha tela" hidden><i></i><span>Mostrar tela</span></button>
+      <button class="sl-c" type="button" id="cAjustes" data-ajustes aria-haspopup="dialog" aria-label="Trocar a câmera, o microfone ou o som" hidden><i></i><span>Ajustes</span></button>
       <button class="sl-c" type="button" id="cSala" aria-label="Link da sala e encerrar" aria-controls="painelHost" aria-expanded="true" hidden><i></i><span>Sala</span></button>
       <button class="sl-c sair" type="button" id="cSair" aria-label="Sair da sala"><i></i><span>Sair</span></button>
     </div>
@@ -71,8 +73,20 @@
     <div class="sl-cartao"><h1 id="saiuTitulo"></h1><p class="sl-apoio" id="saiuTexto"></p><div class="sl-linha" id="saiuAcoes"></div></div>
   </section>
 </main>
+<!-- Ajustes: qual câmera, qual microfone e onde o som sai. Só aparece quando o aparelho tem mais de uma opção. -->
+<div class="sl-veu" id="aparelhos" hidden>
+  <div class="sl-cartao sl-ap" role="dialog" aria-modal="true" aria-labelledby="apTitulo">
+    <h2 id="apTitulo">Câmera, microfone e som</h2>
+    <div class="sl-campo" id="apCamCx"><label for="apCam">Câmera</label><select id="apCam"></select></div>
+    <div class="sl-campo" id="apMicCx"><label for="apMic">Microfone</label><select id="apMic"></select><div class="sl-nivel ap" role="img" aria-label="Nível do microfone"><i id="apNivel"></i></div></div>
+    <div class="sl-campo" id="apSomCx"><label for="apSom">Som (onde você ouve)</label><select id="apSom"></select></div>
+    <p class="sl-aviso" id="apAviso" role="alert" hidden></p>
+    <p class="sl-mini" id="apNota"></p>
+    <button class="sl-btn largo" type="button" data-ap-fechar>Pronto</button>
+  </div>
+</div>
 <div class="sl-sons" id="audios"></div>
 <script src="/areademembros/js/config.js?v=202611120412"></script>
-<script src="sala.js?v=20261224c"></script>
+<script src="sala.js?v=20261224e"></script>
 </body>
 </html>
