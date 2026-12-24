@@ -4,6 +4,14 @@
   if (!eu) return;
   document.getElementById("voltar").href = PAINEL_DO_PAPEL[eu.papel];
   const master = eu.papel === "master";
+  /* Desde a "casa só", o master atende pela Minha Clínica: este endereço leva para a ficha da mesma pessoa, na parte pedida.
+     A página antiga continua guardada, como reserva, com ?antiga=1. O cliente e o acompanhante continuam vendo esta página. */
+  if (master && !/[?&]antiga=1\b/.test(location.search)) {
+    const q0 = new URLSearchParams(location.search), p0 = q0.get("p"), aba0 = q0.get("aba") || "";
+    const PARTE = { geral: "visao", areas: "areas", sessoes: "sessoes", testes: "testes", anamnese: "anamnese", cadastro: "cadastro", acessos: "cliente-ve" };
+    location.replace("minha-clinica.html#/clientes" + (p0 ? "/" + encodeURIComponent(p0) + (Object.prototype.hasOwnProperty.call(PARTE, aba0) ? "/" + PARTE[aba0] : "") : ""));
+    return;
+  }
   if (!master) document.querySelectorAll(".so-master").forEach(function (el) { el.remove(); });
 
   /* o visual da terapia (tema Noite/Dia e as cores da terapeuta), para o master e para o cliente */

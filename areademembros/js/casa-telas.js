@@ -58,9 +58,29 @@
   };
 
   /* ================= JANELAS ================= */
+  /* master: os clientes dele nascem no painel master, em Pessoas. Aqui ele escolhe quem já tem cadastro e passa a atender em terapia */
+  C.novoClienteMaster = function () {
+    const j = C.janela({ titulo: "Novo cliente", corpo:
+      '<p style="margin:0 0 14px">Escolha quem já tem cadastro. A pessoa passa a ter o processo terapêutico com os acessos padrão: ver e mudar o próprio cadastro, as áreas e ações e a anamnese; só ver as sessões e os testes. Você muda isso depois, na ficha dela, em “O que o cliente vê”.</p>' +
+      '<div class="t-campo"><label for="nmPessoa">Pessoa</label><select id="nmPessoa" disabled><option value="">Carregando…</option></select></div>' +
+      '<p class="k-mini" style="margin:0">Quem ainda não tem cadastro você cria primeiro no <a href="painel-master.html">painel master</a>, em Pessoas e acessos.</p>',
+      botoes: [{ txt: "Adicionar como cliente", acao: async function (j) {
+        const v = j.q("#nmPessoa").value; if (!v) { C.toast("Escolha a pessoa.", true); return; }
+        const r = await supa().rpc("terapia_paciente_adicionar", { p_perfil: v });
+        if (r.error || !r.data || !r.data.ok) { C.toast("Não consegui adicionar. Tente de novo.", true); return; }
+        j.fechar(); C.toast("Cliente adicionado."); await C.carregar(); location.hash = "#/clientes/" + v;
+      } }, { txt: "Cancelar", cls: "sec" }] });
+    supa().from("perfis").select("id,nome,papel,ativo").eq("papel", "cliente").order("nome").then(function (r) {
+      const sel = j.q("#nmPessoa"); if (!sel) return;
+      const livres = (r.data || []).filter(function (p) { return p.ativo && !C.d.porId[p.id]; });
+      if (r.error) { sel.innerHTML = '<option value="">Não consegui carregar a lista</option>'; return; }
+      sel.innerHTML = livres.length ? '<option value="">Escolha a pessoa</option>' + livres.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.nome) + "</option>"; }).join("") : '<option value="">Todos com cadastro já são seus clientes</option>';
+      sel.disabled = !livres.length;
+    }, function () { const sel = j.q("#nmPessoa"); if (sel) sel.innerHTML = '<option value="">Não consegui carregar a lista</option>'; });
+  };
   C.novoCliente = function (pre) {
     pre = pre || {};
-    if (C.ehMaster) return C.janela({ titulo: "Novo cliente", corpo: '<p style="margin:0">Os seus clientes de terapia você cadastra pelo painel master, em <b>Pessoas</b>, como sempre. Eles aparecem aqui sozinhos.</p>', botoes: [{ txt: "Abrir o painel master", acao: function () { location.href = "painel-master.html"; } }, { txt: "Voltar", cls: "sec" }] });
+    if (C.ehMaster) return C.novoClienteMaster();
     if (!C.pagina || !C.pagina.slug) return C.janela({ titulo: "Novo cliente", corpo: '<div class="t-aviso atencao">Monte a sua página do teste primeiro: é por ela que o cliente entra na área dele.</div>', botoes: [{ txt: "Entendi", cls: "sec" }] });
     const pad = C.d.ajustes.valor_sessao;
     C.janela({ titulo: pre.titulo || "Novo cliente", corpo:

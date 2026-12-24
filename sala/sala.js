@@ -15,7 +15,7 @@
   const DENTRO = new URLSearchParams(location.search).get("dentro") === "1" && window.parent !== window;
   if (DENTRO) document.documentElement.classList.add("sl-dentro");
   const LINK = location.origin + location.pathname + "?c=" + encodeURIComponent(codigo);
-  const AREA = "/areademembros/terapia-lista.html";
+  const AREA = "/areademembros/minha-clinica.html";   /* a Terapia de quem atende fica na Minha Clínica */
   const IC = {
     mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
     micOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 9V6a3 3 0 0 1 6 0v5m-1.5 2.6A3 3 0 0 1 9 11M5 11a7 7 0 0 0 11.5 5.4M19 11a7 7 0 0 1-.6 2.8M12 18v3M4 4l16 16"/></svg>',

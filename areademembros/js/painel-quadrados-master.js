@@ -4,7 +4,7 @@
   if (/[?&]quadros=0\b/.test(location.search)) return;
   var cx = document.querySelector("main.conteudo-painel > .acoes"); if (!cx) return;
   var CAPA = { "orcamentos.html": "pagamentos", "catalogo.html": "produtos", "carrinhos.html": "empresas", "contratos.html": "contratos", "raio-x-gestao.html": "raiox", "disc-equipe.html": "disc",
-    "pops.html": "pops", "projetos.html": "projetos", "melhoria-dashboard.html": "dashboard", "whatsapp.html": "crm", "chat.html": "chat", "mentoria-lista.html": "mentoria", "terapia-lista.html": "terapia" };
+    "pops.html": "pops", "projetos.html": "projetos", "melhoria-dashboard.html": "dashboard", "whatsapp.html": "crm", "chat.html": "chat", "mentoria-lista.html": "mentoria", "terapia-lista.html": "terapia", "minha-clinica.html": "terapia" };
   var grade = document.createElement("div"); grade.className = "pq-grade"; grade.id = "pqGrade"; grade.setAttribute("aria-label", "Atalhos do painel");
   cx.parentNode.insertBefore(grade, cx.nextSibling); cx.hidden = true; cx.style.display = "none";
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }

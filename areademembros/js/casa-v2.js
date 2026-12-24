@@ -272,7 +272,7 @@
     const linha = C.linhaDia(C.hoje);
     const naHora = C.sessaoDeAgora ? C.sessaoDeAgora() : null;
     corpo.innerHTML =
-      '<div class="k-cab k-cab2"><div><span class="k-sobre">' + esc(C.diaLongo(C.hoje)) + "</span><h1>" + (h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite") + ", " + esc(nome) + "</h1><p>" + proxTxt + '</p></div><div class="k-dir">' +
+      '<div class="k-cab k-cab2"><div><span class="k-sobre">' + esc(C.diaLongo(C.hoje)) + "</span><h1>" + (h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite") + ", " + esc(nome) + "</h1><p>" + proxTxt + '</p></div><div class="k-dir">' + (C.botaoVideo ? C.botaoVideo() : "") +
       (naHora ? '<button class="t-btn" type="button" data-iniciar-sessao="' + naHora.id + '">' + ic("sessao") + "Iniciar sessão · " + esc(C.primeiro(C.nome(naHora.perfil_id))) + "</button>" + btnSessao("", "sec") : btnSessao()) + "</div></div>" +
       kpis + (d.clientes.length ? "" : '<section class="t-cartao" style="margin-bottom:14px"><h3>Comece por aqui</h3><p style="margin:6px 0 12px;color:var(--t-suave)">Cadastre o seu primeiro cliente ou traga quem já respondeu o seu teste.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="t-btn" type="button" data-novo-cliente>+ Novo cliente</button><a class="t-btn sec" href="#/testes/trazer">Trazer quem fez o teste</a></div></section>') +
       '<div class="t-grade2">' +
