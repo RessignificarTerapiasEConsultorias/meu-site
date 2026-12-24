@@ -125,3 +125,18 @@ p{margin:0}
 .sl-canto .sl-espera p{font-size:15px}
 .sl-canto .sl-espera small{display:none}
 .sl-canto .sl-centro{padding:8px;font-size:13.5px}
+
+/* ---------- ajustes: câmera, microfone e som ---------- */
+.sl-veu{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:16px;background:rgba(2,6,14,.74)}
+.sl-veu[hidden]{display:none}
+.sl-ap{max-width:460px;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;box-shadow:0 30px 60px -20px rgba(0,0,0,.9)}
+.sl-ap h2{margin:0;font:600 22px/1.2 var(--serif)}
+.sl-ap .sl-mini{margin:0}
+.sl-campo select{width:100%;min-height:50px;padding:0 42px 0 14px;border-radius:12px;border:1.5px solid var(--linha);color:var(--texto);font:inherit;font-size:16.5px;text-overflow:ellipsis;cursor:pointer;-webkit-appearance:none;appearance:none;
+  background:#081327 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23E3C477' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center/20px}
+.sl-campo select:disabled{opacity:.75;cursor:default;background-image:none}
+.sl-campo select:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
+.sl-campo select option{background:#0B1830;color:var(--texto)}
+.sl-nivel.ap{position:static;width:100%;height:6px;margin-top:2px}
+.sl-dentro .sl-ap h2{font-size:19px}
+.sl-canto .sl-veu{display:none}
