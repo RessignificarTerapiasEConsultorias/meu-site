@@ -17,6 +17,20 @@ on:
         description: "Legenda"
         required: false
         type: string
+      cover_url:
+        description: "Capa do Reel (JPEG https, opcional)"
+        required: false
+        type: string
+      trial:
+        description: "Reel de teste, só não seguidores (nao / manual / automatico)"
+        required: false
+        default: "nao"
+        type: choice
+        options: ["nao", "manual", "automatico"]
+      first_comment:
+        description: "Comentário do autor logo após publicar (opcional)"
+        required: false
+        type: string
       dry_run:
         description: "true = só simula; false = publica de verdade"
         required: true
@@ -47,5 +61,8 @@ jobs:
           TYPE: ${{ inputs.type }}
           MEDIA_URLS: ${{ inputs.media_urls }}
           CAPTION: ${{ inputs.caption }}
+          COVER_URL: ${{ inputs.cover_url }}
+          TRIAL: ${{ inputs.trial }}
+          FIRST_COMMENT: ${{ inputs.first_comment }}
           DRY_RUN: ${{ inputs.dry_run }}
         run: node instagram/publish.mjs
