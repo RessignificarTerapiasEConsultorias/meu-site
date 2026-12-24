@@ -100,6 +100,12 @@ select pg_temp.t('confirmados: quem só escreveu, recusou, veio de planilha ou r
 insert into raiox_express (contato_id) values (pg_temp.c('escreveu'));
 select pg_temp.t('quem só escreveu e depois faz o Raio-X passa a receber', (pg_temp.g('escreveu', 'aulas_10x_dezembro') ->> 'pode')::boolean);
 select pg_temp.t('nenhum erro nos gatilhos', (select count(*) = 0 from wa_log));
+-- número da equipe fora da lista (é o caso do número do Mauricio): conversa e testes passam; campanha e automação continuam barradas
+insert into wa_contatos (conta_id, telefone, telefone_chave, nome, etiquetas, optin, optout) values ('00000000-0000-0000-0000-0000000000aa', '5581900000095', 'k95', 'equipe_saiu', '{nao-contatar-lgpd}', true, true);
+insert into wa_alerta_destinos (conta_id, contato_id) select conta_id, id from wa_contatos where nome = 'equipe_saiu';
+insert into wa_disparo_itens (disparo_id, contato_id) select '00000000-0000-0000-0000-000000000d01', id from wa_contatos where nome = 'equipe_saiu';
+select pg_temp.t('equipe fora da lista: conversa e envio individual passam', (public.wa_modelo_pode_enviar(pg_temp.c('equipe_saiu'), 'texto') ->> 'pode')::boolean and (pg_temp.g('equipe_saiu', 'aulas_10x_dezembro') ->> 'pode')::boolean and pg_temp.g('equipe_saiu', 'aulas_10x_dezembro') ->> 'finalidade' = 'marketing');
+select pg_temp.t('equipe fora da lista: campanha e automação não vão', (select public.wa_disparo_reservar(i.id) ->> 'acao' from wa_disparo_itens i where i.contato_id = pg_temp.c('equipe_saiu')) = 'pulado' and not (public.wa_automacao_pode_enviar(pg_temp.c('equipe_saiu'), 'resposta') ->> 'pode')::boolean);
 -- conta de cliente do CRM (e a de demonstração): segue como hoje
 insert into wa_contatos (conta_id, telefone, telefone_chave, nome, optin, optout) values ('00000000-0000-0000-0000-0000000000bb', '5581900000091', 'k91', 'cli_com', true, false), ('00000000-0000-0000-0000-0000000000bb', '5581900000092', 'k92', 'cli_sem', false, false), ('00000000-0000-0000-0000-0000000000bb', '5581900000093', 'k93', 'cli_saiu', true, true);
 insert into wa_disparo_itens (disparo_id, contato_id) select '00000000-0000-0000-0000-000000000d01', id from wa_contatos where nome like 'cli%';

@@ -1,6 +1,6 @@
 -- =====================================================================
--- FASES 1 e 2 (PRÉVIA, versão 2) · prova de opt-in e envio de modelo por FINALIDADE
--- NÃO APLICADO EM PRODUÇÃO. Só rodar com o OK do Mauricio. Para desfazer: 9-desfazer.sql
+-- FASES 1 e 2 (versão 2) · prova de opt-in e envio de modelo por FINALIDADE
+-- APLICADO EM PRODUÇÃO em 23/12/2026, com o OK do Mauricio. Para desfazer: 9-desfazer.sql
 -- Substitui a versão de 20/12, que barrava todo modelo sem prova (inclusive cobrança e reunião).
 --
 -- Regras (23/12/2026):
@@ -175,6 +175,11 @@ begin
   if c.id is null or ((select auth.uid()) is not null and not (c.conta_id = any ((select private.crm_minhas_contas())::uuid[]))) then
     return jsonb_build_object('pode', false, 'codigo', 'nao_encontrado', 'motivo', 'Pessoa não encontrada.');
   end if;
+  -- número da própria equipe (recebe alertas, relatórios e testes): passa mesmo fora da lista. Campanha e automação continuam conferindo a saída por conta própria.
+  v_vin := private.wa_vinculo(c.id, 'interno');
+  if v_vin is not null then
+    return jsonb_build_object('pode', true, 'codigo', 'ok', 'finalidade', private.wa_modelo_finalidade(c.conta_id, p_template), 'base', 'transacional', 'vinculo', v_vin);
+  end if;
   -- a) bloqueio geral
   v_bq := private.wa_bloqueio_nome(c.telefone_chave);
   if coalesce(c.optout, false) or 'nao-contatar-lgpd' = any (coalesce(c.etiquetas, '{}')) then
@@ -191,11 +196,6 @@ begin
   -- conta de cliente do CRM: segue a regra de hoje, com a marca de aceite conferida na fila e no teste
   if c.conta_id is distinct from private.crm_conta_principal() then return jsonb_build_object('pode', true, 'codigo', 'ok'); end if;
   v_fin := private.wa_modelo_finalidade(c.conta_id, p_template);
-  -- número da própria equipe (recebe alertas, relatórios e testes)
-  v_vin := private.wa_vinculo(c.id, 'interno');
-  if v_vin is not null then
-    return jsonb_build_object('pode', true, 'codigo', 'ok', 'finalidade', v_fin, 'base', 'transacional', 'vinculo', v_vin);
-  end if;
   -- c) operacional: só com vínculo encontrado no banco. Aceite de marketing não substitui o vínculo (evita cobrar quem não deve).
   if v_fin <> 'marketing' then
     v_vin := private.wa_vinculo(c.id, v_fin);
@@ -356,8 +356,8 @@ declare v text; n text;
   a_res constant text := E'  -- quem tocou em "Parar promoções" não recebe disparo de MARKETING (utilitários continuam)\n';
   b_res constant text := E'  -- [Fase 1] trava única por finalidade: marketing com prova, operacional com vínculo\n'
     || E'  v_g := public.wa_modelo_pode_enviar(c.id, ''modelo'', d.template_nome);\n'
-    || E'  if (v_g ->> ''pode'')::boolean is not true then\n'
-    || E'    update public.wa_disparo_itens set status = ''pulado'', erro = coalesce(v_g ->> ''motivo'', ''Envio bloqueado'') || coalesce('' '' || (v_g -> ''contato_humano'' ->> ''aviso''), '''') where id = i.id;\n'
+    || E'  if c.optout or (v_g ->> ''pode'')::boolean is not true then\n'
+    || E'    update public.wa_disparo_itens set status = ''pulado'', erro = coalesce(v_g ->> ''motivo'', ''Saiu da lista'') || coalesce('' '' || (v_g -> ''contato_humano'' ->> ''aviso''), '''') where id = i.id;\n'
     || E'    return jsonb_build_object(''acao'', ''pulado'');\n'
     || E'  end if;\n';
   -- a marca antiga "aceite" (optin) deixa de decidir: quem decide é a prova ou o vínculo
@@ -417,6 +417,21 @@ begin
     execute n;
   end if;
 end $p$;
+
+-- 10) funções internas: só o banco e o servidor usam
+do $g$
+declare f text;
+begin
+  foreach f in array array[
+    'private.wa_optin_prova_criar(uuid,text,text,text,text,text,text,timestamptz,boolean)',
+    'private.wa_optin_prova_registrar(uuid,text,text,text,text,text,text,timestamptz,boolean)',
+    'private.wa_optin_prova_valida(uuid,text)', 'private.wa_modelo_finalidade(uuid,text)', 'private.wa_vinculo(uuid,text)', 'private.wa_modelo_tem_base(uuid,text)',
+    'private.wa_envio_base_registrar()', 'private.wa_optin_prova_mensagem()', 'private.wa_optin_prova_site()', 'private.wa_optin_prova_jogo()', 'private.wa_optin_prova_raiox()'] loop
+    execute 'revoke all on function ' || f || ' from public, anon, authenticated';
+    if exists (select 1 from pg_roles where rolname = 'crm_executor') then execute 'grant execute on function ' || f || ' to crm_executor'; end if;
+    execute 'grant execute on function ' || f || ' to service_role';
+  end loop;
+end $g$;
 
 commit;
 -- Depois de aplicar: 2-conferir-antes.sql (só leitura) e, com OK, 3-gravar-provas.sql e 4-aceites-confirmados.sql.
