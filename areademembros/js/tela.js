@@ -3,6 +3,9 @@
 (function () {
   "use strict";
   const $ = function (id) { return document.getElementById(id); };
+  /* Uma janela aberta pela Clínica nasce com uma cópia do que a aba da Clínica guardava (o login e os rascunhos da sessão).
+     Esta tela não usa nada disso: apaga a cópia logo ao abrir. A aba da Clínica não é afetada. */
+  try { if (window.name === "ks-tela") sessionStorage.clear(); } catch (e) {}
   const codigo = (/[#&]c=([A-Za-z0-9]{8,48})/.exec(location.hash || "") || [])[1] || "";
   TelaCenas.montar({ raiz: $("tela"), cena: $("tlCena"), titulo: $("tlTitulo"), olho: $("tlOlho"), pe: $("tlPe"), quem: $("tlQuem") });
   let canal = null, temaAtual = "", sessaoAtual = "";

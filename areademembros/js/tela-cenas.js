@@ -313,7 +313,7 @@ window.TelaCenas = (function () {
     dl.textContent = !acabou || Math.abs(dif) < 0.05 ? "" : (dif > 0 ? "▲ " : "▼ ") + num(Math.abs(dif)) + (mapa ? " desde a aplicação anterior" : " desde o início");
     dl.className = "tl-delta" + (!acabou || Math.abs(dif) < 0.05 ? "" : (dif > 0) === !mapa ? " sobe" : " desce");
   }
-  const cartao = function (a, extra) { return '<li><b>' + esc(a.titulo) + "</b><small>" + [a.area ? esc(a.area) : "", extra].filter(Boolean).join(" · ") + "</small></li>"; };
+  const cartao = function (a, extra) { return '<li><b>' + esc(a.titulo) + "</b><small>" + [a.area ? esc(a.area) : "", extra ? esc(extra) : ""].filter(Boolean).join(" · ") + "</small></li>"; };
   function acoes(d, mesma) {
     const antes = mesma && P.cena._chaves ? P.cena._chaves : null, chaves = {};
     const col3 = function (cls, titulo, lista, extra, vazio) {

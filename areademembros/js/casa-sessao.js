@@ -276,6 +276,8 @@
   /* a cada segundo: o relógio da sessão e a hora do cliente */
   function bater() {
     if (!S) return;
+    /* a janela da cliente avisa sozinha que está aberta, mas o navegador atrasa esses avisos quando ela fica escondida: aqui a Clínica pergunta */
+    if ((T.vista > 0 || (T.janela && !T.janela.closed)) && (T.bat = (T.bat || 0) + 1) % 2 === 0) mandarTela({ tipo: "ola" });
     const s = sessao(), t = el("ksTempo"); if (!s || !t) return;
     const ini = inicioDe(s), dur = durDe(s), agora = Date.now();
     let txt = "", apoio = "", cls = "", pct = 0;
@@ -445,7 +447,7 @@
      que o cliente deixou numa ação, nem valores. Ela só muda quando quem atende escolhe o que projetar. */
   const T = { canal: null, janela: null, vista: 0, cena: "", mapa: "", estado: null, sessao: "" };
   const NOME_CENA = { capa: "a capa", evolucao: "Evolução", roda: "Roda da vida", acoes: "Ações", plano: "Plano" };
-  const MAPAS_COM_AREAS = ["vida", "autoestima", "dinheiro", "procrastinacao", "profissional"];
+  const MAPAS_COM_AREAS = ["vida", "autoestima", "dinheiro", "procrastinacao"];   /* os que guardam "áreas"; o Profissional guarda a energia em outro formato */
   function codigoTela() {
     try {
       let t = sessionStorage.getItem("casa_tela");
@@ -465,6 +467,7 @@
     T.vista = Date.now();
     if (m.tipo === "pronta") { T.estado = null; T.pendente = false; enviarCena(S && !S.fim && T.sessao === S.id && T.cena ? T.cena : "capa", true); }
     else if (m.tipo === "estado") {
+      m = { tipo: "estado", cena: String(m.cena || ""), mapa: String(m.mapa || ""), sessao: String(m.sessao || ""), tocando: !!m.tocando, fim: !!m.fim, ritmo: m.ritmo === "dia" ? "dia" : "sessao", passo: Number(m.passo) || 0, total: Number(m.total) || 0 };
       T.estado = m;
       if (T.pendente && S && !S.fim) { T.pendente = false; enviarCena(T.cena || "capa", true); }   /* a janela já estava aberta: manda o que acabou de ser pedido */
       else if (S && !S.fim) {
@@ -570,7 +573,7 @@
     const barra = el("ksTelaBarra"); if (!barra || !S) return;
     if (!viva || S.fim || T.sessao !== S.id) { if (!barra.hidden) { barra.hidden = true; barra.innerHTML = ""; barra._a = ""; } return; }
     const pri = esc(C.primeiro(cliente().nome)), cena = (e && e.cena) || T.cena || "capa";
-    const nome = cena === "mapa" ? esc((((S.mapas || []).find(function (m) { return m.id === ((e && e.mapa) || T.mapa); }) || {}).nome) || "Mapa") : NOME_CENA[cena] || "a capa";
+    const nome = cena === "mapa" ? esc((((S.mapas || []).find(function (m) { return m.id === ((e && e.mapa) || T.mapa); }) || {}).nome) || "Mapa") : Object.prototype.hasOwnProperty.call(NOME_CENA, cena) ? NOME_CENA[cena] : "a capa";
     const anima = cena === "evolucao" || cena === "roda" || cena === "mapa", toca = !!(e && e.tocando), fim = !!(e && e.fim);
     if (barra.hidden || !barra.firstChild) { barra.hidden = false; barra.innerHTML = '<span class="ks-tela-ver" role="status"></span><span class="ks-tela-acs"></span>'; barra._a = ""; }
     const txt = "<i></i>" + pri + " vê: <b>" + nome + "</b>" + (cena === "evolucao" && e && e.total ? "<small> · " + (fim ? "até a última sessão" : "sessão " + Math.min(e.passo, e.total) + " de " + e.total) + "</small>" : "");
