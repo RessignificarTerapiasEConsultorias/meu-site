@@ -30,7 +30,7 @@ insert into perfis (id, telefone, email) values ('00000000-0000-0000-0000-000000
 insert into private.a7_cadastro values (pg_temp.c('por_cadastro'), '00000000-0000-0000-0000-000000000703');
 insert into acessos_temporarios (perfil_id, ate, encerrado_em) select ('00000000-0000-0000-0000-000000000' || n)::uuid, now() + a, now() + e
 from (values (701, interval '3 days', null::interval),(701, '3 days', null),(702, '3 days', null),(703, '3 days', null),(704, '-10 hours', '-10 hours'),(705, '-5 days', '-5 days'),(706, '3 days', '-1 hour'),(709, '3 days', null),(710, '3 days', null),(711, '3 days', null)) x(n, a, e);
-insert into wa_templates (conta_id, nome, categoria, status) select '00000000-0000-0000-0000-0000000000aa', n, c, 'APPROVED' from (values ('mapas_teste_pagina_liberada','UTILITY'),('mapas_teste_fim_decisao','UTILITY'),('mapas_pagamento_apos_teste','UTILITY'),('mapas7d_teste_gratis','MARKETING'),('mapas_teste_passo_do_dia','UTILITY')) x(n, c);
+insert into wa_templates (conta_id, nome, categoria, status) select '00000000-0000-0000-0000-0000000000aa', n, c, 'APPROVED' from (values ('mapas_teste_pagina_liberada','UTILITY'),('mapas_teste_fim_decisao','UTILITY'),('mapas_pagamento_apos_teste','UTILITY'),('mapas7d_teste_gratis','MARKETING'),('mapas_teste_passo_do_dia','UTILITY'),('mapas_cliente_respondeu','UTILITY'),('mapas_cadastro_continuar','UTILITY')) x(n, c);
 \ir ../1-migracao.sql
 \set ON_ERROR_STOP on
 \ir ../5-teste-7-dias.sql
@@ -48,7 +48,8 @@ select pg_temp.t('só convidada (etiqueta teste-7d): nada', pg_temp.p('so_convid
 select pg_temp.t('aceite de marketing não substitui o teste', pg_temp.p('aceitou_sem_teste') = 'sem_vinculo,sem_vinculo,sem_vinculo');
 select pg_temp.t('o motivo é claro', pg_temp.g('so_convidada', 'mapas_teste_fim_decisao') ->> 'motivo' = 'Este modelo é do teste de 7 dias e não encontrei teste ativo desta pessoa.');
 select pg_temp.t('saiu ou está bloqueada: nada, mesmo com teste ativo', pg_temp.p('saiu') = 'optout,optout,optout' and pg_temp.p('bloqueada') = 'bloqueado,bloqueado,bloqueado');
-select pg_temp.t('teste ativo não libera marketing', pg_temp.g('ativa', 'mapas7d_teste_gratis') ->> 'codigo' = 'sem_prova' and pg_temp.g('ativa', 'mapas_teste_passo_do_dia') ->> 'codigo' = 'sem_prova');
+select pg_temp.t('teste ativo não libera marketing', pg_temp.g('ativa', 'mapas7d_teste_gratis') ->> 'codigo' = 'sem_prova' and pg_temp.g('ativa', 'mapas_cadastro_continuar') ->> 'codigo' = 'sem_prova');
+select pg_temp.t('passo do dia e cliente respondeu: só com o teste valendo', (select string_agg(pg_temp.g(k, m) ->> 'codigo', ',' order by k, m) from (values ('acabou_hoje'), ('ativa'), ('so_convidada')) a(k), (values ('mapas_teste_passo_do_dia'), ('mapas_cliente_respondeu')) b(m)) = 'sem_vinculo,sem_vinculo,ok,ok,sem_vinculo,sem_vinculo');
 update wa_templates set categoria = 'MARKETING' where nome = 'mapas_teste_fim_decisao';
 select pg_temp.t('se a Meta mudar o aviso para marketing, volta a exigir aceite', pg_temp.g('ativa', 'mapas_teste_fim_decisao') ->> 'codigo' = 'sem_prova');
 update wa_templates set categoria = 'UTILITY' where nome = 'mapas_teste_fim_decisao';

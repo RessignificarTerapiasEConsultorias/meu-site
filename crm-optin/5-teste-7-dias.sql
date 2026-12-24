@@ -1,5 +1,5 @@
 -- Teste de 7 dias como vínculo (OK do Mauricio em 23/12/2026). Rodar depois de 1-migracao.sql.
--- Os três avisos do teste passam a exigir o acesso de teste registrado em acessos_temporarios, e não mais aceite de marketing.
+-- Os avisos do teste passam a exigir o acesso de teste registrado em acessos_temporarios, e não mais aceite de marketing.
 -- A etiqueta "teste-7d" NÃO serve de vínculo: ela marca também quem só foi convidado.
 -- Voltar atrás: delete from public.wa_modelo_finalidades where finalidade in ('teste', 'teste_pagamento');  (os avisos voltam a contar como marketing)
 begin;
@@ -46,5 +46,6 @@ end $p$;
 
 insert into public.wa_modelo_finalidades (conta_id, template_nome, finalidade)
 select private.crm_conta_principal(), x.t, x.f from (values
-  ('mapas_teste_pagina_liberada', 'teste'), ('mapas_teste_fim_decisao', 'teste'), ('mapas_pagamento_apos_teste', 'teste_pagamento')) x(t, f);
+  ('mapas_teste_pagina_liberada', 'teste'), ('mapas_teste_fim_decisao', 'teste'), ('mapas_pagamento_apos_teste', 'teste_pagamento'),
+  ('mapas_teste_passo_do_dia', 'teste'), ('mapas_cliente_respondeu', 'teste')) x(t, f);   -- estes dois com OK do Mauricio logo depois, em migração à parte
 commit;
