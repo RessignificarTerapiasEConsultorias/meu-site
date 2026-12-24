@@ -93,20 +93,42 @@
     C.janela({ titulo: C.v2 ? "Sessão" : "Agendar sessão", semFoco: C.v2, corpo: (C.v2 ? C.alternar("agendar") : "") +
       '<div class="t-campo"><label for="jCli">Cliente</label>' + selCliente(pid) + "</div>" +
       '<div class="t-linha2"><div class="t-campo"><label for="aData">Data</label><input id="aData" type="date" value="' + (data || C.hoje) + '"></div><div class="t-campo"><label for="aHora">Hora</label><input id="aHora" type="time" value="' + esc(hora || C.hora(aj.inicio) || "") + '"></div></div>' +
+      (C.temFuso ? '<p class="k-fuso" id="aFuso" aria-live="polite"></p><div id="aFusoCli"></div>' : "") +
       '<div class="t-linha2"><div class="t-campo"><label for="aDur">Duração (minutos)</label><input id="aDur" type="number" min="10" max="300" value="' + (aj.duracao_min || 50) + '"></div>' +
-      '<div class="t-campo"><label for="aRep">Repetir</label><select id="aRep"><option value="1">Só esta</option><option value="4">Toda semana, 4 vezes</option><option value="8">Toda semana, 8 vezes</option><option value="12">Toda semana, 12 vezes</option><option value="q4">A cada 15 dias, 4 vezes</option></select></div></div>',
+      '<div class="t-campo"><label for="aRep">Repetir</label><select id="aRep"><option value="1">Só esta</option><option value="4">Toda semana, 4 vezes</option><option value="8">Toda semana, 8 vezes</option><option value="12">Toda semana, 12 vezes</option><option value="q4">A cada 15 dias, 4 vezes</option></select></div></div>' +
+      (C.temFuso ? C.linkCampo("aLink", "") : ""),
       botoes: [{ txt: "Agendar", acao: async function (j) {
         const p = j.q("#jCli").value, d = j.q("#aData").value, rep = j.q("#aRep").value;
         if (!p) { C.toast("Escolha o cliente.", true); return; }
         if (!d) { C.toast("Escolha a data.", true); return; }
-        const passo = rep === "q4" ? 14 : 7, vezes = rep === "q4" ? 4 : Number(rep);
+        const link = C.temFuso ? C.lerLink(j.q("#aLink").value) : { ok: true, valor: null };
+        if (!link.ok) { C.toast("O endereço da videochamada precisa começar com https://", true); return; }
+        const passo = rep === "q4" ? 14 : 7, vezes = rep === "q4" ? 4 : Number(rep), hr = j.q("#aHora").value || null, dur = Number(j.q("#aDur").value) || null;
         const cli = C.d.porId[p], linhas = [];
-        for (let i = 0; i < vezes; i++) linhas.push({ perfil_id: p, data: C.somaDias(d, i * passo), hora: j.q("#aHora").value || null, duracao_min: Number(j.q("#aDur").value) || null, situacao: "agendada", valor: cli ? cli.valor : null });
+        /* fuso: a sessão é marcada no relógio de quem atende; o banco calcula o instante exato para o cliente ver no horário dele */
+        const comFuso = C.temFuso ? { fuso: C.fusoAgenda(), link_chamada: link.valor } : {};
+        for (let i = 0; i < vezes; i++) linhas.push(Object.assign({ perfil_id: p, data: C.somaDias(d, i * passo), hora: hr, duracao_min: dur, situacao: "agendada", valor: cli ? cli.valor : null }, comFuso));
+        if (C.temFuso && j.q("#aFusoSel") && !(await C.salvarFusoCliente(p, j.q("#aFusoSel").value))) { C.toast("Não consegui salvar o fuso do cliente. Tente de novo.", true); return; }
         const r = await supa().from("terapia_sessoes").insert(linhas);
         if (r.error) { C.toast("Não consegui agendar. Tente de novo.", true); return; }
-        j.fechar(); C.toast(vezes > 1 ? vezes + " sessões agendadas." : "Sessão agendada."); C.atualizar();
+        j.fechar(); C.toast(vezes > 1 ? vezes + " sessões agendadas." : "Sessão agendada."); await C.atualizar();
+        if (C.temFuso && hr) C.convite({ pid: p, data: d, hora: hr, minutos: dur || aj.duracao_min || 50, vezes: vezes, passo: passo, link: link.valor });
       } }, { txt: "Cancelar", cls: "sec" }],
-      aoAbrir: function (j) { const b = j.q('[data-alt="registrar"]'); if (b) b.addEventListener("click", function () { const p = j.q("#jCli").value; j.fechar(); C.registrarSessao(null, p); }); } });
+      aoAbrir: function (j) {
+        const b = j.q('[data-alt="registrar"]'); if (b) b.addEventListener("click", function () { const p = j.q("#jCli").value; j.fechar(); C.registrarSessao(null, p); });
+        if (!C.temFuso) return;
+        /* mostra o horário do cliente ao lado do seu, e avisa quando a série atravessa uma virada de horário de verão */
+        const pinta = function (trocouCliente) {
+          const p = j.q("#jCli").value, d = j.q("#aData").value, hr = j.q("#aHora").value, rep = j.q("#aRep").value, passo = rep === "q4" ? 14 : 7, vezes = rep === "q4" ? 4 : Number(rep);
+          if (trocouCliente) j.q("#aFusoCli").innerHTML = p ? C.fusoCampo(p, "aFusoSel") : "";
+          const sel = j.q("#aFusoSel"), ap = ((C.d.fichas || {})[p] || {}).fuso_aparelho, datas = [];
+          for (let i = 0; i < vezes && d; i++) datas.push(C.somaDias(d, i * passo));
+          j.q("#aFuso").innerHTML = d && hr ? C.fusoTexto(p, d, hr, datas, sel ? (sel.value || (Fuso.valido(ap) ? ap : "")) : null) : "";
+        };
+        j.el.addEventListener("change", function (e) { pinta(e.target.id === "jCli"); });
+        j.el.addEventListener("input", function (e) { if (e.target.id === "aData" || e.target.id === "aHora") pinta(false); });
+        pinta(true);
+      } });
   };
 
   /* registrar (ou editar) uma sessão: humor, tema, resumo, tarefa, notas privadas, valor e pagamento */
@@ -122,6 +144,7 @@
       (C.v2 && !s.id ? C.alternar("registrar") : "") +
       (cli ? "" : '<div class="t-campo"><label for="jCli">Cliente</label>' + selCliente("") + "</div>") +
       '<div class="t-linha2"><div class="t-campo"><label for="rData">Data</label><input id="rData" type="date" value="' + esc(s.data) + '"></div><div class="t-campo"><label for="rHora">Hora</label><input id="rHora" type="time" value="' + esc(C.hora(s.hora)) + '"></div></div>' +
+      (futura && C.temFuso ? '<p class="k-fuso" id="rFuso" aria-live="polite"></p>' : "") +
       '<div class="t-campo"><label for="rSit">Como foi</label><select id="rSit">' + [["realizada", "Realizada"], ["faltou", "O cliente faltou"], ["cancelada", "Cancelada"], ["agendada", "Ainda vai acontecer (agendada)"]].map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === sit ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select></div>" +
       '<div id="rDetalhe">' +
       '<div class="t-campo"><span class="t-rot">Como chegou (0 a 10)</span>' + C.escala("antes", s.humor_antes) + "</div>" +
@@ -134,7 +157,8 @@
       "</div>" +
       '<div class="t-linha2"><div class="t-campo"><label for="rValor">Valor da sessão</label><input id="rValor" inputmode="decimal" value="' + esc(valorTxt(valor)) + '" placeholder="Sem valor"></div>' +
       '<div class="t-campo"><span class="t-rot">Pagamento</span><label class="k-check" style="padding:9px 0">' + C.chave("pago", s.pago, "Pago") + "<span>Já foi pago</span></label></div></div>" +
-      '<div class="t-campo"><label for="rDur">Duração (minutos)</label><input id="rDur" type="number" min="10" max="300" value="' + (s.duracao_min || C.d.ajustes.duracao_min || 50) + '"></div>',
+      '<div class="t-campo"><label for="rDur">Duração (minutos)</label><input id="rDur" type="number" min="10" max="300" value="' + (s.duracao_min || C.d.ajustes.duracao_min || 50) + '"></div>' +
+      (futura && C.temFuso ? C.linkCampo("rLink", s.link_chamada) + '<p style="margin:0"><a href="#" class="k-link" data-convite>Agenda Google e aviso pelo WhatsApp →</a></p>' : ""),
       botoes: [{ txt: "Salvar sessão", acao: async function (jj) {
         const pid = cli ? s.perfil_id : jj.q("#jCli").value;
         if (!pid) { C.toast("Escolha o cliente.", true); return; }
@@ -146,6 +170,11 @@
           resumo_cliente: jj.q("#rResumo").value.trim() || null, tarefa: jj.q("#rTarefa").value.trim() || null, valor: v,
           pago: pago, pago_em: pago ? (s.pago_em || C.hoje) : null, duracao_min: Number(jj.q("#rDur").value) || null };
         if (!reg.data) { C.toast("Escolha a data.", true); return; }
+        if (C.temFuso && reg.situacao === "agendada") {   /* sessão que ainda vai acontecer: fica no fuso da agenda de quem atende */
+          const lk = jj.q("#rLink") ? C.lerLink(jj.q("#rLink").value) : null;
+          if (lk && !lk.ok) { C.toast("O endereço da videochamada precisa começar com https://", true); return; }
+          reg.fuso = C.fusoAgenda(); if (lk) reg.link_chamada = lk.valor;
+        }
         let id = s.id;
         const r = id ? await supa().from("terapia_sessoes").update(reg).eq("id", id) : await supa().from("terapia_sessoes").insert(reg).select("id").single();
         if (r.error) { C.toast("Não consegui salvar a sessão. Tente de novo.", true); return; }
@@ -175,6 +204,11 @@
       } }] : []) });
     const alt = j.q('[data-alt="agendar"]');
     if (alt) alt.addEventListener("click", function () { const p = cli ? s.perfil_id : j.q("#jCli").value; j.fechar(); C.agendarSessao(p); });
+    if (j.q("#rFuso")) {
+      const pintaR = function () { const d = j.q("#rData").value, hr = j.q("#rHora").value; j.q("#rFuso").innerHTML = d && hr ? C.fusoTexto(s.perfil_id, d, hr, [d]) : ""; };
+      j.q("#rData").addEventListener("input", pintaR); j.q("#rHora").addEventListener("input", pintaR); pintaR();
+      j.q("[data-convite]").addEventListener("click", function (e) { e.preventDefault(); const d = j.q("#rData").value, hr = j.q("#rHora").value; if (!d || !hr) { C.toast("Escolha a data e a hora.", true); return; } C.convite({ pid: s.perfil_id, data: d, hora: hr, minutos: Number(j.q("#rDur").value) || 50, link: s.link_chamada }); });
+    }
     const det = j.q("#rDetalhe"), sel = j.q("#rSit");
     const ver = function () { det.hidden = sel.value !== "realizada"; };
     sel.addEventListener("change", ver); ver();
@@ -224,7 +258,7 @@
     const c = C.d.porId[s.perfil_id] || {}, sel = C.SES[s.situacao] || ["", "neutro"];
     const passou = s.situacao === "agendada" && s.data < C.hoje, futura = C.v2 && s.situacao === "agendada" && !C.passou(s);
     return '<div class="k-linha">' + '<span class="k-hora">' + (C.hora(s.hora) || "—") + "</span>" +
-      '<a class="k-meio" href="#/clientes/' + s.perfil_id + '" style="color:inherit;text-decoration:none"><b>' + esc(c.nome || "—") + "</b><small>" + (comData ? C.data(s.data) + " · " : "") + (s.tema ? esc(s.tema) : (s.duracao_min ? s.duracao_min + " min" : "")) + (s.valor ? " · " + brl(s.valor) : "") + "</small></a>" +
+      '<a class="k-meio" href="#/clientes/' + s.perfil_id + '" style="color:inherit;text-decoration:none"><b>' + esc(c.nome || "—") + "</b><small>" + (comData ? C.data(s.data) + " · " : "") + (s.tema ? esc(s.tema) : (s.duracao_min ? s.duracao_min + " min" : "")) + (s.valor ? " · " + brl(s.valor) : "") + (s.situacao === "agendada" && C.notaFuso && C.notaFuso(s) ? " · " + C.notaFuso(s) : "") + "</small></a>" +
       '<span class="k-fim">' + (passou ? '<span class="t-selo atencao">Sem registro</span>' : '<span class="t-selo ' + sel[1] + '">' + sel[0] + "</span>") +
       '<button class="t-btn mini' + (s.situacao === "agendada" && !futura ? "" : " sec") + '" type="button" data-sessao="' + s.id + '">' + (s.situacao === "agendada" ? (futura ? "Remarcar" : "Registrar") : "Abrir") + "</button></span></div>";
   };
@@ -465,6 +499,8 @@
         '<div class="t-campo"><label for="jDur">Duração da sessão (minutos)</label><input id="jDur" type="number" min="10" max="300" value="' + (aj.duracao_min || 50) + '"></div></div>' +
         '<div class="t-campo"><span class="t-rot">Dias de atendimento</span><div class="k-filtros" style="margin:0" id="jDias">' + ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"].map(function (x, i) { return '<button type="button" class="k-chip" data-chip-toggle data-d="' + i + '" aria-pressed="' + (dias.indexOf(i) > -1) + '">' + x + "</button>"; }).join("") + "</div></div>" +
         '<div class="t-linha2"><div class="t-campo"><label for="jIni">Começo do expediente</label><input id="jIni" type="time" value="' + esc(C.hora(aj.inicio)) + '"></div><div class="t-campo"><label for="jFim">Fim do expediente</label><input id="jFim" type="time" value="' + esc(C.hora(aj.fim)) + '"></div></div>' +
+        (C.temFuso ? '<div class="t-campo"><label for="jFuso">Fuso da sua agenda</label><select id="jFuso">' + Fuso.opcoes(C.fusoAgenda()) + '</select><div class="ajuda">É o horário em que você marca as sessões. Cada cliente vê a sessão no horário dele. Mudar aqui vale para as sessões novas; as já agendadas continuam como estão.</div></div>' +
+          '<div class="t-campo"><label for="jLink">Endereço padrão da videochamada</label><input id="jLink" inputmode="url" maxlength="400" placeholder="https://meet.google.com/…" value="' + esc(aj.link_chamada || "") + '"><div class="ajuda">Se você atende sempre na mesma sala, cole o endereço aqui. O cliente vê o botão Entrar na sessão na área dele, 15 minutos antes. Dá para trocar em uma sessão específica.</div></div>' : "") +
         '<button class="t-btn" type="button" id="jSalvar">Salvar</button></section>';
       corpo.innerHTML = h;
       corpo.querySelector("#jSalvar").addEventListener("click", async function (e) {
@@ -472,8 +508,14 @@
         if (vt && v === null) { C.toast("Confira o valor.", true); return; }
         const dur = Number(corpo.querySelector("#jDur").value) || 50;
         if (dur < 10 || dur > 300) { C.toast("A duração vai de 10 a 300 minutos.", true); return; }
+        const fz = {};
+        if (C.temFuso) {
+          const lk = C.lerLink(corpo.querySelector("#jLink").value);
+          if (!lk.ok) { C.toast("O endereço da videochamada precisa começar com https://", true); return; }
+          fz.fuso = corpo.querySelector("#jFuso").value; fz.link_chamada = lk.valor;
+        }
         e.target.classList.add("carregando");
-        await salvarAjustes({ valor_sessao: v, duracao_min: dur, dias: Array.prototype.map.call(corpo.querySelectorAll('#jDias [aria-pressed="true"]'), function (b) { return Number(b.dataset.d); }), inicio: corpo.querySelector("#jIni").value || null, fim: corpo.querySelector("#jFim").value || null });
+        await salvarAjustes(Object.assign({ valor_sessao: v, duracao_min: dur, dias: Array.prototype.map.call(corpo.querySelectorAll('#jDias [aria-pressed="true"]'), function (b) { return Number(b.dataset.d); }), inicio: corpo.querySelector("#jIni").value || null, fim: corpo.querySelector("#jFim").value || null }, fz));
         e.target.classList.remove("carregando");
       });
     } else if (aba === "anamnese") {

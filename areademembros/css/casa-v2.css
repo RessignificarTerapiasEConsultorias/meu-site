@@ -346,3 +346,8 @@ html.k-v2.noite{--k-info:#AECBF5;--k-info-fundo:rgba(141,180,238,.14);--k-info-b
   .k-v2 .k-lt-mes{margin-left:0}
   .k-v2 .k-al em{display:none}
 }
+/* fuso horário (Terapia Automatizada, Fase 1): o horário do cliente ao lado do seu */
+.tera .k-fuso{margin:-4px 0 14px;padding:10px 13px;border-radius:12px;background:var(--t-cartao2);border:1px solid var(--t-linha);font-size:14px;line-height:1.5;color:var(--t-suave)}
+.tera .k-fuso b{color:var(--t-texto);font-weight:700}
+.tera .k-fuso:empty{display:none}
+.tera .k-conv{display:flex;flex-wrap:wrap;gap:10px}
