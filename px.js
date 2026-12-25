@@ -14,6 +14,8 @@
     t = b.createElement(e); t.async = !0; t.src = v;
     s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s);
   }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+  /* página que mostra o nome de um teste emocional (window.PX_SEM_AUTO): o Pixel não registra sozinho cliques e textos de botão */
+  if (window.PX_SEM_AUTO) fbq('set', 'autoConfig', false, ID);
   fbq('init', ID);
   fbq('track', 'PageView');
 })();

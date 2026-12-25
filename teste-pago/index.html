@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+<script>/* o Meta não pode saber qual teste a pessoa escolheu: guarda ?teste= e tira do endereço antes de carregar o Pixel */
+window.PX_SEM_AUTO = true;
+(function () { try { var u = new URL(location.href), k = "tp_teste_" + (u.searchParams.get("t") || ""), v = u.searchParams.get("teste");
+  if (v) { try { sessionStorage.setItem(k, v); } catch (e) {} u.searchParams.delete("teste"); history.replaceState(history.state, "", u.pathname + u.search + u.hash); }
+  else { try { v = sessionStorage.getItem(k); } catch (e) {} }
+  window.TESTE_ESCOLHIDO = v || ""; } catch (e) {} })();</script>
 <script src="../px.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -258,7 +264,7 @@ body.lk-premium .tp-voltar{color:#E8CB7E}
   var $ = function (s) { return document.getElementById(s); };
   var q = new URLSearchParams(location.search), slug = (q.get("t") || "").replace(/[^a-z0-9.-]/gi, ""), token = (q.get("p") || "").replace(/[^0-9a-f-]/gi, "");
   /* o botão da página da terapeuta já diz qual teste e se é em casal */
-  var preTeste = (q.get("teste") || "").replace(/[^a-z]/gi, ""), preCasal = q.get("casal") === "1";
+  var preTeste = (q.get("teste") || window.TESTE_ESCOLHIDO || "").replace(/[^a-z]/gi, ""), preCasal = q.get("casal") === "1";
   /* link de estratégia pago (anúncio): ?l=CÓDIGO. Preço e mapas vêm do link; o pagamento e a liberação são os mesmos da página. */
   var LINK = (q.get("l") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
   function mostrar(id) { ["eCad", "eCompra", "eConf", "eOk", "eEspera", "eIndisp"].forEach(function (x) { $(x).hidden = x !== id; }); window.scrollTo(0, 0); }
@@ -266,14 +272,14 @@ body.lk-premium .tp-voltar{color:#E8CB7E}
   function guardar(k, v) { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   function ler(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } }
   /* Pixel do Meta: o da terapeuta (se ela tiver cadastrado) recebe os passos do link; sem pixel dela, vão para o da Ressignificar (px.js).
-     Nenhum dado pessoal vai para o Meta. */
+     Nenhum dado pessoal vai para o Meta, nem o nome do teste escolhido (vai sempre "Mapa"). */
   var PX = { id: "" };
   function px(ev, dados) {
     try { if (!window.fbq) return; if (PX.id) window.fbq("trackSingle", PX.id, ev, dados || {}); else window.fbq("track", ev, dados || {}); } catch (e) {}
   }
   function pixelDaTerapeuta(id) {
     if (!/^\d{10,20}$/.test(id || "") || !window.fbq) return;
-    PX.id = id; try { window.fbq("init", id); window.fbq("trackSingle", id, "PageView"); } catch (e) {}
+    PX.id = id; try { window.fbq("set", "autoConfig", false, id); window.fbq("init", id); window.fbq("trackSingle", id, "PageView"); } catch (e) {}
   }
   var SESSAO = "";
   if (LINK) {
@@ -362,7 +368,7 @@ body.lk-premium .tp-voltar{color:#E8CB7E}
           var cl = ler("vl_compra_" + token);
           if (cl && !cl.contou) {
             if (cl.pixel) pixelDaTerapeuta(cl.pixel);
-            px("Purchase", { value: cl.valor / 100, currency: "BRL", content_name: cl.mapa || "Mapa", content_type: "product" });
+            px("Purchase", { value: cl.valor / 100, currency: "BRL", content_name: "Mapa", content_type: "product" });
             cl.contou = true; guardar("vl_compra_" + token, cl);
           }
           mostrar("eOk"); return;
@@ -643,7 +649,7 @@ body.lk-premium .tp-voltar{color:#E8CB7E}
       try { localStorage.setItem("teste_pago_token", j.token); } catch (x) {}
       if (LINK) {
         var valor = j.valor_centavos || 0, mapa = (testeAtual() || {}).nome || "Mapa";
-        px("InitiateCheckout", { value: valor / 100, currency: "BRL", content_name: mapa, content_type: "product" });
+        px("InitiateCheckout", { value: valor / 100, currency: "BRL", content_name: "Mapa", content_type: "product" });
         guardar("vl_compra_" + j.token, { valor: valor, mapa: mapa, pixel: PX.id, link: LINK, cores: CORES });
       }
       location.href = j.url;
