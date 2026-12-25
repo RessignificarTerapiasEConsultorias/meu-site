@@ -1,0 +1,5 @@
+# As páginas que não devem aparecer na busca já têm a marca "noindex"; para o buscador ler essa marca, elas não são bloqueadas aqui.
+User-agent: *
+Disallow:
+
+Sitemap: https://ressignificarterapiaseconsultorias.com/sitemap.xml

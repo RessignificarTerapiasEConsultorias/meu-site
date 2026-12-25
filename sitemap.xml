@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- só páginas públicas; testes, links dos terapeutas e Área de Membros ficam de fora -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://ressignificarterapiaseconsultorias.com/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://ressignificarterapiaseconsultorias.com/terapia/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://ressignificarterapiaseconsultorias.com/jogo/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://ressignificarterapiaseconsultorias.com/produtos/clinica/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://ressignificarterapiaseconsultorias.com/produtos/dre/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://ressignificarterapiaseconsultorias.com/politica-de-privacidade.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://ressignificarterapiaseconsultorias.com/termos-de-uso.html</loc><lastmod>2026-12-22</lastmod></url>
+</urlset>
