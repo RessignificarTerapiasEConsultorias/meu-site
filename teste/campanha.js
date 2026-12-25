@@ -44,7 +44,7 @@
       if(!window._fbq) window._fbq = f; f.push = f; f.loaded = true; f.version = '2.0'; f.queue = [];
       const s = document.createElement('script'); s.async = true; s.src = 'https://connect.facebook.net/en_US/fbevents.js'; document.head.appendChild(s);
     }
-    window.fbq('init', id); window.fbq('trackSingle', id, 'PageView');   // só no pixel dela (o da Ressignificar já contou a visita pelo px.js)
+    window.fbq('init', id); window.fbq('trackSingle', id, 'PageView');   // só no pixel dela (o da Ressignificar não carrega nas páginas de teste)
     PIX.id = id; PIX.pronto = true; PIX.fila.splice(0).forEach(pixEnviar);
     /* clique no WhatsApp DA TERAPEUTA (fora da área dela) → Contact no pixel dela, em qualquer teste da página.
        No link de campanha o próprio funil já registra (evento 'whatsapp'). "Enviar para o meu WhatsApp", do cliente, não conta. */

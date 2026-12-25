@@ -515,7 +515,11 @@ main.miolo{background:var(--sand)}
     var b = $("botao"); b.disabled = true; b.textContent = "Aguarde…";
     try { if (window.fbq) fbq("track", "InitiateCheckout", { value: C.total / 100, currency: "BRL", content_name: "Turma fundadora" }); } catch (e) {}
     chamar(corpo).then(function (j) {
-      if (j && j.ok && j.url) { location.href = j.url; return; }
+      if (j && j.ok && j.url) {
+        /* total deste pedido (calculado no servidor): a página de obrigado usa como valor da venda no Pixel */
+        try { if (j.token) localStorage.setItem("tf_total_" + j.token, String(j.total || C.total)); } catch (e) {}
+        location.href = j.url; return;
+      }
       b.disabled = false; b.textContent = "Ir para o pagamento";
       if (j && j.precisa_senha) { $("campoSenha").hidden = false; $("senha").focus(); }
       else if (j && j.campo && $(j.campo)) $(j.campo).focus();

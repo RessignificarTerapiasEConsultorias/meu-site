@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<script>/* link próprio do parceiro (#p=CHAVE): guarda a chave e tira do endereço antes de carregar o Pixel */
+<script>/* link próprio do parceiro (#p=CHAVE): guarda a chave e tira do endereço antes de carregar o resto da página */
 (function(){try{var m=/^#p=([0-9a-f-]{36})$/i.exec(location.hash||'');if(!m)return;var q=new URLSearchParams(location.search),c=(q.get('ct')||q.get('c')||'').toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,11);window.__tcConvite={c:c,k:m[1]};history.replaceState(null,'',location.pathname+location.search);localStorage.setItem('tc_convite_'+c,m[1]);}catch(e){}})();</script>
-<script src="../px.js"></script>
+<!-- sem o Pixel do Meta da Ressignificar (px.js) de propósito: teste emocional é dado sensível (LGPD) -->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
@@ -2350,8 +2350,6 @@ function pintarResultado(r, primeiro){
 async function finalizar(){
   const r = calcular(); estado.resultado = r;
   const primeiro = estado.nome.split(' ')[0];
-  /* conversao do trafego pago (Meta Pixel): a pessoa concluiu o teste. So conta uma vez por codigo. */
-  if(window.pxLead) window.pxLead('travas-' + (estado.codigo || (estado.acesso && estado.acesso.exibicao) || estado.email || 'x'));
 
   if(!estado.mostrarResultado){
     const primeiroNome = estado.nome.split(' ')[0];

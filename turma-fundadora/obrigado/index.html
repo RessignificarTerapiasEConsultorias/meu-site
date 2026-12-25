@@ -30,12 +30,19 @@
   var FUNCAO = "https://gobjhepmnijoceirwgow.supabase.co/functions/v1/carrinho";
   var q = new URLSearchParams(location.search), caixa = document.getElementById("caixa"), tentativas = 0;
   var esc = function (t) { return String(t || "").replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  /* valor real do pedido, guardado no carrinho. Se a pessoa abriu esta página em outro aparelho, a venda vai sem valor (nunca como R$ 0) */
+  function dadosDaVenda() {
+    var d = { currency: "BRL", content_name: "Turma fundadora" }, c = 0;
+    try { c = parseInt(localStorage.getItem("tf_total_" + (q.get("p") || "")), 10) || 0; } catch (e) {}
+    if (c > 0) d.value = c / 100;
+    return d;
+  }
   function conferir() {
     fetch(FUNCAO, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ acao: "confirmar", token: q.get("p") || "", transaction_nsu: q.get("transaction_nsu") || q.get("transaction_id") || "", slug: q.get("slug") || q.get("invoice_slug") || "" }) })
       .then(function (r) { return r.json(); }).then(function (j) {
         if (!j || !j.ok) { caixa.innerHTML = "<h1>Pedido não encontrado</h1><p>" + esc(j && j.erro) + "</p>"; return; }
         if (j.status === "ativado" && j.acessos) {
-          try { if (window.fbq && !sessionStorage.getItem("tf_compra")) { fbq("track", "Purchase", { currency: "BRL", value: 0, content_name: "Turma fundadora" }); sessionStorage.setItem("tf_compra", "1"); } } catch (e) {}
+          try { if (window.fbq && !sessionStorage.getItem("tf_compra")) { fbq("track", "Purchase", dadosDaVenda()); sessionStorage.setItem("tf_compra", "1"); } } catch (e) {}
           caixa.innerHTML = "<h1>Boas-vindas à turma fundadora, " + esc(j.nome) + "!</h1><p>Pagamento confirmado. Cada acesso já está liberado na sua conta (" + esc(j.email) + "), e eu mandei tudo também por e-mail.</p>" +
             '<ul class="acs">' + j.acessos.map(function (a) { return "<li><b>" + esc(a.nome) + "</b><p>" + esc(a.texto) + "</p>" + (a.url ? '<a href="' + esc(a.url) + '">Abrir →</a>' : "") + "</li>"; }).join("") + "</ul>" +
             '<a class="btn" href="../../areademembros/">Entrar na Área de Membros</a><p class="dica" style="margin-top:10px">Use o seu e-mail e a sua senha.</p>';
