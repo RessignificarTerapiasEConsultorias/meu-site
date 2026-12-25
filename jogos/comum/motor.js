@@ -33,8 +33,8 @@ window.Motor = (() => {
 
   function criar(jogo) {
     const arena = el("div", "arena"), tela = el("canvas"), ctx = tela.getContext("2d");
-    const placar = el("div", "placar"), cantos = el("div", "cantos"), espera = el("p", "espera"), btSom = el("button", "bt claro"), btPausa = el("button", "bt claro", "Pausa"), tres = !!jogo.tres;
-    cantos.append(btSom, btPausa); espera.hidden = true;
+    const placar = el("div", "placar"), cantos = el("div", "cantos"), espera = el("p", "espera"), btAj = el("button", "bt claro", "Ajustes"), btPausa = el("button", "bt claro", "Pausa"), tres = !!jogo.tres;
+    cantos.append(btAj, btPausa); btAj.hidden = true; espera.hidden = true;
     arena.append(tela, placar, cantos, espera, el("p", "deitar", "Deite o celular para jogar melhor")); arena.style.background = jogo.fundo; document.body.append(arena); if (jogo.preparar) jogo.preparar(arena);
 
     const teclas = new Set(), acoes = jogo.acoes || [], toques = Object.fromEntries(acoes.map(a => [a.id, 0]));
@@ -45,8 +45,6 @@ window.Motor = (() => {
 
     /* som */
     const som = Som.tocar, acordarSom = Som.acordar; Som.musica("menu");
-    const rotuloSom = () => { btSom.textContent = Som.mudo ? "Ligar som" : "Tirar som"; }; rotuloSom();
-    btSom.onclick = () => { Som.calar(!Som.mudo); rotuloSom(); btSom.blur(); };
     const mostrarEvento = ([, s, a]) => { som(s); if (a) aviso = { texto: a, t: 1.5 }; };
 
     /* tela cheia: o campo sempre cobre a tela inteira e a câmera acompanha */
@@ -152,7 +150,7 @@ window.Motor = (() => {
     const abrirControle = (id, c) => {
       const n = v => Number.isFinite(v) ? v : 0;
       let x = limitar(n(c[0]), -1, 1), y = limitar(n(c[1]), -1, 1); const d = Math.hypot(x, y); if (d > 1) { x /= d; y /= d; }
-      const r = { x, y, ang: n(c[2]), mirando: !!c[3], fogo: n(c[4]), inc: tres ? n(c[5]) : 0 }, antes = contados[id];
+      const r = { x, y, ang: n(c[2]), mirando: !!c[3], fogo: n(c[4]), inc: tres ? n(c[5]) : 0, arma: tres ? n(c[6]) : 0 }, antes = contados[id];
       acoes.forEach((a, i) => { r[a.id] = !!antes && c[5 + i] > antes[i]; }); contados[id] = acoes.map((a, i) => n(c[5 + i])); return r;
     };
 
@@ -181,14 +179,17 @@ window.Motor = (() => {
         if (!a.itens) { const l = el("label", "nivel"), i = el("input"), o = el("output"), v = () => { o.textContent = ajustes[a.id] + " " + (ajustes[a.id] <= 3 ? "Leve" : ajustes[a.id] <= 7 ? "Média" : "Forte"); }; Object.assign(i, { type: "range", min: 1, max: 10, step: 1, value: ajustes[a.id] }); i.oninput = () => { ajustes[a.id] = Number(i.value); v(); mudou(); }; v(); l.append(el("b", "", a.nome), i, o); return l; }
         const f = el("fieldset", "escolha"), bs = a.itens.map(([v, n]) => { const b = el("button", "op", n); b.type = "button"; b.onclick = () => { ajustes[a.id] = v; mudou(); marca(); }; return b; }), marca = () => bs.forEach((b, i) => { const s = a.itens[i][0] === ajustes[a.id]; b.classList.toggle("sim", s); b.setAttribute("aria-pressed", s); }); f.append(el("legend", "", a.nome), ...bs); marca(); return f;
       });
-      const caixa = el("div", "ajustes"); caixa.append(...linhas); abrir("Ajustes", [caixa, fila(botao("Pronto", voltar), botao("Voltar ao padrão", () => { for (const a of doJogo) ajustes[a.id] = a.padrao; if (jogo.ajustes) mudou(); Som.volume("musica", 5); Som.volume("efeitos", 8); telaAjustes(voltar); }, true))], true);
+      const caixa = el("div", "ajustes"); caixa.append(...linhas); abrir("Ajustes", [caixa, fila(botao("Pronto", voltar), botao(Som.mudo ? "Ligar som" : "Tirar som", () => { Som.calar(!Som.mudo); telaAjustes(voltar); }, true), botao("Voltar ao padrão", () => { for (const a of doJogo) ajustes[a.id] = a.padrao; if (jogo.ajustes) mudou(); Som.volume("musica", 5); Som.volume("efeitos", 8); telaAjustes(voltar); }, true))], true);
     };
     const btAjustes = voltar => botao("Ajustes", () => telaAjustes(voltar), true);
+    /* loja, nos jogos que têm uma */
+    const telaLoja = voltar => abrir("Loja", [...jogo.loja({ el, botao }, () => telaLoja(voltar)), fila(botao("Voltar", voltar))], true);
+    const btLoja = voltar => jogo.loja ? botao("Loja", () => telaLoja(voltar), true) : null;
     const guardarConfig = () => gravar("jogos." + jogo.id + ".config", JSON.stringify(config));
 
     function menu() {
-      estado = "menu"; Som.musica("menu"); btPausa.hidden = true; espera.hidden = true;
-      abrir(jogo.nome, [alerta(), jogo.resumo, fila(botao("Jogar agora", preparar), botao("Jogar com amigos", () => comAmigos()), btAjustes(menu), outros()), ajuda()]);
+      estado = "menu"; Som.musica("menu"); btAj.hidden = btPausa.hidden = true; espera.hidden = true;
+      abrir(jogo.nome, [alerta(), jogo.resumo, fila(botao("Jogar agora", preparar), botao("Jogar com amigos", () => comAmigos()), btLoja(menu), btAjustes(menu), outros()), ajuda()]);
     }
     function preparar() {
       const mudar = (k, v) => { config[k] = v; guardarConfig(); preparar(); };
@@ -227,7 +228,7 @@ window.Motor = (() => {
       try { await navigator.clipboard.writeText(text + "\n" + url); b.textContent = "Convite copiado"; } catch (e) { b.textContent = "Mande o código: " + sala.cod; }
     }
     function verSala() {
-      estado = "sala"; btPausa.hidden = true; espera.hidden = true;
+      estado = "sala"; btAj.hidden = btPausa.hidden = true; espera.hidden = true;
       const c = { ...jogo.config, ...sala.config }, eu = sala.gente[meuId] || { lado: 0 }, gente = Object.entries(sala.gente).sort((a, b) => a[1].t - b[1].t || (a[0] < b[0] ? -1 : 1)), lados = jogo.lados(c);
       const pessoas = l => { const u = el("ul", "gente"); for (const [id, g] of l) u.append(el("li", id === meuId ? "voce" : "", g.nome + (id === meuId ? " (você)" : "") + (id === sala.dono ? ", criou a sala" : ""))); return u; };
       const quadro = el("div", "lados"); let cheio = "";
@@ -242,7 +243,7 @@ window.Motor = (() => {
       const comecar = sala.souDono && botao("Começar", () => sala.comecar({ config: c, elenco: gente.map(([id, g]) => ({ id, nome: g.nome, lado: lados ? g.lado : 0 })) })); if (comecar) comecar.disabled = !!cheio;
       const topo = el("div", "topo-sala"); topo.append("Código", cod, conv);
       abrir("Sala", [topo, cheio && el("p", "erro", cheio), quadro, jogo.opcoes(c, (k, v) => { if (sala.souDono) { config[k] = v; guardarConfig(); } sala.mudarConfig(k, v); }, { souDono: sala.souDono, lado: eu.lado, sozinho: false }),
-        sala.souDono ? null : "Quem criou a sala começa a partida.", fila(comecar || null, botao("Sair da sala", () => { sala.sair(); sala = null; meuId = EU; menu(); }, true))], true);
+        sala.souDono ? null : "Quem criou a sala começa a partida.", fila(comecar || null, btLoja(verSala), botao("Sair da sala", () => { sala.sair(); sala = null; meuId = EU; menu(); }, true))], true);
     }
 
     /* partida */
@@ -252,7 +253,7 @@ window.Motor = (() => {
       for (const o of [remotos, contados]) for (const k in o) delete o[k];
       if (sala && !lista.some(j => j.id === meuId)) { recado = ""; return verSala(); }     // chegou com a partida andando
       p = jogo.partida({ ...jogo.config, ...c }, lista, api); medir(); Object.assign(cam, p.camera(meuId)); mirarCamera(0);
-      fechar(); soltarTudo(); estado = "jogando"; btPausa.hidden = false; btPausa.textContent = sala ? "Sair" : "Pausa"; som(tres ? "largada" : "apito"); Som.musica(jogo.id); prender();
+      fechar(); soltarTudo(); estado = "jogando"; btAj.hidden = btPausa.hidden = false; btPausa.textContent = sala ? "Sair" : "Pausa"; som(tres ? "largada" : "apito"); Som.musica(jogo.id); prender();
     }
     const seguir = () => { fechar(); soltarTudo(); estado = "jogando"; prender(); };
     const soltarMouse = () => { if (document.pointerLockElement) document.exitPointerLock(); };
@@ -260,14 +261,15 @@ window.Motor = (() => {
       if (estado !== "jogando") return; estado = "pausa"; pausouEm = performance.now(); soltarMouse(); telaPausa();
     }
     function telaPausa() {
-      if (sala) abrir("Sair da partida?", ["A partida continua para os outros enquanto você decide." + (sala.souDono ? " Se você sair, a sala fecha para todos." : ""), fila(botao("Continuar jogando", seguir), btAjustes(telaPausa), botao("Sair da sala", () => { sala.sair(); sala = null; meuId = EU; menu(); }, true)), ajuda()]);
-      else abrir("Pausa", [fila(botao("Continuar", seguir), btAjustes(telaPausa), botao("Recomeçar", () => iniciar(config, elenco), true), botao("Mudar a partida", preparar, true), outros()), ajuda()]);
+      if (sala) abrir("Sair da partida?", ["A partida continua para os outros enquanto você decide." + (sala.souDono ? " Se você sair, a sala fecha para todos." : ""), fila(botao("Continuar jogando", seguir), btLoja(telaPausa), btAjustes(telaPausa), botao("Sair da sala", () => { sala.sair(); sala = null; meuId = EU; menu(); }, true)), ajuda()]);
+      else abrir("Pausa", [fila(botao("Continuar", seguir), btLoja(telaPausa), btAjustes(telaPausa), botao("Recomeçar", () => iniciar(config, elenco), true), botao("Mudar a partida", preparar, true), outros()), ajuda()]);
     }
+    btAj.onclick = () => { btAj.blur(); if (estado !== "jogando") return; pausar(); telaAjustes(seguir); };
     btPausa.onclick = () => { btPausa.blur(); pausar(); };
     function terminar(d) {
-      if (estado === "fim") return; estado = "fim"; soltarMouse(); btPausa.hidden = true; espera.hidden = true;
+      if (estado === "fim") return; estado = "fim"; soltarMouse(); btAj.hidden = btPausa.hidden = true; espera.hidden = true;
       const r = jogo.resultado(d, meuId, elenco), chave = "jogos." + jogo.id + ".recorde", antes = Number(ler(chave)) || 0, novo = r.pontos > antes; if (novo) { gravar(chave, String(r.pontos)); som("recorde"); } Som.musica(novo || /^Vit/.test(r.titulo) ? "vitoria" : /^Derrota/.test(r.titulo) ? "derrota" : "menu");
-      abrir(r.titulo, [r.texto, novo ? "Novo recorde: " + r.pontos + "!" : antes ? "Seu recorde: " + antes : "", sala ? fila(botao("Voltar para a sala", verSala)) : fila(botao("Jogar de novo", () => iniciar(config, elenco)), botao("Mudar a partida", preparar, true), outros())]);
+      const tela = () => abrir(r.titulo, [r.texto, novo ? "Novo recorde: " + r.pontos + "!" : antes ? "Seu recorde: " + antes : "", sala ? fila(botao("Voltar para a sala", verSala), btLoja(tela)) : fila(botao("Jogar de novo", () => iniciar(config, elenco)), btLoja(tela), botao("Mudar a partida", preparar, true), outros())]); tela();
     }
     const perdeuFoco = () => { soltarTudo(); if (!sala) pausar(); };
     addEventListener("blur", perdeuFoco); document.addEventListener("visibilitychange", () => { if (document.hidden) perdeuFoco(); });

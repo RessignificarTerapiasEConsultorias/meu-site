@@ -5,7 +5,7 @@ window.Som = (() => {
   const MUSICAS = { menu: ["m_menu", 60.631587], tiro: ["m_febre", 52.363628], futebol: ["m_ceu", 58.181814], vitoria: ["m_vitoria", 46.08], derrota: ["m_derrota", 41.290317] };
   /* pedaços de efeitos.mp3: início, duração, volume */
   const E = { largada: [.6487, .9841, .575], premio: [3.2646, .5231, .552], explode: [16.1176, 1.1667, .8], dano: [11.0322, .2448, .9], gol: [41.3079, 2.1723, 1.4], acerto: [29.0509, .2428, 1], onda: [21.9928, .7928, .7],
-    toque: [32.7257, .07, .5], confirma: [32.8237, .117, .45], volta: [32.9687, .112, .4], troca: [33.2467, .06, .55], recorde: [36.1492, .9869, .45] };
+    toque: [32.7257, .07, .5], confirma: [32.8237, .117, .45], volta: [32.9687, .112, .4], troca: [33.2467, .06, .55], moeda: [1.6608, .2849, .5], compra: [34.0344, .6526, .5], recorde: [36.1492, .9869, .45] };
   const guardado = (() => { try { return JSON.parse(localStorage.getItem("jogos.som")) || {}; } catch (e) { return {}; } })(), nivel = v => Number.isInteger(v) && v >= 0 && v <= 10 ? v : null;
   const volumes = { musica: nivel(guardado.musica) ?? 5, efeitos: nivel(guardado.efeitos) ?? 8 };
   let mudo = false, ctx = null, geral, gM, gE, ruido, quer = "", tocando = null, pedido = 0; const arquivos = new Map();
@@ -43,6 +43,9 @@ window.Som = (() => {
     tiro0: (t, v) => { sopro(t, .16, 7000, 500, .75 * v); tom(t, .13, 260, 55, .8 * v, "triangle"); tom(t, .05, 1500, 500, .16 * v, "square"); },
     tiro1: (t, v) => { sopro(t, .09, 8500, 900, .6 * v); tom(t, .08, 330, 80, .6 * v, "triangle"); },
     tiro2: (t, v) => { sopro(t, .32, 4800, 220, 1 * v); tom(t, .24, 190, 38, 1.1 * v, "triangle"); },
+    tiro3: (t, v) => { sopro(t, .13, 7600, 600, .75 * v); tom(t, .11, 240, 60, .8 * v, "triangle"); },
+    tiro4: (t, v) => { sopro(t, .5, 9000, 180, 1.1 * v); tom(t, .3, 170, 32, 1.2 * v, "triangle"); tom(t, .06, 2100, 400, .2 * v, "square"); },
+    tiro5: (t, v) => { sopro(t, .45, 1500, 300, .9 * v); tom(t, .3, 120, 45, 1 * v, "sawtooth"); },
     chute: (t, v) => { sopro(t, .07, 2600, 400, .45 * v); tom(t, .14, 210, 60, .95 * v); }, passe: (t, v) => { sopro(t, .05, 2000, 400, .25 * v); tom(t, .1, 240, 90, .6 * v); },
     apito: (t, v) => { for (const d of [0, .19]) { tom(t + d, .17, 2300, 2250, .14 * v, "square"); tom(t + d, .17, 2420, 2380, .1 * v, "square"); } }
   };

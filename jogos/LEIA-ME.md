@@ -15,7 +15,9 @@ Abra `index.html` para ver o menu. São arquivos simples, sem instalação nem e
 | `tiro/cena.js` | Desenho em 3D do tiro: arena, câmera atrás do jogador, robôs e armas |
 | `tiro/bonecos.js` e `tiro/pilotos/` | Personagens do Kart Online, de pé e segurando a arma |
 | `comum/three/` | Biblioteca 3D (three.js 0.180, licença MIT) |
-| `tiro/jogo.js` | Regras e mira do tiro. A pessoa regula a mira e o som em "Ajustes". Ajustes em `CONFIG`, `ARMAS` e `ROBOS`, no começo |
+| `tiro/jogo.js` | Regras e mira do tiro. A pessoa regula a mira e o som em "Ajustes". `CONFIG` e `ROBOS` (com as moedas de cada um) ficam no começo |
+| `tiro/loja.js` | Lista `ARMAS` (força, rapidez, preço), carteira de moedas e tela da loja |
+| `tiro/mapas.js` | Mapas, desenhados com letras. A legenda está no começo do arquivo; o estilo de cada um fica em `blocosDoMapa`, em `cena.js` |
 
 ## Acrescentar um jogo
 1. Copie a pasta `futebol`, dê outro nome e troque o `id` e as regras em `jogo.js`.
@@ -30,4 +32,4 @@ Teste local: simulador do Realtime Database e `?emulador=PORTA` no endereço (s�
 O código do kart não fica neste repositório; o menu só abre o endereço dele.
 
 ## Ainda não existe
-Contas e loja no futebol e no tiro. O recorde fica guardado só no aparelho da pessoa.
+Contas. As moedas, as armas compradas e o recorde ficam guardados só no aparelho da pessoa: não passam de um celular para outro e somem se ela limpar os dados do navegador. As moedas não são dinheiro de verdade nem são as mesmas do Kart. O futebol não tem loja.
