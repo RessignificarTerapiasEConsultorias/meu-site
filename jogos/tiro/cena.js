@@ -52,16 +52,17 @@ export function criarCena(arena, { B, PNEUS, PORTAS, ARMAS, ROBOS, ALTO }) {
   const p = new Peca(), rosca = new T.TorusGeometry(1, .42, 12, 36).rotateX(Math.PI / 2), QTD = 3, a1 = ALTO / QTD;
   PNEUS.forEach((o, i) => { for (let k = 0; k < QTD; k++) { const cor = [0xe8283f, 0xffffff, 0x2a3150][(k + i) % 3]; p.por(rosca, cor, o.x, a1 * (k + .5), o.y, 0, 0, 0, o.raio / 1.42, a1 / .84, o.raio / 1.42); } p.por(tubo, 0x1b2450, o.x, ALTO / 2 - 6, o.y, 0, 0, 0, o.raio * .62, ALTO - 14, o.raio * .62); });
   const cores = [0xe8283f, 0xffc21a, 0x1b5fe0, 0x23c26b, 0xff7ac8, 0xffffff];
-  const lados = [[CX, B.y1 - 16, W + 64, 0, 0, -1], [CX, B.y2 + 16, W + 64, 0, 0, 1], [B.x1 - 16, CY, H, Math.PI / 2, -1, 0], [B.x2 + 16, CY, H, Math.PI / 2, 1, 0]], publico = [];
+  const lados = [[CX, B.y1 - 16, W + 64, 0, 0, -1], [CX, B.y2 + 16, W + 64, 0, 0, 1], [B.x1 - 16, CY, H, Math.PI / 2, -1, 0], [B.x2 + 16, CY, H, Math.PI / 2, 1, 0]], publico = [], muros = lados.map(() => new Peca());      // um muro por lado, para sumir quando a câmera passa dele
   for (const [x, z, comp, ry, nx, nz] of lados) {
-    p.por(cubo, 0xffffff, x, 45, z, 0, ry, 0, comp, 90, 30).por(cubo, 0x1b5fe0, x, 96, z, 0, ry, 0, comp, 14, 38).por(cubo, TINTA, x, 6, z, 0, ry, 0, comp, 12, 34);
-    const n = Math.round(comp / 60), l = comp / n; for (let i = 0; i < n; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2) { const d = -comp / 2 + l * (i + .5); p.por(cubo, 0x1b5fe0, nx ? x - nx * 15.5 : x + d, 38 + j * 26, nx ? z + d : z - nz * 15.5, 0, ry, 0, l, 26, 2); }
+    const muro = muros[lados.findIndex(l => l[0] === x && l[1] === z)]; muro.por(cubo, 0xffffff, x, 45, z, 0, ry, 0, comp, 90, 30).por(cubo, 0x1b5fe0, x, 96, z, 0, ry, 0, comp, 14, 38).por(cubo, TINTA, x, 6, z, 0, ry, 0, comp, 12, 34);
+    const n = Math.round(comp / 60), l = comp / n; for (let i = 0; i < n; i++) for (let j = 0; j < 2; j++) if ((i + j) % 2) { const d = -comp / 2 + l * (i + .5); muro.por(cubo, 0x1b5fe0, nx ? x - nx * 15.5 : x + d, 38 + j * 26, nx ? z + d : z - nz * 15.5, 0, ry, 0, l, 26, 2); }
     p.por(cubo, 0xd9a866, x + nx * 120, 0, z + nz * 120, 0, ry, 0, comp + 480, 4, 210); for (let k = 0; k < 6; k++) { const d = 250 + k * 62, y = 60 + k * 46; p.por(cubo, k % 2 ? 0x3f7bea : 0x2c62cf, x + nx * d, y / 2, z + nz * d, 0, ry, 0, comp * .96, y, 62); for (let q = -comp * .47; q < comp * .47; q += 58) if (Math.random() < .8) publico.push([nx ? x + nx * d : x + q + Math.random() * 14, y + 22, nx ? z + q + Math.random() * 14 : z + nz * d]); }
   }
-  for (const [x, z] of PORTAS) {
-    const v = x === CX, s = v ? Math.sign(z - CY) : Math.sign(x - CX), por = (cor, d, y, e, w, h, t) => p.por(cubo, cor, v ? x + d : x + s * e, y, v ? z + s * e : z + d, 0, 0, 0, v ? w : t, h, v ? t : w);
+  PORTAS.forEach(([x, z], qual) => {
+    const v = x === CX, s = v ? Math.sign(z - CY) : Math.sign(x - CX), por = (cor, d, y, e, w, h, t) => muros[qual].por(cubo, cor, v ? x + d : x + s * e, y, v ? z + s * e : z + d, 0, 0, 0, v ? w : t, h, v ? t : w);
     por(0x0c1330, 0, 85, 4, 170, 170, 10); for (const d of [-98, 98]) for (let k = 0; k < 6; k++) por(k % 2 ? TINTA : 0xffc21a, d, 16 + k * 32, 0, 30, 32, 44); for (let k = 0; k < 7; k++) por(k % 2 ? 0xffc21a : TINTA, -98 + k * 32.6, 200, 0, 33, 30, 44);
-  }
+  });
+  const paredes = muros.map(m => { const o = new T.Mesh(m.pronta(), mat); o.castShadow = o.receiveShadow = true; cena.add(o); return o; });
   for (const x of [B.x1 - 20, B.x2 + 20]) for (const z of [B.y1 - 20, B.y2 + 20]) p.por(tubo, 0xffffff, x, 190, z, 0, 0, 0, 9, 380, 9).por(bolaG, 0xffc21a, x, 386, z, 0, 0, 0, 18, 18, 18);
   const bandeira = new T.CylinderGeometry(1, 1, .1, 3).rotateX(Math.PI / 2).rotateZ(Math.PI), varal = (x0, z0, x1, z1) => { const n = 26, ry = -Math.atan2(z1 - z0, x1 - x0); for (let i = 0; i < n; i++) { const t = (i + .5) / n, y = 350 - Math.sin(t * Math.PI) * 90; p.por(bandeira, cores[i % 6], x0 + (x1 - x0) * t, y - 18, z0 + (z1 - z0) * t, 0, ry, 0, 24, 30, 10).por(cubo, 0xffffff, x0 + (x1 - x0) * t, y, z0 + (z1 - z0) * t, 0, ry, (t - .5) * -.28, Math.hypot(x1 - x0, z1 - z0) / n + 4, 3, 3); } };
   varal(B.x1 - 20, B.y1 - 20, B.x2 + 20, B.y1 - 20); varal(B.x1 - 20, B.y2 + 20, B.x2 + 20, B.y2 + 20); varal(B.x1 - 20, B.y1 - 20, B.x1 - 20, B.y2 + 20); varal(B.x2 + 20, B.y1 - 20, B.x2 + 20, B.y2 + 20); fixo(p.pronta());
@@ -83,7 +84,7 @@ export function criarCena(arena, { B, PNEUS, PORTAS, ARMAS, ROBOS, ALTO }) {
   const Q = new T.Quaternion(), P3 = V(0, 0, 0), E3 = V(1, 1, 1), X = V(1, 0, 0), dir = V(0, 0, 0); let antiga = null, lento = 0, quadros = 0, perna = 190, visaoZoom = 0, wAnt = 0, hAnt = 0;
 
   /* a câmera não atravessa pneus nem muros */
-  function recuo(px, py, dx, dy, max, alt, sobe) { for (let d = 20; d < max; d += 8) { const x = px + dx * d, y = py + dy * d, z = alt + sobe * d, fora = Math.max(B.x1 - x, x - B.x2, B.y1 - y, y - B.y2); if (z < 12 || (fora > -10 && fora < 45 && z < 116) || z < ALTO + 20 && PNEUS.some(p => Math.hypot(x - p.x, y - p.y) < p.raio + 10)) return Math.max(20, d - 8); } return max; }
+  function recuo(px, py, dx, dy, max, alt, sobe) { for (let d = 20; d < max; d += 8) { const x = px + dx * d, y = py + dy * d, z = alt + sobe * d; if (z < 12 || z < ALTO + 20 && PNEUS.some(p => Math.hypot(x - p.x, y - p.y) < p.raio + 10)) return Math.max(20, d - 8); } return max; }
 
   return {
     cam,
@@ -111,7 +112,8 @@ export function criarCena(arena, { B, PNEUS, PORTAS, ARMAS, ROBOS, ALTO }) {
       for (const o of e.premios) { ids.add(o.s); let m = premios.get(o.s); if (!m) { m = new T.Mesh(o.a ? gArmas[o.a] : gCoracao, mat); m.scale.setScalar(o.a ? 6 : 19); m.castShadow = true; const a = new T.Mesh(gAro, new T.MeshBasicMaterial({ color: o.a ? ARMAS[o.a].cor : 0xe8283f })); a.scale.setScalar(1 / m.scale.x); a.name = "aro"; m.add(a); premios.set(o.s, m); cena.add(m); } m.position.set(o.x, 48 + Math.sin(e.relogio * 3 + o.s) * 6, o.y); m.rotation.y = e.relogio * 2; m.children[0].position.y = (3 - m.position.y) / m.scale.x; m.visible = o.t > 2 || e.relogio * 4 % 1 > .4; } varrer(premios, ids);
       let n = 0; for (const b of e.balas) { if (n >= MAX) break; dir.set(b.vx, b.vz, b.vy).normalize(); Q.setFromUnitVectors(X, dir); balas.setMatrixAt(n, M4.compose(P3.set(b.x, b.z, b.y), Q, E3.set(20, 5, 5))); balas.setColorAt(n++, cor.set(ARMAS[b.a].cor)); } balas.count = n; balas.instanceMatrix.needsUpdate = balas.instanceColor.needsUpdate = true;
       n = 0; for (const f of e.faiscas) { if (n >= MAX) break; const s = 2 + f.t * 14; pos.setMatrixAt(n, M4.compose(P3.set(f.x, Math.max(2, f.z), f.y), Q.identity(), E3.set(s, s, s))); pos.setColorAt(n++, cor.set(f.cor)); } pos.count = n; pos.instanceMatrix.needsUpdate = pos.instanceColor.needsUpdate = true;
-      const alvo = e.foco; sol.target.position.set(alvo.x, 0, alvo.y); sol.position.set(alvo.x + 520, 1300, alvo.y + 420); r3.render(cena, cam);
+      const alvo = e.foco; const c3 = cam.position, FOLGA = 26; [c3.z < B.y1 + FOLGA, c3.z > B.y2 - FOLGA, c3.x < B.x1 + FOLGA, c3.x > B.x2 - FOLGA].forEach((f, i) => { paredes[i].visible = !f; });
+      sol.target.position.set(alvo.x, 0, alvo.y); sol.position.set(alvo.x + 520, 1300, alvo.y + 420); r3.render(cena, cam);
       /* aparelho lento: baixa a nitidez e, se precisar, tira as sombras */
       if (dt > 0 && dt < .1 && e.jogando) { lento += dt; if (++quadros === 90) { if (lento / 90 > .027) { if (nitidez > 1) { nitidez = Math.max(1, nitidez - .4); r3.setPixelRatio(nitidez); wAnt = 0; } else if (sol.castShadow) sol.castShadow = false; } lento = quadros = 0; } }
     }

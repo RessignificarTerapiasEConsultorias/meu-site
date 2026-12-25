@@ -4,6 +4,7 @@
      id, nome, resumo, fundo, max,              max = pessoas por sala
      controles: { teclado:[[tecla, efeito]], toque:[[...]] },
      acoes: [{ id, nome, teclas:[] }],
+     ajustes: [{ id, nome, padrao, itens }], ajustar(valores),   opcional: tela de ajustes da pessoa
      tres: true, preparar(arena),               jogo em 3D: desenha a própria cena e recebe girar() e controle()
      config: { ... },                           opções iniciais (só números e textos)
      opcoes(config, mudar, { souDono, lado, sozinho }) -> elemento com as escolhas
@@ -23,9 +24,6 @@ window.Motor = (() => {
   const limitar = (v, a, b) => Math.max(a, Math.min(b, v));
   const EU = "eu", P = 1 / 60;
   /* frequência inicial, final, duração, tipo de onda */
-  const SONS = { chute: [220, 90, .12, "square"], passe: [330, 220, .08, "square"], gol: [440, 1100, .5, "triangle"], apito: [1500, 1450, .35, "square"],
-    tiro: [760, 240, .08, "square"], acerto: [260, 120, .07, "sawtooth"], explode: [180, 40, .25, "sawtooth"], dano: [300, 70, .3, "square"], premio: [520, 1040, .2, "triangle"] };
-
   /* linha de escolhas: [[valor, texto]] */
   const escolha = (titulo, itens, atual, mudar, pode = true) => {
     const f = el("fieldset", "escolha"); f.append(el("legend", "", titulo));
@@ -41,20 +39,14 @@ window.Motor = (() => {
 
     const teclas = new Set(), acoes = jogo.acoes || [], toques = Object.fromEntries(acoes.map(a => [a.id, 0]));
     let estado = "menu", sala = null, meuId = EU, p = null, elenco = [], config = { ...jogo.config }, escala = 1, cam = { x: 0, y: 0 }, visao = { x: 0, y: 0, w: 1600, h: 900 };
-    let cortina = null, mudo = ler("jogos.mudo") === "1", audio = null, aviso = null, eventos = [], nEvento = 0, visto = 0, numero = 0, fimDados = null, fimEnvios = 0, ultimaFoto = 0, nFoto = 0, fotoVista = 0, recado = "", pausouEm = 0;
+    let cortina = null, aviso = null, eventos = [], nEvento = 0, visto = 0, numero = 0, fimDados = null, fimEnvios = 0, ultimaFoto = 0, nFoto = 0, fotoVista = 0, recado = "", pausouEm = 0;
     const remotos = {}, contados = {};
     try { Object.assign(config, JSON.parse(ler("jogos." + jogo.id + ".config") || "{}")); } catch (e) { /* usa o padrão */ }
 
     /* som */
-    const acordarSom = () => { try { audio = audio || new AudioContext(); audio.resume().catch(() => {}); } catch (e) { audio = null; } };
-    const rotuloSom = () => { btSom.textContent = mudo ? "Ligar som" : "Tirar som"; }; rotuloSom();
-    btSom.onclick = () => { mudo = !mudo; gravar("jogos.mudo", mudo ? "1" : "0"); rotuloSom(); btSom.blur(); };
-    const som = nome => {
-      const s = SONS[nome]; if (mudo || !s || !audio) return;
-      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
-      o.type = s[3]; o.frequency.setValueAtTime(s[0], t); o.frequency.exponentialRampToValueAtTime(s[1], t + s[2]);
-      g.gain.setValueAtTime(.06, t); g.gain.exponentialRampToValueAtTime(.001, t + s[2]); o.connect(g).connect(audio.destination); o.start(t); o.stop(t + s[2]);
-    };
+    const som = Som.tocar, acordarSom = Som.acordar; Som.musica("menu");
+    const rotuloSom = () => { btSom.textContent = Som.mudo ? "Ligar som" : "Tirar som"; }; rotuloSom();
+    btSom.onclick = () => { Som.calar(!Som.mudo); rotuloSom(); btSom.blur(); };
     const mostrarEvento = ([, s, a]) => { som(s); if (a) aviso = { texto: a, t: 1.5 }; };
 
     /* tela cheia: o campo sempre cobre a tela inteira e a câmera acompanha */
@@ -83,19 +75,20 @@ window.Motor = (() => {
     });
     addEventListener("keyup", e => teclas.delete(e.code));
 
+    const rato = { fogo: false, zoom: false, x: -1, y: -1 }, dedos = new Map(); let girou = 0;
+
     /* manches do celular */
     const manche = (lado, nome) => {
       const base = el("div", "manche so-toque " + lado), pino = el("i"), v = { x: 0, y: 0, ativo: false }; base.append(pino, el("b", "", nome)); arena.append(base);
-      let dedo = null;
-      const mover = e => {
-        const r = base.getBoundingClientRect(); let x = (e.clientX - r.left - r.width / 2) / 52, y = (e.clientY - r.top - r.height / 2) / 52;
-        const d = Math.hypot(x, y); if (d > 1) { x /= d; y /= d; } v.x = x; v.y = y; pino.style.transform = `translate(${x * 44}px,${y * 44}px)`;
+      /* a base nasce onde o dedo toca e vai junto se ele passar da borda: voltar para o outro lado responde na hora */
+      let cx = 0, cy = 0; const casa = () => { base.style.left = base.style.top = base.style.bottom = pino.style.transform = ""; };
+      v.pegar = (x, y) => { cx = limitar(x, 68, Math.max(68, arena.clientWidth - 68)); cy = limitar(y, 68, Math.max(68, arena.clientHeight - 68)); v.ativo = true; v.mover(x, y); };
+      v.mover = (x, y) => {
+        let dx = x - cx, dy = y - cy; const d = Math.hypot(dx, dy); if (d > 56) { cx += dx * (1 - 56 / d); cy += dy * (1 - 56 / d); dx = x - cx; dy = y - cy; }
+        const n = Math.hypot(dx, dy), k = n < 7 ? 0 : Math.min(1, (n - 7) / 37) / n; v.x = dx * k; v.y = dy * k;
+        Object.assign(base.style, { left: cx - 64 + "px", top: cy - 64 + "px", bottom: "auto" }); pino.style.transform = `translate(${dx * .8}px,${dy * .8}px)`;
       };
-      const soltar = e => { if (e && e.pointerId !== dedo) return; dedo = null; v.x = v.y = 0; v.ativo = false; pino.style.transform = ""; };
-      base.addEventListener("pointerdown", e => { if (dedo !== null) return; dedo = e.pointerId; v.ativo = true; base.setPointerCapture(dedo); mover(e); });
-      base.addEventListener("pointermove", e => { if (e.pointerId === dedo) mover(e); });
-      for (const n of ["pointerup", "pointercancel", "lostpointercapture"]) base.addEventListener(n, soltar);
-      v.soltar = () => soltar(); return v;
+      v.soltar = () => { v.x = v.y = 0; v.ativo = false; casa(); }; return v;
     };
     const andar = manche("esq", "Andar");
     if (acoes.length) {
@@ -107,26 +100,41 @@ window.Motor = (() => {
     usarToque(matchMedia("(pointer:coarse)").matches);
     addEventListener("pointerdown", e => usarToque(e.pointerType === "touch"), true);
 
+    /* Dedos: a lista de toques do próprio aparelho manda. Se um dedo sumir sem avisar (acontece no iPhone), ele é solto no próximo toque,
+       e um dedo novo do lado esquerdo sempre assume o andar. Nada fica preso. */
+    const conferir = e => { const vivos = new Set([...e.touches].map(t => t.identifier)); for (const [id, d] of dedos) if (!vivos.has(id)) { dedos.delete(id); if (d.papel === "andar") andar.soltar(); if (d.papel === "fogo") rato.fogo = false; } };
+    arena.addEventListener("touchstart", e => {
+      conferir(e); if (estado !== "jogando") return;
+      for (const t of e.changedTouches) {
+        const a = t.target; if (a.closest(".cantos,.cortina")) continue; if (e.cancelable) e.preventDefault(); if (a.closest(".acoes") && !a.closest(".fogo")) continue;
+        const papel = a.closest(".fogo") ? "fogo" : t.clientX < arena.clientWidth * .45 ? "andar" : "olhar";
+        if (papel === "andar") { for (const [id, d] of dedos) if (d.papel === "andar") dedos.delete(id); andar.pegar(t.clientX, t.clientY); } if (papel === "fogo") rato.fogo = true;
+        dedos.set(t.identifier, { papel, x: t.clientX, y: t.clientY });
+      }
+    }, { passive: false });
+    arena.addEventListener("touchmove", e => {
+      conferir(e); if (estado === "jogando" && e.cancelable && !e.target.closest(".cortina")) e.preventDefault();
+      for (const t of e.changedTouches) { const d = dedos.get(t.identifier); if (!d) continue; if (d.papel === "andar") andar.mover(t.clientX, t.clientY); else if (tres && estado === "jogando") { p.girar(t.clientX - d.x, t.clientY - d.y, true); girou = performance.now(); } d.x = t.clientX; d.y = t.clientY; }
+    }, { passive: false });
+    for (const n of ["touchend", "touchcancel"]) addEventListener(n, conferir, true);
+
     /* 3D: mouse preso na tela ou dedo arrastando para virar */
-    const rato = { fogo: false, zoom: false, x: -1, y: -1 }, dedos = new Map(); let girou = 0;
     const prender = () => { if (tres && !arena.classList.contains("toque") && tela.requestPointerLock) { try { const r = tela.requestPointerLock(); if (r && r.catch) r.catch(() => {}); } catch (e) { /* segue sem prender */ } } };
     if (tres) {
       const preso = () => document.pointerLockElement === tela, girar = (x, y, t) => { if (estado === "jogando") { p.girar(x, y, t); girou = performance.now(); } };
       tela.addEventListener("pointerdown", e => {
-        if (e.pointerType === "touch") { dedos.set(e.pointerId, [e.clientX, e.clientY]); tela.setPointerCapture(e.pointerId); return; }
+        if (e.pointerType === "touch") return;
         if (estado !== "jogando") return; if (!preso()) prender(); if (e.button === 0) rato.fogo = true; if (e.button === 2) rato.zoom = true;
       });
       addEventListener("mousedown", e => { if (preso()) { if (e.button === 0) rato.fogo = true; if (e.button === 2) rato.zoom = true; } });
       addEventListener("mouseup", e => { if (e.button === 0) rato.fogo = false; if (e.button === 2) rato.zoom = false; });
       addEventListener("mousemove", e => { if (arena.classList.contains("toque")) return; rato.x = preso() ? -1 : e.clientX; rato.y = e.clientY; if (preso() || e.target === tela) girar(limitar(e.movementX, -200, 200), limitar(e.movementY, -200, 200), false); });
       document.addEventListener("pointerlockchange", () => { if (!preso()) { rato.fogo = rato.zoom = false; if (estado === "jogando") pausar(); } });
-      const arrastar = e => { const d = dedos.get(e.pointerId); if (!d) return; girar(e.clientX - d[0], e.clientY - d[1], true); d[0] = e.clientX; d[1] = e.clientY; }, largar = e => dedos.delete(e.pointerId);
-      tela.addEventListener("pointermove", arrastar); for (const n of ["pointerup", "pointercancel"]) tela.addEventListener(n, largar);
-      const caixa = el("div", "acoes so-toque"), zoom = el("button", "bt claro", "Zoom"), fogo = el("button", "bt fogo", "Atirar"); caixa.append(zoom, fogo); arena.append(caixa); zoom.onclick = () => { rato.zoom = !rato.zoom; zoom.classList.toggle("sol", rato.zoom); };
-      fogo.addEventListener("pointerdown", e => { dedos.set(e.pointerId, [e.clientX, e.clientY]); fogo.setPointerCapture(e.pointerId); rato.fogo = true; }); fogo.addEventListener("pointermove", arrastar); for (const n of ["pointerup", "pointercancel"]) fogo.addEventListener(n, e => { largar(e); rato.fogo = false; });
+      const caixa = el("div", "acoes so-toque"), zoom = el("button", "bt claro", "Zoom"), fogo = el("button", "bt fogo", "Atirar"); caixa.append(zoom, fogo); arena.append(caixa); zoom.onpointerdown = () => { rato.zoom = !rato.zoom; zoom.classList.toggle("sol", rato.zoom); };
     }
     arena.addEventListener("contextmenu", e => { if (e.target.tagName !== "INPUT") e.preventDefault(); });
     const soltarTudo = () => { teclas.clear(); rato.fogo = false; andar.soltar(); dedos.clear(); };
+    addEventListener("orientationchange", soltarTudo);
 
     /* controles: [x, y, ângulo, mirando, fogo, contagem de cada ação]; em 3D: [x, y, ângulo, 1, fogo, inclinação] */
     const meuControle = () => {
@@ -161,11 +169,26 @@ window.Motor = (() => {
     const outros = () => { const a = el("a", "bt claro", "Outros jogos"); a.href = "../index.html"; return a; };
     const ajuda = () => { const dl = el("dl"); for (const [k, v] of arena.classList.contains("toque") ? jogo.controles.toque : jogo.controles.teclado) dl.append(el("dt", "", k), el("dd", "", v)); return dl; };
     const alerta = () => { if (!recado) return null; const e = el("p", "erro", recado); e.setAttribute("role", "alert"); recado = ""; return e; };
+    /* ajustes da pessoa, guardados no aparelho. Em jogo.ajustes: nível de 1 a 10 (sem itens) ou lista de itens */
+    const ajustes = {}, SONORO = [{ id: "musica", nome: "Música", som: true }, { id: "efeitos", nome: "Efeitos", som: true }], doJogo = jogo.ajustes || []; if (jogo.ajustes) {
+      let g = null; try { g = JSON.parse(ler("jogos." + jogo.id + ".ajustes")); } catch (e) { /* guardado com defeito: usa o padrão */ }
+      for (const a of jogo.ajustes) { const v = g && g[a.id]; ajustes[a.id] = (a.itens ? a.itens.some(i => i[0] === v) : Number.isInteger(v) && v >= 1 && v <= 10) ? v : a.padrao; } jogo.ajustar(ajustes);
+    }
+    const telaAjustes = voltar => {
+      const mudou = () => { jogo.ajustar(ajustes); gravar("jogos." + jogo.id + ".ajustes", JSON.stringify(ajustes)); };
+      const linhas = [...doJogo, ...SONORO].map(a => {
+        if (a.som) { const l = el("label", "nivel"), i = el("input"), o = el("output"), v = () => { o.textContent = Som.volumes[a.id] ? Som.volumes[a.id] * 10 + "%" : "Desligado"; }; Object.assign(i, { type: "range", min: 0, max: 10, step: 1, value: Som.volumes[a.id] }); i.oninput = () => { Som.volume(a.id, Number(i.value)); v(); if (a.id === "efeitos") som(tres ? "tiro0" : "chute"); }; v(); l.append(el("b", "", a.nome), i, o); return l; }
+        if (!a.itens) { const l = el("label", "nivel"), i = el("input"), o = el("output"), v = () => { o.textContent = ajustes[a.id] + " " + (ajustes[a.id] <= 3 ? "Leve" : ajustes[a.id] <= 7 ? "Média" : "Forte"); }; Object.assign(i, { type: "range", min: 1, max: 10, step: 1, value: ajustes[a.id] }); i.oninput = () => { ajustes[a.id] = Number(i.value); v(); mudou(); }; v(); l.append(el("b", "", a.nome), i, o); return l; }
+        const f = el("fieldset", "escolha"), bs = a.itens.map(([v, n]) => { const b = el("button", "op", n); b.type = "button"; b.onclick = () => { ajustes[a.id] = v; mudou(); marca(); }; return b; }), marca = () => bs.forEach((b, i) => { const s = a.itens[i][0] === ajustes[a.id]; b.classList.toggle("sim", s); b.setAttribute("aria-pressed", s); }); f.append(el("legend", "", a.nome), ...bs); marca(); return f;
+      });
+      const caixa = el("div", "ajustes"); caixa.append(...linhas); abrir("Ajustes", [caixa, fila(botao("Pronto", voltar), botao("Voltar ao padrão", () => { for (const a of doJogo) ajustes[a.id] = a.padrao; if (jogo.ajustes) mudou(); Som.volume("musica", 5); Som.volume("efeitos", 8); telaAjustes(voltar); }, true))], true);
+    };
+    const btAjustes = voltar => botao("Ajustes", () => telaAjustes(voltar), true);
     const guardarConfig = () => gravar("jogos." + jogo.id + ".config", JSON.stringify(config));
 
     function menu() {
-      estado = "menu"; btPausa.hidden = true; espera.hidden = true;
-      abrir(jogo.nome, [alerta(), jogo.resumo, fila(botao("Jogar agora", preparar), botao("Jogar com amigos", () => comAmigos()), outros()), ajuda()]);
+      estado = "menu"; Som.musica("menu"); btPausa.hidden = true; espera.hidden = true;
+      abrir(jogo.nome, [alerta(), jogo.resumo, fila(botao("Jogar agora", preparar), botao("Jogar com amigos", () => comAmigos()), btAjustes(menu), outros()), ajuda()]);
     }
     function preparar() {
       const mudar = (k, v) => { config[k] = v; guardarConfig(); preparar(); };
@@ -229,19 +252,21 @@ window.Motor = (() => {
       for (const o of [remotos, contados]) for (const k in o) delete o[k];
       if (sala && !lista.some(j => j.id === meuId)) { recado = ""; return verSala(); }     // chegou com a partida andando
       p = jogo.partida({ ...jogo.config, ...c }, lista, api); medir(); Object.assign(cam, p.camera(meuId)); mirarCamera(0);
-      fechar(); soltarTudo(); estado = "jogando"; btPausa.hidden = false; btPausa.textContent = sala ? "Sair" : "Pausa"; som("apito"); prender();
+      fechar(); soltarTudo(); estado = "jogando"; btPausa.hidden = false; btPausa.textContent = sala ? "Sair" : "Pausa"; som(tres ? "largada" : "apito"); Som.musica(jogo.id); prender();
     }
     const seguir = () => { fechar(); soltarTudo(); estado = "jogando"; prender(); };
     const soltarMouse = () => { if (document.pointerLockElement) document.exitPointerLock(); };
     function pausar() {
-      if (estado !== "jogando") return; estado = "pausa"; pausouEm = performance.now(); soltarMouse();
-      if (sala) abrir("Sair da partida?", ["A partida continua para os outros enquanto você decide." + (sala.souDono ? " Se você sair, a sala fecha para todos." : ""), fila(botao("Continuar jogando", seguir), botao("Sair da sala", () => { sala.sair(); sala = null; meuId = EU; menu(); }, true)), ajuda()]);
-      else abrir("Pausa", [fila(botao("Continuar", seguir), botao("Recomeçar", () => iniciar(config, elenco), true), botao("Mudar a partida", preparar, true), outros()), ajuda()]);
+      if (estado !== "jogando") return; estado = "pausa"; pausouEm = performance.now(); soltarMouse(); telaPausa();
+    }
+    function telaPausa() {
+      if (sala) abrir("Sair da partida?", ["A partida continua para os outros enquanto você decide." + (sala.souDono ? " Se você sair, a sala fecha para todos." : ""), fila(botao("Continuar jogando", seguir), btAjustes(telaPausa), botao("Sair da sala", () => { sala.sair(); sala = null; meuId = EU; menu(); }, true)), ajuda()]);
+      else abrir("Pausa", [fila(botao("Continuar", seguir), btAjustes(telaPausa), botao("Recomeçar", () => iniciar(config, elenco), true), botao("Mudar a partida", preparar, true), outros()), ajuda()]);
     }
     btPausa.onclick = () => { btPausa.blur(); pausar(); };
     function terminar(d) {
       if (estado === "fim") return; estado = "fim"; soltarMouse(); btPausa.hidden = true; espera.hidden = true;
-      const r = jogo.resultado(d, meuId, elenco), chave = "jogos." + jogo.id + ".recorde", antes = Number(ler(chave)) || 0, novo = r.pontos > antes; if (novo) gravar(chave, String(r.pontos));
+      const r = jogo.resultado(d, meuId, elenco), chave = "jogos." + jogo.id + ".recorde", antes = Number(ler(chave)) || 0, novo = r.pontos > antes; if (novo) { gravar(chave, String(r.pontos)); som("recorde"); } Som.musica(novo || /^Vit/.test(r.titulo) ? "vitoria" : /^Derrota/.test(r.titulo) ? "derrota" : "menu");
       abrir(r.titulo, [r.texto, novo ? "Novo recorde: " + r.pontos + "!" : antes ? "Seu recorde: " + antes : "", sala ? fila(botao("Voltar para a sala", verSala)) : fila(botao("Jogar de novo", () => iniciar(config, elenco)), botao("Mudar a partida", preparar, true), outros())]);
     }
     const perdeuFoco = () => { soltarTudo(); if (!sala) pausar(); };

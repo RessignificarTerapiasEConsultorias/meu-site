@@ -2,7 +2,7 @@
    Para mudar armas ou robôs, mexa nas listas. */
 import { criarCena } from "./cena.js";
 {
-  const CONFIG = { vidas: 5, velocidade: 330, intervaloEntreOndas: 2.5, chanceDePremio: .2, volta: 2.5, sensibilidade: 1 };
+  const CONFIG = { vidas: 5, velocidade: 330, intervaloEntreOndas: 2.5, chanceDePremio: .2, volta: 2.5 };
   const ARMAS = [       // intervalo entre tiros (s), balas por tiro, abertura (radianos), dano, velocidade, duração (s)
     { nome: "Pistola",       intervalo: .24, balas: 1, abertura: 0,   dano: 1, vel: 950,  dura: Infinity, cor: "#FFC21A" },
     { nome: "Metralhadora",  intervalo: .09, balas: 1, abertura: .14, dano: 1, vel: 1050, dura: 9,        cor: "#37E0FF" },
@@ -20,6 +20,8 @@ import { criarCena } from "./cena.js";
   const M = { w: 2300, h: 1380 }, B = { x1: 70, x2: 2230, y1: 100, y2: 1310 }, CX = 1150, CY = 705, PORTAS = [[CX, B.y1], [CX, B.y2], [B.x1, CY], [B.x2, CY]];
   const PNEUS = [[480, 400], [1820, 400], [480, 1010], [1820, 1010], [CX, CY], [820, CY], [1480, CY], [CX, 380], [CX, 1030]].map(([x, y]) => ({ x, y, raio: 62 }));
   const ALTO = 86, CANO = 66, ALTGENTE = 112;      // altura dos pneus, do cano da arma e das pessoas
+  /* ajustes da mira: nível 5 é o normal; 1 vira 3 vezes mais devagar e 10 vira 4 vezes mais rápido */
+  const forca = n => 2 ** ((n - 5) / 2.5), AJUDA = { nao: { freio: 1, puxa: 0 }, leve: { freio: .75, puxa: 2.2 }, forte: { freio: .5, puxa: 5 } }; let ajuste = { mira: 5, zoom: 5, ajuda: "leve", vertical: 0 };
   let cena = null; const olhar = { yaw: 0, pitch: -.1, alvo: false, dado: 0, dor: 0, acerto: 0 };
   const caminhoLivre = (p, q, alt) => { const d = dist(p, q); for (let k = 40; k < d; k += 14) { const f = k / d, x = p.x + (q.x - p.x) * f, y = p.y + (q.y - p.y) * f; if (CANO + (alt - CANO) * f < ALTO && PNEUS.some(o => Math.hypot(o.x - x, o.y - y) < o.raio)) return false; } return true; };
   const tirarDosPneus = o => { for (const p of PNEUS) { const d = dist(o, p) || 1, r = p.raio + o.raio; if (d < r) { o.x = p.x + (o.x - p.x) / d * r; o.y = p.y + (o.y - p.y) / d * r; } } };
@@ -37,10 +39,10 @@ import { criarCena } from "./cena.js";
     gente.forEach(nascer);
     const vivos = l => gente.filter(p => p.vida > 0 && (l == null || p.lado === l)), estourar = (x, y, cor, n) => { for (let i = 0; i < n && faiscas.length < 160; i++) { const a = sorteio(0, 6.3), v = sorteio(80, 360); faiscas.push({ x, y, z: sorteio(40, 90), vz: sorteio(20, 260), vx: Math.cos(a) * v, vy: Math.sin(a) * v, t: sorteio(.2, .5), cor }); } };
     const soltarPremio = (x, y) => premios.push({ s: ++serie, x, y, raio: 26, t: 10, a: Math.random() < .3 ? 0 : 1 + Math.random() * (ARMAS.length - 1) | 0 });      // a 0 = coração
-    const ferir = p => { p.vida--; p.salvo = pvp ? .12 : 1.4; api.evento("dano"); estourar(p.x, p.y, "#fff", 12); if (p.vida <= 0) { estourar(p.x, p.y, p.cor, 22); p.volta = CONFIG.volta; } };
+    const ferir = p => { p.vida--; p.salvo = pvp ? .12 : 1.4;  estourar(p.x, p.y, "#fff", 12); if (p.vida <= 0) { estourar(p.x, p.y, p.cor, 22); p.volta = CONFIG.volta; } };
 
     function atirar(p) {
-      const a = ARMAS[p.arma]; p.recarga = a.intervalo; p.tiros = (p.tiros + 1) % 100; api.evento("tiro");
+      const a = ARMAS[p.arma]; p.recarga = a.intervalo; p.tiros = (p.tiros + 1) % 100;
       for (let i = 0; i < a.balas; i++) { const g = p.ang + (a.balas > 1 ? (i / (a.balas - 1) - .5) * a.abertura : sorteio(-.5, .5) * a.abertura); balas.push({ s: ++serie, de: p, x: p.x + Math.cos(g) * 40, y: p.y + Math.sin(g) * 40, z: CANO + Math.tan(p.inc) * 40, vz: Math.tan(p.inc) * a.vel, vx: Math.cos(g) * a.vel, vy: Math.sin(g) * a.vel, a: p.arma, raio: 8 }); }
     }
     function pensar(p, dt) {     // robô soldado do time contra time
@@ -51,7 +53,7 @@ import { criarCena } from "./cena.js";
     }
     function novaOnda() {
       onda++; for (const p of gente) if (p.vida <= 0 && !p.fora) nascer(p);
-      fila = Array.from({ length: robosNaOnda(onda, gente.filter(p => !p.fora).length) }, () => { const t = ROBOS.filter(r => r.desdeOnda <= onda); return Math.random() * Math.random() * t.length | 0; }); relogio = 0; api.evento("premio", "Onda " + onda);
+      fila = Array.from({ length: robosNaOnda(onda, gente.filter(p => !p.fora).length) }, () => { const t = ROBOS.filter(r => r.desdeOnda <= onda); return Math.random() * Math.random() * t.length | 0; }); relogio = 0; api.evento("onda", "Onda " + onda);
     }
     const moverFaiscas = dt => { for (const f of faiscas) { f.t -= dt; f.x += f.vx * dt; f.y += f.vy * dt; f.z += f.vz * dt; f.vz -= 620 * dt; } faiscas = faiscas.filter(f => f.t > 0); };
     const eu = id => gente.find(p => p.id === id), r = Math.round;
@@ -87,7 +89,7 @@ import { criarCena } from "./cena.js";
         for (const b of balas) {
           b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; if (b.z < 0 || b.z > 600 || b.x < B.x1 || b.x > B.x2 || b.y < B.y1 || b.y > B.y2 || (b.z < ALTO && PNEUS.some(p => dist(p, b) < p.raio))) { b.fim = true; if (b.z < 600) estourar(b.x, b.y, ARMAS[b.a].cor, 3); continue; }
           if (pvp) { const q = vivos(1 - b.de.lado).find(q => b.z < ALTGENTE + 8 && dist(q, b) < q.raio + b.raio); if (!q) continue; b.fim = true; if (q.salvo > 0) continue; b.de.acertos = (b.de.acertos + 1) % 100; ferir(q); if (q.vida <= 0) { mortes[b.de.lado]++; b.de.feitos++; api.evento("explode"); } continue; }
-          const o = robos.find(o => o.vida > 0 && b.z < ROBOS[o.t].alt + 8 && dist(o, b) < o.raio + b.raio); if (!o) continue; b.fim = true; b.de.acertos = (b.de.acertos + 1) % 100; o.vida -= ARMAS[b.a].dano; o.pisca = .08; api.evento("acerto");
+          const o = robos.find(o => o.vida > 0 && b.z < ROBOS[o.t].alt + 8 && dist(o, b) < o.raio + b.raio); if (!o) continue; b.fim = true; b.de.acertos = (b.de.acertos + 1) % 100; o.vida -= ARMAS[b.a].dano; o.pisca = .08;
           if (o.vida <= 0) { pontos += ROBOS[o.t].pontos; b.de.feitos++; api.evento("explode"); estourar(o.x, o.y, ROBOS[o.t].cor, 18); if (Math.random() < CONFIG.chanceDePremio) soltarPremio(o.x, o.y); }
         }
         for (const o of premios) { o.t -= dt; const p = vivos().find(p => dist(p, o) < p.raio + o.raio); if (!p) continue; o.t = 0; api.evento("premio"); if (o.a) { p.arma = o.a; p.armaT = ARMAS[o.a].dura; } else p.vida = Math.min(CONFIG.vidas, p.vida + 1); }
@@ -108,7 +110,10 @@ import { criarCena } from "./cena.js";
           if (p === meu && p.vida > 0 && c) { p.x += c.x * CONFIG.velocidade * dt; p.y += c.y * CONFIG.velocidade * dt; tirarDosPneus(p); dentro(p); if (p.tx != null) { const d = Math.hypot(p.tx - p.x, p.ty - p.y), k = d > 260 ? 1 : 1 - Math.exp(-(c.x || c.y ? 2 : 7) * dt); p.x += (p.tx - p.x) * k; p.y += (p.ty - p.y) * k; } p.ang = c.ang; p.inc = c.inc; } else seguirAlvo(p, dt); if (p.mexe) p.passada += dt * 14; if (p.salvo > 0) { p.salvo -= dt; if (p.salvo <= 0) p.salvo = 1; } } for (const o of robos) seguirAlvo(o, dt); for (const b of balas) { b.tx += b.vx * dt; b.ty += b.vy * dt; seguirAlvo(b, dt, 30); b.z += b.vz * dt; } moverFaiscas(dt); },
       camera(id, exato) { const p = eu(id) || gente[0]; if (exato || p.vida > 0) return p; return perto(vivos(p.lado), p) || p; },
       placar(id) { const s = Math.max(0, Math.ceil(tempo)), p = eu(id); return pvp ? `${LADOS[0].nome} ${mortes[0]} x ${mortes[1]} ${LADOS[1].nome}  |  ${s / 60 | 0}:${String(s % 60).padStart(2, "0")}` : `Onda ${Math.max(onda, 1)}  |  ${pontos} pontos` + (p && p.arma ? `  |  ${ARMAS[p.arma].nome}` : ""); },
-      girar(dx, dy, toque) { const k = (toque ? .0062 : .0024) * CONFIG.sensibilidade * (olhar.zoom ? .55 : 1) * (toque && olhar.alvo ? .55 : 1); olhar.yaw += dx * k; olhar.pitch = limitar(olhar.pitch - dy * k, -.62, .5); },
+      girar(dx, dy, toque) {        // no dedo: devagar é preciso, rápido vira mais
+        const solta = toque ? 1 + Math.min(1, Math.max(0, Math.hypot(dx, dy) - 5) / 25) : 1, k = (toque ? .0072 : .0027) * solta * forca(olhar.zoom ? ajuste.zoom : ajuste.mira) * (olhar.zoom ? .5 : 1) * (toque && olhar.alvo ? AJUDA[ajuste.ajuda].freio : 1);
+        olhar.yaw += dx * k; olhar.pitch = limitar(olhar.pitch - dy * k * (toque ? .7 : 1) * (ajuste.vertical ? -1 : 1), -.8, .38);
+      },
       /* transforma o controle da tela (frente, lado, fogo) em direção no chão e ângulo do tiro */
       controle(e, id, dt) {
         const p = eu(id); if (!p) return [0, 0, 0, 0, 0, 0]; olhar.zoom = e.zoom; if (olhar.de !== p) { olhar.de = p; olhar.yaw = p.ang; olhar.pitch = -.1; vidaVista = p.vida; acertosVistos = p.acertos; }
@@ -121,7 +126,7 @@ import { criarCena } from "./cena.js";
         const folga = e.toque ? 16 : 7, inimigos = pvp ? vivos(1 - p.lado).map(q => [q, ALTGENTE]) : robos.map(q => [q, ROBOS[q.t].alt]); for (const [q, alt] of inimigos) { const k = toca(q, q.raio + folga, alt + folga * 2); if (k < t) { t = k; foi = q; } }
         olhar.alvo = !!foi && caminhoLivre(p, foi, (pvp ? ALTGENTE : ROBOS[foi.t].alt) * .6); let ax = o.x + ux * t, ay = o.z + uy * t, az = o.y + sl * t; if (foi) { ax = foi.x; ay = foi.y; az = limitar(az, 14, (pvp ? ALTGENTE : ROBOS[foi.t].alt) - 8); }
         /* ajuda no celular: a mira escorrega devagar para o inimigo que está bem perto dela */
-        if (e.toque && (e.fogo || e.girando)) { let m = null, md = .13; for (const [q, alt] of inimigos) { const a = Math.atan2(q.y - o.z, q.x - o.x), dif = Math.atan2(Math.sin(a - olhar.yaw), Math.cos(a - olhar.yaw)), dp = Math.atan2(alt * .6 - o.y, Math.hypot(q.x - o.x, q.y - o.z)) - olhar.pitch; if (Math.hypot(dif, dp) < md && livre(p, q)) { md = Math.hypot(dif, dp); m = [dif, dp]; } } if (m) { const k = 1 - Math.exp(-4.5 * dt); olhar.yaw += m[0] * k; olhar.pitch += m[1] * k; } }
+        if (e.toque && AJUDA[ajuste.ajuda].puxa && (e.fogo || e.girando)) { let m = null, md = .13; for (const [q, alt] of inimigos) { const a = Math.atan2(q.y - o.z, q.x - o.x), dif = Math.atan2(Math.sin(a - olhar.yaw), Math.cos(a - olhar.yaw)), dp = Math.atan2(alt * .6 - o.y, Math.hypot(q.x - o.x, q.y - o.z)) - olhar.pitch; if (Math.hypot(dif, dp) < md && livre(p, q)) { md = Math.hypot(dif, dp); m = [dif, dp]; } } if (m) { const k = 1 - Math.exp(-AJUDA[ajuste.ajuda].puxa * dt); olhar.yaw += m[0] * k; olhar.pitch += m[1] * k; } }
         const dd = Math.max(30, Math.hypot(ax - p.x, ay - p.y)), perto1 = dd < 90 && !foi, ang = perto1 ? olhar.yaw : Math.atan2(ay - p.y, ax - p.x), inc = perto1 ? olhar.pitch : Math.atan2(az - CANO, dd);
         return [+(c * -e.y - s * e.x).toFixed(2), +(s * -e.y + c * e.x).toFixed(2), +ang.toFixed(3), 1, +!!e.fogo, +limitar(inc, -.9, .9).toFixed(3)];
       },
@@ -129,11 +134,13 @@ import { criarCena } from "./cena.js";
         const p = eu(id), w = v.w, h = v.h, joga = v.estado === "jogando" || v.estado === "pausa"; relogio3d += dt; const foco = p && p.vida > 0 ? p : perto(vivos(p && p.lado), p || gente[0]) || p || gente[0];
         if (!joga) { const a = cena.vitrine(foco, relogio3d); if (v.estado !== "fim" && !v.sala) foco.ang = a; } else if (!p || p.vida <= 0) cena.olho(foco, foco.ang, -.08, false, dt); else cena.olho(p, olhar.yaw, olhar.pitch, olhar.zoom, dt);
         cena.desenhar({ gente, robos, balas, premios, faiscas, pvp, foco, relogio: relogio3d, jogando: joga, chave: elenco }, id, w, h, dt);
+        /* tiros: os seus soam altos e os dos outros, conforme a distância */
+        for (const q of gente) { if (q.tiros !== q.ouvidos && q.ouvidos != null && joga) Som.tocar("tiro" + q.arma, q === p ? .8 : .45 * Math.max(0, 1 - dist(q, foco) / 1300) ** 1.5); q.ouvidos = q.tiros; }
         if (!joga || !p) return;
         const topo = h > w ? 44 : 0; const coracao = (x, y, s, cor) => { c.beginPath(); c.moveTo(x, y + s); c.bezierCurveTo(x - s * 1.7, y - s * .2, x - s * .8, y - s * 1.3, x, y - s * .4); c.bezierCurveTo(x + s * .8, y - s * 1.3, x + s * 1.7, y - s * .2, x, y + s); c.fillStyle = cor; c.fill(); c.lineWidth = 3; c.strokeStyle = "#14204A"; c.stroke(); };
         const texto = (t, x, y, cor, tam = 15) => { c.font = `800 ${tam}px Nunito,system-ui,sans-serif`; c.textAlign = "center"; c.lineJoin = "round"; c.lineWidth = 4; c.strokeStyle = "#14204A"; c.strokeText(t, x, y); c.fillStyle = cor; c.fillText(t, x, y); };
         for (const q of gente) { if (q === p || q.vida <= 0 || (pvp && q.lado !== p.lado && !livre(p, q))) continue; const o = cena.ponto(q.x, 136, q.y, w, h); if (!o || o.x < -60 || o.x > w + 60) continue; const rival = pvp && q.lado !== p.lado; texto(q.nome, o.x, o.y - 6, rival ? "#FFB3B3" : "#fff"); caixa(c, o.x - 24, o.y, 48, 7, 3, "#14204A", 0); caixa(c, o.x - 22, o.y + 1.5, 44 * q.vida / CONFIG.vidas, 4, 2, rival ? "#FF6B6B" : "#5BE08F", 0); }
-        if (p.vida < vidaVista) olhar.dor = 1; vidaVista = p.vida; if (p.acertos !== acertosVistos) { acertosVistos = p.acertos; olhar.acerto = 1; } olhar.dor = Math.max(0, olhar.dor - dt * 1.8); olhar.acerto = Math.max(0, olhar.acerto - dt * 5);
+        if (p.vida < vidaVista) { olhar.dor = 1; Som.tocar("dano"); } if (p.vida > 0 && vidaVista <= 0) { if (pvp) olhar.yaw = p.lado ? Math.PI : 0; olhar.pitch = -.1; } vidaVista = p.vida; if (p.acertos !== acertosVistos) { acertosVistos = p.acertos; olhar.acerto = 1; Som.tocar("acerto", .7); } olhar.dor = Math.max(0, olhar.dor - dt * 1.8); olhar.acerto = Math.max(0, olhar.acerto - dt * 5);
         if (olhar.dor > 0) { const g = c.createRadialGradient(w / 2, h / 2, Math.min(w, h) * .3, w / 2, h / 2, Math.max(w, h) * .65); g.addColorStop(0, "#e8283f00"); g.addColorStop(1, `rgba(232,40,63,${olhar.dor * .65})`); c.fillStyle = g; c.fillRect(0, 0, w, h); }
         for (let i = 0; i < CONFIG.vidas; i++) coracao(28 + i * 30, 30 + topo, 10, i < p.vida ? "#E8283F" : "#8E9AC8");
         /* radar: o que está na sua frente fica em cima */
@@ -151,6 +158,8 @@ import { criarCena } from "./cena.js";
 
   window.jogo = Motor.criar({
     id: "tiro", nome: "Tiro", fundo: "#1E8CF0", tres: true, max: 5,
+    ajustes: [{ id: "mira", nome: "Velocidade da mira", padrao: 5 }, { id: "zoom", nome: "Velocidade com zoom", padrao: 5 }, { id: "ajuda", nome: "Ajuda para mirar no celular", padrao: "leve", itens: [["nao", "Desligada"], ["leve", "Leve"], ["forte", "Forte"]] }, { id: "vertical", nome: "Subir e descer a mira", padrao: 0, itens: [[0, "Normal"], [1, "Invertido"]] }],
+    ajustar(v) { ajuste = { ...v }; },
     preparar(arena) { cena = criarCena(arena, { B, PNEUS, PORTAS, ARMAS, ROBOS, ALTO }); },
     resumo: "Enfrente ondas de robôs ou jogue time contra time. Dá para jogar agora ou chamar os amigos.",
     controles: {

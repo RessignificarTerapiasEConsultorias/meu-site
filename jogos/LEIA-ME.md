@@ -7,6 +7,7 @@ Abra `index.html` para ver o menu. São arquivos simples, sem instalação nem e
 | `jogos.js` | Lista do menu: nome, frase, capa e endereço de cada jogo |
 | `comum/motor.js` | Parte comum: tela, teclado, toque, pausa, som, recorde, telas de início e fim |
 | `comum/base.css` | Cores e letras (as mesmas do Kart Online) |
+| `comum/som.js` e `comum/audio/` | Músicas e efeitos (os arquivos são os do Kart Online) e os sons de tiro e chute |
 | `comum/rede.js` | Salas online com código, até 10 pessoas no futebol e 5 no tiro |
 | `regras-firebase.json` | Regras do banco para as salas (caminho `jogos`) |
 | `futebol/times.js` | Times: nome, desenho e cores da camisa |
@@ -14,7 +15,7 @@ Abra `index.html` para ver o menu. São arquivos simples, sem instalação nem e
 | `tiro/cena.js` | Desenho em 3D do tiro: arena, câmera atrás do jogador, robôs e armas |
 | `tiro/bonecos.js` e `tiro/pilotos/` | Personagens do Kart Online, de pé e segurando a arma |
 | `comum/three/` | Biblioteca 3D (three.js 0.180, licença MIT) |
-| `tiro/jogo.js` | Regras e mira do tiro. Ajustes em `CONFIG`, `ARMAS` e `ROBOS`, no começo |
+| `tiro/jogo.js` | Regras e mira do tiro. A pessoa regula a mira e o som em "Ajustes". Ajustes em `CONFIG`, `ARMAS` e `ROBOS`, no começo |
 
 ## Acrescentar um jogo
 1. Copie a pasta `futebol`, dê outro nome e troque o `id` e as regras em `jogo.js`.
