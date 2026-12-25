@@ -29,5 +29,5 @@ body{font:700 16px/1.4 Nunito,system-ui,sans-serif;color:var(--tinta)}
 .cartao dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0 0 18px}
 .cartao dt{font-weight:800}.cartao dd{margin:0;color:var(--tinta2)}
 .cartao .fila{display:flex;flex-wrap:wrap;gap:18px;padding:3px 3px 8px}
-.deitar{display:none;color:#fff;position:absolute;left:0;right:0;top:80px;text-align:center;font-size:18px;pointer-events:none}
+.deitar{display:none;color:#fff;position:absolute;left:0;right:0;top:64px;text-align:center;font-size:18px;pointer-events:none}
 @media(orientation:portrait){.toque .deitar{display:block}.cantos{top:120px}}
