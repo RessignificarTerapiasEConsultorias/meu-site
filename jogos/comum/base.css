@@ -1,0 +1,33 @@
+/* Visual comum do menu e dos jogos (mesmas cores e letras do Kart Online) */
+:root{color-scheme:light;--tinta:#14204A;--tinta2:#45527F;--papel:#F3F6FF;--azul:#1B5FE0;--sol:#FFC21A;--sol2:#E59A00}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{font:700 16px/1.4 Nunito,system-ui,sans-serif;color:var(--tinta)}
+.bt{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:4px 18px;border:3px solid #fff;border-radius:12px;background:var(--sol);color:var(--tinta);font:italic 800 18px/1 Kanit,system-ui,sans-serif;text-decoration:none;cursor:pointer;box-shadow:0 0 0 3px var(--tinta),0 5px 0 3px var(--tinta);white-space:nowrap}
+.bt.claro{background:var(--papel)}
+.bt:active{transform:translateY(3px)}
+.bt:focus-visible{outline:4px solid #6B4DFF;outline-offset:5px}
+
+/* Tela de jogo */
+.arena{overflow:hidden;position:fixed;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.arena canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.placar{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:var(--tinta);color:#fff;border:3px solid #fff;border-radius:12px;padding:4px 16px;font:italic 800 clamp(16px,2.4vw,26px)/1.2 Kanit,system-ui,sans-serif;white-space:pre;pointer-events:none;font-variant-numeric:tabular-nums}
+.cantos{position:absolute;top:10px;right:12px;display:flex;gap:14px}
+.cantos .bt{padding:4px 12px;font-size:15px}
+.manche{position:absolute;bottom:22px;width:128px;height:128px;border-radius:50%;background:#14204a59;border:3px solid #ffffffb3}
+.manche i{position:absolute;left:36px;top:36px;width:50px;height:50px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px var(--tinta)}
+.manche b{position:absolute;bottom:-20px;width:100%;left:0;text-align:center;color:#fff;font-size:14px;line-height:18px;text-shadow:0 1px 2px var(--tinta)}
+.manche.esq{left:22px}.manche.dir{right:22px}
+.acoes{position:absolute;right:20px;bottom:24px;display:flex;gap:18px;align-items:flex-end}
+.acoes button{width:84px;height:84px;border-radius:50%;padding:0;font-size:16px;touch-action:none}
+.so-toque{display:none}.toque .so-toque{display:block}.toque .acoes.so-toque{display:flex}
+.cortina{position:absolute;inset:0;display:grid;place-items:center;padding:12px;background:#0f1a45b3;overflow:auto}
+.cartao{background:#fff;border-radius:20px;box-shadow:0 0 0 4px var(--tinta),0 10px 0 4px var(--tinta);padding:clamp(16px,4vh,30px) clamp(20px,4vw,38px);width:min(520px,100%);margin:auto}
+.cartao h1{margin:0 0 8px;font:italic 900 clamp(32px,7vh,48px)/1.05 Kanit,system-ui,sans-serif}
+.cartao p{margin:0 0 10px}
+.cartao dl{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;margin:0 0 18px}
+.cartao dt{font-weight:800}.cartao dd{margin:0;color:var(--tinta2)}
+.cartao .fila{display:flex;flex-wrap:wrap;gap:18px;padding:3px 3px 8px}
+.deitar{display:none;color:#fff;position:absolute;left:0;right:0;top:80px;text-align:center;font-size:18px;pointer-events:none}
+@media(orientation:portrait){.toque .deitar{display:block}.cantos{top:120px}}
