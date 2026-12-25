@@ -24,7 +24,7 @@ window.JOGOS = [
     nome: "Tiro",
     frase: "Contra robôs ou time contra time",
     endereco: "tiro/index.html",
-    capa: "img/capa-tiro.svg",
+    capa: "img/capa-tiro.webp",
     cor: "#6B4DFF",
     botao: "Atirar",
     recorde: "tiro",

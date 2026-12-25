@@ -11,7 +11,10 @@ Abra `index.html` para ver o menu. São arquivos simples, sem instalação nem e
 | `regras-firebase.json` | Regras do banco para as salas (caminho `jogos`) |
 | `futebol/times.js` | Times: nome, desenho e cores da camisa |
 | `futebol/jogo.js` | Regras do futebol. Ajustes no bloco `CONFIG`, no começo |
-| `tiro/jogo.js` | Regras do tiro. Ajustes em `CONFIG`, `ARMAS` e `ROBOS`, no começo |
+| `tiro/cena.js` | Desenho em 3D do tiro: arena, câmera atrás do jogador, robôs e armas |
+| `tiro/bonecos.js` e `tiro/pilotos/` | Personagens do Kart Online, de pé e segurando a arma |
+| `comum/three/` | Biblioteca 3D (three.js 0.180, licença MIT) |
+| `tiro/jogo.js` | Regras e mira do tiro. Ajustes em `CONFIG`, `ARMAS` e `ROBOS`, no começo |
 
 ## Acrescentar um jogo
 1. Copie a pasta `futebol`, dê outro nome e troque o `id` e as regras em `jogo.js`.

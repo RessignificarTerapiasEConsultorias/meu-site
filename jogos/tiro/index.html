@@ -3,15 +3,19 @@
 <head>
 <meta charset="utf-8">
 <title>Tiro</title>
-<meta name="description" content="Jogo de tiro visto de cima contra ondas de robôs.">
+<meta name="description" content="Jogo de tiro em 3D contra ondas de robôs.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Kanit:ital,wght@1,800;1,900&family=Nunito:wght@700;800&display=swap">
 <link rel="stylesheet" href="../comum/base.css">
+<link rel="modulepreload" href="../comum/three/three.module.min.js">
+<style>body{background:#1E8CF0}#ja{position:fixed;inset:0;z-index:99;background:#1E8CF0;display:grid;place-content:center;margin:0;padding:20px;text-align:center;font:italic 800 26px Kanit,system-ui,sans-serif;color:#fff}</style>
 </head>
 <body>
 <script src="../comum/rede.js"></script>
 <script src="../comum/motor.js"></script>
-<script src="jogo.js"></script>
+<p id="ja">Carregando...</p>
+<script type="module" src="jogo.js"></script>
+<script>addEventListener("error",e=>{const j=document.getElementById("ja");if(j)j.textContent="Não deu para abrir o jogo em 3D. Confira a internet ou tente em outro aparelho."},true)</script>
 </body>
 </html>
