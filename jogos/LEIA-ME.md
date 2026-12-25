@@ -7,6 +7,9 @@ Abra `index.html` para ver o menu. São arquivos simples, sem instalação nem e
 | `jogos.js` | Lista do menu: nome, frase, capa e endereço de cada jogo |
 | `comum/motor.js` | Parte comum: tela, teclado, toque, pausa, som, recorde, telas de início e fim |
 | `comum/base.css` | Cores e letras (as mesmas do Kart Online) |
+| `comum/rede.js` | Salas online com código, até 10 pessoas no futebol e 5 no tiro |
+| `regras-firebase.json` | Regras do banco para as salas (caminho `jogos`) |
+| `futebol/times.js` | Times: nome, desenho e cores da camisa |
 | `futebol/jogo.js` | Regras do futebol. Ajustes no bloco `CONFIG`, no começo |
 | `tiro/jogo.js` | Regras do tiro. Ajustes em `CONFIG`, `ARMAS` e `ROBOS`, no começo |
 
@@ -14,9 +17,13 @@ Abra `index.html` para ver o menu. São arquivos simples, sem instalação nem e
 1. Copie a pasta `futebol`, dê outro nome e troque o `id` e as regras em `jogo.js`.
 2. Ponha uma capa em `img/` e acrescente um bloco em `jogos.js`.
 
+## Salas online
+Usam o mesmo Firebase do Kart, em um caminho separado (`jogos/CODIGO`). **Só funcionam depois que as regras de `regras-firebase.json` forem somadas às do Kart** (acrescentar o bloco `jogos`, sem apagar os outros).
+O aparelho de quem cria a sala calcula a partida. Os dados vão direto entre os aparelhos; se a rede não deixar, passam pelo Firebase com mais atraso.
+Teste local: simulador do Realtime Database e `?emulador=PORTA` no endereço (só vale em 127.0.0.1).
+
 ## Kart Online
-O kart continua no endereço dele; o menu só abre o link. O código dele não fica neste repositório.
-Para juntar tudo no mesmo endereço, copie esta pasta para a hospedagem do kart como `/jogos/` e troque o `endereco` do kart em `jogos.js` para `/`.
+O código do kart não fica neste repositório; o menu só abre o endereço dele.
 
 ## Ainda não existe
-Partida online entre amigos, contas e loja no futebol e no tiro. O recorde fica guardado só no aparelho da pessoa.
+Contas e loja no futebol e no tiro. O recorde fica guardado só no aparelho da pessoa.

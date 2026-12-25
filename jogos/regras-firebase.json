@@ -1,0 +1,36 @@
+{
+  "rules": {
+    "jogos": {
+      "$cod": {
+        ".read": "$cod.matches(/^[A-Z0-9]{6}$/)",
+        ".write": "$cod.matches(/^[A-Z0-9]{6}$/)",
+        ".validate": "newData.hasChildren(['jogo', 'dono'])",
+        "jogo": { ".validate": "newData.val() === 'futebol' || newData.val() === 'tiro'" },
+        "dono": { ".validate": "newData.isString() && newData.val().length === 10" },
+        "criado": { ".validate": "newData.val() === now" },
+        "config": { "$k": { ".validate": "$k.length <= 12 && (newData.isNumber() || (newData.isString() && newData.val().length <= 24))" } },
+        "gente": {
+          "$id": {
+            ".validate": "$id.length === 10 && newData.hasChildren(['nome', 'lado'])",
+            "nome": { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 14" },
+            "lado": { ".validate": "newData.val() === 0 || newData.val() === 1" },
+            "t": { ".validate": "newData.isNumber()" },
+            "$outro": { ".validate": false }
+          }
+        },
+        "inicio": { ".validate": "newData.isString() && newData.val().length <= 2000" },
+        "e": { ".validate": "newData.isString() && newData.val().length <= 12000" },
+        "c": { "$id": { ".validate": "$id.length === 10 && newData.isString() && newData.val().length <= 200" } },
+        "sinais": {
+          "$id": {
+            ".validate": "$id.length === 10",
+            "o": { ".validate": "newData.isString() && newData.val().length <= 8000" },
+            "r": { ".validate": "newData.isString() && newData.val().length <= 8000" },
+            "$outro": { ".validate": false }
+          }
+        },
+        "$outro": { ".validate": false }
+      }
+    }
+  }
+}

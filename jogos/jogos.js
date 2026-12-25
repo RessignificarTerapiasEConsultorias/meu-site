@@ -1,6 +1,6 @@
 /* Lista de jogos do menu. Para acrescentar um jogo, copie um bloco e troque os dados.
    endereco: pasta do jogo (ou link completo). capa: imagem em img/.
-   recorde: nome usado em Motor.criar({ id }) para o menu mostrar o melhor resultado. */
+   recorde: id usado em Motor.criar({ id }) para o menu mostrar o melhor resultado. */
 window.JOGOS = [
   {
     nome: "Kart Online",
@@ -12,7 +12,7 @@ window.JOGOS = [
   },
   {
     nome: "Futebol",
-    frase: "Três contra três, 90 segundos",
+    frase: "Escolha seu time e jogue com os amigos",
     endereco: "futebol/index.html",
     capa: "img/capa-futebol.svg",
     cor: "#23C26B",
@@ -22,7 +22,7 @@ window.JOGOS = [
   },
   {
     nome: "Tiro",
-    frase: "Segure as ondas de robôs",
+    frase: "Contra robôs ou time contra time",
     endereco: "tiro/index.html",
     capa: "img/capa-tiro.svg",
     cor: "#6B4DFF",
