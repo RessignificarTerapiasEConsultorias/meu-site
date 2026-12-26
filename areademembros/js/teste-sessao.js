@@ -8,7 +8,7 @@
   if (!eu) return;
 
   /* identificador público do aplicativo no Google (não é segredo). Vazio = passo 4 fechado. */
-  const GOOGLE_CLIENT_ID = window.GOOGLE_CLIENT_ID_SESSAO || "";
+  const GOOGLE_CLIENT_ID = window.GOOGLE_CLIENT_ID_SESSAO || "291456655235-brr2quadkhdh6rgco978td5kv4kt2r8j.apps.googleusercontent.com";
   const $ = function (id) { return document.getElementById(id); };
   const consulta = new URLSearchParams(location.search);
   const SEG = Math.max(5, Math.min(180, Number(consulta.get("seg")) || 30));
