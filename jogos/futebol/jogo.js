@@ -35,12 +35,12 @@ import { escalacao, premiar, vitrine } from "./loja.js";
     return Object.assign(p, {
       desenho(c, id, v, dt) {
         const eu = pessoas.find(h => h.id === id), meu = eu && gente[eu.p], joga = v.estado === "jogando" || v.estado === "pausa", w = v.w, h = v.h; relogio += dt;
-        cena.desenhar({ C, gente, bola, gols: p.gols, chave: elenco, roupas, goleiros: GOLEIROS, joga, relogio, camera: ajuste.camera, donoDe: dono, meu, fase: p.fase, parado: p.parado, cartao: bola.cartao && [bola.cartao[0], bola.cartao[1], relogio - (p.relogio - bola.cartao[2])] }, w, h, dt); if (!joga) return;
+        cena.desenhar({ rumo: p.rumo, C, gente, bola, gols: p.gols, chave: elenco, roupas, goleiros: GOLEIROS, joga, relogio, camera: ajuste.camera, donoDe: dono, meu, fase: p.fase, parado: p.parado, cartao: bola.cartao && [bola.cartao[0], bola.cartao[1], relogio - (p.relogio - bola.cartao[2])] }, w, h, dt); if (!joga) return;
         const texto = (t, x, y, cor, tam) => { c.font = `800 ${tam}px Nunito,system-ui,sans-serif`; c.textAlign = "center"; c.lineJoin = "round"; c.lineWidth = 4; c.strokeStyle = "#14204A"; c.strokeText(t, x, y); c.fillStyle = cor; c.fillText(t, x, y); };
         for (const q of gente) { const d = dono(q), nome = d ? d.nome : bola.dono === q ? q.nome : ""; if (!nome || q.fora) continue; const o = cena.ponto(q.x, 190, q.y, w, h); if (o) texto(nome, o.x, o.y - (q === meu ? 16 : 0), q === meu ? "#FFC21A" : d ? "#fff" : "#DDE7FF", 14); }
-        const a = p.parado; if (a && p.fase === "parado" && meu && a.cobra === meu) texto(a.tipo === "penalti" ? "Pênalti: mire com o controle e toque em Chutar" : "Toque em Passar ou Chutar para cobrar", w / 2, h * .3, "#FFC21A", 18);
+        const a = p.parado; if (a && p.fase === "parado" && meu && a.cobra === meu) texto(a.tipo === "penalti" ? "Pênalti: mire com o controle e toque em Chutar" : "Toque em Passar ou Chutar para cobrar", w / 2, h * .62, "#FFC21A", 18);
         if (w < h) return;   // celular em pé: sem espaço para o mapa
-        const mw = Math.min(150, w * .19), k = mw / C.w, mh = C.h * k, mx = w / 2 - mw / 2, my = h - mh - 10; c.globalAlpha = .65; caixa(c, mx, my, mw, mh, 6, "#14204A", 0);
+        const mw = Math.min(120, w * .16), k = mw / C.w, mh = C.h * k, mx = 12, my = h < 480 ? 58 : 70; c.globalAlpha = .7; caixa(c, mx, my, mw, mh, 6, "#14204A", 0); c.strokeStyle = "#ffffff55"; c.lineWidth = 1; c.strokeRect(mx + C.x1 * k, my + C.y1 * k, C.L * k, C.H * k); c.beginPath(); c.moveTo(mx + C.cx * k, my + C.y1 * k); c.lineTo(mx + C.cx * k, my + C.y2 * k); c.stroke();
         for (const q of gente) if (!q.fora) circulo(c, mx + q.x * k, my + q.y * k, q === meu ? 4 : 2.4, q === meu ? "#FFC21A" : q.time ? "#FF6B6B" : "#6EC6FF", 0); circulo(c, mx + bola.x * k, my + bola.y * k, 2.4, "#fff", 0); c.globalAlpha = 1;
       }
     });
