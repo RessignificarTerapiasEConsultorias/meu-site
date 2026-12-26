@@ -1,10 +1,10 @@
-/* Casa da terapeuta: telas do menu (Início, Clientes, Agenda, Testes, Financeiro, Ajustes) e as janelas que várias telas usam. */
+/* Casa da terapeuta: telas do menu (Início, Clientes, Agenda, Mapas, Financeiro, Ajustes) e as janelas que várias telas usam. */
 (function (C) {
   const esc = C.esc, brl = C.brl;
   const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
   C.MESES = MESES;
   const Mes = function (m) { return MESES[m].charAt(0).toUpperCase() + MESES[m].slice(1); };
-  C.CONVITE_PADRAO = "Preparei uma área só sua para acompanharmos o seu processo: os seus testes, a anamnese, as ações combinadas e o resumo de cada sessão. Tudo fica guardado com sigilo: só você e eu vemos.";
+  C.CONVITE_PADRAO = "Preparei uma área só sua para acompanharmos o seu processo: os seus mapas, a anamnese, as ações combinadas e o resumo de cada sessão. Tudo fica guardado com sigilo: só você e eu vemos.";
   C.MODELO_PADRAO = [
     { k: "queixa", p: "O que te trouxe até aqui? O que mais incomoda hoje?" },
     { k: "objetivos", p: "O que você espera alcançar com o processo?" },
@@ -21,7 +21,7 @@
   C.modelo = function () { const m = C.d.ajustes && C.d.ajustes.anamnese_modelo; return Array.isArray(m) && m.length ? m : C.MODELO_PADRAO; };
   C.testesAtivos = function () {
     if (C.ehMaster) return C.TESTES_ORDEM.slice();
-    const l = C.pagina && C.pagina.dados && C.pagina.dados.testes;   // os testes ativos na página da terapeuta
+    const l = C.pagina && C.pagina.dados && C.pagina.dados.testes;   // os mapas ativos na página da terapeuta
     return Array.isArray(l) ? C.TESTES_ORDEM.filter(function (t) { return l.indexOf(t) > -1; }) : ["travas"];
   };
 
@@ -61,7 +61,7 @@
   /* master: os clientes dele nascem no painel master, em Pessoas. Aqui ele escolhe quem já tem cadastro e passa a atender em terapia */
   C.novoClienteMaster = function () {
     const j = C.janela({ titulo: "Novo cliente", corpo:
-      '<p style="margin:0 0 14px">Escolha quem já tem cadastro. A pessoa passa a ter o processo terapêutico com os acessos padrão: ver e mudar o próprio cadastro, as áreas e ações e a anamnese; só ver as sessões e os testes. Você muda isso depois, na ficha dela, em “O que o cliente vê”.</p>' +
+      '<p style="margin:0 0 14px">Escolha quem já tem cadastro. A pessoa passa a ter o processo terapêutico com os acessos padrão: ver e mudar o próprio cadastro, as áreas e ações e a anamnese; só ver as sessões e os mapas. Você muda isso depois, na ficha dela, em “O que o cliente vê”.</p>' +
       '<div class="t-campo"><label for="nmPessoa">Pessoa</label><select id="nmPessoa" disabled><option value="">Carregando…</option></select></div>' +
       '<p class="k-mini" style="margin:0">Quem ainda não tem cadastro você cria primeiro no <a href="painel-master.html">painel master</a>, em Pessoas e acessos.</p>',
       botoes: [{ txt: "Adicionar como cliente", acao: async function (j) {
@@ -81,7 +81,7 @@
   C.novoCliente = function (pre) {
     pre = pre || {};
     if (C.ehMaster) return C.novoClienteMaster();
-    if (!C.pagina || !C.pagina.slug) return C.janela({ titulo: "Novo cliente", corpo: '<div class="t-aviso atencao">Monte a sua página do teste primeiro: é por ela que o cliente entra na área dele.</div>', botoes: [{ txt: "Entendi", cls: "sec" }] });
+    if (!C.pagina || !C.pagina.slug) return C.janela({ titulo: "Novo cliente", corpo: '<div class="t-aviso atencao">Monte a sua página do mapa primeiro: é por ela que o cliente entra na área dele.</div>', botoes: [{ txt: "Entendi", cls: "sec" }] });
     const pad = C.d.ajustes.valor_sessao;
     C.janela({ titulo: pre.titulo || "Novo cliente", corpo:
       '<div class="t-campo"><label for="nNome">Nome completo</label><input id="nNome" maxlength="120" autocomplete="off" value="' + esc(pre.nome || "") + '"></div>' +
@@ -253,19 +253,19 @@
     sel.addEventListener("change", ver); ver();
   };
 
-  /* agendar um teste para um cliente (gera o código sozinho) */
+  /* agendar um mapa para um cliente (gera o código sozinho) */
   C.agendarTeste = function (pid) {
     const ts = C.testesAtivos();
-    C.janela({ titulo: "Agendar teste", corpo:
+    C.janela({ titulo: "Agendar mapa", corpo:
       '<div class="t-campo"><label for="jCli">Cliente</label>' + selCliente(pid) + "</div>" +
-      '<div class="t-campo"><label for="tTeste">Teste</label><select id="tTeste">' + ts.map(function (t) { return '<option value="' + t + '">' + C.TESTE[t][0] + " " + C.TESTE[t][1] + "</option>"; }).join("") + "</select></div>" +
-      '<div class="t-campo"><label for="tData">Disponível a partir de</label><input id="tData" type="date" value="' + C.hoje + '"><div class="ajuda">O teste aparece em “Meus testes”, na área do cliente, a partir desta data.</div></div>' +
+      '<div class="t-campo"><label for="tTeste">Mapa</label><select id="tTeste">' + ts.map(function (t) { return '<option value="' + t + '">' + C.TESTE[t][0] + " " + C.TESTE[t][1] + "</option>"; }).join("") + "</select></div>" +
+      '<div class="t-campo"><label for="tData">Disponível a partir de</label><input id="tData" type="date" value="' + C.hoje + '"><div class="ajuda">O mapa aparece em “Meus testes”, na área do cliente, a partir desta data.</div></div>' +
       '<label class="k-check">' + C.chave("mostrar", false, "Mostrar o resultado") + "<span>Mostrar o resultado ao cliente assim que ele terminar</span></label>",
-      botoes: [{ txt: "Agendar teste", acao: async function (j) {
+      botoes: [{ txt: "Agendar mapa", acao: async function (j) {
         const p = j.q("#jCli").value; if (!p) { C.toast("Escolha o cliente.", true); return; }
         const r = await supa().rpc("terapia_agendar_teste", { p_perfil: p, p_teste: j.q("#tTeste").value, p_data: j.q("#tData").value || C.hoje, p_mostrar: C.lerChave(j.el, "mostrar") });
-        if (r.error || !r.data || r.data.erro) { C.toast((r.data && r.data.erro) || "Não consegui agendar o teste.", true); return; }
-        j.fechar(); C.toast("Teste agendado. Código " + r.data.codigo + "."); C.atualizar();
+        if (r.error || !r.data || r.data.erro) { C.toast((r.data && r.data.erro) || "Não consegui agendar o mapa.", true); return; }
+        j.fechar(); C.toast("Mapa agendado. Código " + r.data.codigo + "."); C.atualizar();
       } }, { txt: "Cancelar", cls: "sec" }] });
   };
   C.liberarResultado = async function (id, ver) {
@@ -336,7 +336,7 @@
       '<div class="t-grade2"><section class="t-cartao"><h3>Hoje</h3>' + (hoje.length ? '<div class="k-lista">' + hoje.map(function (s) { return C.linhaSessao(s); }).join("") + "</div>" : '<div class="t-vazio"><b>Nenhuma sessão hoje</b>' + (prox.length ? "A próxima é " + C.diaLongo(prox[0].data).toLowerCase() + "." : "Use “Agendar sessão” para marcar a próxima.") + "</div>") + "</section>" +
       '<section class="t-cartao"><h3>Pede a sua atenção</h3>' + (alerta.length ? '<div class="k-lista">' + alerta.join("") + "</div>" : '<div class="t-vazio"><b>Tudo em dia</b>Nenhuma sessão sem registro, anamnese nova ou ação atrasada.</div>') + "</section></div>" +
       '<section class="t-cartao" style="margin-top:14px"><h3>Próximos 7 dias</h3>' + (proxHtml ? '<div class="k-lista">' + proxHtml + "</div>" : '<p class="k-mini" style="margin:0">Nenhuma sessão agendada para os próximos dias.</p>') + "</section>" +
-      (d.clientes.length ? "" : '<section class="t-cartao" style="margin-top:14px"><h3>Comece por aqui</h3><p style="margin:0 0 12px;color:var(--t-suave)">Cadastre o seu primeiro cliente ou traga quem já respondeu o seu teste.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="t-btn" type="button" data-novo-cliente>+ Novo cliente</button><a class="t-btn sec" href="#/testes/trazer">Trazer quem fez o teste</a></div></section>');
+      (d.clientes.length ? "" : '<section class="t-cartao" style="margin-top:14px"><h3>Comece por aqui</h3><p style="margin:0 0 12px;color:var(--t-suave)">Cadastre o seu primeiro cliente ou traga quem já respondeu o seu mapa.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="t-btn" type="button" data-novo-cliente>+ Novo cliente</button><a class="t-btn sec" href="#/testes/trazer">Trazer quem fez o mapa</a></div></section>');
   };
 
   /* ================= CLIENTES ================= */
@@ -364,7 +364,7 @@
         return '<a class="k-linha" href="#/clientes/' + c.id + '">' + C.foto(c.nome) + '<span class="k-meio"><b>' + esc(c.nome) + "</b><small>" + info + "</small></span><span class=\"k-fim\">" +
           (C.anamneseNova(c.id) ? '<span class="t-selo ve">Anamnese nova</span>' : "") + (nAtr ? '<span class="t-selo erro">' + nAtr + (nAtr === 1 ? " ação atrasada" : " ações atrasadas") + "</span>" : "") +
           (c.situacao !== "ativo" ? '<span class="t-selo ' + C.SITUACAO[c.situacao][1] + '">' + C.SITUACAO[c.situacao][0] + "</span>" : "") + "</span></a>";
-      }).join("") : '<div class="t-vazio"><b>' + (d.clientes.length ? "Ninguém nesta lista" : "Nenhum cliente ainda") + "</b>" + (d.clientes.length ? "Troque o filtro ou a busca." : "Use “Novo cliente” ou traga quem respondeu o seu teste, em Testes.") + "</div>";
+      }).join("") : '<div class="t-vazio"><b>' + (d.clientes.length ? "Ninguém nesta lista" : "Nenhum cliente ainda") + "</b>" + (d.clientes.length ? "Troque o filtro ou a busca." : "Use “Novo cliente” ou traga quem respondeu o seu mapa, em Mapas.") + "</div>";
     }
     corpo.querySelector("#cBusca").addEventListener("input", function (e) { f.q = e.target.value; desenhar(); });
     corpo.querySelector(".k-filtros").addEventListener("click", function (e) { const b = e.target.closest("[data-sit]"); if (!b) return; f.sit = b.dataset.sit; corpo.querySelectorAll("[data-sit]").forEach(function (x) { x.setAttribute("aria-pressed", x === b); }); desenhar(); });
@@ -419,27 +419,27 @@
     ]);
     const emails = {}; C.d.clientes.forEach(function (c) { if (c.email) emails[String(c.email).toLowerCase()] = c.id; });
     C.respostas = (r[0].data || []).map(function (x) { const d = x.dados || {}; const em = String(d.email || "").trim().toLowerCase(); return { id: x.id, nome: x.nome || d.nome || "Sem nome", teste: "Teste de Travas Mentais", ic: "🔑", em: x.criado_em, email: em, whatsapp: d.whatsapp || "", info: d.travaMaisForte ? "Trava mais forte: " + d.travaMaisForte : "", dor: d.dor || d.motivo || "", cliente: emails[em] || null }; })
-      .concat((r[1].data || []).map(function (x) { return { id: x.id, nome: x.nome || "Sem nome", teste: "Teste " + (x.teste || ""), ic: "🧪", em: x.criado_em, email: "", whatsapp: "", info: "", cliente: null }; }))
+      .concat((r[1].data || []).map(function (x) { return { id: x.id, nome: x.nome || "Sem nome", teste: "Mapa " + (x.teste || ""), ic: "🗺️", em: x.criado_em, email: "", whatsapp: "", info: "", cliente: null }; }))
       .sort(function (a, b) { return a.em < b.em ? 1 : -1; });
     return C.respostas;
   }
   C.telas.testes = async function (corpo, aba) {
     aba = ["respostas", "trazer", "agendar"].indexOf(aba) > -1 ? aba : "respostas";
     const slug = C.pagina && C.pagina.slug;
-    corpo.innerHTML = '<div class="k-cab"><div><h1>Testes</h1><p>Quem respondeu o seu teste e os testes que você agendou para os seus clientes.</p></div>' + (slug ? '<div class="k-dir"><a class="t-btn sec" href="/teste/?t=' + encodeURIComponent(slug) + '#admin">Abrir a área do teste</a></div>' : "") + "</div>" +
-      sub("#/testes/", aba, [["respostas", "Respostas dos testes"], ["trazer", "Trazer para a Clínica"], ["agendar", "Agendar teste"]]) + '<div id="tCorpo"><div class="t-esq"></div><div class="t-esq" style="width:70%"></div></div>';
+    corpo.innerHTML = '<div class="k-cab"><div><h1>Mapas</h1><p>Quem respondeu o seu mapa e os mapas que você agendou para os seus clientes.</p></div>' + (slug ? '<div class="k-dir"><a class="t-btn sec" href="/teste/?t=' + encodeURIComponent(slug) + '#admin">Abrir a área dos mapas</a></div>' : "") + "</div>" +
+      sub("#/testes/", aba, [["respostas", "Respostas dos mapas"], ["trazer", "Trazer para a Clínica"], ["agendar", "Agendar mapa"]]) + '<div id="tCorpo"><div class="t-esq"></div><div class="t-esq" style="width:70%"></div></div>';
     const box = corpo.querySelector("#tCorpo");
     if (aba === "agendar") return testesAgendados(box);
     const l = await carregarRespostas();
     if (aba === "respostas") {
-      box.innerHTML = l.length ? '<p class="k-mini" style="margin:0 0 10px">' + l.length + (l.length === 1 ? " resposta" : " respostas") + '. O resultado completo de cada uma fica na área do teste.</p><div class="k-lista">' + l.slice(0, 200).map(function (r) {
+      box.innerHTML = l.length ? '<p class="k-mini" style="margin:0 0 10px">' + l.length + (l.length === 1 ? " resposta" : " respostas") + '. O resultado completo de cada uma fica na área dos mapas.</p><div class="k-lista">' + l.slice(0, 200).map(function (r) {
         return '<div class="k-linha"><span class="t-foto"><b style="font-size:18px">' + r.ic + '</b></span><span class="k-meio"><b>' + esc(r.nome) + "</b><small>" + esc(r.teste) + " · " + C.data(r.em) + (r.info ? " · " + esc(r.info) : "") + "</small></span><span class=\"k-fim\">" +
           (r.cliente ? '<a class="t-selo ok" href="#/clientes/' + r.cliente + '">Já é cliente</a>' : (r.email ? '<button class="t-btn mini sec" type="button" data-trazer="' + r.id + '">Trazer</button>' : "")) + "</span></div>";
-      }).join("") + "</div>" : '<div class="t-vazio"><b>Ninguém respondeu ainda</b>Quando alguém fizer o seu teste, aparece aqui.</div>';
+      }).join("") + "</div>" : '<div class="t-vazio"><b>Ninguém respondeu ainda</b>Quando alguém fizer o seu mapa, aparece aqui.</div>';
     } else {
       const vistos = {}, novos = l.filter(function (r) { if (!r.email || r.cliente || vistos[r.email]) return false; vistos[r.email] = 1; return true; });
-      box.innerHTML = (C.ehMaster ? '<div class="t-aviso info" style="margin-bottom:12px">Os seus clientes você cadastra pelo painel master, em Pessoas. Esta lista mostra quem respondeu o seu teste e ainda não é cliente.</div>' :
-        '<div class="t-aviso info" style="margin-bottom:12px">Ao trazer, a pessoa vira sua cliente com o nome, o e-mail e o WhatsApp que deixou no teste. Nada é enviado para ela: o convite você manda depois, se quiser.</div>') +
+      box.innerHTML = (C.ehMaster ? '<div class="t-aviso info" style="margin-bottom:12px">Os seus clientes você cadastra pelo painel master, em Pessoas. Esta lista mostra quem respondeu o seu mapa e ainda não é cliente.</div>' :
+        '<div class="t-aviso info" style="margin-bottom:12px">Ao trazer, a pessoa vira sua cliente com o nome, o e-mail e o WhatsApp que deixou no mapa. Nada é enviado para ela: o convite você manda depois, se quiser.</div>') +
         (novos.length ? '<div class="k-lista">' + novos.map(function (r) {
           return '<div class="k-linha">' + C.foto(r.nome) + '<span class="k-meio"><b>' + esc(r.nome) + "</b><small>" + esc(r.teste) + " em " + C.data(r.em) + (r.info ? " · " + esc(r.info) : "") + "</small>" + (r.dor ? '<small style="white-space:normal">“' + esc(String(r.dor).slice(0, 140)) + "”</small>" : "") + '</span><span class="k-fim">' +
             (C.zap(r.whatsapp) ? '<a class="t-btn mini zap" target="_blank" rel="noopener" href="' + C.zap(r.whatsapp) + '">WhatsApp</a>' : "") + '<button class="t-btn mini" type="button" data-trazer="' + r.id + '">Trazer para a Clínica</button></span></div>';
@@ -455,14 +455,14 @@
   function testesAgendados(box) {
     const l = C.d.testes.filter(function (t) { return t.status !== "cancelado"; }).slice().reverse();
     const ts = C.testesAtivos();
-    box.innerHTML = '<div class="k-cab" style="margin-top:0"><p style="margin:0">Testes ativos na sua conta: ' + ts.map(function (t) { return C.TESTE[t][0] + " " + C.TESTE[t][1]; }).join(", ") + '.</p><div class="k-dir"><button class="t-btn" type="button" data-agendar-teste>+ Agendar teste</button></div></div>' +
+    box.innerHTML = '<div class="k-cab" style="margin-top:0"><p style="margin:0">Mapas ativos na sua conta: ' + ts.map(function (t) { return C.TESTE[t][0] + " " + C.TESTE[t][1]; }).join(", ") + '.</p><div class="k-dir"><button class="t-btn" type="button" data-agendar-teste>+ Agendar mapa</button></div></div>' +
       (l.length ? l.map(function (t) {
-        const c = C.d.porId[t.perfil_id] || {}, T = C.TESTE[t.teste] || ["🧪", t.teste];
+        const c = C.d.porId[t.perfil_id] || {}, T = C.TESTE[t.teste] || ["🗺️", t.teste];
         const msg = "Oi, " + C.primeiro(c.nome) + "! Separei o " + T[1] + " para você. Ele aparece na sua área, em Meus testes" + (t.disponivel_em > C.hoje ? ", a partir de " + C.data(t.disponivel_em) : "") + ". Se pedir um código, use " + t.codigo + ".";
         return '<div class="t-teste"><div><b>' + T[0] + " " + esc(T[1]) + (t.status === "feito" ? ' <span class="t-selo ok">Feito</span>' : ' <span class="t-selo atencao">Agendado</span>') + "</b><small>" + esc(c.nome || "") + " · " + (t.status === "feito" && t.feito_em ? "feito em " + C.data(t.feito_em) : "disponível a partir de " + C.data(t.disponivel_em)) + " · código " + esc(t.codigo) + "</small></div>" +
           '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label class="k-check" style="font-size:14px">' + '<button type="button" class="t-chave' + (t.mostrar_resultado ? " on" : "") + '" role="switch" aria-checked="' + t.mostrar_resultado + '" aria-label="Resultado liberado ao cliente" data-liberar="' + t.id + '"></button>Cliente vê o resultado</label>' +
           (t.status !== "feito" && C.zap(c.telefone) ? '<a class="t-btn mini zap" target="_blank" rel="noopener" href="' + C.zap(c.telefone, msg) + '">Avisar no WhatsApp</a>' : "") + "</div></div>";
-      }).join("") : '<div class="t-vazio"><b>Nenhum teste agendado</b>Agende um teste para um cliente: o código é criado sozinho.</div>');
+      }).join("") : '<div class="t-vazio"><b>Nenhum mapa agendado</b>Agende um mapa para um cliente: o código é criado sozinho.</div>');
   }
   document.addEventListener("click", async function (e) {
     const b = e.target.closest("[data-liberar]"); if (!b) return;

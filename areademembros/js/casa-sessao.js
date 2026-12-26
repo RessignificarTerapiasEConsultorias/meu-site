@@ -379,6 +379,8 @@
     if (e.origin !== location.origin || !e.data || e.data.origem !== "sala" || !S || !S.sala) return;
     const q = el("ksQuadro"); if (!q || e.source !== q.contentWindow || e.data.codigo !== S.sala.codigo) return;
     S.sala.estado = String(e.data.estado || ""); S.sala.gente = Number(e.data.gente) || 0; S.sala.gravacao = String(e.data.gravacao || "");
+    /* quanto durou de verdade: de quando a pessoa entrou até a hora em que saiu. O Encerrar já vem com esse tempo */
+    if (!S.fim) { if (S.sala.gente > 0) { if (!S.r.inicio) S.r.inicio = Date.now(); S.r.saida = null; } else if (S.r.inicio && !S.r.saida) S.r.saida = Date.now(); guardar(); }
     if (e.data.anfitriao && !e.data.temSessao && sessao()) { try { q.contentWindow.postMessage({ para: "sala", acao: "sessao", sessao: { id: S.id, cliente: cliente().nome || "", numero: C.numSessao(sessao()) } }, location.origin); } catch (x) {} }
     pintarBarraVideo();
     const quer = raizHtml.classList.contains("ks-mini") ? "mini" : "cheio";
@@ -740,9 +742,9 @@
     const f = F(); if (!f) return esqueleto();
     const pri = esc(C.primeiro(c.nome)), slug = C.pagina && C.pagina.slug;
     const ts = C.d.testes.filter(function (t) { return t.perfil_id === S.pid && t.status !== "cancelado"; }).slice().reverse();
-    return '<section class="t-cartao ks-bloco">' + bh("Mapas de " + pri, '<button class="t-btn sec mini" type="button" data-agendar-teste="' + S.pid + '">+ Agendar mapa</button>') +
+    return '<section class="t-cartao ks-bloco">' + bh("Mapas de " + pri, '<button class="t-btn sec mini" type="button" data-puxar-mapa="' + S.pid + '">Puxar já feito</button> <button class="t-btn sec mini" type="button" data-agendar-teste="' + S.pid + '">+ Agendar mapa</button>') +
         (ts.length ? ts.map(function (t) {
-          const T = C.TESTE[t.teste] || ["🧪", t.teste];
+          const T = C.TESTE[t.teste] || ["🗺️", t.teste];
           return '<div class="ks-mapa"><span class="ks-mapa-ic">' + T[0] + '</span><div class="ks-mapa-m"><b>' + esc(T[1]) + "</b><small>" + (t.status === "feito" ? "Feito em " + C.data(t.feito_em || t.disponivel_em) : t.disponivel_em > C.hoje ? "Agendado para " + C.data(t.disponivel_em) : "Liberado desde " + C.data(t.disponivel_em) + " · ainda não fez") + "</small></div>" +
             (t.status === "feito" ? '<label class="k-check ks-mapa-v"><button type="button" class="t-chave' + (t.mostrar_resultado ? " on" : "") + '" role="switch" aria-checked="' + !!t.mostrar_resultado + '" aria-label="' + pri + ' vê o resultado" data-liberar="' + t.id + '"></button><span>' + pri + " vê o resultado</span></label>" : '<span class="t-selo atencao">Aguardando</span>') + "</div>";
         }).join("") : '<p class="ks-apoio" style="margin:0">Nenhum mapa agendado para ' + pri + " pela Clínica.</p>") + "</section>" +
@@ -794,7 +796,8 @@
   function encerrar() {
     const s = sessao(); if (!s || !S || s.situacao !== "agendada") return;
     const c = cliente(), pri = esc(C.primeiro(c.nome));
-    const valor = s.valor != null ? s.valor : (c.valor != null ? c.valor : null), outroDia = s.data !== C.hoje;
+    const ult = C.d.sessoes.filter(function (x) { return x.perfil_id === S.pid && x.situacao === "realizada" && Number(x.valor) > 0; }).pop();   /* sem valor na ficha: o da última sessão */
+    const valor = s.valor != null ? s.valor : c.valor != null ? c.valor : ult ? ult.valor : null, outroDia = s.data !== C.hoje;
     const jan = C.janela({ titulo: "Encerrar a sessão " + C.numSessao(s), selo: C.primeiro(c.nome), semFoco: true, corpo:
       (outroDia ? '<div class="t-aviso atencao" style="margin-bottom:14px">Esta sessão está marcada para ' + C.data(s.data) + ". Confira o dia em que ela aconteceu.</div>" +
         '<div class="t-campo"><label for="eData">Data da sessão</label><input id="eData" type="date" value="' + esc(s.data > C.hoje ? C.hoje : s.data) + '"></div>' : "") +
@@ -805,7 +808,7 @@
         '<label class="k-check k-check-p">' + C.chave("tarefaAcao", S.r.tarefaAcao !== false, "Também vira ação no plano") + "<span>Também vira ação no plano de " + pri + "</span></label></div>" +
       '<div class="t-linha2"><div class="t-campo"><label for="eValor">Valor da sessão</label><input id="eValor" inputmode="decimal" value="' + esc(valorTxt(valor)) + '" placeholder="Sem valor"></div>' +
       '<div class="t-campo"><span class="t-rot">Pagamento</span><label class="k-check" style="padding:9px 0">' + C.chave("pago", s.pago, "Pago") + "<span>Já foi pago</span></label></div></div>" +
-      '<div class="t-campo"><label for="eDur">Duração (minutos)</label><input id="eDur" type="number" min="10" max="300" value="' + durDe(s) + '"></div>' +
+      '<div class="t-campo"><label for="eDur">Duração (minutos)</label><input id="eDur" type="number" min="1" max="300" value="' + (S.r.inicio ? Math.min(300, Math.max(1, Math.round(((S.r.saida || Date.now()) - S.r.inicio) / 60000))) : durDe(s)) + '">' + (S.r.inicio ? '<div class="ajuda">Contada pela chamada. Pode mudar.</div>' : "") + "</div>" +
       '<p class="k-mini" style="margin:0">As suas notas privadas já estão salvas.' + (S.sala ? " Ao salvar, a sala de vídeo fecha para todos." : "") + "</p>",
       botoes: [{ txt: "Salvar e encerrar", acao: async function (j) {
         const vTxt = j.q("#eValor").value.trim(), v = vTxt ? C.lerValor(vTxt) : null;

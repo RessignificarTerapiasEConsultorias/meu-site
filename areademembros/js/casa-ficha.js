@@ -1,14 +1,14 @@
 /* Casa da terapeuta: a ficha do cliente (9 abas). Tudo o que aparece aqui passa pelas regras de sigilo do banco. */
 (function (C) {
   const esc = C.esc, brl = C.brl;
-  const ABAS = [["resumo", "Resumo"], ["anamnese", "Anamnese"], ["areas", "Áreas e ações"], ["sessoes", "Sessões"], ["testes", "Testes"], ["evolucao", "Evolução"], ["cliente-ve", "O que o cliente vê"], ["cadastro", "Cadastro"], ["financeiro", "Financeiro"]];
+  const ABAS = [["resumo", "Resumo"], ["anamnese", "Anamnese"], ["areas", "Áreas e ações"], ["sessoes", "Sessões"], ["testes", "Mapas"], ["evolucao", "Evolução"], ["cliente-ve", "O que o cliente vê"], ["cadastro", "Cadastro"], ["financeiro", "Financeiro"]];
   const SECAO_DA_ABA = { anamnese: "anamnese", areas: "areas", sessoes: "sessoes", testes: "testes", evolucao: "areas", cadastro: "cadastro" };
   const SECOES = [
     ["cadastro", "Cadastro", "Nome, contato, endereço e dados pessoais.", "Pode corrigir os próprios dados"],
     ["anamnese", "Anamnese", "Responde as perguntas do seu modelo e vê as próprias respostas.", "Pode responder e mudar as respostas"],
     ["areas", "Áreas e ações", "A roda da vida, as notas de cada área e as ações combinadas.", "Pode marcar ações e dar notas"],
     ["sessoes", "Sessões", "Data, tema, resumo e tarefa de cada sessão. Nunca as notas privadas.", ""],
-    ["testes", "Testes", "Os testes agendados e os resultados que você liberar.", ""]
+    ["testes", "Mapas", "Os mapas agendados e os resultados que você liberar.", ""]
   ];
   const STATUS = { a_fazer: "A fazer", em_andamento: "Em andamento", feito: "Feito", cancelado: "Cancelado" };
   const SUGESTOES = ["Financeira", "Amorosa", "Família", "Amizades", "Estudos", "Carreira", "Saúde física", "Saúde emocional", "Autoestima", "Espiritualidade", "Lazer", "Propósito"];
@@ -55,7 +55,7 @@
       supa().from("terapia_anamnese").select("dados,atualizado_em,atualizado_por").eq("perfil_id", id).maybeSingle(),
       supa().rpc("terapia_acessos_ler", { p_paciente: id }),
       supa().rpc("perfil_dados_ler", { p_perfil: id }),
-      supa().from("testes_resultados").select("id,teste,data,pontuacao,menor_melhor,dimensoes,observacao").eq("perfil_id", id).order("data"),
+      supa().from("testes_resultados").select("id,teste,data,pontuacao,menor_melhor,dimensoes,observacao,visivel_cliente,resposta_id").eq("perfil_id", id).order("data"),
       c && c.email ? supa().from("travas_respostas").select("id,dados,criado_em").eq("terapeuta_id", C.eu.id).eq("dados->>email", String(c.email).toLowerCase()).order("criado_em", { ascending: false }).limit(5) : Promise.resolve({ data: [] }),
       ids.length ? supa().from("terapia_gravacoes").select(C.CAMPOS_GRAVACAO).in("sessao_id", ids).order("criado_em") : Promise.resolve({ data: [] })
     ]);
@@ -124,7 +124,7 @@
       '<div class="k-lista">' +
       (C.iniciarSessao ? '<button class="k-linha" type="button" data-x="iniciar"><span class="t-foto"><b>▶️</b></span><span class="k-meio"><b>Iniciar uma sessão agora</b><small>Abre a tela da sessão: roteiro, ações, mapas e notas</small></span></button>' : "") +
       '<button class="k-linha" type="button" data-x="agendar"><span class="t-foto"><b>📅</b></span><span class="k-meio"><b>Agendar sessão</b><small>Uma ou várias, toda semana no mesmo horário</small></span></button>' +
-      '<button class="k-linha" type="button" data-x="teste"><span class="t-foto"><b>🧪</b></span><span class="k-meio"><b>Agendar teste</b><small>O código é criado sozinho</small></span></button>' +
+      '<button class="k-linha" type="button" data-x="teste"><span class="t-foto"><b>🗺️</b></span><span class="k-meio"><b>Agendar mapa</b><small>O código é criado sozinho</small></span></button>' +
       (C.ehMaster ? "" : '<button class="k-linha" type="button" data-x="convite"><span class="t-foto"><b>✉️</b></span><span class="k-meio"><b>Mandar convite para a área</b><small>E-mail para ' + esc(C.primeiro(c.nome)) + " criar a senha e entrar</small></span></button>") +
       "</div>" +
       '<div class="t-campo" style="margin:16px 0 0"><span class="t-rot">Situação</span><div class="k-filtros" style="margin:0">' + ["ativo", "pausado", "encerrado"].map(function (s) { return '<button type="button" class="k-chip" data-sit-f="' + s + '" aria-pressed="' + (c.situacao === s) + '">' + C.SITUACAO[s][0] + "</button>"; }).join("") + '</div><div class="ajuda">Pausados e encerrados saem da lista principal, mas nada é apagado.</div></div>' });
@@ -163,8 +163,8 @@
       '<div class="t-cartao"><h3>Próximas ações</h3>' + (pend.length ? pend.map(htmlAcao).join("") : '<p class="k-mini" style="margin:0">Nenhuma ação pendente.</p>') +
       '<h3 style="margin-top:16px">Última sessão</h3>' + (u ? '<div class="t-tempo"><div class="t-ses"><b>' + C.dataCurta(u.data) + (u.tema ? " · " + esc(u.tema) : "") + "</b><small>" + (u.humor_antes != null || u.humor_depois != null ? 'Humor <span class="t-humor-mini">' + (u.humor_antes == null ? "–" : u.humor_antes) + " → " + (u.humor_depois == null ? "–" : u.humor_depois) + "</span>" : "") + (u.tarefa ? (u.humor_antes != null ? " · " : "") + "tarefa: " + esc(u.tarefa) : "") + "</small>" + (C.f.notas[u.id] ? '<span class="t-selo so" style="margin-top:6px">🔒 Nota privada · só você vê</span>' : "") + "</div></div>" : '<p class="k-mini" style="margin:0">Nenhuma sessão registrada ainda.</p>') + "</div></div>" +
       '<div class="t-grade2"><div class="t-cartao"><h3>Humor antes e depois das sessões</h3>' + (comHumor.length >= 2 ? linhas(comHumor.map(function (s, i) { return "S" + (i + 1); }), comHumor.map(function (s) { return s.humor_antes; }), comHumor.map(function (s) { return s.humor_depois; }), "Humor antes e depois de cada sessão") + leg("Antes", "Depois") : '<p class="k-mini" style="margin:0">O gráfico aparece depois de duas sessões com o humor marcado.</p>') + "</div>" +
-      '<div class="t-cartao"><h3>Testes</h3>' + (testes.length ? testes.map(function (t) { const T = C.TESTE[t.teste] || ["🧪", t.teste]; return '<div class="t-acao"><span style="font-size:20px">' + T[0] + "</span><div><span>" + esc(T[1]) + "</span><small>" + (t.status === "feito" ? "Feito em " + C.data(t.feito_em) : "Agendado para " + C.data(t.disponivel_em)) + "</small></div>" + (t.status === "feito" ? (t.mostrar_resultado ? '<span class="t-selo ve" style="margin-left:auto">👁 Liberado</span>' : '<span class="t-selo so" style="margin-left:auto">🔒 Só você</span>') : '<span class="t-selo atencao" style="margin-left:auto">Agendado</span>') + "</div>"; }).join("") : '<p class="k-mini" style="margin:0">Nenhum teste agendado.</p>') +
-      '<div style="margin-top:14px"><button class="t-btn sec mini" type="button" data-agendar-teste="' + id + '">+ Agendar teste</button></div></div></div>';
+      '<div class="t-cartao"><h3>Mapas</h3>' + (testes.length ? testes.map(function (t) { const T = C.TESTE[t.teste] || ["🗺️", t.teste]; return '<div class="t-acao"><span style="font-size:20px">' + T[0] + "</span><div><span>" + esc(T[1]) + "</span><small>" + (t.status === "feito" ? "Feito em " + C.data(t.feito_em) : "Agendado para " + C.data(t.disponivel_em)) + "</small></div>" + (t.status === "feito" ? (t.mostrar_resultado ? '<span class="t-selo ve" style="margin-left:auto">👁 Liberado</span>' : '<span class="t-selo so" style="margin-left:auto">🔒 Só você</span>') : '<span class="t-selo atencao" style="margin-left:auto">Agendado</span>') + "</div>"; }).join("") : '<p class="k-mini" style="margin:0">Nenhum mapa agendado.</p>') +
+      '<div style="margin-top:14px"><button class="t-btn sec mini" type="button" data-agendar-teste="' + id + '">+ Agendar mapa</button></div></div></div>';
   };
 
   /* ---------- Anamnese ---------- */
@@ -323,21 +323,22 @@
       }).join("") + "</div></section>" : '<div class="t-vazio"><b>Nenhuma sessão ainda</b>Use “Registrar sessão” depois de atender, ou “Agendar” para marcar.</div>');
   };
 
-  /* ---------- Testes ---------- */
+  /* ---------- Mapas ---------- */
   ABA.testes = function (f, c) {
     const ts = C.d.testes.filter(function (t) { return t.perfil_id === c.id && t.status !== "cancelado"; });
     const slug = C.pagina && C.pagina.slug;
-    f.innerHTML = secao("Testes", "testes", '<button class="t-btn sec mini" type="button" data-resultado-novo="' + c.id + '">+ Lançar resultado</button><button class="t-btn mini" type="button" data-agendar-teste="' + c.id + '">+ Agendar teste</button>') +
+    f.innerHTML = secao("Mapas", "testes", '<button class="t-btn sec mini" type="button" data-puxar-mapa="' + c.id + '">Puxar mapa já feito</button><button class="t-btn sec mini" type="button" data-resultado-novo="' + c.id + '">+ Lançar resultado</button><button class="t-btn mini" type="button" data-agendar-teste="' + c.id + '">+ Agendar mapa</button>') +
       (ts.length ? ts.map(function (t) {
-        const T = C.TESTE[t.teste] || ["🧪", t.teste];
+        const T = C.TESTE[t.teste] || ["🗺️", t.teste];
         return '<div class="t-teste"><div><b>' + T[0] + " " + esc(T[1]) + (t.status === "feito" ? ' <span class="t-selo ok">Feito</span>' : ' <span class="t-selo atencao">Agendado</span>') + "</b><small>" + (t.status === "feito" && t.feito_em ? "Feito em " + C.data(t.feito_em) : "Disponível a partir de " + C.data(t.disponivel_em)) + " · código " + esc(t.codigo) + "</small></div>" +
           '<label class="k-check" style="font-size:14px"><button type="button" class="t-chave' + (t.mostrar_resultado ? " on" : "") + '" role="switch" aria-checked="' + t.mostrar_resultado + '" aria-label="Resultado liberado ao cliente" data-liberar="' + t.id + '"></button>Cliente vê o resultado</label></div>';
-      }).join("") : '<div class="t-vazio" style="margin-bottom:12px"><b>Nenhum teste agendado</b>Agende um teste: ele aparece em “Meus testes”, na área de ' + esc(C.primeiro(c.nome)) + ".</div>") +
-      (C.f.travas.length ? '<section class="t-cartao" style="margin-top:14px"><h3>Respostas no seu Teste de Travas</h3>' + C.f.travas.map(function (r) { const d = r.dados || {}; return '<div class="t-acao"><span style="font-size:20px">🔑</span><div><span>Respondeu em ' + C.data(r.criado_em) + "</span><small>" + (d.travaMaisForte ? "Trava mais forte: " + esc(d.travaMaisForte) : "") + (d.geral != null ? " · índice geral " + esc(d.geral) : "") + "</small></div></div>"; }).join("") + (slug ? '<a class="t-btn sec mini" style="margin-top:10px" href="/teste/?t=' + encodeURIComponent(slug) + '#admin">Ver o resultado completo na área do teste</a>' : "") + "</section>" : "") +
+      }).join("") : '<div class="t-vazio" style="margin-bottom:12px"><b>Nenhum mapa agendado</b>Agende um mapa: ele aparece em “Meus testes”, na área de ' + esc(C.primeiro(c.nome)) + ".</div>") +
+      (C.f.travas.length ? '<section class="t-cartao" style="margin-top:14px"><h3>Respostas no seu Teste de Travas</h3>' + C.f.travas.map(function (r) { const d = r.dados || {}; return '<div class="t-acao"><span style="font-size:20px">🔑</span><div><span>Respondeu em ' + C.data(r.criado_em) + "</span><small>" + (d.travaMaisForte ? "Trava mais forte: " + esc(d.travaMaisForte) : "") + (d.geral != null ? " · índice geral " + esc(d.geral) : "") + "</small></div></div>"; }).join("") + (slug ? '<a class="t-btn sec mini" style="margin-top:10px" href="/teste/?t=' + encodeURIComponent(slug) + '#admin">Ver o resultado completo na área dos mapas</a>' : "") + "</section>" : "") +
       (C.f.resultados.length ? '<section class="t-cartao" style="margin-top:14px"><h3>Resultados registrados</h3>' + C.f.resultados.map(function (r) {
         const dims = Array.isArray(r.dimensoes) ? r.dimensoes.filter(function (d) { return d && d.nome; }) : [];
         return '<div class="t-acao"><span style="font-size:20px">📋</span><div><span>' + esc(r.teste) + "</span><small>" + C.data(r.data) + (r.pontuacao != null ? " · pontuação " + esc(String(r.pontuacao).replace(".", ",")) + (r.menor_melhor ? " (quanto menor, melhor)" : "") : "") + (r.observacao ? " · " + esc(r.observacao) : "") + "</small>" +
           (dims.length ? '<small style="display:block">' + dims.map(function (d) { return esc(d.nome) + ": <b>" + esc(String(d.nota).replace(".", ",")) + "</b>"; }).join(" · ") + "</small>" : "") +
+          (r.resposta_id ? '<label class="k-check" style="font-size:14px;margin-top:6px"><button type="button" class="t-chave' + (r.visivel_cliente ? " on" : "") + '" role="switch" aria-checked="' + !!r.visivel_cliente + '" aria-label="Resultado liberado ao cliente" data-resultado-ver="' + esc(r.id) + '"></button>Cliente vê o resultado</label>' : "") +
           '</div><button class="t-btn sec mini" type="button" style="margin-left:auto" data-resultado-apagar="' + esc(r.id) + '" aria-label="Apagar o resultado de ' + esc(r.teste) + ", de " + C.data(r.data) + '">Apagar</button></div>';
       }).join("") + "</section>" : "");
   };
@@ -424,7 +425,7 @@
       '<div class="t-campo"><label for="cdEnd">Endereço</label><textarea id="cdEnd" maxlength="400" style="min-height:64px">' + esc(d.endereco || "") + "</textarea></div>" +
       '<div class="t-campo"><label for="cdSit">Situação</label><select id="cdSit">' + ["ativo", "pausado", "encerrado"].map(function (s) { return '<option value="' + s + '"' + (c.situacao === s ? " selected" : "") + ">" + C.SITUACAO[s][0] + "</option>"; }).join("") + "</select></div>" +
       (C.temFuso ? C.fusoCampo(c.id, "cdFuso").replace("</select></div>", '</select><div class="ajuda">Serve para mostrar o horário do cliente ao lado do seu na hora de agendar. No automático, vale o do aparelho dele.</div></div>') : "") +
-      '<p class="k-mini">' + (c.desde ? "Cliente desde " + C.data(c.desde) : "") + (c.origem ? " · veio " + ({ terapeuta: "do seu cadastro", teste: "do seu teste", venda: "de uma compra" }[c.origem] || "de " + esc(c.origem)) : "") + "</p>" +
+      '<p class="k-mini">' + (c.desde ? "Cliente desde " + C.data(c.desde) : "") + (c.origem ? " · veio " + ({ terapeuta: "do seu cadastro", teste: "do seu mapa", venda: "de uma compra" }[c.origem] || "de " + esc(c.origem)) : "") + "</p>" +
       '<button class="t-btn" type="button" id="cdSalvar"' + (podeDados ? "" : " disabled") + ">Salvar cadastro</button></section>";
     f.querySelector("#cdSalvar").addEventListener("click", async function (e) {
       const vt = f.querySelector("#cdValor").value.trim(), v = vt ? C.lerValor(vt) : null;
@@ -556,7 +557,7 @@
   /* ---------- Linha do tempo ---------- */
   ABA2.linha = function (f, c, sub) {
     sub = sub === "sessoes" || sub === "testes" ? sub : "";
-    f.innerHTML = sub2(c.id, "linha", sub, [["", "Tudo"], ["sessoes", "Sessões"], ["testes", "Testes"]]) + '<div id="fSub"></div>';
+    f.innerHTML = sub2(c.id, "linha", sub, [["", "Tudo"], ["sessoes", "Sessões"], ["testes", "Mapas"]]) + '<div id="fSub"></div>';
     const box = f.querySelector("#fSub");
     if (sub) { ABA[sub](box, c); return; }
     const id = c.id, ses = C.d.sessoes.filter(function (s) { return s.perfil_id === id && s.situacao !== "cancelada"; });
@@ -573,7 +574,7 @@
         '<button class="t-btn mini' + (pend ? "" : " sec") + '" type="button" data-sessao="' + s.id + '">' + (pend ? "Registrar" : "Abrir") + "</button></div>") });
     });
     C.d.testes.filter(function (t) { return t.perfil_id === id && t.status !== "cancelado"; }).forEach(function (t) {
-      const T = C.TESTE[t.teste] || ["🧪", t.teste];
+      const T = C.TESTE[t.teste] || ["🗺️", t.teste];
       if (t.status === "feito") ev.push({ d: String(t.feito_em || t.disponivel_em), h: item("teste", "testes", "Fez o " + esc(T[1]), "em " + C.data(t.feito_em || t.disponivel_em), '<div class="k-linha-pe">' + (t.mostrar_resultado ? pill("info", "👁 resultado liberado") : pill("so", "🔒 resultado só com você")) + '<a class="t-btn sec mini" href="#/clientes/' + id + '/linha/testes">Ver</a></div>') });
       else (t.disponivel_em > C.hoje ? fut : ev).push(t.disponivel_em > C.hoje ? { d: t.disponivel_em, h: item("teste", "testes", esc(T[1]) + " agendado", "disponível a partir de " + C.data(t.disponivel_em) + " · código " + esc(t.codigo)) } : { d: t.disponivel_em, h: item("teste", "testes", esc(T[1]) + " liberado", "desde " + C.data(t.disponivel_em) + " · ainda não fez · código " + esc(t.codigo)) });
     });
@@ -590,7 +591,7 @@
     if (fut.length) h += '<div class="k-lt-mes">Próximas</div>' + fut.sort(function (a, b) { return String(a.d) < String(b.d) ? -1 : 1; }).map(function (e) { return e.h; }).join("");
     let mes = "";
     ev.forEach(function (e) { const m = String(e.d).slice(0, 7); if (m !== mes) { mes = m; h += '<div class="k-lt-mes">' + MES_NOME[Number(m.slice(5, 7)) - 1] + " de " + m.slice(0, 4) + "</div>"; } h += e.h; });
-    box.innerHTML = h ? '<section class="t-cartao"><div class="k-lts">' + h + "</div></section>" : '<div class="t-vazio"><b>Nada por aqui ainda</b>As sessões, os testes, a anamnese e as ações aparecem aqui, na ordem em que acontecem.</div>';
+    box.innerHTML = h ? '<section class="t-cartao"><div class="k-lts">' + h + "</div></section>" : '<div class="t-vazio"><b>Nada por aqui ainda</b>As sessões, os mapas, a anamnese e as ações aparecem aqui, na ordem em que acontecem.</div>';
   };
 
   /* ---------- Plano: áreas da vida + ações em quadro ---------- */
@@ -659,7 +660,39 @@
     ABA[sub](f.querySelector("#fSub"), c);
   };
 
-  /* ---------- resultado de teste lançado à mão (um teste feito fora do site, em papel ou em outro sistema) ---------- */
+  /* ---------- puxar um mapa que a pessoa já fez (pelo link, pelo código ou antes de ser cliente) ---------- */
+  C.puxarMapa = async function (pid) {
+    const c = C.d.porId[pid]; if (!c) return;
+    const pri = esc(C.primeiro(c.nome));
+    const j = C.janela({ titulo: "Puxar mapa já feito", selo: C.primeiro(c.nome), corpo: '<div class="t-campo"><label for="pmBusca">Procurar pelo nome de quem respondeu</label><input id="pmBusca" type="search" autocomplete="off"></div><div data-lista><p class="k-mini">Procurando…</p></div>', botoes: [{ txt: "Fechar", cls: "sec" }] });
+    const r = await supa().rpc("mapas_feitos", { p_perfil: pid }), box = j.q("[data-lista]"); if (!box) return;
+    if (r.error) { box.innerHTML = '<div class="t-aviso erro">Não consegui abrir os mapas agora. Feche e tente de novo.</div>'; return; }
+    const l = (r.data || []).sort(function (a, b) { return a.em < b.em ? 1 : -1; }), limpo = function (t) { return String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); };
+    const linha = function (x) { const T = C.TESTE[x.mapa] || ["🗺️", x.mapa]; return '<div class="k-linha"><span class="t-foto"><b style="font-size:18px">' + T[0] + '</b></span><span class="k-meio"><b>' + esc(T[1]) + "</b><small>" + esc(x.nome) + " · " + C.data(x.em) + '</small></span><span class="k-fim">' + (x.ja ? '<span class="t-selo ok">Já está na ficha</span>' : '<button class="t-btn mini" type="button" data-pm="' + esc(x.id) + '">Puxar</button>') + "</span></div>"; };
+    const pinta = function () {
+      const q = limpo(j.q("#pmBusca").value.trim()), dele = l.filter(function (x) { return x.dele; }), acha = q ? l.filter(function (x) { return limpo(x.nome).indexOf(q) > -1; }).slice(0, 40) : [];
+      box.innerHTML = q ? (acha.length ? '<div class="k-lista">' + acha.map(linha).join("") + "</div>" : '<div class="t-vazio"><b>Ninguém com esse nome</b>Confira como a pessoa escreveu ao responder.</div>') :
+        dele.length ? '<div class="k-grupo-t">Feitos com o e-mail de ' + pri + '</div><div class="k-lista">' + dele.map(linha).join("") + "</div>" : '<div class="t-vazio"><b>Nenhum mapa com o e-mail de ' + pri + "</b>Se a pessoa usou outro e-mail, procure pelo nome acima.</div>";
+    };
+    pinta(); j.q("#pmBusca").addEventListener("input", pinta);
+    box.addEventListener("click", async function (e) {
+      const b = e.target.closest("[data-pm]"); if (!b) return;
+      const x = l.find(function (y) { return y.id === b.dataset.pm; }); b.disabled = true;
+      if (!x.dele && !(await C.confirmar("Este mapa é de " + pri + "?", "Quem respondeu foi <b>" + esc(x.nome) + "</b>, com outro e-mail. Puxe só se for a mesma pessoa.", "Sim, puxar"))) { b.disabled = false; return; }
+      const g = await supa().rpc("mapa_puxar", { p_perfil: pid, p_mapa: x.mapa, p_resposta: x.id });
+      if (g.error || !g.data || !g.data.ok) { b.disabled = false; C.toast("Não consegui puxar o mapa. Tente de novo.", true); return; }
+      x.ja = true; pinta(); C.toast("O resultado está na ficha. Só você vê, até liberar."); C.atualizar();
+    });
+  };
+  document.addEventListener("click", async function (e) {
+    const p = e.target.closest("[data-puxar-mapa]"); if (p) { C.puxarMapa(p.dataset.puxarMapa); return; }
+    const v = e.target.closest("[data-resultado-ver]"); if (!v) return;
+    const on = !v.classList.contains("on"); v.disabled = true;
+    const r = await supa().from("testes_resultados").update({ visivel_cliente: on }).eq("id", v.dataset.resultadoVer);
+    C.toast(r.error ? "Não consegui mudar. Tente de novo." : on ? "Resultado liberado para o cliente." : "Agora só você vê.", !!r.error); C.atualizar();
+  });
+
+  /* ---------- resultado de mapa lançado à mão (um mapa feito fora do site, em papel ou em outro sistema) ---------- */
   const lerNumero = function (t) { t = String(t == null ? "" : t).trim().replace(",", "."); return t === "" || !/^-?\d+(\.\d+)?$/.test(t) ? NaN : Number(t); };
   C.lancarResultado = function (pid) {
     const c = C.d.porId[pid]; if (!c) return;
@@ -667,24 +700,24 @@
     const nomes = []; antes.slice().reverse().forEach(function (r) { if (r.teste && nomes.indexOf(r.teste) === -1) nomes.push(r.teste); });
     Object.keys(C.TESTE).forEach(function (k) { if (nomes.indexOf(C.TESTE[k][1]) === -1) nomes.push(C.TESTE[k][1]); });
     const linhaDim = function (n, v) { return '<div class="kr-dim" style="display:flex;gap:8px;margin-bottom:8px"><input aria-label="Nome da dimensão" placeholder="Ex.: Medo de errar" maxlength="60" value="' + esc(n || "") + '" style="flex:2;min-width:0"><input aria-label="Nota" inputmode="decimal" placeholder="Nota" maxlength="8" value="' + esc(v || "") + '" style="flex:1;min-width:0"></div>'; };
-    /* ao repetir o mesmo teste, os nomes das dimensões já vêm preenchidos */
+    /* ao repetir o mesmo mapa, os nomes das dimensões já vêm preenchidos */
     const dimsDe = function (nome) { const r = antes.slice().reverse().find(function (x) { return x.teste === nome && Array.isArray(x.dimensoes) && x.dimensoes.length; }); return r ? r.dimensoes.map(function (d) { return linhaDim(d.nome, ""); }).join("") : linhaDim("", ""); };
     const ini = antes.length ? antes[antes.length - 1].teste : "";
     const j = C.janela({ titulo: "Lançar resultado", selo: C.primeiro(c.nome), corpo:
-      '<p class="k-mini" style="margin:0 0 10px">Para um teste feito fora do site, em papel ou em outro sistema. Os testes agendados aqui guardam o resultado sozinhos.</p>' +
-      /* quem vê: o mesmo que vale para a parte Testes da ficha (a regra é do banco; aqui só fica à vista antes de salvar) */
+      '<p class="k-mini" style="margin:0 0 10px">Para um mapa feito fora do site, em papel ou em outro sistema. Os mapas agendados aqui guardam o resultado sozinhos.</p>' +
+      /* quem vê: o mesmo que vale para a parte Mapas da ficha (a regra é do banco; aqui só fica à vista antes de salvar) */
       (C.f && C.f.id === pid && verSecao("testes")
-        ? '<div class="t-aviso atencao" id="krVe" style="margin:0 0 14px">👁 ' + esc(C.primeiro(c.nome)) + " vê este resultado na área dela, com as dimensões e a observação, porque a parte Testes está liberada. Para mudar, abra “O que o cliente vê”, na ficha.</div>"
-        : '<p class="k-mini" id="krVe" style="margin:0 0 14px">🔒 Só você vê: a parte Testes não está liberada para ' + esc(C.primeiro(c.nome)) + ".</p>") +
-      '<div class="t-campo"><label for="krNome">Teste</label><input id="krNome" maxlength="80" list="krLista" placeholder="Ex.: Teste de Travas Mentais" value="' + esc(ini) + '"><datalist id="krLista">' + nomes.map(function (n) { return '<option value="' + esc(n) + '">'; }).join("") + "</datalist></div>" +
+        ? '<div class="t-aviso atencao" id="krVe" style="margin:0 0 14px">👁 ' + esc(C.primeiro(c.nome)) + " vê este resultado na área dela, com as dimensões e a observação, porque a parte Mapas está liberada. Para mudar, abra “O que o cliente vê”, na ficha.</div>"
+        : '<p class="k-mini" id="krVe" style="margin:0 0 14px">🔒 Só você vê: a parte Mapas não está liberada para ' + esc(C.primeiro(c.nome)) + ".</p>") +
+      '<div class="t-campo"><label for="krNome">Mapa</label><input id="krNome" maxlength="80" list="krLista" placeholder="Ex.: Teste de Travas Mentais" value="' + esc(ini) + '"><datalist id="krLista">' + nomes.map(function (n) { return '<option value="' + esc(n) + '">'; }).join("") + "</datalist></div>" +
       '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px"><div class="t-campo"><label for="krData">Data</label><input id="krData" type="date" value="' + C.hoje + '" max="' + C.hoje + '"></div>' +
       '<div class="t-campo"><label for="krPont">Pontuação geral</label><input id="krPont" inputmode="decimal" maxlength="10" placeholder="Ex.: 62"></div></div>' +
-      '<label class="k-check" style="margin-bottom:14px">' + C.chave("menor", !!(antes.length && antes[antes.length - 1].menor_melhor), "Quanto menor a pontuação, melhor") + "<span>Neste teste, quanto menor a pontuação, melhor</span></label>" +
-      '<div class="t-campo"><span class="t-rot">Dimensões (opcional)</span><div id="krDims">' + dimsDe(ini) + '</div><button class="t-btn sec mini" type="button" id="krMais">+ Adicionar dimensão</button><div class="ajuda">Cada parte do teste com a sua nota. Ao repetir o mesmo teste, os nomes já vêm preenchidos.</div></div>' +
+      '<label class="k-check" style="margin-bottom:14px">' + C.chave("menor", !!(antes.length && antes[antes.length - 1].menor_melhor), "Quanto menor a pontuação, melhor") + "<span>Neste mapa, quanto menor a pontuação, melhor</span></label>" +
+      '<div class="t-campo"><span class="t-rot">Dimensões (opcional)</span><div id="krDims">' + dimsDe(ini) + '</div><button class="t-btn sec mini" type="button" id="krMais">+ Adicionar dimensão</button><div class="ajuda">Cada parte do mapa com a sua nota. Ao repetir o mesmo mapa, os nomes já vêm preenchidos.</div></div>' +
       '<div class="t-campo" style="margin-bottom:0"><label for="krObs">Observação</label><textarea id="krObs" rows="2" maxlength="600"></textarea></div>',
       botoes: [{ txt: "Salvar resultado", acao: async function (j) {
         const nome = j.q("#krNome").value.trim();
-        if (nome.length < 2) { C.toast("Escreva o nome do teste.", true); j.q("#krNome").focus(); return; }
+        if (nome.length < 2) { C.toast("Escreva o nome do mapa.", true); j.q("#krNome").focus(); return; }
         const data = j.q("#krData").value; if (!data) { C.toast("Escolha a data.", true); return; }
         const dims = []; let ruim = false;
         j.el.querySelectorAll("#krDims .kr-dim").forEach(function (l) {
