@@ -3,7 +3,7 @@ import * as T from "../comum/three/three.module.min.js";
 import { Peca, bolaG, tubo, cubo, tela } from "../comum/pecas.js";
 import { criarBoneco, visualPadrao } from "./boneco.js";
 
-const TINTA = 0x14204a, V = (x, y, z) => new T.Vector3(x, y, z), limitar = (v, a, b) => Math.max(a, Math.min(b, v)), TRAVE = 190;
+const TINTA = 0x14204a, V = (x, y, z) => new T.Vector3(x, y, z), limitar = (v, a, b) => Math.max(a, Math.min(b, v)), TRAVE = 172;
 const CAMERAS = { perto: .66, media: .92, longe: 1.25 };
 
 /* camisa: metade esquerda da textura é a frente, a direita são as costas, com o número */
@@ -32,7 +32,7 @@ export function criarCena(arena) {
   cena.background = tela(4, 256, c => { const g = c.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, "#1A78E0"); g.addColorStop(.6, "#7CC4FF"); g.addColorStop(1, "#DDF2FF"); c.fillStyle = g; c.fillRect(0, 0, 4, 256); });
   cena.fog = new T.Fog(0xcfe8ff, 9000, 26000);
   r3.toneMapping = T.ACESFilmicToneMapping; r3.toneMappingExposure = 1.12;
-  cena.add(new T.HemisphereLight(0xdfefff, 0x3c7a4a, 1.5)); const sol = new T.DirectionalLight(0xfff1d6, 2.7); sol.position.set(-1200, 2200, 900); cena.add(sol);
+  cena.add(new T.HemisphereLight(0xdfefff, 0x7a9a80, 1.5)); const sol = new T.DirectionalLight(0xfff1d6, 2.7); sol.position.set(-1200, 2200, 900); cena.add(sol);
   const mat = new T.MeshLambertMaterial({ vertexColors: true }), M4 = new T.Matrix4(), cor = new T.Color(), P3 = V(0, 0, 0), branco = new T.MeshBasicMaterial({ color: 0xffffff });
   let olhar = 0, estadio = null, chaveEstadio = "", publico = [], jogadores = [], juizes = [], chave = null, wAnt = 0, hAnt = 0, lento = 0, quadros = 0, redes = [];
 
@@ -72,7 +72,7 @@ export function criarCena(arena) {
     const rede = new T.BufferGeometry(); rede.setAttribute("position", new T.Float32BufferAttribute(linhas, 3)); estadio.add(new T.LineSegments(rede, new T.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .55 })));
     /* bandeirinhas, bancos, placas e arquibancadas (o lado da câmera fica aberto) */
     for (const x of [C.x1, C.x2]) for (const z of [C.y1, C.y2]) p.por(tubo, 0xffffff, x, 45, z, 0, 0, 0, 3, 90, 3).por(cubo, 0xffc21a, x + (x < C.cx ? 16 : -16), 78, z, 0, 0, 0, 30, 22, 3);
-    for (const s of [-1, 1]) { const x = C.cx + s * 520 * C.k - 0; p.por(cubo, 0xf3f6ff, x, 70, C.y1 - 190, 0, 0, 0, 420 * C.k + 80, 8, 110).por(cubo, 0x2c62cf, x, 34, C.y1 - 235, 0, 0, 0, 420 * C.k + 80, 68, 14).por(cubo, 0x14204a, x, 20, C.y1 - 185, 0, 0, 0, 400 * C.k + 60, 20, 50); }
+    for (const s of [-1, 1]) { const x = C.cx + s * 520 * C.k - 0; p.por(cubo, 0xf3f6ff, x, 56, C.y1 - 230, 0, 0, 0, 420 * C.k + 80, 6, 90).por(cubo, 0x2c62cf, x, 28, C.y1 - 268, 0, 0, 0, 420 * C.k + 80, 56, 12).por(cubo, 0x14204a, x, 16, C.y1 - 225, 0, 0, 0, 400 * C.k + 60, 16, 44); }
     const placas = [], gente = [], RECUO = 420, lados = [[C.cx, C.y1 - RECUO, C.L + 900, 0, -1], [C.x1 - RECUO - 60, C.meio, C.H + 300, -1, 0], [C.x2 + RECUO + 60, C.meio, C.H + 300, 1, 0]], FILAS = leve ? 12 : 16;
     lados.forEach(([x, z, comp, nx, nz], l) => {
       const ry = nx ? Math.PI / 2 : 0, n = Math.round(comp / 260), L = comp / n; for (let i = 0; i < n; i++) { const d = -comp / 2 + L * (i + .5); placas.push([nx ? x + nx * -60 : x + d, nx ? z + d : z + nz * -60, ry, L - 8, i + l * 2]); }
@@ -99,12 +99,12 @@ export function criarCena(arena) {
   function escalar(e) {
     for (const j of [...jogadores, ...juizes]) { cena.remove(j.b.raiz); j.b.soltar(); j.tex.dispose(); if (j.aro) j.aro.material.dispose(); }
     jogadores = e.gente.map(p => {
-      const t = p.goleiro ? { tipo: "lisa", cores: [e.goleiros[p.time]], calcao: e.goleiros[p.time], meiao: e.goleiros[p.time] } : e.roupas[p.time], tex = pintarCamisa(t, String(p.numero), p.nome);
+      const t = p.goleiro ? { tipo: "lisa", cores: [e.goleiros[p.time]], calcao: e.goleiros[p.time], meiao: e.goleiros[p.time] } : e.roupas[p.time], tex = pintarCamisa(t, String(p.numero), p.camisa || p.nome);
       const b = criarBoneco(p.visual || visualPadrao(p.i * 3 + p.time * 5), { camisa: tex, manga: t.cores[0], calcao: t.calcao || "#ffffff", meiao: t.meiao || t.cores[t.cores.length > 1 && t.tipo !== "peito" ? 1 : 0], luva: p.goleiro ? "#f4f6fb" : null, chuteira: p.craque ? "#F2C230" : null });
       const aro = new T.Mesh(gAro, new T.MeshBasicMaterial({ color: 0xffc21a, transparent: true, opacity: .95, depthWrite: false })); aro.position.y = 2.5; aro.renderOrder = 2; b.raiz.add(aro); cena.add(b.raiz); return { b, tex, aro, x: p.x, y: p.y, vel: 0, ang: p.ang, lado: 1 };
     });
     juizes = [0, 1, 2].map(i => { const tex = pintarCamisa({ tipo: "lisa", cores: ["#F5E11B"] }, ""), b = criarBoneco(visualPadrao(i * 4 + 2), { camisa: tex, manga: "#F5E11B", calcao: "#15171C", meiao: "#15171C" }); cena.add(b.raiz);
-      const item = new T.Mesh(cubo, new T.MeshBasicMaterial({ color: i ? 0xff3b30 : 0xffd400 })); item.scale.set(i ? .02 : .1, i ? .2 : .14, i ? .26 : .015); item.position.set(i ? 0 : .02, i ? -.72 : -.36, i ? .13 : 0); if (i) { const haste = new T.Mesh(tubo, new T.MeshBasicMaterial({ color: 0x15171c })); haste.scale.set(.012, .5, .012); haste.position.y = -.55; b.mao.add(haste); const am = new T.Mesh(cubo, new T.MeshBasicMaterial({ color: 0xffd400 })); am.scale.set(.022, .1, .13); am.position.set(0, -.77, .065); b.mao.add(am); } b.mao.add(item); item.visible = !!i; return { b, tex, item, x: e.C.cx + (i - 1) * 400, y: i === 1 ? e.C.y1 - 60 : i === 2 ? e.C.y2 + 60 : e.C.meio + 200, vel: 0, ang: 0 }; });
+      const item = new T.Mesh(cubo, new T.MeshBasicMaterial({ color: i ? 0xff3b30 : 0xffd400 })); item.scale.set(i ? .02 : .1, i ? .2 : .26, i ? .26 : .1); item.position.set(i ? 0 : .02, i ? -.72 : -.42, i ? .13 : 0); if (i) { const haste = new T.Mesh(tubo, new T.MeshBasicMaterial({ color: 0x15171c })); haste.scale.set(.012, .5, .012); haste.position.y = -.55; b.mao.add(haste); const am = new T.Mesh(cubo, new T.MeshBasicMaterial({ color: 0xffd400 })); am.scale.set(.022, .1, .13); am.position.set(0, -.77, .065); b.mao.add(am); } b.mao.add(item); item.visible = !!i; return { b, tex, item, x: e.C.cx + (i - 1) * 400, y: i === 1 ? e.C.y1 - 60 : i === 2 ? e.C.y2 + 60 : e.C.meio + 200, vel: 0, ang: 0 }; });
     festa.t = 0; festa.gols = [...e.gols]; bx = e.bola.x; by = e.bola.y; foco.pronto = false;
   }
 
@@ -145,10 +145,10 @@ export function criarCena(arena) {
       if (e.joga) {
         /* segue a bola, sem deixar o seu jogador sair da tela; no gol, mostra a rede */
         const dist = 1760 * k, frente = bola.dono && e.rumo ? e.rumo(bola.dono.time) : 0; olhar += (frente - olhar) * Math.min(1, dt * 1.5); const vista = dist * Math.tan(cam.fov * Math.PI / 360) * cam.aspect, eu = festa.t > 0 ? null : e.meu; let ax = bola.x, ay = bola.y;
-        ax += olhar * vista * .22; if (eu) { ax = bola.x * .7 + eu.x * .3 + olhar * vista * .22; ay = bola.y * .65 + eu.y * .35; ax = limitar(ax, eu.x - vista * .7, eu.x + vista * .7); ay = limitar(ay, eu.y - 420 * k, eu.y + 360 * k); }
-        const meia = em ? 60 : Math.max(200, vista * .7); ax = limitar(ax, Math.min(C.cx, C.x1 + meia), Math.max(C.cx, C.x2 - meia)); ay = limitar(ay, C.y1 + 120 * k, C.y2 - 60 * k);
+        ax += olhar * vista * .22; if (eu) { ax = bola.x * .7 + eu.x * .3 + olhar * vista * .22; ay = bola.y * .65 + eu.y * .35; ax = limitar(ax, eu.x - vista * .95, eu.x + vista * .95); ay = limitar(ay, eu.y - 420 * k, eu.y + 360 * k); }
+        const meia = em ? 60 : festa.t > 0 ? vista * .45 : Math.max(200, vista * .7); ax = limitar(ax, Math.min(C.cx, C.x1 + meia), Math.max(C.cx, C.x2 - meia)); ay = limitar(ay, C.y1 + 120 * k, C.y2 - 300 * k);
         const s = foco.pronto ? 1 - Math.exp(-4.5 * dt) : 1; foco.x += (ax - foco.x) * s; foco.y += (ay - foco.y) * s; foco.pronto = true;
-        const perto = festa.t > 0 ? .8 : 1; cam.position.set(foco.x, 620 * k * perto, foco.y + 1650 * k * perto); cam.lookAt(foco.x, 60, foco.y - 160);
+        const perto = festa.t > 0 ? .85 : 1; cam.position.set(foco.x, 620 * k * perto, foco.y + 1650 * k * perto); cam.lookAt(foco.x, 60, foco.y - 160);
       } else { const a = .75 + Math.sin(e.relogio * .2) * .4, r = 900; cam.fov = 38; cam.position.set(C.cx + Math.cos(a) * r, 330, C.meio + Math.sin(a) * r); const lado = cam.aspect > 1.2 ? 260 : 0; cam.lookAt(C.cx - 40 + Math.sin(a) * lado, cam.aspect > 1.2 ? 150 : 40, C.meio - Math.cos(a) * lado); foco.pronto = false; }
       cam.updateProjectionMatrix(); r3.render(cena, cam);
       /* aparelho lento: baixa a nitidez */

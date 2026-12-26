@@ -11,8 +11,12 @@ Abra `index.html` para ver o menu. São arquivos simples, sem instalação nem e
 | `comum/rede.js` | Salas online com código, até 10 pessoas no futebol e 5 no tiro |
 | `regras-firebase.json` | Regras do banco para as salas (caminho `jogos`) |
 | `futebol/times.js` | Times: nome, desenho e cores da camisa |
-| `futebol/jogo.js` | Regras do futebol. Ajustes no bloco `CONFIG`, no começo |
-| `futebol/cena.js` | Desenho em 3D do futebol: estádio, câmera, jogadores com a camisa do time e bola. Usa os personagens de `tiro/pilotos` |
+| `futebol/jogo.js` | Telas, opções e textos do futebol |
+| `futebol/regras.js` | Regras do futebol, sem tela: física da bola, robôs, faltas, bola parada, dois tempos. Ajustes em `CONFIG`, `NIVEIS` (fácil, médio, difícil) e `ESQUEMAS` |
+| `futebol/craques.js` | Craques da loja: uma linha por jogador, com habilidades e aparência |
+| `futebol/loja.js` | Moedas, compra e escalação dos craques (guardados só no aparelho) |
+| `futebol/boneco.js` | Jogador em forma de gente: peças, cortes de cabelo e animações |
+| `futebol/cena.js` | Desenho em 3D do futebol: estádio, câmera, juízes e bola |
 | `comum/pecas.js` | Peças para montar os cenários em 3D dos dois jogos |
 | `tiro/cena.js` | Desenho em 3D do tiro: arena, câmera atrás do jogador, robôs e armas |
 | `tiro/bonecos.js` e `tiro/pilotos/` | Personagens do Kart Online, de pé e segurando a arma |

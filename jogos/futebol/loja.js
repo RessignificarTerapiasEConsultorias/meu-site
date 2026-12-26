@@ -1,7 +1,7 @@
 /* Loja do futebol: moedas, craques comprados e quem entra no time. Tudo fica guardado só neste aparelho. */
 import { CRAQUES } from "./craques.js";
 import { ESQUEMAS, HABILIDADES, NIVEIS, tamanho } from "./regras.js";
-import { PELES, CORES_CABELO } from "./boneco.js";
+import { PELES, CORES_CABELO, mistura } from "./boneco.js";
 
 export const CHAVE = "jogos.futebol.loja", SETORES = { G: "Goleiro", D: "Defesa", M: "Meio-campo", A: "Ataque" };
 export const carteira = { v: 1, moedas: 0, tem: [], titulares: [] };
@@ -25,7 +25,7 @@ export function escalar(id, entra) {
 /* quem entra em campo neste tamanho de jogo: os melhores titulares de cada setor */
 export function escalacao(formato) {
   const v = vagasDe(formato), l = carteira.titulares.map(i => porId[i]).filter(Boolean).sort((a, b) => notaDe(b) - notaDe(a)), fica = [];
-  for (const c of l) if (v[c.setor] > 0) { v[c.setor]--; fica.push({ id: c.id, setor: c.setor, nome: c.nome, atr: c.atr, visual: c.visual }); }
+  for (const c of l) if (v[c.setor] > 0) { v[c.setor]--; fica.push({ id: c.id, setor: c.setor, nome: c.nome, camisa: c.camisa, atr: c.atr, visual: c.visual }); }
   return fica;
 }
 /* moedas do fim da partida */
@@ -46,12 +46,13 @@ export function retrato(c) {
   forma(cores[0], () => { x.moveTo(34, 124); x.quadraticCurveTo(38, 92, 66, 88); x.lineTo(94, 88); x.quadraticCurveTo(122, 92, 126, 124); }); x.fillStyle = cores[1]; x.fillRect(74, 90, 12, 32);
   if (v.cabelo === 4) forma(cab, () => x.arc(80, 44, 40, 0, 7)); if (v.cabelo === 3) forma(cab, () => x.roundRect(46, 30, 68, 66, 22));
   if (v.cabelo === 6) for (let i = 0; i < 6; i++) forma(cab, () => x.roundRect(46 + i * 12, 40, 8, 54, 4));
-  forma(pele, () => x.roundRect(70, 74, 20, 22, 6)); forma(pele, () => x.ellipse(80, 54, 27, 32, 0, 0, 7)); forma(pele, () => x.ellipse(52, 56, 5, 8, 0, 0, 7)); forma(pele, () => x.ellipse(108, 56, 5, 8, 0, 0, 7));
+  forma(pele, () => x.roundRect(70, 74, 20, 22, 6)); forma(pele, () => x.ellipse(80, 54, 25 + (v.forte || 1) * 2, 32, 0, 0, 7)); forma(pele, () => x.ellipse(52, 56, 5, 8, 0, 0, 7)); forma(pele, () => x.ellipse(108, 56, 5, 8, 0, 0, 7));
+  if (v.barba === 4) { x.save(); x.globalAlpha = .35; x.beginPath(); x.ellipse(80, 54, 27, 32, 0, 0, 7); x.clip(); x.fillStyle = cab; x.fillRect(40, 64, 80, 40); x.restore(); }
   if (v.barba === 1) { x.save(); x.beginPath(); x.ellipse(80, 54, 27, 32, 0, 0, 7); x.clip(); x.fillStyle = cab; x.fillRect(40, 64, 80, 40); x.fillStyle = pele; x.beginPath(); x.ellipse(80, 60, 15, 10, 0, 0, 7); x.fill(); x.restore(); }
   if (v.barba === 2) forma(cab, () => x.roundRect(72, 74, 16, 12, 5)); if (v.barba === 3) { x.fillStyle = cab; x.fillRect(68, 66, 24, 5); }
   const topo = (h, l = 28) => { x.save(); x.beginPath(); x.ellipse(80, 52, l, 33, 0, 0, 7); x.clip(); x.fillStyle = cab; x.fillRect(40, 10, 80, h); x.restore(); };
-  if ([1, 3, 5, 6].includes(v.cabelo)) topo(30); if (v.cabelo === 7) { topo(26); forma(cab, () => x.ellipse(84, 22, 22, 10, -.2, 0, 7)); } if (v.cabelo === 2) { topo(22); forma(cab, () => x.roundRect(72, 8, 16, 30, 6)); } if (v.cabelo === 5) { forma(cab, () => x.arc(80, 14, 11, 0, 7)); topo(30); }
-  if (v.faixa) { x.fillStyle = "#fff"; x.fillRect(53, 34, 54, 7); x.strokeRect(53, 34, 54, 7); }
+  if ([1, 3, 5, 6, 11].includes(v.cabelo)) topo(v.cabelo === 11 ? 26 : 30); if (v.cabelo === 8 || v.cabelo === 10) { x.globalAlpha = .5; topo(20); x.globalAlpha = 1; } if (v.cabelo === 10) forma(cab, () => x.ellipse(80, 20, 20, 12, 0, 0, 7)); if (v.cabelo === 9) { forma(cab, () => x.arc(80, 30, 30, Math.PI, 0)); topo(30); } if (v.cabelo === 7) { topo(26); forma(cab, () => x.ellipse(84, 22, 22, 10, -.2, 0, 7)); } if (v.cabelo === 2) { topo(22); forma(cab, () => x.roundRect(72, 8, 16, 30, 6)); } if (v.cabelo === 5) { forma(cab, () => x.arc(80, 14, 11, 0, 7)); topo(30); }
+  if (+v.faixa === 2) { x.fillStyle = "#15171C"; x.fillRect(53, 36, 54, 4); } else if (v.faixa) { x.fillStyle = "#fff"; x.fillRect(53, 34, 54, 7); x.strokeRect(53, 34, 54, 7); }
   x.fillStyle = "#14204A"; for (const ox of [69, 91]) { x.beginPath(); x.arc(ox, 54, 3.2, 0, 7); x.fill(); } x.lineWidth = 3; x.beginPath(); x.arc(80, 64, 9, .25, 2.9); x.stroke();
   x.font = "italic 900 30px Kanit,system-ui,sans-serif"; x.textAlign = "left"; x.lineWidth = 5; x.strokeStyle = "#ffffff"; x.strokeText(nota, 6, 30); x.fillStyle = "#14204A"; x.fillText(nota, 6, 30); x.font = "800 13px Nunito,system-ui,sans-serif"; x.fillText({ G: "GOL", D: "DEF", M: "MEI", A: "ATA" }[c.setor], 8, 46);
   return retratos[c.id] = t.toDataURL();
