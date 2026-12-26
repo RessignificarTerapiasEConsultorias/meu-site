@@ -24,7 +24,7 @@ window.Motor = (() => {
   const ler = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const gravar = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* sem armazenamento, segue o jogo */ } };
   const limitar = (v, a, b) => Math.max(a, Math.min(b, v));
-  const EU = "eu", P = 1 / 60;
+  const EU = "eu", P = 1 / 60, VOZ = new URL("voz.js", document.currentScript.src).href;
   /* frequência inicial, final, duração, tipo de onda */
   /* linha de escolhas: [[valor, texto]] */
   const escolha = (titulo, itens, atual, mudar, pode = true) => {
@@ -68,14 +68,14 @@ window.Motor = (() => {
     addEventListener("keydown", e => {
       if (e.ctrlKey || e.metaKey || e.altKey || e.target.tagName === "INPUT") return;
       if (e.code === "Escape" || e.code === "KeyP") { if (!e.repeat) { if (estado !== "pausa") pausar(); else if (performance.now() - pausouEm > 350) seguir(); } return; }
-      if (estado !== "jogando") return;
-      if (/^(Arrow|Space)/.test(e.code)) e.preventDefault();
+      if (estado !== "jogando") return; if (e.code === "KeyV" && !e.repeat && podeVoz()) return micro.onclick();
+      if (/^(Arrow|Space)/.test(e.code)) e.preventDefault(); if (tres && e.code === "KeyR" && !e.repeat) rato.recarrega++;
       if (!e.repeat) for (const a of acoes) if (a.teclas.includes(e.code)) toques[a.id]++;
       teclas.add(e.code);
     });
     addEventListener("keyup", e => teclas.delete(e.code));
 
-    const rato = { fogo: false, zoom: false, x: -1, y: -1 }, dedos = new Map(); let girou = 0;
+    const rato = { fogo: false, zoom: false, recarrega: 0, x: -1, y: -1 }, dedos = new Map(); let girou = 0;
 
     /* manches do celular */
     const manche = (lado, nome) => {
@@ -106,14 +106,14 @@ window.Motor = (() => {
     arena.addEventListener("touchstart", e => {
       conferir(e); if (estado !== "jogando") return;
       for (const t of e.changedTouches) {
-        const a = t.target; if (a.closest(".cantos,.cortina")) continue; if (e.cancelable) e.preventDefault(); if (a.closest(".acoes") && !a.closest(".fogo")) continue;
+        const a = t.target; if (a.closest(".cantos,.cortina,.micro")) continue; if (e.cancelable) e.preventDefault(); if (a.closest(".acoes") && !a.closest(".fogo")) continue;
         const papel = a.closest(".fogo") ? "fogo" : t.clientX < arena.clientWidth * .45 ? "andar" : "olhar";
         if (papel === "andar") { for (const [id, d] of dedos) if (d.papel === "andar") dedos.delete(id); andar.pegar(t.clientX, t.clientY); } if (papel === "fogo") rato.fogo = true;
         dedos.set(t.identifier, { papel, x: t.clientX, y: t.clientY });
       }
     }, { passive: false });
     arena.addEventListener("touchmove", e => {
-      conferir(e); if (estado === "jogando" && e.cancelable && !e.target.closest(".cortina")) e.preventDefault();
+      conferir(e); if (estado === "jogando" && e.cancelable && !e.target.closest(".cortina,.micro")) e.preventDefault();
       for (const t of e.changedTouches) { const d = dedos.get(t.identifier); if (!d) continue; if (d.papel === "andar") andar.mover(t.clientX, t.clientY); else if (tres && estado === "jogando") { p.girar(t.clientX - d.x, t.clientY - d.y, true); girou = performance.now(); } d.x = t.clientX; d.y = t.clientY; }
     }, { passive: false });
     for (const n of ["touchend", "touchcancel"]) addEventListener(n, conferir, true);
@@ -130,18 +130,18 @@ window.Motor = (() => {
       addEventListener("mouseup", e => { if (e.button === 0) rato.fogo = false; if (e.button === 2) rato.zoom = false; });
       addEventListener("mousemove", e => { if (arena.classList.contains("toque")) return; rato.x = preso() ? -1 : e.clientX; rato.y = e.clientY; if (preso() || e.target === tela) girar(limitar(e.movementX, -200, 200), limitar(e.movementY, -200, 200), false); });
       document.addEventListener("pointerlockchange", () => { if (!preso()) { rato.fogo = rato.zoom = false; if (estado === "jogando") pausar(); } });
-      const caixa = el("div", "acoes so-toque"), zoom = el("button", "bt claro", "Zoom"), fogo = el("button", "bt fogo", "Atirar"); caixa.append(zoom, fogo); arena.append(caixa); zoom.onpointerdown = () => { rato.zoom = !rato.zoom; zoom.classList.toggle("sol", rato.zoom); };
+      const caixa = el("div", "acoes so-toque"), zoom = el("button", "bt claro", "Mirar"), fogo = el("button", "bt fogo", "Atirar"), carga = el("button", "bt claro carga", "Recarregar"); caixa.append(carga, zoom, fogo); arena.append(caixa); zoom.onpointerdown = () => { rato.zoom = !rato.zoom; zoom.classList.toggle("sol", rato.zoom); }; carga.onpointerdown = () => { if (estado === "jogando") rato.recarrega++; };
     }
     arena.addEventListener("contextmenu", e => { if (e.target.tagName !== "INPUT") e.preventDefault(); });
     const soltarTudo = () => { teclas.clear(); rato.fogo = false; andar.soltar(); dedos.clear(); };
     addEventListener("orientationchange", soltarTudo);
 
-    /* controles: [x, y, ângulo, mirando, fogo, contagem de cada ação]; em 3D: [x, y, ângulo, 1, fogo, inclinação] */
+    /* controles: [x, y, ângulo, mirando, fogo, contagem de cada ação]; em 3D: [x, y, ângulo, 1, fogo, inclinação, arma, ...o que o jogo quiser mandar junto] */
     const meuControle = () => {
       if (tres) {
         const t = (...c) => c.some(k => teclas.has(k)) ? 1 : 0, joga = estado === "jogando", toque = arena.classList.contains("toque"); let x = t("KeyD") - t("KeyA"), y = t("KeyS") - t("KeyW"); if (x && y) { x *= .707; y *= .707; } if (andar.ativo) { x = andar.x; y = andar.y; } if (!joga) x = y = 0;
         let gx = t("ArrowRight") - t("ArrowLeft"), gy = t("ArrowDown") - t("ArrowUp"); if (joga && rato.x >= 0 && !toque) { const w = arena.clientWidth; if (rato.x > w * .9) gx += .8; if (rato.x < w * .1) gx -= .8; } if (joga && (gx || gy)) p.girar(gx * 16, gy * 9, false);
-        return p.controle({ x, y, fogo: joga && (rato.fogo || !!t("Space")), zoom: joga && rato.zoom, toque, girando: performance.now() - girou < 120 }, meuId, P);
+        return p.controle({ x, y, fogo: joga && (rato.fogo || !!t("Space")), zoom: joga && rato.zoom, recarrega: rato.recarrega, toque, girando: performance.now() - girou < 120 }, meuId, P);
       }
       if (estado !== "jogando") return [0, 0, 0, 0, 0, ...acoes.map(a => toques[a.id])];
       const t = (...c) => c.some(k => teclas.has(k)) ? 1 : 0;
@@ -152,7 +152,7 @@ window.Motor = (() => {
     const abrirControle = (id, c) => {
       const n = v => Number.isFinite(v) ? v : 0;
       let x = limitar(n(c[0]), -1, 1), y = limitar(n(c[1]), -1, 1); const d = Math.hypot(x, y); if (d > 1) { x /= d; y /= d; }
-      const r = { x, y, ang: n(c[2]), mirando: !!c[3], fogo: n(c[4]), inc: tres ? n(c[5]) : 0, arma: tres ? n(c[6]) : 0 }, antes = contados[id];
+      const r = { x, y, ang: n(c[2]), mirando: !!c[3], fogo: n(c[4]), inc: tres ? n(c[5]) : 0, arma: tres ? n(c[6]) : 0, extra: tres && Array.isArray(c) ? c.slice(7) : null }, antes = contados[id];
       acoes.forEach((a, i) => { r[a.id] = !!antes && c[5 + i] > antes[i]; }); contados[id] = acoes.map((a, i) => n(c[5 + i])); return r;
     };
 
@@ -167,6 +167,34 @@ window.Motor = (() => {
     };
     const fila = (...b) => { const f = el("div", "fila"); f.append(...b.filter(Boolean)); return f; };
     const outros = () => { const a = el("a", "bt claro", "Outros jogos"); a.href = "../../"; return a; };
+    /* conversa por voz com quem está na sala. O motor (comum/voz.js) só é baixado quando a pessoa liga */
+    const podeVoz = () => !!sala && typeof RTCPeerConnection === "function" && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia), micro = el("button", "bt claro micro", "Voz"), falando = el("p", "falando"); micro.hidden = falando.hidden = true; arena.append(micro, falando);
+    let motorVoz = null, salaVoz = null, vezVoz = 0, ligandoVoz = false, vozDita = ""; const vozAgora = () => motorVoz ? motorVoz.estado : { on: false, mic: "fechado", gente: {}, euFalo: false };
+    const nomeDe = id => sala && sala.gente[id] ? String(sala.gente[id].nome).slice(0, 14) : "", naVoz = () => sala ? Object.keys(sala.naVoz).filter(id => id !== meuId && sala.gente[id]) : [];
+    const vozMostra = () => {      // o botão na partida e quem está falando
+      const v = vozAgora(), anda = estado === "jogando"; micro.hidden = !anda || !podeVoz(); micro.textContent = ligandoVoz ? "Ligando" : !v.on ? "Voz" : v.mic === "aberto" ? "Mic aberto" : v.mic === "sem" ? "Só ouvindo" : "Mic fechado"; micro.classList.toggle("aberto", v.on && v.mic === "aberto"); micro.classList.toggle("fala", v.euFalo); micro.setAttribute("aria-label", !v.on ? "Ligar a voz" : v.mic === "aberto" ? "Fechar o microfone" : "Abrir o microfone");
+      const f = Object.keys(v.gente).filter(id => v.gente[id].fala && !v.gente[id].mudo).map(nomeDe).filter(Boolean); falando.hidden = !anda || !f.length; falando.textContent = f.length ? "Falando: " + f.join(", ") : "";
+      for (const li of document.querySelectorAll(".gente li[data-id]")) li.classList.toggle("fala", li.dataset.id === meuId ? v.euFalo : !!(v.gente[li.dataset.id] || {}).fala);
+    };
+    const vozMudou = () => { const v = vozAgora(), t = JSON.stringify([v.on, v.mic, ligandoVoz, Object.entries(v.gente).map(([id, g]) => [id, g.mic, g.st, g.mudo])]); Som.paraVoz.conversa(v.on); vozMostra(); if (t !== vozDita) { vozDita = t; for (const c of document.querySelectorAll(".vozes")) c.replaceWith(painelVoz()); if (estado === "sala" && cortina && cortina.dataset.t === "Sala") verSala(); } };
+    const recadoVoz = t => { espera.textContent = t; espera.hidden = false; const e = t; setTimeout(() => { if (espera.textContent === e) espera.hidden = true; }, 4000); };
+    async function ligarVoz() {
+      if (!podeVoz() || ligandoVoz || vozAgora().on) return; const s = sala, esta = ++vezVoz; ligandoVoz = true; acordarSom(); vozMudou();
+      try {
+        const M = await import(VOZ); if (esta !== vezVoz || sala !== s) return;
+        if (salaVoz !== s) { salaVoz = s; motorVoz = M.criaVoz({ bus: { get id() { return s.eu; }, voz: s.voz }, ice: s.ice, som: Som.paraVoz, conhece: id => !!s.gente[id], aoMudar: vozMudou, aoFalar: vozMostra, aoAviso: a => { const n = nomeDe(a.id); if (n) recadoVoz(a.t === "falhou" ? `A voz com ${n} não ligou. A internet de um dos dois não deixou.` : `${n} entrou na conversa por voz`); } }); }
+        const r = await motorVoz.liga(); if (r.on && !r.mic) recadoVoz("Sem microfone: você ouve, mas não fala. Libere o microfone nas configurações do navegador.");
+      } catch (e) { console.warn(e); recadoVoz("A voz não ligou. Confira a internet e tente de novo."); } finally { if (esta === vezVoz) { ligandoVoz = false; vozMudou(); } }
+    }
+    const largarVoz = () => { vezVoz++; ligandoVoz = false; const m = motorVoz; motorVoz = salaVoz = null; if (m) m.desliga(); vozMudou(); };
+    micro.onclick = () => { micro.blur(); if (vozAgora().on) motorVoz.microfone(); else ligarVoz(); };
+    /* o quadro da voz, na sala, na pausa e no resultado */
+    function painelVoz() {
+      const q = el("div", "vozes"); if (!podeVoz()) { q.hidden = true; return q; } const v = vozAgora(), la = naVoz().map(nomeDe).filter(Boolean), f = el("div", "fila");
+      q.append(el("p", "", ligandoVoz ? "Ligando a voz. Se o navegador perguntar, permita o microfone." : v.on ? (v.mic === "aberto" ? "Voz ligada, microfone aberto." : v.mic === "sem" ? "Voz ligada, mas sem microfone: você só ouve." : "Voz ligada, microfone fechado.") + (la.length ? " Na conversa: " + la.join(", ") + "." : " Ninguém mais ligou a voz ainda.") : la.length ? `${la.join(", ")} ${la.length > 1 ? "ligaram" : "ligou"} a voz. Ligue também para conversar.` : "Converse por voz com quem está na sala. Só fale com quem você conhece."));
+      if (v.on) f.append(botao(v.mic === "aberto" ? "Fechar o microfone" : "Abrir o microfone", () => motorVoz.microfone(), true), botao("Desligar a voz", largarVoz, true)); else { const b = botao("Ligar a voz", ligarVoz, !la.length); b.disabled = ligandoVoz; f.append(b); }
+      if (v.on || la.length) q.classList.add("tem"); q.append(f); return q;
+    }
     const ajuda = () => { const dl = el("dl"); for (const [k, v] of arena.classList.contains("toque") ? jogo.controles.toque : jogo.controles.teclado) dl.append(el("dt", "", k), el("dd", "", v)); return dl; };
     const alerta = () => { if (!recado) return null; const e = el("p", "erro", recado); e.setAttribute("role", "alert"); recado = ""; return e; };
     /* ajustes da pessoa, guardados no aparelho. Em jogo.ajustes: nível de 1 a 10 (sem itens) ou lista de itens */
@@ -210,7 +238,7 @@ window.Motor = (() => {
         const minha = ++vez; ocupado = true; esperando = false; er.classList.remove("esperando"); er.textContent = "Conectando..."; gravar("jogos.apelido", n); acordarSom();
         const espera = c => { const segue = minha === vez && estado === "menu" && er.isConnected; if (segue && !esperando) { esperando = true; er.classList.add("esperando"); er.textContent = `Procurando a sala ${c}... Confira se o código é esse. Se for, deixe esta tela aberta: você entra sozinho quando seu amigo voltar para o jogo.`; } return segue; };
         try { const s = await f(n, espera); if (estado !== "menu" || !er.isConnected) return s.sair(); receber(s); } catch (e) {
-          if (e.parou) { if (minha === vez) Rede.desligar(); return; }
+          if (e.parou) return;
           if (e.jogo) { const u = new URL("../" + e.jogo + "/index.html" + location.search, location.href); u.searchParams.set("sala", cod.value.trim().toUpperCase()); location.href = u.href; return; }      // código do outro jogo: leva para lá
           if (!e.paraPessoa) console.error(e); er.classList.remove("esperando"); er.textContent = e.paraPessoa ? e.message : "Algo falhou. Tente de novo.";
         }
@@ -242,8 +270,8 @@ window.Motor = (() => {
       s.aoMudar = () => {
         let novo = ""; for (const id in s.gente) if (!nomes[id]) { nomes[id] = String(s.gente[id].nome).slice(0, 14); if (id !== meuId) novo = nomes[id] + " entrou na sala"; } let foi = ""; for (const id in nomes) if (!s.gente[id]) { if (id !== meuId && id !== s.dono) foi = nomes[id] + " saiu da sala"; delete nomes[id]; }
         if (novo || foi) { chegou = novo || foi; if (novo) som("recorde"); if (s.souDono && estado === "jogando") { espera.textContent = chegou + (novo ? " e joga na próxima partida" : ""); espera.hidden = false; setTimeout(() => { espera.hidden = true; }, 4500); } }
-        if (s.inicio && s.inicio.n > numero) { numero = s.inicio.n; iniciar(limpa(s.inicio.config), (Array.isArray(s.inicio.elenco) ? s.inicio.elenco : []).slice(0, jogo.max).map(j => ({ id: String(j.id), nome: String(j.nome).slice(0, 14), lado: j.lado === 1 ? 1 : 0 }))); } else if (estado === "sala") verSala(); };
-      s.aoFechar = m => { sala = null; meuId = EU; recado = m; menu(); };
+        if (s.inicio && s.inicio.n > numero) { numero = s.inicio.n; iniciar(limpa(s.inicio.config), (Array.isArray(s.inicio.elenco) ? s.inicio.elenco : []).slice(0, jogo.max).map(j => ({ id: String(j.id), nome: String(j.nome).slice(0, 14), lado: j.lado === 1 ? 1 : 0 }))); } else if (estado === "sala") verSala(); if (motorVoz) motorVoz.confere(); vozMostra(); };
+      s.aoFechar = m => { largarVoz(); sala = null; meuId = EU; recado = m; menu(); };
       s.aoControle = (id, c) => { if (Array.isArray(c)) remotos[id] = c; };
       s.aoFoto = f => { if (!p || s.souDono || f.n !== numero || (f.k <= fotoVista && !f.fim)) return; fotoVista = Math.max(fotoVista, f.k); ultimaFoto = performance.now(); if (estado !== "fim") { p.aplicar(f.j); for (const e of f.ev) if (e[0] > visto) { visto = e[0]; mostrarEvento(e); } if (f.fim) terminar(f.fim); } };
       verSala();
@@ -257,7 +285,10 @@ window.Motor = (() => {
     function verSala() {
       estado = "sala"; btAj.hidden = btPausa.hidden = true; espera.hidden = true;
       const c = limpa(sala.config), eu = sala.gente[meuId] || { lado: 0 }, gente = Object.entries(sala.gente).sort((a, b) => a[1].t - b[1].t || (a[0] < b[0] ? -1 : 1)), lados = jogo.lados(c);
-      const pessoas = l => { const u = el("ul", "gente"); for (const [id, g] of l) u.append(el("li", id === meuId ? "voce" : "", g.nome + (id === meuId ? " (você)" : "") + (id === sala.dono ? ", criou a sala" : ""))); return u; };
+      const vz = vozAgora(), pessoas = l => { const u = el("ul", "gente"); for (const [id, g] of l) {
+        const li = el("li", id === meuId ? "voce" : "", g.nome + (id === meuId ? " (você)" : "") + (id === sala.dono ? ", criou a sala" : "")), o = vz.gente[id]; li.dataset.id = id;
+        if (sala.naVoz[id]) li.append(el("span", "selo", o && o.mudo ? "silenciado" : o && o.st === "falhou" ? "voz não ligou" : (id === meuId ? vz.mic === "aberto" : sala.naVoz[id].m) ? "na voz" : "mic fechado")); if (o) { const b = botao(o.mudo ? "Ouvir" : "Silenciar", () => motorVoz.mudo(id), true); b.classList.add("mini"); b.setAttribute("aria-label", (o.mudo ? "Voltar a ouvir " : "Silenciar ") + g.nome); li.append(b); } u.append(li);
+      } return u; };
       const quadro = el("div", "lados"); let cheio = "";
       if (!lados) { const q = el("div", "lado"); q.append(el("h2", "", `Na sala: ${gente.length} de ${jogo.max}`), pessoas(gente)); quadro.append(q); }
       else lados.forEach((l, i) => {
@@ -269,34 +300,34 @@ window.Motor = (() => {
       const cod = el("p", "codigo", sala.cod), conv = botao("Convidar", () => convidar(conv), true);
       const comecar = sala.souDono && botao("Começar", () => sala.comecar({ config: c, elenco: gente.map(([id, g]) => ({ id, nome: g.nome, lado: lados ? g.lado : 0 })) })); if (comecar) comecar.disabled = !!cheio;
       const topo = el("div", "topo-sala"); topo.append("Código", cod, conv);
-      abrir("Sala", [topo, situacao(gente), cheio && el("p", "erro", cheio), quadro, jogo.opcoes(c, (k, v) => { if (sala.souDono) { config[k] = v; guardarConfig(); } sala.mudarConfig(k, v); }, { souDono: sala.souDono, lado: eu.lado, sozinho: false }),
-        fila(comecar || null, btLoja(verSala), botao("Sair da sala", () => { sala.sair(); gravar(CS, ""); sala = null; meuId = EU; menu(); }, true))], true);
+      abrir("Sala", [topo, situacao(gente), cheio && el("p", "erro", cheio), quadro, painelVoz(), jogo.opcoes(c, (k, v) => { if (sala.souDono) { config[k] = v; guardarConfig(); } sala.mudarConfig(k, v); }, { souDono: sala.souDono, lado: eu.lado, sozinho: false }),
+        fila(comecar || null, btLoja(verSala), botao("Sair da sala", () => { largarVoz(); sala.sair(); gravar(CS, ""); sala = null; meuId = EU; menu(); }, true))], true);
     }
 
     /* partida */
-    const api = { evento(s, a) { const e = [++nEvento, s, a || 0]; eventos.push(e); if (eventos.length > 8) eventos.shift(); mostrarEvento(e); }, fim(d) { if (!fimDados) { fimDados = d; fimEnvios = 12; } } };
+    const api = { get numero() { return numero; }, evento(s, a) { const e = [++nEvento, s, a || 0]; eventos.push(e); if (eventos.length > 8) eventos.shift(); mostrarEvento(e); }, fim(d) { if (!fimDados) { fimDados = d; fimEnvios = 12; } } };
     function iniciar(c, lista) {
       elenco = lista; eventos = []; nEvento = visto = fotoVista = nFoto = 0; fimDados = null; fimEnvios = 0; aviso = null; ultimaFoto = performance.now();
       for (const o of [remotos, contados]) for (const k in o) delete o[k];
       if (sala && !lista.some(j => j.id === meuId)) { recado = ""; return verSala(); }     // chegou com a partida andando
       p = jogo.partida({ ...jogo.config, ...c }, lista, api); medir(); Object.assign(cam, p.camera(meuId)); mirarCamera(0);
-      fechar(); soltarTudo(); estado = "jogando"; btAj.hidden = btPausa.hidden = false; btPausa.textContent = sala ? "Sair" : "Pausa"; som(tres ? "largada" : "apito"); Som.musica(jogo.id); prender();
+      fechar(); soltarTudo(); estado = "jogando"; btAj.hidden = btPausa.hidden = false; btPausa.textContent = sala ? "Sair" : "Pausa"; som(tres ? "largada" : "apito"); Som.musica(jogo.id); prender(); vozMostra();
     }
-    const seguir = () => { fechar(); soltarTudo(); estado = "jogando"; prender(); };
+    const seguir = () => { fechar(); soltarTudo(); estado = "jogando"; prender(); vozMostra(); };
     const soltarMouse = () => { if (document.pointerLockElement) document.exitPointerLock(); };
     function pausar() {
-      if (estado !== "jogando") return; estado = "pausa"; pausouEm = performance.now(); soltarMouse(); telaPausa();
+      if (estado !== "jogando") return; estado = "pausa"; pausouEm = performance.now(); soltarMouse(); telaPausa(); vozMostra();
     }
     function telaPausa() {
-      if (sala) abrir("Sair da partida?", ["A partida continua para os outros enquanto você decide." + (sala.souDono ? " Se você sair, a sala fecha para todos." : ""), fila(botao("Continuar jogando", seguir), btLoja(telaPausa), btAjustes(telaPausa), botao("Sair da sala", () => { sala.sair(); sala = null; meuId = EU; menu(); }, true)), ajuda()]);
+      if (sala) abrir("Sair da partida?", ["A partida continua para os outros enquanto você decide." + (sala.souDono ? " Se você sair, a sala fecha para todos." : ""), painelVoz(), fila(botao("Continuar jogando", seguir), btLoja(telaPausa), btAjustes(telaPausa), botao("Sair da sala", () => { largarVoz(); sala.sair(); sala = null; meuId = EU; menu(); }, true)), ajuda()]);
       else abrir("Pausa", [fila(botao("Continuar", seguir), btLoja(telaPausa), btAjustes(telaPausa), botao("Recomeçar", () => iniciar(config, elenco), true), botao("Mudar a partida", preparar, true), outros()), ajuda()]);
     }
     btAj.onclick = () => { btAj.blur(); if (estado !== "jogando") return; pausar(); telaAjustes(seguir); };
     btPausa.onclick = () => { btPausa.blur(); pausar(); };
     function terminar(d) {
-      if (estado === "fim") return; estado = "fim"; soltarMouse(); btAj.hidden = btPausa.hidden = true; espera.hidden = true;
+      if (estado === "fim") return; estado = "fim"; soltarMouse(); btAj.hidden = btPausa.hidden = true; espera.hidden = true; vozMostra();
       const r = jogo.resultado(d, meuId, elenco), chave = "jogos." + jogo.id + ".recorde", antes = Number(ler(chave)) || 0, novo = r.pontos > antes; if (novo) { gravar(chave, String(r.pontos)); som("recorde"); } Som.musica(novo || /^Vit/.test(r.titulo) ? "vitoria" : /^Derrota/.test(r.titulo) ? "derrota" : "menu");
-      const tela = () => abrir(r.titulo, [r.texto, novo ? "Novo recorde: " + r.pontos + "!" : antes ? "Seu recorde: " + antes : "", sala ? fila(botao("Voltar para a sala", verSala), btLoja(tela)) : fila(botao("Jogar de novo", () => iniciar(config, elenco)), btLoja(tela), botao("Mudar a partida", preparar, true), outros())]); tela();
+      const tela = () => abrir(r.titulo, [r.texto, novo ? "Novo recorde: " + r.pontos + "!" : antes ? "Seu recorde: " + antes : "", sala ? painelVoz() : null, sala ? fila(botao("Voltar para a sala", verSala), btLoja(tela)) : fila(botao("Jogar de novo", () => iniciar(config, elenco)), btLoja(tela), botao("Mudar a partida", preparar, true), outros())]); tela();
     }
     const perdeuFoco = () => { soltarTudo(); if (!sala) pausar(); };
     addEventListener("blur", perdeuFoco); document.addEventListener("visibilitychange", () => { if (document.hidden) perdeuFoco(); });
@@ -311,7 +342,7 @@ window.Motor = (() => {
       if (!fimDados) p.passo(P, ctl);
       if (sala && ++tique % 3 === 0) sala.mandarFoto({ n: numero, k: ++nFoto, j: p.foto(), ev: eventos, ...(fimDados ? { fim: fimDados } : {}) });
       if (fimDados && (!sala || --fimEnvios <= 0)) terminar(fimDados);
-    }, get estado() { return estado; }, get sala() { return sala; }, get partida() { return p; }, get visao() { return visao; }, get meuId() { return meuId; } };
+    }, get estado() { return estado; }, get sala() { return sala; }, get partida() { return p; }, get visao() { return visao; }, get meuId() { return meuId; }, voz: () => motorVoz };
     const quadro = agora => {
       const dt = Math.min((agora - ultimo) / 1000, .1); sobra = Math.min(sobra + dt, .1); ultimo = agora;
       const anda = estado === "jogando" || (sala && estado === "pausa");
