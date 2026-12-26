@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="am-noite">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Teste da transcrição | Ressignificar</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilo.css?v=202611130100">
+<link rel="stylesheet" href="css/area-noite.css?v=20261223b">
+<style>
+  /* Teste da transcrição no próprio computador: só para o master. Nada é enviado nem guardado. */
+  .tt-passo{display:flex;gap:12px;align-items:baseline;margin-bottom:6px}
+  .tt-passo .n{font:600 22px var(--serif);color:var(--goldtxt);flex:none}
+  .tt-linha{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+  .tt-ops{display:grid;gap:10px;margin-top:12px}
+  .tt-op{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:#0A1528;border:1px solid var(--line);cursor:pointer}
+  .tt-op:has(input:checked){border-color:var(--goldtxt)}
+  .tt-op:has(input:disabled){opacity:.6;cursor:default}
+  .tt-op input{width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:#C9A24B}
+  .tt-op b,.tt-op span{display:block}.tt-op span{font-size:15px}
+  .tt-aviso{margin-top:12px;padding:11px 14px;border-radius:12px;background:#0A1528;border:1px solid var(--line);font-size:15px}
+  .tt-barra{height:12px;border-radius:8px;background:#060E1C;border:1px solid var(--line);overflow:hidden;margin-top:12px}
+  .tt-barra i{display:block;height:100%;width:0;background:#7ADFA8}
+  #ttSom{width:100%;margin-top:12px}
+  .tt-texto{margin-top:14px;display:grid;gap:10px}
+  .tt-texto p{margin:0;display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;font-size:16px;line-height:1.55}
+  .tt-texto time{color:var(--goldtxt);font-variant-numeric:tabular-nums;font-size:14px;padding-top:2px}
+  #ttResumo{width:100%;min-height:170px;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;border-radius:12px;padding:12px;resize:vertical}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="carregando" id="carregando">Carregando...</div>
+<div id="painel" hidden>
+  <header class="topo-painel">
+    <div class="marca"><img src="img/logo.png" alt=""><b>Ressignificar</b></div>
+    <div class="usuario"><span data-nome-usuario></span><button class="sair" data-sair>Sair</button></div>
+  </header>
+  <main class="conteudo-painel largo">
+    <a class="voltar" href="minha-clinica.html">← Voltar para Terapia</a>
+
+    <section class="cartao">
+      <h1>Teste da transcrição</h1>
+      <p class="ajuda">Uma IA gratuita passa a sua fala para texto dentro deste computador. O áudio não é enviado nem guardado: some quando você fecha a página. Use a sua própria voz, sem falar de clientes. Faça no computador em que você atende, pelo Chrome ou pelo Edge.</p>
+      <p class="tt-aviso" id="ttAparelho" role="status">Conferindo este computador…</p>
+    </section>
+
+    <section class="cartao">
+      <div class="tt-passo"><span class="n">1</span><h2>Escolher a versão da IA</h2></div>
+      <p class="ajuda">O navegador baixa a IA só na primeira vez. Prefira o Wi-Fi.</p>
+      <div class="tt-ops">
+        <label class="tt-op"><input type="radio" name="ttVersao" value="melhor"><div><b>Melhor qualidade</b><span class="ajuda" style="margin:0" data-tam="melhor"></span></div></label>
+        <label class="tt-op"><input type="radio" name="ttVersao" value="leve"><div><b>Mais leve</b><span class="ajuda" style="margin:0" data-tam="leve"></span></div></label>
+      </div>
+    </section>
+
+    <section class="cartao">
+      <div class="tt-passo"><span class="n">2</span><h2>Gravar a sua voz</h2></div>
+      <p class="ajuda">Fale normalmente por até 2 minutos, como numa sessão. Diga alguns nomes e faça uma pausa, para ver como ela se sai. Se preferir, escolha uma gravação de teste que já está no computador.</p>
+      <div class="tt-linha">
+        <button class="btn auto" type="button" id="ttGravar">Gravar</button>
+        <label class="btn auto contorno" for="ttArquivo" id="ttArquivoBotao">Escolher um arquivo</label>
+        <input type="file" id="ttArquivo" accept="audio/*,video/*" style="position:absolute;width:1px;height:1px;opacity:0">
+        <span id="ttEstado" class="ajuda" style="margin:0" role="status"></span>
+      </div>
+      <audio id="ttSom" controls hidden></audio>
+    </section>
+
+    <section class="cartao">
+      <div class="tt-passo"><span class="n">3</span><h2>Passar para texto</h2></div>
+      <div class="tt-linha">
+        <button class="btn auto" type="button" id="ttTranscrever" disabled>Transcrever</button>
+        <button class="btn auto contorno" type="button" id="ttParar" hidden>Parar</button>
+      </div>
+      <div class="tt-barra" id="ttBarra" hidden><i></i></div>
+      <p class="tt-aviso" id="ttAviso" role="status" hidden></p>
+      <div class="tt-texto" id="ttTexto"></div>
+    </section>
+
+    <section class="cartao">
+      <h2>Resultado para me passar</h2>
+      <p class="ajuda">Copie e cole na conversa com o Claude. Vão só os números: o que você falou não entra.</p>
+      <textarea id="ttResumo" readonly aria-label="Resultado do teste">Faça os passos acima para o resultado aparecer aqui.</textarea>
+      <div class="tt-linha"><button class="btn auto contorno" type="button" id="ttCopiar">Copiar o resultado</button><button class="btn auto contorno" type="button" id="ttApagar">Apagar a IA deste navegador</button><span id="ttCopiado" role="status" class="ajuda" style="margin:0"></span></div>
+    </section>
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js?v=202611120412"></script>
+<script src="js/auth.js?v=20261223a"></script>
+<script src="js/transcrever.js?v=20261227a"></script>
+<script src="js/teste-transcricao.js?v=20261227a"></script>
+</body>
+</html>
