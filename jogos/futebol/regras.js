@@ -82,10 +82,10 @@ export function criarPartida(config, elenco, api, extras = {}) {
     }
   }
   function parar(tipo, t, x, y, texto) {
-    fase = "parado"; const perto = l => maisPerto(l, { x, y });
-    const cobra = tipo === "tirometa" ? gente.find(p => p.time === t && p.goleiro && !p.fora) || perto(linha(t)) : tipo === "penalti" ? linha(t).reduce((a, b) => (b.atr.chu > a.atr.chu ? b : a)) : tipo === "saida" ? gente.find(p => p.time === t && p.k === n - 1 && !p.fora) || perto(linha(t)) : perto(linha(t));
+    fase = "parado"; const perto = l => maisPerto(l.length ? l : emCampo(t), { x, y }), bons = linha(t).length ? linha(t) : emCampo(t);
+    const cobra = tipo === "tirometa" ? gente.find(p => p.time === t && p.goleiro && !p.fora) || perto(linha(t)) : tipo === "penalti" ? bons.reduce((a, b) => (b.atr.chu > a.atr.chu ? b : a)) : tipo === "saida" ? gente.find(p => p.time === t && p.k === n - 1 && !p.fora) || perto(linha(t)) : perto(linha(t));
     parado = { tipo, time: t, x, y, t: 0, cobra, limite: 5 };
-    Object.assign(bola, { x, y, z: 0, vx: 0, vy: 0, vz: 0, dono: null, para: null, chute: 0 }); bola.ultimo = null;
+    Object.assign(bola, { x, y, z: 0, vx: 0, vy: 0, vz: 0, dono: null, para: null, chute: 0, cruzou: null }); bola.ultimo = null;
     const h = pessoas.filter(q => q.lado === t && q.p >= 0).sort((a, b) => dist(gente[a.p], bola) - dist(gente[b.p], bola))[0];
     if (h && !cobra.goleiro && !pessoas.some(q => q !== h && q.p === cobra.i)) h.p = cobra.i;
     if (texto) api.evento("apito", texto);
@@ -96,7 +96,7 @@ export function criarPartida(config, elenco, api, extras = {}) {
   /* ---------- bola ---------- */
   function soltar(p, ang, forca, sobe, som) {
     olhar(p, ang); p.est = E.CHUTE; p.tEst = .32; p.trava = .3;
-    Object.assign(bola, { dono: null, x: p.x + p.ax * 40, y: p.y + p.ay * 40, vx: p.ax * forca, vy: p.ay * forca, vz: sobe, ultimo: p, para: null, chute: 0 }); if (som) api.evento(som);
+    Object.assign(bola, { dono: null, x: p.x + p.ax * 40, y: p.y + p.ay * 40, vx: p.ax * forca, vy: p.ay * forca, vz: sobe, ultimo: p, para: null, chute: 0, quem: pessoaDe(p) || null, quemDe: p }); if (som) api.evento(som);
   }
   const apertado = p => gente.some(q => q.time !== p.time && !q.fora && dist(p, q) < 95);
   function aoGol(p, mira, rasteiro, penal) {
@@ -106,6 +106,7 @@ export function criarPartida(config, elenco, api, extras = {}) {
     soltar(p, ang, forca, lim((alto + G / 2 * t * t) / Math.max(t, .05), 0, 620), "chute"); bola.chute = ++nChute; stats.chutes[p.time]++;
   }
   function tocar(p, q, alto, forcado) {       // passe para o companheiro q, na frente dele
+    if (!q) return soltar(p, p.ang, 900, 200, "passe");
     const d0 = dist(p, q), tv = d0 / 900, alvo = { x: q.x + q.vx * tv * .8 + rumo(p.time) * (forcado ? 0 : 40), y: q.y + q.vy * tv * .8 }, d = dist(p, alvo) || 1, pas = p.atr.pas;
     const erro = gauss() * (.09 - .0006 * pas) * (pessoaDe(p) ? .7 : nivelDe(p).erro), ang = Math.atan2(alvo.y - p.y, alvo.x - p.x) + erro;
     if (alto) { const v = lim(d * .95, 620, 1500), t = d / v; soltar(p, ang, v, lim(G * t / 2, 150, 700), "passe"); }
@@ -135,18 +136,19 @@ export function criarPartida(config, elenco, api, extras = {}) {
     const t = vitima.time, x = lim(vitima.x, C.x1 + 20, C.x2 - 20), y = lim(vitima.y, C.y1 + 20, C.y2 - 20), penal = naArea(autor.time, { x, y }); stats.faltas[autor.time]++;
     derrubar(vitima, 1.1); let texto = penal ? "Pênalti!" : "Falta!";
     if (Math.random() < (deTras ? .75 : .22)) {
-      autor.amarelos++; if (autor.amarelos >= 2) { autor.fora = true; stats.vermelhos[autor.time]++; texto += " Cartão vermelho" + (autor.nome ? " para " + autor.nome : "") + "!"; for (const h of pessoas) if (h.p === autor.i) { const q = maisPerto(linha(autor.time).filter(o => !pessoaDe(o)), bola); h.p = q ? q.i : -1; } bola.cartao = [autor.i, 2, relogio]; }
+      autor.amarelos = Math.min(2, autor.amarelos + 1); if (autor.amarelos >= 2 && linha(autor.time).length <= 3) autor.amarelos = 1;          // time com pouca gente não perde mais ninguém
+      if (autor.amarelos >= 2) { autor.fora = true; stats.vermelhos[autor.time]++; texto += " Cartão vermelho" + (autor.nome ? " para " + autor.nome : "") + "!"; for (const h of pessoas) if (h.p === autor.i) { const q = maisPerto(linha(autor.time).filter(o => !pessoaDe(o)), bola); h.p = q ? q.i : -1; } bola.cartao = [autor.i, 2, relogio]; }
       else { stats.amarelos[autor.time]++; texto += " Cartão amarelo" + (autor.nome ? " para " + autor.nome : "") + "."; bola.cartao = [autor.i, 1, relogio]; }
     }
     if (penal) parar("penalti", t, golDe(autor.time) + rumo(autor.time) * C.penalti, C.meio, texto); else parar("falta", t, x, y, texto);
   }
   function deslizar(p, dt) {
-    const f = Math.max(0, p.tEst / .55), v = velMax(p) * 1.45 * (.25 + .75 * f); p.vx = p.sx * v; p.vy = p.sy * v; p.x += p.vx * dt; p.y += p.vy * dt; p.mexe = false;
-    if (p.tocou) return; const pe = { x: p.x + p.sx * 34, y: p.y + p.sy * 34 }, d = bola.dono;
+    const f = Math.max(0, p.tEst / .55), v = velMax(p) * 1.45 * (.25 + .75 * f); p.vx = p.sx * v; p.vy = p.sy * v; p.x = lim(p.x + p.vx * dt, C.x1 - 170, C.x2 + 170); p.y = lim(p.y + p.vy * dt, C.y1 - 170, C.y2 + 170); p.mexe = false;
+    if (p.tocou || fase !== "jogo") return; const pe = { x: p.x + p.sx * 34, y: p.y + p.sy * 34 }, d = bola.dono;
     if (bola.z < 70 && dist(pe, bola) < 50 + p.atr.def * .14 && !(d && (d.time === p.time || (d.goleiro && naArea(d.time, d))))) {
       p.tocou = true; const perto = Math.abs(golContra(p.time) - p.x) < C.L * .24 && p.sx * rumo(p.time) > .25;
       if (d) { d.trava = .7; if (Math.random() < .2) derrubar(d, .7); }
-      bola.dono = null; bola.ultimo = p; bola.para = null; bola.chute = 0;
+      bola.dono = null; bola.ultimo = p; bola.para = null; bola.chute = 0; bola.quem = pessoaDe(p) || null; bola.quemDe = p;
       if (perto) { const a = Math.atan2(C.meio + lim(bola.y - C.meio, -C.gol * .7, C.gol * .7) - bola.y, golContra(p.time) - bola.x); bola.vx = Math.cos(a) * 1250; bola.vy = Math.sin(a) * 1250; bola.vz = 60; bola.chute = ++nChute; stats.chutes[p.time]++; api.evento("chute"); }
       else { bola.vx = p.sx * 520 + p.vx * .3; bola.vy = p.sy * 520 + p.vy * .3; bola.vz = 40; api.evento("passe"); }
       return;
@@ -157,7 +159,7 @@ export function criarPartida(config, elenco, api, extras = {}) {
     }
   }
   function cabecear(p, c) {
-    const s = rumo(p.time), gx = golContra(p.time), dg = Math.abs(gx - p.x); p.est = E.CABECA; p.tEst = .45; p.trava = .35; bola.ultimo = p; bola.para = null; bola.dono = null; bola.chute = 0;
+    const s = rumo(p.time), gx = golContra(p.time), dg = Math.abs(gx - p.x); p.est = E.CABECA; p.tEst = .45; p.trava = .35; bola.quem = pessoaDe(p) || null; bola.quemDe = p; bola.ultimo = p; bola.para = null; bola.dono = null; bola.chute = 0;
     const manda = (tx, ty, v, vz) => { const a = Math.atan2(ty - p.y, tx - p.x) + gauss() * .09; olhar(p, a); bola.vx = Math.cos(a) * v; bola.vy = Math.sin(a) * v; bola.vz = vz; };
     if (dg < 900 * (.6 + .4 * C.k) && !(c && c.passe)) { manda(gx, C.meio + sorteio(-.8, .8) * C.gol, 880 + p.atr.chu * 4, -60); bola.chute = ++nChute; stats.chutes[p.time]++; api.evento("chute"); return; }
     const o = melhorPasse(p, c && Math.hypot(c.x, c.y) > .3 ? c : null); if (o && (avanco(p.time, p.x) > .3 || c)) { manda(o.q.x, o.q.y, lim(dist(p, o.q) * 1.1, 450, 900), 90); bola.para = o.q; const h = pessoaDe(p); if (h && !pessoaDe(o.q) && !o.q.goleiro) h.p = o.q.i; }
@@ -198,7 +200,7 @@ export function criarPartida(config, elenco, api, extras = {}) {
       if (m === p && !(bola.para && bola.para.time === t && dist(bola.para, bola) < dist(p, bola))) { const o = intercepta(p); return irPara(p, o.x, o.y); }
     } else if (com.time !== t && !(com.goleiro && naArea(com.time, com))) {                      // marcação: um aperta, outro cobre
       const ordem = bots.slice().sort((a, b) => dist(a, bola) - dist(b, bola)), humano = linha(t).some(q => pessoaDe(q) && dist(q, bola) < 260);
-      if (ordem[humano ? -1 : 0] === p || (ordem[0] === p && !humano)) {
+      if (ordem[0] === p && !humano) {
         const d = dist(p, com), nv = nivelDe(p), frente = (p.x - com.x) * com.ax + (p.y - com.y) * com.ay;
         if (d < 150 && d > 55 && p.est === E.LIVRE && frente > -20 && !naArea(t, p) && relogio > p.semCarrinho && Math.random() < nv.carrinho * 5 * nv.pensa) { p.semCarrinho = relogio + 4; return carrinho(p, bola.x - p.x, bola.y - p.y); }
         return irPara(p, bola.x + com.vx * .15, bola.y + com.vy * .15);
@@ -244,8 +246,8 @@ export function criarPartida(config, elenco, api, extras = {}) {
     if (a.tipo === "escanteio" && quer !== "passe") { const alvo = { x: gx - s * sorteio(300, 520) * (.5 + .5 * C.k), y: C.meio + sorteio(-150, 150) }, d = dist(p, alvo), v = lim(d * .95, 620, 1500); soltar(p, Math.atan2(alvo.y - p.y, alvo.x - p.x) + gauss() * .04, v, G * d / v / 2, "passe"); bola.para = maisPerto(linha(t).filter(q => q !== p), alvo); return; }
     if (a.tipo === "falta" && quer !== "passe" && dg < 1500 * (.55 + .45 * C.k) && (c || Math.random() < .7)) { aoGol(p, c ? lim(c.y * 1.3, -1, 1) : sorteio(-1, 1)); bola.vz = Math.max(bola.vz, 330 + dg * .1); return; }
     if (a.tipo === "falta" && !c && avanco(t, a.x) > .62) { const na = linha(t).filter(q => q !== p && naArea(1 - t, q, 100)); if (na.length) return tocar(p, na[Math.random() * na.length | 0], true); }
-    const o = melhorPasse(p, dir, true); if (o) { if (a.tipo === "lateral") { tocar(p, o.q, dist(p, o.q) > 650, true); p.est = E.ARREMESSO; bola.z = 90; bola.vz = Math.min(Math.max(bola.vz, 40), dist(p, o.q) > 650 ? 500 : 60); return; } return tocar(p, o.q, quer === "chute" || o.alto); }
-    soltar(p, Math.atan2(C.meio - p.y, s), 800, 200, "passe");
+    const o = melhorPasse(p, dir, true); if (o) { if (a.tipo === "lateral") { tocar(p, o.q, dist(p, o.q) > 650, true); p.est = E.ARREMESSO; bola.x = a.x; bola.y = a.y + Math.sign(C.meio - a.y) * 16; bola.z = 90; bola.vz = Math.min(Math.max(bola.vz, 40), dist(p, o.q) > 650 ? 500 : 60); return; } return tocar(p, o.q, quer === "chute" || o.alto); }
+    soltar(p, Math.atan2(C.meio - p.y, s * 300), 800, 200, "passe"); if (a.tipo === "lateral") { bola.x = a.x; bola.y = a.y + Math.sign(C.meio - a.y) * 16; }
   }
   function goleiro(p, dt) {
     const t = p.time, s = rumo(t), gx = golDe(t), nv = nivelDe(p);
@@ -260,7 +262,7 @@ export function criarPartida(config, elenco, api, extras = {}) {
     if (vindo && tg > 0 && tg < 1.25 && p.est === E.LIVRE) {
       const yg = bola.y + bola.vy * tg, zg = bola.z + bola.vz * tg - G / 2 * tg * tg;
       if (Math.abs(yg - C.meio) < C.gol + 70 && zg < CONFIG.trave + 70) {
-        if (bola.chute !== p.viu) { p.viu = bola.chute; p.reage = (.08 + .14 * (1 - p.atr.def / 100)) / nv.goleiro; }
+        if (bola.chute !== p.viu) { p.viu = bola.chute; p.reage = (.12 + .2 * (1 - p.atr.def / 100)) / nv.goleiro; }
         if ((p.reage -= dt) <= 0) { const falta = yg - p.y; if (Math.abs(falta) > 52) { p.est = E.MERGULHO; p.tEst = lim(tg + .12, .3, .75); p.sy = Math.sign(falta); p.sx = 0; p.mergulho = Math.min(Math.abs(falta) / Math.max(tg, .12), 620 * (.72 + .005 * p.atr.def) * nv.goleiro); olhar(p, s > 0 ? 0 : Math.PI); return; } return irPara(p, gx + s * 34, yg, 1); }
         return irPara(p, gx + s * 38, p.y * .5 + yg * .5, 1);
       }
@@ -297,7 +299,7 @@ export function criarPartida(config, elenco, api, extras = {}) {
   function andar(p, dt) {
     if (p.est === E.CARRINHO) return deslizar(p, dt);
     if (p.est === E.MERGULHO) { p.vy = p.sy * p.mergulho; p.vx = 0; p.y = lim(p.y + p.vy * dt, C.meio - C.gol - 40, C.meio + C.gol + 40); p.mexe = false; return; }
-    if (p.est === E.CAIDO) { p.vx *= .85; p.vy *= .85; p.x += p.vx * dt; p.y += p.vy * dt; p.mexe = false; return; }
+    if (p.est === E.CAIDO) { p.vx *= .85; p.vy *= .85; p.x = lim(p.x + p.vx * dt, C.x1 - 170, C.x2 + 170); p.y = lim(p.y + p.vy * dt, C.y1 - 170, C.y2 + 170); p.mexe = false; return; }
     let dx = p.alvoX - p.x, dy = p.alvoY - p.y; const d = Math.hypot(dx, dy), vmax = velMax(p) * (bola.dono === p ? (pessoaDe(p) ? .95 + .0008 * p.atr.dri : .86 + .0012 * p.atr.dri) : 1) * Math.min(1.3, p.pressa);
     const quer = d < 6 ? 0 : Math.min(1, d / 50 + .15); dx = d ? dx / d * quer * vmax : 0; dy = d ? dy / d * quer * vmax : 0;
     const ex = dx - p.vx, ey = dy - p.vy, e = Math.hypot(ex, ey), freia = dx * p.vx + dy * p.vy < 0 || !quer, ac = (freia ? 2200 : bola.dono === p ? 1300 : 1600) * dt; if (e <= ac) { p.vx = dx; p.vy = dy; } else { p.vx += ex / e * ac; p.vy += ey / e * ac; }
@@ -310,10 +312,10 @@ export function criarPartida(config, elenco, api, extras = {}) {
     const b = bola, u = b.ultimo ? b.ultimo.time : 0;
     if (b.y < C.y1 - 10 || b.y > C.y2 + 10) { parar("lateral", 1 - u, lim(b.x, C.x1 + 30, C.x2 - 30), b.y < C.meio ? C.y1 : C.y2, "Lateral"); return true; }
     if (b.x < C.x1 - 12 || b.x > C.x2 + 12) {
-      const ladoX = b.x < C.cx ? C.x1 : C.x2, defende = golDe(0) === ladoX ? 0 : 1, dy = Math.abs(b.y - C.meio);
+      const ladoX = b.x < C.cx ? C.x1 : C.x2, defende = golDe(0) === ladoX ? 0 : 1, dy = Math.abs((b.cruzou ?? b.y) - C.meio);
       if (dy < C.gol - 8 && b.z < CONFIG.trave - 6) {                    // gol
         const t = 1 - defende, autor = b.ultimo; gols[t]++; fase = "gol"; espera = 3; saiu = defende; b.vx *= .25; b.vy *= .25;
-        const contra = autor && autor.time !== t, h = autor && !contra && pessoaDe(autor); if (h) h.gols++;
+        const contra = autor && autor.time !== t, h = autor && !contra && b.quemDe === autor && b.quem && b.quem.lado === t ? b.quem : null; if (h) h.gols++;
         api.evento("gol", contra ? "Gol contra! Ponto do " + nomes[t] : autor && autor.nome ? `Gol de ${autor.nome}!` : "Gol do " + nomes[t] + "!"); bola.autor = autor ? autor.i : -1; return true;
       }
       if (u === defende) { stats.escanteios[1 - defende]++; parar("escanteio", 1 - defende, ladoX + (ladoX === C.x1 ? 14 : -14), b.y < C.meio ? C.y1 + 14 : C.y2 - 14, "Escanteio"); }
@@ -324,18 +326,18 @@ export function criarPartida(config, elenco, api, extras = {}) {
   }
   function moverBola(dt) {
     const b = bola; if (b.dono) { const p = b.dono, m = p.goleiro && naArea(p.time, p); const longe = m ? 26 : 34 + (p.mexe ? 16 * Math.abs(Math.sin(relogio * 9 + p.i)) : 0); b.x = p.x + p.ax * longe; b.y = p.y + p.ay * longe; b.z = m ? 78 : 0; b.vx = p.vx; b.vy = p.vy; b.vz = 0; return; }
-    const ax = b.x, ay = b.y; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; b.vz -= G * dt;
+    const ax = b.px = b.x, ay = b.py = b.y; b.x += b.vx * dt; b.y += b.vy * dt; b.z += b.vz * dt; b.vz -= G * dt;
     if (b.z <= 0) { b.z = 0; if (b.vz < -150) { b.vz = -b.vz * .5; b.vx *= .82; b.vy *= .82; } else b.vz = 0; }
     const f = Math.exp(-(b.z > 0 ? .12 : .62) * dt); b.vx *= f; b.vy *= f; if (b.z === 0) { const v = Math.hypot(b.vx, b.vy); if (v > 0) { const r = Math.max(0, v - 55 * dt) / v; b.vx *= r; b.vy *= r; } }
     /* trave e travessão */
     for (const gx of [C.x1, C.x2]) if ((ax - gx) * (b.x - gx) <= 0 && ax !== b.x) {
-      const u = (gx - ax) / (b.x - ax), y = ay + (b.y - ay) * u, dy = Math.abs(y - C.meio), poste = Math.abs(dy - C.gol) < 13 && b.z < CONFIG.trave + 10, cima = dy < C.gol + 13 && Math.abs(b.z - CONFIG.trave) < 12;
-      if (poste || cima) { b.x = gx + (ax < gx ? -6 : 6); b.vx = -b.vx * .55; b.vy = b.vy * .7 + (poste ? Math.sign(y - C.meio) * 120 : 0); if (cima) b.vz = Math.abs(b.vz) * .5 + 80; b.chute = 0; api.evento("trave", "Na trave!"); }
+      const u = (gx - ax) / (b.x - ax), y = b.cruzou = ay + (b.y - ay) * u, dy = Math.abs(y - C.meio), poste = Math.abs(dy - C.gol) < 13 && b.z < CONFIG.trave + 10, cima = dy < C.gol + 13 && Math.abs(b.z - CONFIG.trave) < 12;
+      if (poste || cima) { b.x = gx + (ax < gx ? -6 : 6); b.vx = -b.vx * .55; b.cruzou = null; b.vy = b.vy * .7 + (poste ? Math.sign(y - C.meio) * 120 : 0); if (cima) b.vz = Math.abs(b.vz) * .5 + 80; b.chute = 0; api.evento("trave", "Na trave!"); }
     }
   }
   function disputar(dt) {
     const b = bola, v = Math.hypot(b.vx, b.vy);
-    const perto = gente.filter(p => !p.fora && p.trava <= 0 && b.dono !== p && p.est !== E.CAIDO && p.est !== E.CARRINHO && dist(p, b) < (p.goleiro ? 80 : 48) + (p.est === E.MERGULHO ? 6 : 0)).sort((x, y) => dist(x, b) - dist(y, b));
+    const perto = gente.filter(p => !p.fora && p.trava <= 0 && b.dono !== p && p.est !== E.CAIDO && p.est !== E.CARRINHO && dist(p, b) < (p.goleiro ? 70 : 48) + (p.est === E.MERGULHO ? 6 : 0)).sort((x, y) => dist(x, b) - dist(y, b));
     for (const p of perto) {
       const d = b.dono, maos = p.goleiro && naArea(p.time, p, 10), h = pessoaDe(p);
       if (d) {
@@ -363,7 +365,7 @@ export function criarPartida(config, elenco, api, extras = {}) {
   function assumir(p) {             // alguém dominou a bola: acerta quem cada pessoa controla
     const t = p.time, livres = q => !q.goleiro && !pessoaDe(q) && q.est !== E.CAIDO;
     if (!p.goleiro && !pessoaDe(p)) { const h = pessoas.filter(q => q.lado === t && q.p >= 0).sort((x, y) => dist(gente[x.p], p) - dist(gente[y.p], p))[0]; if (h) h.p = p.i; }        // do meu time: a pessoa mais perto assume
-    for (const h of pessoas) { if (h.lado === t || h.p < 0 || dist(gente[h.p], bola) < 350) continue; const o = cobertura(h.lado), q = maisPerto(linha(h.lado).filter(livres), o); if (q && dist(q, o) < dist(gente[h.p], o) - 120) h.p = q.i; }
+    for (const h of pessoas) { if (h.lado === t || h.p < 0 || dist(gente[h.p], bola) < 600 || relogio < (h.auto || 0)) continue; h.auto = relogio + 3; const o = cobertura(h.lado), q = maisPerto(linha(h.lado).filter(livres), o); if (q && dist(q, o) < dist(gente[h.p], o) - 120) h.p = q.i; }
   }
   function afastar() {              // bola parada: adversários longe da cobrança
     const a = parado, r = a.tipo === "lateral" ? 230 : a.tipo === "saida" ? 0 : 430 * (.6 + .4 * C.k);
@@ -382,7 +384,10 @@ export function criarPartida(config, elenco, api, extras = {}) {
     mundo: C, gols, bola, pessoas, gente, stats, nomes, rumo, golDe, medidas: C,
     get fase() { return fase; }, get parado() { return parado; }, get periodo() { return periodo; }, get relogio() { return relogio; }, get total() { return total; },
     passo(dt, ctl) {
-      for (const h of pessoas) { if (!ctl[h.id]) h.p = -1; h.c = ctl[h.id] || null; }             // saiu da sala: vira robô
+      for (const h of pessoas) {                                          // saiu da sala: vira robô; voltou: recebe um jogador livre
+        if (!ctl[h.id]) h.p = -1; else if (h.p < 0 || !gente[h.p] || gente[h.p].fora) { const q = maisPerto(linha(h.lado).filter(o => !pessoaDe(o)), bola); h.p = q ? q.i : -1; }
+        h.c = ctl[h.id] || null;
+      }
       if (fase === "fim") return;
       if (fase === "gol" || fase === "intervalo") {
         moverBola(dt); bola.vx *= .9; bola.vy *= .9; for (const p of gente) { p.vx *= .9; p.vy *= .9; p.mexe = false; if (p.tEst > 0 && (p.tEst -= dt) <= 0) p.est = 0; }

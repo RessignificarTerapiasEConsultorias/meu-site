@@ -40,9 +40,10 @@ export function premiar(fim, id, resultado, golsDoTime) {
 const retratos = {};
 export function retrato(c) {
   if (retratos[c.id]) return retratos[c.id]; const t = document.createElement("canvas"); t.width = 160; t.height = 120; const x = t.getContext("2d"), v = c.visual, pele = PELES[v.pele], cab = CORES_CABELO[v.cor];
-  x.fillStyle = c.grupo === "selecao" ? "#FFE9A8" : "#DCE9FF"; x.fillRect(0, 0, 160, 120); x.lineJoin = "round"; x.strokeStyle = "#14204A"; x.lineWidth = 4;
+  const nota = notaDe(c), fundo = x.createLinearGradient(0, 0, 160, 120), tons = nota >= 88 ? ["#FFE58A", "#E9A91C"] : nota >= 80 ? ["#F1F4FA", "#AEB9CC"] : ["#F3CFA8", "#C98B5E"]; fundo.addColorStop(0, tons[0]); fundo.addColorStop(1, tons[1]); x.fillStyle = fundo; x.fillRect(0, 0, 160, 120);
+  const clube = Object.values(window.TIMES || {}).find(t => t.nome === c.origem), SEL = { Brasil: ["#FFD400", "#0B7A3B"], Portugal: ["#C8102E", "#0B6B3A"], Argentina: ["#75AADB", "#ffffff"], "França": ["#1B3F96", "#ffffff"], Inglaterra: ["#ffffff", "#1B3F96"], Espanha: ["#C8102E", "#FFD400"], Noruega: ["#C8102E", "#1B3F96"], Egito: ["#C8102E", "#ffffff"], "Bélgica": ["#C8102E", "#FFD400"], "Croácia": ["#ffffff", "#D8182B"], Alemanha: ["#ffffff", "#151515"], Holanda: ["#F36C21", "#151515"], Uruguai: ["#6CB4EE", "#151515"], "Colômbia": ["#FFD400", "#1B3F96"], "Coreia do Sul": ["#D8182B", "#151515"], Marrocos: ["#C8102E", "#0B6B3A"], "Polônia": ["#ffffff", "#D8182B"], "Nigéria": ["#0B8A45", "#ffffff"] }, cores = c.setor === "G" ? ["#FF9F1C", "#14204A"] : clube ? [clube.cores[0], clube.cores[1] || clube.calcao] : SEL[c.origem] || ["#1B5FE0", "#ffffff"]; x.lineJoin = "round"; x.strokeStyle = "#14204A"; x.lineWidth = 4;
   const forma = (cor, f) => { x.beginPath(); f(); x.fillStyle = cor; x.fill(); x.stroke(); };
-  forma(c.setor === "G" ? "#FF9F1C" : "#1B5FE0", () => { x.moveTo(34, 124); x.quadraticCurveTo(38, 92, 66, 88); x.lineTo(94, 88); x.quadraticCurveTo(122, 92, 126, 124); });
+  forma(cores[0], () => { x.moveTo(34, 124); x.quadraticCurveTo(38, 92, 66, 88); x.lineTo(94, 88); x.quadraticCurveTo(122, 92, 126, 124); }); x.fillStyle = cores[1]; x.fillRect(74, 90, 12, 32);
   if (v.cabelo === 4) forma(cab, () => x.arc(80, 44, 40, 0, 7)); if (v.cabelo === 3) forma(cab, () => x.roundRect(46, 30, 68, 66, 22));
   if (v.cabelo === 6) for (let i = 0; i < 6; i++) forma(cab, () => x.roundRect(46 + i * 12, 40, 8, 54, 4));
   forma(pele, () => x.roundRect(70, 74, 20, 22, 6)); forma(pele, () => x.ellipse(80, 54, 27, 32, 0, 0, 7)); forma(pele, () => x.ellipse(52, 56, 5, 8, 0, 0, 7)); forma(pele, () => x.ellipse(108, 56, 5, 8, 0, 0, 7));
@@ -52,6 +53,7 @@ export function retrato(c) {
   if ([1, 3, 5, 6].includes(v.cabelo)) topo(30); if (v.cabelo === 7) { topo(26); forma(cab, () => x.ellipse(84, 22, 22, 10, -.2, 0, 7)); } if (v.cabelo === 2) { topo(22); forma(cab, () => x.roundRect(72, 8, 16, 30, 6)); } if (v.cabelo === 5) { forma(cab, () => x.arc(80, 14, 11, 0, 7)); topo(30); }
   if (v.faixa) { x.fillStyle = "#fff"; x.fillRect(53, 34, 54, 7); x.strokeRect(53, 34, 54, 7); }
   x.fillStyle = "#14204A"; for (const ox of [69, 91]) { x.beginPath(); x.arc(ox, 54, 3.2, 0, 7); x.fill(); } x.lineWidth = 3; x.beginPath(); x.arc(80, 64, 9, .25, 2.9); x.stroke();
+  x.font = "italic 900 30px Kanit,system-ui,sans-serif"; x.textAlign = "left"; x.lineWidth = 5; x.strokeStyle = "#ffffff"; x.strokeText(nota, 6, 30); x.fillStyle = "#14204A"; x.fillText(nota, 6, 30); x.font = "800 13px Nunito,system-ui,sans-serif"; x.fillText({ G: "GOL", D: "DEF", M: "MEI", A: "ATA" }[c.setor], 8, 46);
   return retratos[c.id] = t.toDataURL();
 }
 
@@ -61,7 +63,7 @@ export function vitrine(t, refazer) {
   const { el, botao } = t, grade = el("div", "loja"), abas = el("div", "abas");
   for (const [k, n] of ABAS) { const b = el("button", k === aba ? "op sim" : "op", n); b.type = "button"; b.setAttribute("aria-pressed", k === aba); b.onclick = () => { aba = k; refazer(); }; abas.append(b); }
   const barra = (n, v) => { const l = el("div", "barra larga"), x = el("i"); x.style.width = v + "%"; const f = el("span"); f.append(x); l.append(el("b", "", `${n} ${v}`), f); return l; };
-  const lista = CRAQUES.filter(c => (aba === "meu" ? carteira.tem.includes(c.id) : c.grupo === aba)).sort((a, b) => precoDe(a) - precoDe(b));
+  const lista = CRAQUES.filter(c => (aba === "meu" ? carteira.tem.includes(c.id) : c.grupo === aba)).sort((a, b) => precoDe(b) - precoDe(a));
   for (const c of lista) {
     const tem = carteira.tem.includes(c.id), joga = carteira.titulares.includes(c.id), preco = precoDe(c), falta = preco > carteira.moedas, q = el("article", joga ? "arma usa" : "arma"), im = el("img"); im.src = retrato(c); im.alt = "";
     const b = botao(joga ? "Tirar do time" : tem ? "Pôr no time" : falta ? `Custa ${preco}` : `Comprar por ${preco}`, () => { if (joga) escalar(c.id, false); else if (tem) escalar(c.id, true); else if (comprar(c.id)) Som.tocar("compra"); refazer(); }, tem || falta); b.disabled = !tem && falta; b.classList.add("pequeno");
