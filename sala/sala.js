@@ -2,7 +2,7 @@
    Quem recebe o link entra sem login: escreve o nome, confere câmera e microfone e entra.
    Quem atende abre o MESMO endereço já logado na área: entra como dono da sala, vê o link para mandar e pode encerrar.
    O endereço é igual para os dois de propósito: copiar a barra do navegador e mandar nunca entrega poder de dono.
-   Nada é gravado aqui. A chave da Daily fica no servidor (função "sala"); esta página só recebe a entrada da sala. */
+   A gravação fica em gravacao.js: só quem atende começa, e só depois do sim de quem está na sala. A chave da Daily fica no servidor (função "sala"); esta página só recebe a entrada da sala. */
 (function () {
   "use strict";
   const DAILY_JS = "https://cdn.jsdelivr.net/npm/@daily-co/daily-js@0.95.0/dist/daily.js";
@@ -32,6 +32,12 @@
   const SOZINHO_MIN = { convidado: 30, anfitriao: 120 };   /* a chamada é cobrada por minuto de cada pessoa: ninguém fica horas numa sala vazia por esquecimento */
   let call = null, info = null, anfitriao = false, emChamada = false, entrouEm = 0, relogio = null, trava = null, motivoSaida = "", movel = false, podeTela = false, somTravado = false;
   const quadros = new Map(), sons = new Map();
+
+  /* gravação: o botão, o pedido de autorização e o envio ao Drive moram em gravacao.js */
+  const grava = window.SalaGravacao ? window.SalaGravacao({
+    call: function () { return emChamada ? call : null; }, anfitriao: function () { return anfitriao; }, faixa: function (p, t) { return faixa(p, t); },
+    script: function (s) { return carregarScript(s); }, pode: function () { return anfitriao && !DENTRO && !movel; }, dentro: DENTRO
+  }) : null;
 
   /* ---------- telas ---------- */
   function mostrar(tela) {
@@ -207,7 +213,7 @@
       $("esperaTexto").textContent = anfitriao ? "Esperando a pessoa entrar" : "Esperando " + ((info && info.com) || "quem atende você") + " entrar";
       $("esperaNota").textContent = anfitriao ? "Ela entra pelo link que você mandou." : "Pode deixar esta tela aberta.";
     }
-    botoes(); pintarFaixa(); avisarPai();
+    botoes(); pintarFaixa(); avisarPai(); if (grava) grava.gente();
   }
   let redeRuim = false, reconectando = false;
   function pintarFaixa() {
@@ -385,6 +391,7 @@
         : motivoSaida === "cheia" ? "Não consegui entrar na sala. Ela está cheia."
         : "Não consegui entrar na sala. Tente de novo." + (anfitriao && dito && motivoSaida === "conexao" ? " Motivo informado pela Daily: " + dito + "." : ""));
     });
+    call.on("app-message", function (ev) { if (grava) grava.mensagem(ev); });
     call.on("left-meeting", function () { if (emChamada) saiu(); });
   }
   async function prepararChamada() {
@@ -452,6 +459,7 @@
   document.addEventListener("visibilitychange", function () { if (emChamada && document.visibilityState === "visible") travarTela(); });
 
   function saiu() {
+    if (grava) grava.saiu();   /* antes de soltar as imagens e os sons: fecha a gravação e termina o envio */
     emChamada = false; clearInterval(relogio); $("slTempo").hidden = true; $("aparelhos").hidden = true;
     try { if (trava) trava.release(); } catch (e) {} trava = null;
     quadros.forEach(function (el) { ligar(el.querySelector("video"), null); el.remove(); }); quadros.clear();

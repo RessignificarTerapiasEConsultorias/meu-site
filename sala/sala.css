@@ -140,3 +140,28 @@ p{margin:0}
 .sl-nivel.ap{position:static;width:100%;height:6px;margin-top:2px}
 .sl-dentro .sl-ap h2{font-size:19px}
 .sl-canto .sl-veu{display:none}
+
+/* ---------- gravação ---------- */
+.gv-luz{display:inline-flex;align-items:center;gap:7px;padding:3px 11px;border-radius:999px;border:1px solid rgba(255,107,94,.6);background:rgba(217,72,61,.18);color:#FFD9D3;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.gv-luz::before,.gv-ponto{content:"";width:10px;height:10px;border-radius:50%;background:#FF5A4D;flex:none}
+.gv-luz.pausa{border-color:var(--linha);background:transparent;color:var(--suave)}
+.gv-luz.pausa::before{background:var(--suave)}
+.gv-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 14px;padding:9px 14px;background:#2A1218;border-top:1px solid rgba(255,107,94,.45);font-size:15px;text-align:center}
+.gv-barra.calma{background:var(--painel2);border-color:var(--linha)}
+.gv-barra button,.gv-barra a{min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,.4);background:transparent;color:var(--texto);font-weight:700;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+.gv-barra button:focus-visible,.gv-barra a:focus-visible,.gv-op input:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
+.gv-op{display:grid;gap:8px;border:0;margin:0;padding:0}
+.gv-op legend{padding:0;margin-bottom:8px;font-weight:600;font-size:14.5px}
+.gv-op label{display:flex;gap:12px;align-items:center;min-height:52px;padding:8px 14px;border:1.5px solid var(--linha);border-radius:12px;cursor:pointer}
+.gv-op label:has(input:checked){border-color:var(--ouro);background:rgba(227,196,119,.1)}
+.gv-op input{width:20px;height:20px;accent-color:var(--ouro);flex:none}
+.gv-op small{display:block;color:var(--suave);font-size:13.5px}
+.gv-lista{margin:0;padding-left:20px;display:grid;gap:6px}
+.gv-fim{padding:12px 14px;border-radius:12px;border:1px solid var(--linha);background:#0A1528;display:grid;gap:10px}
+.gv-fim a,.gv-fim button{justify-self:start}
+#cGravar i{color:#FF7468}
+#cGravar.ativo i{background:#D9483D;color:#fff}
+@media(max-width:560px){#slTitulo{display:none}}
+.sl-canto .gv-barra,.sl-canto .gv-luz{display:none}
+@media(prefers-reduced-motion:no-preference){.gv-luz:not(.pausa)::before{animation:gv-pulsa 1.6s ease-in-out infinite}}
+@keyframes gv-pulsa{50%{opacity:.35}}

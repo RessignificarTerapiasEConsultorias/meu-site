@@ -78,6 +78,7 @@ window.SessaoDrive = (function () {
   function Envio(opcoes) {
     this.op = Object.assign({
       token: null,          // texto, ou função que devolve o token (pode ser uma promessa)
+      descricao: "",        // anotação que fica no próprio arquivo, no Drive (quem autorizou e quando)
       nome: "gravacao", mime: "application/octet-stream", pasta: "",
       url: "",              // endereço de envio já criado (quando outro sistema abre o envio)
       lote: 8,              // quantos blocos de 256 KB por pedido (8 = 2 MB)
@@ -97,6 +98,7 @@ window.SessaoDrive = (function () {
     if (this.url) return this.url;
     const tk = await this._token(); if (!tk) throw new Error("Falta a autorização do Google Drive.");
     const tipo = String(this.op.mime).split(";")[0], meta = { name: this.op.nome, mimeType: tipo }; if (this.op.pasta) meta.parents = [this.op.pasta];
+    if (this.op.descricao) meta.description = this.op.descricao;
     const abrir = function (m) {
       return fetch(API + "/upload/drive/v3/files?uploadType=resumable&fields=id,name,size,webViewLink,copyRequiresWriterPermission", {
         method: "POST", headers: { Authorization: "Bearer " + tk, "Content-Type": "application/json; charset=UTF-8", "X-Upload-Content-Type": tipo }, body: JSON.stringify(m)
