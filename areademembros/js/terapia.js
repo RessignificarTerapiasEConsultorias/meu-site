@@ -82,7 +82,7 @@
     ["tentativas", "O que você já tentou antes para resolver?"],
     ["observacoes", "Algo mais que você queira contar"]
   ];
-  let areas = [], avaliacoes = [], acoes = [], sessoes = [], notas = {}, testes = [], agendados = [], graficos = {}, abaAtual = "geral";
+  let areas = [], avaliacoes = [], acoes = [], sessoes = [], notas = {}, testes = [], agendados = [], gravacoes = {}, graficos = {}, abaAtual = "geral";
   const hoje = hojeISO();
 
   /* ---------- carregar ---------- */
@@ -99,7 +99,8 @@
     areas = (ra.data || []).filter(function (a) { return a.ativo; });
     avaliacoes = rv.data || []; acoes = rc.data || []; testes = rt.data || [];
     sessoes = (rs.data || []).filter(function (x) { return !x.situacao || x.situacao === "realizada"; });   // só as que aconteceram (as agendadas ficam na agenda)
-    notas = {};
+    notas = {}; gravacoes = {};
+    if (!master) { const rv2 = await supa().rpc("minhas_gravacoes"); (rv2.data || []).forEach(function (g) { (gravacoes[g.sessao_id] = gravacoes[g.sessao_id] || []).push(g); }); }   // só as que quem atende liberou
     if (master && sessoes.length) {
       const rn = await supa().from("terapia_notas_privadas").select("sessao_id,texto").in("sessao_id", sessoes.map(function (s) { return s.id; }));
       (rn.data || []).forEach(function (n) { notas[n.sessao_id] = n.texto; });
@@ -360,6 +361,7 @@
           (s.tema ? '<span class="rotulo">Tema</span><p>' + esc(s.tema) + "</p>" : "") +
           (s.resumo_cliente ? '<span class="rotulo">Resumo</span><p>' + esc(s.resumo_cliente) + "</p>" : "") +
           (s.tarefa ? '<span class="rotulo">Tarefa</span><p>' + esc(s.tarefa) + "</p>" : "") +
+          (gravacoes[s.id] || []).map(function (g, k, l) { const t = (g.tipo === "audio" ? "Áudio " : "Vídeo ") + num + (l.length > 1 ? "." + (k + 1) : ""); return '<div class="acoes" style="margin-top:8px"><button class="btn peq" type="button" data-assistir="' + esc(g.drive_id) + '" data-titulo="' + t + '">▶ ' + t + '</button><span class="acao-info">disponível até ' + new Date(g.expira_em).toLocaleDateString("pt-BR") + "</span></div>"; }).join("") +
           (master && notas[s.id] ? '<div class="privado"><span class="rotulo">Notas privadas (só você vê)</span><p>' + esc(notas[s.id]) + "</p></div>" : "") +
           (master ? '<div class="acoes" style="margin-top:4px"><button class="btn peq contorno" type="button" data-ed-sessao="' + s.id + '">Editar</button>' +
             '<button class="btn peq perigo" type="button" data-del-sessao="' + s.id + '">Apagar</button></div>' : "") +
@@ -368,6 +370,15 @@
     }
     if (abaAtual === "sessoes") desenharHumor();
   }
+  /* o vídeo só carrega quando a pessoa toca: vem do Google, sem botão de baixar */
+  document.addEventListener("click", function (e) {
+    const b = e.target.closest("[data-assistir]"); if (!b) return;
+    const cx = document.createElement("div"), f = document.createElement("iframe");
+    cx.style.cssText = "position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#0B1F3A;margin-top:8px";
+    f.title = b.dataset.titulo; f.src = "https://drive.google.com/file/d/" + encodeURIComponent(b.dataset.assistir) + "/preview"; f.allow = "autoplay; fullscreen"; f.allowFullscreen = true; f.referrerPolicy = "no-referrer";
+    f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-presentation"); f.style.cssText = "position:absolute;inset:0;width:100%;height:100%;border:0";
+    cx.appendChild(f); b.parentNode.after(cx); b.disabled = true;
+  });
   function desenharHumor() {
     const l = sessoes.slice().reverse().filter(function (s) { return s.humor_antes !== null || s.humor_depois !== null; });
     grafico("gHumor", { type: "line", data: { labels: l.map(function (s) { return dataBR(s.data).slice(0, 5); }), datasets: [

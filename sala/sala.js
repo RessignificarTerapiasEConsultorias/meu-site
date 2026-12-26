@@ -34,9 +34,11 @@
   const quadros = new Map(), sons = new Map();
 
   /* gravação: o botão, o pedido de autorização e o envio ao Drive moram em gravacao.js */
+  let daSessao = null;   /* a sessão da ficha do cliente, quando a sala abre dentro da Minha Clínica: { id, cliente, numero } */
   const grava = window.SalaGravacao ? window.SalaGravacao({
     call: function () { return emChamada ? call : null; }, anfitriao: function () { return anfitriao; }, faixa: function (p, t) { return faixa(p, t); },
-    script: function (s) { return carregarScript(s); }, pode: function () { return anfitriao && !DENTRO && !movel; }, dentro: DENTRO
+    script: function (s) { return carregarScript(s); }, pode: function () { return anfitriao && !movel && (!DENTRO || !!daSessao); }, dentro: DENTRO,
+    sessao: function () { return daSessao; }, rpc: function (n, a) { return rpc(n, a); }, avisar: function () { avisarPai(); }
   }) : null;
 
   /* ---------- telas ---------- */
@@ -51,7 +53,7 @@
     if (!DENTRO) return;
     let gente = 0;
     try { if (call && emChamada) gente = Object.keys(call.participants()).filter(function (k) { return k !== "local"; }).length; } catch (e) {}
-    const m = { origem: "sala", codigo: codigo, estado: $("sala").dataset.estado, anfitriao: anfitriao, gente: gente, motivo: motivoSaida, modo: document.documentElement.classList.contains("sl-canto") ? "mini" : "cheio" };
+    const m = { origem: "sala", codigo: codigo, estado: $("sala").dataset.estado, anfitriao: anfitriao, gente: gente, gravacao: grava ? grava.ocupada() : "", temSessao: !!daSessao, motivo: motivoSaida, modo: document.documentElement.classList.contains("sl-canto") ? "mini" : "cheio" };
     const marca = JSON.stringify(m); if (marca === ultimoAviso) return; ultimoAviso = marca;
     try { window.parent.postMessage(m, location.origin); } catch (e) {}
   }
@@ -87,6 +89,13 @@
       const s = await sb.auth.getSession();
       return (s.data && s.data.session && s.data.session.access_token) || SUPABASE_ANON_KEY;
     } catch (e) { return SUPABASE_ANON_KEY; }
+  }
+  /* banco, com o login de quem atende */
+  async function rpc(nome, args) {
+    const tk = await credencial();
+    const r = await fetch(SUPABASE_URL + "/rest/v1/rpc/" + nome, { method: "POST", headers: { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + tk }, body: JSON.stringify(args || {}) });
+    if (!r.ok) throw new Error("O site não respondeu agora.");
+    return r.json();
   }
   async function funcao(corpo) {
     const tk = await credencial();
@@ -505,6 +514,7 @@
   if (DENTRO) window.addEventListener("message", function (e) {
     if (e.origin !== location.origin || e.source !== window.parent || !e.data || e.data.para !== "sala") return;
     if (e.data.acao === "modo") { const quer = e.data.modo === "mini"; if (document.documentElement.classList.contains("sl-canto") !== quer) { document.documentElement.classList.toggle("sl-canto", quer); quadros.forEach(encaixar); } avisarPai(); }
+    else if (e.data.acao === "sessao") { const x = e.data.sessao || {}; daSessao = /^[0-9a-f-]{36}$/i.test(x.id || "") ? { id: x.id, cliente: String(x.cliente || "").slice(0, 80), numero: Number(x.numero) || 0 } : null; avisarPai(); if (grava && emChamada) grava.gente(); }
     else if (e.data.acao === "encerrar") encerrarDeFora();
     else if (e.data.acao === "sair") sair();
   });

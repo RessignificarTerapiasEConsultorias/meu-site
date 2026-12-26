@@ -54,6 +54,7 @@
 
   /* ---------- quem, quando ---------- */
   const sessao = function () { return S ? C.d.sessoes.find(function (x) { return x.id === S.id; }) : null; };
+  const gravando = function () { return S && S.sala ? S.sala.gravacao || "" : ""; };   /* gravação em andamento ou ainda subindo para o Drive: o quadro da sala não pode sumir */
   const cliente = function () { return S ? (C.d.porId[S.pid] || {}) : {}; };
   const F = function () { return C.f && S && C.f.id === S.pid ? C.f : null; };
   const P = function () { return C.fichaPartes; };
@@ -184,6 +185,7 @@
       corpo.innerHTML = '<div class="t-vazio"><b>Sessão não encontrada</b>Ela pode ter sido apagada ou não é de um cliente seu. <a href="#/agenda">Voltar para a agenda</a></div>';
       return;
     }
+    if (S && S.id !== id && gravando()) { C.toast("Há uma gravação em andamento ou indo para o Drive. Termine antes de abrir outra sessão.", true); location.hash = "#/sessao/" + S.id; return; }
     if (S && S.id !== id) {
       /* abrir outra sessão no meio de uma chamada: pergunta antes, porque a sala fecha para todos */
       if (S.sala && S.sala.estado === "chamada" && !(await C.confirmar("Sair da chamada com " + esc(C.primeiro(cliente().nome)) + "?", "Você está em chamada. Abrir outra sessão fecha esta sala de vídeo para todos.", "Fechar e abrir a outra", true))) { location.hash = "#/sessao/" + S.id; return; }
@@ -248,12 +250,12 @@
     raizHtml.classList.remove("ks-foco");
     if (!S || !el("ksCab")) return;
     el("ksCab").hidden = true;
-    if (S.sala && el("ksQuadro") && !S.fim) { raizHtml.classList.add("ks-mini"); modoQuadro("mini"); pintarBarraVideo(); return; }   /* chamada aberta: o vídeo fica pequeno no canto */
+    if (S.sala && el("ksQuadro") && (!S.fim || gravando())) { raizHtml.classList.add("ks-mini"); modoQuadro("mini"); pintarBarraVideo(); return; }   /* chamada aberta: o vídeo fica pequeno no canto */
     el("ksVideo").hidden = true;
     salvarNota().then(function () { if (!/^#\/sessao\//.test(location.hash || "")) desmontar(); });
   }
   window.addEventListener("hashchange", arrumar);
-  window.addEventListener("beforeunload", function (e) { if (S && S.sala && S.sala.estado === "chamada") { e.preventDefault(); e.returnValue = ""; } });
+  window.addEventListener("beforeunload", function (e) { if (S && S.sala && (S.sala.estado === "chamada" || gravando())) { e.preventDefault(); e.returnValue = ""; } });
   window.addEventListener("pagehide", function () { if (S && tNota) salvarNota(); });
   document.addEventListener("visibilitychange", function () { if (document.hidden && S && tNota) salvarNota(); });
 
@@ -330,6 +332,7 @@
       return;
     }
     raizHtml.classList.remove("ks-com-video", "ks-video-pequeno");
+    if (!aberta && gravando()) { v.hidden = false; raizHtml.classList.add("ks-com-video"); pintarBarraVideo(); return; }   /* termina de enviar; fecharSala() tira o quadro depois */
     if (!aberta) { v.innerHTML = ""; v.hidden = true; return; }
     v.hidden = false;
     /* sem a sala do site: um cartão curto com o que dá para fazer */
@@ -358,13 +361,14 @@
   function pintarBarraVideo() {
     const b = el("ksVideoBarra"); if (!b || !S || !S.sala) return;
     const c = cliente(), pri = esc(C.primeiro(c.nome)), e = S.sala.estado, g = S.sala.gente;
-    const txt = e === "antes" ? "Confira a câmera e toque em Entrar na sala." :
+    const txt = e !== "chamada" && gravando() ? (gravando() === "falhou" || gravando() === "sem-ficha" ? "A gravação precisa da sua atenção, no quadro acima." : "Terminando de enviar a gravação. Não feche esta página.") :
+      e === "antes" ? "Confira a câmera e toque em Entrar na sala." :
       e === "chamada" ? (g > 0 ? (g === 1 ? pri + " está na sala." : g + " pessoas na sala com você.") : "Sala aberta. Esperando " + pri + " entrar.") :
       e === "saiu" ? "Você saiu da sala." : e === "fim" ? "Esta sala terminou." : "Abrindo a sala…";
     const msg = "Oi, " + C.primeiro(c.nome) + "! Para a nossa sessão por vídeo, toque neste link e permita a câmera e o microfone: " + S.sala.link;
     const zap = C.zap(c.telefone, msg) || "https://wa.me/?text=" + encodeURIComponent(msg);
     const h = '<span class="ks-video-estado' + (e === "chamada" && g > 0 ? " ok" : "") + '" role="status">' + txt + "</span>" +
-      '<span class="ks-video-acs">' +
+      '<span class="ks-video-acs"' + (S.fim ? " hidden" : "") + ">" +
       (e === "saiu" ? '<button class="t-btn mini" type="button" data-ks-sala="de-novo">Entrar de novo</button>' : "") +
       (e === "fim" ? '<button class="t-btn mini" type="button" data-ks-sala="outra">Abrir outra sala</button>' :
         '<button class="t-btn sec mini" type="button" data-ks-sala="copiar">Copiar link</button><a class="t-btn zap mini" target="_blank" rel="noopener" href="' + esc(zap) + '">WhatsApp</a>') +
@@ -374,7 +378,8 @@
   window.addEventListener("message", function (e) {
     if (e.origin !== location.origin || !e.data || e.data.origem !== "sala" || !S || !S.sala) return;
     const q = el("ksQuadro"); if (!q || e.source !== q.contentWindow || e.data.codigo !== S.sala.codigo) return;
-    S.sala.estado = String(e.data.estado || ""); S.sala.gente = Number(e.data.gente) || 0;
+    S.sala.estado = String(e.data.estado || ""); S.sala.gente = Number(e.data.gente) || 0; S.sala.gravacao = String(e.data.gravacao || "");
+    if (e.data.anfitriao && !e.data.temSessao && sessao()) { try { q.contentWindow.postMessage({ para: "sala", acao: "sessao", sessao: { id: S.id, cliente: cliente().nome || "", numero: C.numSessao(sessao()) } }, location.origin); } catch (x) {} }
     pintarBarraVideo();
     const quer = raizHtml.classList.contains("ks-mini") ? "mini" : "cheio";
     if (e.data.modo && e.data.modo !== quer) modoQuadro(quer);   /* o quadro recarregou no outro modo */
@@ -399,17 +404,18 @@
     return new Promise(function (ok) {
       const sala = S && S.sala, q = el("ksQuadro");
       if (!sala) return ok();
-      let feito = false;
-      const ouvir = function (e) { if (e.origin === location.origin && e.data && e.data.origem === "sala" && e.data.codigo === sala.codigo && (e.data.estado === "saiu" || e.data.estado === "fim")) fim(); };
+      let feito = false, ocup = sala.gravacao || "";
+      /* se há gravação, espera ela terminar de subir antes de tirar o quadro. A chamada já acabou para todos */
+      const ouvir = function (e) { if (e.origin === location.origin && q && e.source === q.contentWindow && e.data && e.data.origem === "sala" && e.data.codigo === sala.codigo) { ocup = String(e.data.gravacao || ""); if ((e.data.estado === "saiu" || e.data.estado === "fim") && !ocup) fim(); } };
       const fim = function () {
         if (feito) return; feito = true; window.removeEventListener("message", ouvir);
-        const depois = function () { if (S && S.sala && S.sala.codigo === sala.codigo) tirarQuadro(); ok(); };
+        const depois = function () { if (S && S.sala && S.sala.codigo === sala.codigo) { tirarQuadro(); if (S.fim && !naRota()) desmontar(); } ok(); };
         funcaoSala({ acao: "encerrar", codigo: sala.codigo }).then(depois, depois);
       };
-      if (q && q.contentWindow && sala.estado === "chamada") {
+      if (q && q.contentWindow && (sala.estado === "chamada" || ocup)) {
         window.addEventListener("message", ouvir);
         try { q.contentWindow.postMessage({ para: "sala", acao: "encerrar" }, location.origin); } catch (e) {}
-        setTimeout(fim, 4000);
+        setTimeout(function () { if (!ocup) fim(); }, 4000);
       } else fim();
     });
   }
@@ -429,6 +435,7 @@
     if (!S) return;
     if (qual === "abrir") return abrirSala(b);
     if (qual === "endereco") return enderecoDaChamada();
+    if ((qual === "outra" || qual === "de-novo") && gravando()) { C.toast("Espere a gravação terminar de ir para o Drive.", true); return; }
     if (qual === "outra") { tirarQuadro(); const s = sessao(); if (s) s.link_chamada = null; pintarVideo(); return abrirSala(null); }
     if (!S.sala) return;
     if (qual === "de-novo") { const q = el("ksQuadro"); if (q) { S.sala.estado = ""; q.src = "/sala/?c=" + S.sala.codigo + "&dentro=1"; pintarBarraVideo(); } return; }
@@ -816,7 +823,11 @@
         S.fim = true; esquecer(S.id);
         j.fechar();
         if (telaViva()) { T.cena = ""; T.mapa = ""; enviarCena("capa", true); }   /* a tela da cliente volta para a capa */
-        if (S.sala) await fecharSala();
+        if (S.sala) {
+          const fechou = fecharSala(); S.fechando = true;
+          if (gravando()) { C.toast("Sessão salva. Terminando de enviar a gravação: não feche esta página."); await C.atualizar(); }   /* a tela já mostra a sessão encerrada; o quadro fica até o envio terminar */
+          await fechou;
+        }
         C.toast(g.semNota ? "A sessão foi salva, mas as notas privadas não. Abra o registro e tente de novo." : g.semAcao ? "A sessão foi salva, mas a tarefa não entrou no plano." : "Sessão salva na ficha.", g.semNota || g.semAcao);
         await C.atualizar();
       } }, { txt: "Voltar", cls: "sec" }] });
