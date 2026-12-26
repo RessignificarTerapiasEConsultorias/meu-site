@@ -12,6 +12,8 @@ Abra `index.html` para ver o menu. São arquivos simples, sem instalação nem e
 | `regras-firebase.json` | Regras do banco para as salas (caminho `jogos`) |
 | `futebol/times.js` | Times: nome, desenho e cores da camisa |
 | `futebol/jogo.js` | Regras do futebol. Ajustes no bloco `CONFIG`, no começo |
+| `futebol/cena.js` | Desenho em 3D do futebol: estádio, câmera, jogadores com a camisa do time e bola. Usa os personagens de `tiro/pilotos` |
+| `comum/pecas.js` | Peças para montar os cenários em 3D dos dois jogos |
 | `tiro/cena.js` | Desenho em 3D do tiro: arena, câmera atrás do jogador, robôs e armas |
 | `tiro/bonecos.js` e `tiro/pilotos/` | Personagens do Kart Online, de pé e segurando a arma |
 | `comum/three/` | Biblioteca 3D (three.js 0.180, licença MIT) |

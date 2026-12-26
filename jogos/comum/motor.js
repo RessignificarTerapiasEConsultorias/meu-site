@@ -6,6 +6,7 @@
      acoes: [{ id, nome, teclas:[] }],
      ajustes: [{ id, nome, padrao, itens }], ajustar(valores),   opcional: tela de ajustes da pessoa
      tres: true, preparar(arena),               jogo em 3D: desenha a própria cena e recebe girar() e controle()
+     cena3d: true, preparar(arena),             só o desenho é 3D; os controles continuam os de sempre
      config: { ... },                           opções iniciais (só números e textos)
      opcoes(config, mudar, { souDono, lado, sozinho }) -> elemento com as escolhas
      lados(config) -> null (todos juntos) ou [{ nome, marca, vagas }, { ... }]
@@ -34,7 +35,7 @@ window.Motor = (() => {
 
   function criar(jogo) {
     const arena = el("div", "arena"), tela = el("canvas"), ctx = tela.getContext("2d");
-    const placar = el("div", "placar"), cantos = el("div", "cantos"), espera = el("p", "espera"), btAj = el("button", "bt claro", "Ajustes"), btPausa = el("button", "bt claro", "Pausa"), tres = !!jogo.tres;
+    const placar = el("div", "placar"), cantos = el("div", "cantos"), espera = el("p", "espera"), btAj = el("button", "bt claro", "Ajustes"), btPausa = el("button", "bt claro", "Pausa"), tres = !!jogo.tres, plano = tres || !!jogo.cena3d;
     cantos.append(btAj, btPausa); btAj.hidden = true; espera.hidden = true;
     arena.append(tela, placar, cantos, espera, el("p", "deitar", "Deite o celular para jogar melhor")); arena.style.background = jogo.fundo; document.body.append(arena); if (jogo.preparar) jogo.preparar(arena);
 
@@ -52,12 +53,12 @@ window.Motor = (() => {
     const medir = () => {
       const r = Math.min(devicePixelRatio || 1, 2), w = arena.clientWidth || 1, h = arena.clientHeight || 1;
       tela.width = w * r; tela.height = h * r;
-      if (tres) { escala = 1; Object.assign(visao, { x: 0, y: 0, w, h }); return; }
+      if (plano) { escala = 1; Object.assign(visao, { x: 0, y: 0, w, h }); return; }
       const m = p ? p.mundo : { w: 1600, h: 900 };
       escala = Math.max(w > h ? h / 860 : w / 860, w / m.w, h / m.h); visao.w = w / escala; visao.h = h / escala;
     };
     const mirarCamera = dt => {
-      if (tres) return;
+      if (plano) return;
       const a = p.camera(meuId), k = dt ? 1 - Math.exp(-7 * dt) : 1; cam.x += (a.x - cam.x) * k; cam.y += (a.y - cam.y) * k;
       visao.x = limitar(cam.x - visao.w / 2, 0, p.mundo.w - visao.w); visao.y = limitar(cam.y - visao.h / 2, 0, p.mundo.h - visao.h);
     };
@@ -319,7 +320,7 @@ window.Motor = (() => {
       if (sala && !sala.souDono && anda) { espera.hidden = agora - ultimaFoto < 2500; if (!espera.hidden) espera.textContent = "Esperando a internet de quem criou a sala..."; }
       const r = tela.width / (arena.clientWidth || 1); mirarCamera(dt);
       const t = p.placar(meuId); if (placar.textContent !== t) placar.textContent = t; placar.hidden = estado !== "jogando" && estado !== "pausa";
-      if (tres) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, tela.width, tela.height); visao.estado = estado; }
+      if (plano) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, tela.width, tela.height); visao.estado = estado; }
       ctx.setTransform(r * escala, 0, 0, r * escala, -visao.x * r * escala, -visao.y * r * escala); p.desenho(ctx, meuId, visao, dt);
       if (aviso) {
         ctx.setTransform(r, 0, 0, r, 0, 0); const w = arena.clientWidth, h = arena.clientHeight, s = Math.min(w / 9, h / 5, 100);

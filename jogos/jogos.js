@@ -14,7 +14,7 @@ window.JOGOS = [
     nome: "Futebol",
     frase: "Escolha seu time e jogue com os amigos",
     endereco: "futebol/index.html",
-    capa: "img/capa-futebol.svg",
+    capa: "img/capa-futebol.webp",
     cor: "#23C26B",
     botao: "Jogar bola",
     recorde: "futebol",

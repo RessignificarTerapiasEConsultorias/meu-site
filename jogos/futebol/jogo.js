@@ -1,4 +1,5 @@
-/* Futebol. Mude os números de CONFIG para ajustar a partida; os times ficam em times.js. */
+/* Futebol: regras e telas. Mude os números de CONFIG para ajustar a partida; os times ficam em times.js e o desenho em 3D, em cena.js. */
+import { criarCena } from "./cena.js";
 {
   const CONFIG = {
     velocidade: 320, velocidadeRobo: 285, velocidadeGoleiro: 225,
@@ -7,8 +8,8 @@
     rouboPessoa: 6,               // facilidade de uma pessoa tomar a bola de outra
     gol: 130                      // metade da largura do gol
   };
-  const { el, escolha, dist, limitar, sorteio, bola: circulo, caixa, sombra, nome: escrever, fundoPronto, seguirAlvo } = Motor, T = window.TIMES;
-  const PELES = ["#F2C79B", "#8A5A3B", "#C98B5E", "#5E3B28"], CABELOS = ["#3B2417", "#14204A", "#7A3E12", "#1E1511"];
+  const { el, escolha, dist, limitar, sorteio, bola: circulo, caixa, seguirAlvo } = Motor, T = window.TIMES;
+  let cena = null, ajuste = { camera: "media" }; const GOLEIROS = ["#FF9F1C", "#B388FF"];
   /* posição de cada jogador de linha: [quanto avança, altura no campo] */
   const FORMACAO = { 1: [[.42, .5]], 2: [[.3, .35], [.58, .65]], 3: [[.26, .5], [.55, .24], [.55, .76]], 4: [[.24, .5], [.45, .2], [.45, .8], [.68, .5]] };
   const LETRAS = Object.keys(T), time = id => T[id] || T.nautico;
@@ -30,42 +31,15 @@
     if (t.tipo === "peito") g += `<path d="M0 14h40v5H0z" fill="${t.cores[1]}"/><path d="M0 21h40v5H0z" fill="${t.cores[2]}"/>`;
     s.innerHTML = `<clipPath id="${id}"><path d="${f}"/></clipPath><g clip-path="url(#${id})">${g}</g><path d="${f}" fill="none" stroke="#14204A" stroke-width="2.5" stroke-linejoin="round"/>`; return s;
   }
-  function pintarCamisa(c, t) {  // vista de cima: ombros no eixo y, frente para a direita
-    c.save(); c.beginPath(); c.roundRect(-17, -27, 32, 54, 13); c.clip(); c.fillStyle = t.cores[0]; c.fillRect(-20, -30, 40, 60); const n = t.cores.length;
-    if (t.tipo === "vertical") for (let i = 0; i < 8; i++) { c.fillStyle = t.cores[i % n]; c.fillRect(-20, -28 + i * 7, 40, 7); }
-    if (t.tipo === "horizontal") for (let i = 0; i < 5; i++) { c.fillStyle = t.cores[i % n]; c.fillRect(-17 + i * 7, -30, 7, 60); }
-    if (t.tipo === "faixa") { c.fillStyle = t.cores[1]; c.beginPath(); c.moveTo(-20, -26); c.lineTo(-20, -12); c.lineTo(20, 26); c.lineTo(20, 12); c.fill(); }
-    if (t.tipo === "peito") { c.fillStyle = t.cores[1]; c.fillRect(0, -30, 6, 60); c.fillStyle = t.cores[2]; c.fillRect(8, -30, 6, 60); }
-    c.restore(); c.beginPath(); c.roundRect(-17, -27, 32, 54, 13); c.lineWidth = 5; c.strokeStyle = "#14204A"; c.stroke();
-  }
-
-  const campos = {};
   const medidas = n => { const w = 1700 + n * 190, h = Math.round(w * .6); return { w, h, x1: 130, x2: w - 130, y1: 150, y2: h - 90, cx: w / 2, meio: (h + 60) / 2, gol: CONFIG.gol }; };
-  const campo = n => campos[n] = campos[n] || (C => fundoPronto(C.w, C.h, c => {
-    c.fillStyle = "#1E9450"; c.fillRect(0, 0, C.w, C.h); const cores = ["#FFC21A", "#D9203A", "#fff", "#37B6FF", "#6B4DFF"], L = C.x2 - C.x1, H = C.y2 - C.y1;
-    c.fillStyle = "#14204A"; c.fillRect(0, 0, C.w, 104);
-    for (let l = 0; l < 4; l++) for (let x = 12 + l * 9; x < C.w; x += 27) { c.fillStyle = cores[(x * 7 + l * 3) % 5 | 0]; c.beginPath(); c.arc(x, 15 + l * 23, 9, 0, 7); c.fill(); }
-    for (let i = 0; i < 14; i++) { c.fillStyle = i % 2 ? "#2DBB66" : "#27AD5D"; c.fillRect(C.x1 + i * L / 14, C.y1, L / 14 + 1, H); }
-    c.strokeStyle = c.fillStyle = "#fff"; c.lineWidth = 6; c.strokeRect(C.x1, C.y1, L, H); c.beginPath(); c.moveTo(C.cx, C.y1); c.lineTo(C.cx, C.y2); c.stroke();
-    c.beginPath(); c.arc(C.cx, C.meio, 130, 0, 7); c.stroke(); c.beginPath(); c.arc(C.cx, C.meio, 9, 0, 7); c.fill();
-    for (const [x, s] of [[C.x1, 1], [C.x2, -1]]) {
-      c.strokeRect(x, C.meio - H * .32, s * 270, H * .64); c.strokeRect(x, C.meio - 190, s * 110, 380); c.beginPath(); c.arc(x + s * 190, C.meio, 7, 0, 7); c.fill();
-      for (const y of [C.y1, C.y2]) { c.beginPath(); c.arc(x, y, 26, 0, 7); c.save(); c.beginPath(); c.rect(C.x1, C.y1, L, H); c.clip(); c.beginPath(); c.arc(x, y, 26, 0, 7); c.stroke(); c.restore(); }
-    }
-    for (const x of [C.x1 - 72, C.x2]) {
-      c.fillStyle = "#ffffff40"; c.fillRect(x, C.meio - C.gol, 72, C.gol * 2); c.lineWidth = 2; c.beginPath();
-      for (let i = 0; i <= 72; i += 14) { c.moveTo(x + i, C.meio - C.gol); c.lineTo(x + i, C.meio + C.gol); } for (let i = 0; i <= C.gol * 2; i += 14) { c.moveTo(x, C.meio - C.gol + i); c.lineTo(x + 72, C.meio - C.gol + i); }
-      c.stroke(); c.lineWidth = 9; c.strokeRect(x, C.meio - C.gol, 72, C.gol * 2);
-    }
-  }))(medidas(n));
 
   function partida(config, elenco, api) {
-    const n = limitar(config.formato | 0, 1, 5), C = medidas(n), fundo = campo(n), linhaN = n >= 3 ? n - 1 : n, roupas = uniformes(config), nomes = [time(config.time0).nome, time(config.time1).nome];
+    const n = limitar(config.formato | 0, 1, 5), C = medidas(n), linhaN = n >= 3 ? n - 1 : n, roupas = uniformes(config), nomes = [time(config.time0).nome, time(config.time1).nome];
     const gols = [0, 0], gente = [], pessoas = elenco.map(e => ({ ...e, p: -1 })), bola = { x: C.cx, y: C.meio, vx: 0, vy: 0, dono: null };
-    let tempo = config.segundos, espera = 1, festa = false, ultimoGol = 0;
+    let tempo = config.segundos, espera = 1, festa = false, ultimoGol = 0, relogio = 0;
     const golX = t => t ? C.x1 : C.x2, lado = t => t ? -1 : 1, linha = t => gente.filter(p => p.time === t && !p.goleiro), dono = p => pessoas.find(h => h.p === p.i);
     for (const t of [0, 1]) {
-      for (let k = -1; k < linhaN; k++) gente.push({ i: gente.length, time: t, k: Math.max(k, 0), goleiro: k < 0, x: 0, y: 0, ax: 1, ay: 0, trava: 0, guarda: 0, mexe: false, passada: 0, pele: PELES[(k + 1 + t) % 4], cabelo: CABELOS[(k + 2 + t * 2) % 4] });
+      for (let k = -1; k < linhaN; k++) gente.push({ i: gente.length, time: t, k: Math.max(k, 0), goleiro: k < 0, x: 0, y: 0, ax: 1, ay: 0, trava: 0, guarda: 0, mexe: false, passada: 0 });
       const vagas = [...linha(t).reverse(), gente.find(p => p.time === t && p.goleiro)]; pessoas.filter(h => h.lado === t).forEach((h, i) => { h.p = vagas[i] ? vagas[i].i : -1; });
     }
 
@@ -165,30 +139,24 @@
       },
       camera(id) { const h = pessoas.find(h => h.id === id), p = h && gente[h.p]; return p ? { x: bola.x * .6 + p.x * .4, y: bola.y * .6 + p.y * .4 } : { x: bola.x, y: bola.y }; },
       placar() { const s = Math.ceil(tempo); return `${nomes[0]} ${gols[0]} x ${gols[1]} ${nomes[1]}  |  ${s / 60 | 0}:${String(s % 60).padStart(2, "0")}`; },
-      desenho(c, id, v) {
-        c.drawImage(fundo, 0, 0); const eu = pessoas.find(h => h.id === id);
-        for (const p of [...gente].sort((a, b) => a.y - b.y)) {
-          const t = roupas[p.time], b = p.mexe ? Math.sin(p.passada) * 9 : 0, h = dono(p); sombra(c, p.x, p.y, 36);
-          if (eu && h === eu) { c.beginPath(); c.arc(p.x, p.y, 54, 0, 7); c.strokeStyle = "#FFC21A"; c.lineWidth = 8; c.stroke(); }
-          c.save(); c.translate(p.x, p.y); c.rotate(Math.atan2(p.ay, p.ax)); c.scale(1.4, 1.4);
-          caixa(c, -6 + b, -17, 24, 12, 6, t.calcao, 3); caixa(c, -6 - b, 5, 24, 12, 6, t.calcao, 3);
-          pintarCamisa(c, p.goleiro ? { tipo: "lisa", cores: [p.time ? "#B388FF" : "#FF9F1C"] } : t); circulo(c, b * .5, -28, 7, p.pele, 4); circulo(c, -b * .5, 28, 7, p.pele, 4);
-          circulo(c, 4, 0, 12, p.pele, 4); c.beginPath(); c.arc(4, 0, 11, 1.1, 5.18); c.fillStyle = p.cabelo; c.fill(); c.restore();
-          if (h) escrever(c, p.x, p.y - 58, h.nome, h === eu ? "#FFC21A" : "#fff");
-        }
-        sombra(c, bola.x, bola.y, 14); circulo(c, bola.x, bola.y, 15, "#fff", 4); const g = (bola.x + bola.y) / 22; c.fillStyle = "#14204A";
-        for (let i = 0; i < 3; i++) { c.beginPath(); c.arc(bola.x + Math.cos(g + i * 2.1) * 8.5, bola.y + Math.sin(g + i * 2.1) * 8.5, 3.8, 0, 7); c.fill(); }
-        if (v.w < v.h) return;   // celular em pé: sem espaço para o mapa
+      desenho(c, id, v, dt) {
+        const eu = pessoas.find(h => h.id === id), meu = eu && gente[eu.p], joga = v.estado === "jogando" || v.estado === "pausa", w = v.w, h = v.h; relogio += dt;
+        cena.desenhar({ C, gente, bola, gols, chave: elenco, roupas, goleiros: GOLEIROS, joga, relogio, camera: ajuste.camera, donoDe: dono, meu }, w, h, dt); if (!joga) return;
+        const texto = (t, x, y, cor, tam) => { c.font = `800 ${tam}px Nunito,system-ui,sans-serif`; c.textAlign = "center"; c.lineJoin = "round"; c.lineWidth = 4; c.strokeStyle = "#14204A"; c.strokeText(t, x, y); c.fillStyle = cor; c.fillText(t, x, y); };
+        for (const p of gente) { const d = dono(p); if (!d) continue; const o = cena.ponto(p.x, 138, p.y, w, h); if (!o) continue; const sou = p === meu; texto(d.nome, o.x, o.y - (sou ? 10 : 0), sou ? "#FFC21A" : "#fff", 15); if (sou) { c.beginPath(); c.moveTo(o.x - 8, o.y - 5); c.lineTo(o.x + 8, o.y - 5); c.lineTo(o.x, o.y + 6); c.closePath(); c.fillStyle = "#FFC21A"; c.strokeStyle = "#14204A"; c.lineWidth = 3; c.lineJoin = "round"; c.stroke(); c.fill(); } }
+        if (w < h) return;   // celular em pé: sem espaço para o mapa
         /* mapa do campo, embaixo */
-        const mw = Math.min(230, v.w * .26), k = mw / C.w, mh = C.h * k, mx = v.x + v.w / 2 - mw / 2, my = v.y + v.h - mh - 14; c.globalAlpha = .82; caixa(c, mx, my, mw, mh, 8, "#14204A", 0);
-        for (const p of gente) circulo(c, mx + p.x * k, my + p.y * k, eu && dono(p) === eu ? 6.5 : 4.5, eu && dono(p) === eu ? "#FFC21A" : p.time ? "#FF6B6B" : "#6EC6FF", 0); circulo(c, mx + bola.x * k, my + bola.y * k, 4, "#fff", 0); c.globalAlpha = 1;
+        const mw = Math.min(150, w * .19), k = mw / C.w, mh = C.h * k, mx = w / 2 - mw / 2, my = h - mh - 10; c.globalAlpha = .65; caixa(c, mx, my, mw, mh, 6, "#14204A", 0);
+        for (const p of gente) circulo(c, mx + p.x * k, my + p.y * k, p === meu ? 4.5 : 3, p === meu ? "#FFC21A" : p.time ? "#FF6B6B" : "#6EC6FF", 0); circulo(c, mx + bola.x * k, my + bola.y * k, 2.6, "#fff", 0); c.globalAlpha = 1;
       }
     };
   }
 
   const vagas = c => c.formato, rolagens = {};   // guarda a posição das listas de times
   window.jogo = Motor.criar({
-    id: "futebol", nome: "Futebol", fundo: "#1E9450", max: 10, mira: false,
+    id: "futebol", nome: "Futebol", fundo: "#1E9450", max: 10, cena3d: true,
+    preparar(arena) { cena = criarCena(arena); },
+    ajustes: [{ id: "camera", nome: "Câmera", padrao: "media", itens: [["perto", "Perto"], ["media", "Média"], ["longe", "Longe"]] }], ajustar(v) { ajuste = { ...v }; },
     resumo: "Escolha seu time e faça mais gols até o tempo acabar. Jogue contra os robôs ou chame os amigos.",
     controles: {
       teclado: [["Setas ou WASD", "andar"], ["Espaço", "chutar, ou trocar de jogador sem a bola"], ["X", "passar"], ["P", "pausar"]],
@@ -209,4 +177,5 @@
     partida,
     resultado({ gols, nomes }, id, elenco) { const l = (elenco.find(e => e.id === id) || { lado: 0 }).lado, a = gols[l], b = gols[1 - l]; return { titulo: a > b ? "Vitória!" : a < b ? "Derrota" : "Empate", texto: `${nomes[0]} ${gols[0]} x ${gols[1]} ${nomes[1]}`, pontos: a }; }
   });
+  document.getElementById("ja")?.remove();
 }
