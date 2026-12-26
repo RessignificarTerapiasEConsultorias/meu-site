@@ -33,3 +33,4 @@ OK agendar do Mauricio (20/12 ~18h). Gatilhos: 21/12 12h05, 22/12 12h05, 23/12 1
 URL de vídeo validada (Bárbara aberta em 20/12 para teste): https://drive.usercontent.google.com/download?id=<ID>&export=download&confirm=t → 200 video/mp4 direto, sem redirect. (drive.google.com/uc?export=download dá 303 para o mesmo endereço.)
 Sem stories extras às 18h30 de 21 a 26/12 (decisão do Mauricio). 25/12: card institucional de Natal às 10h00 (cards/natal-25dez.jpg), aguardando OK da prévia.
 - 25/12 10h00: card de Natal APROVADO pelo Mauricio (20/12, "texto aprovado exatamente como está"), agendado. Link da Bárbara fica aberto; Mauricio fecha os 5 vídeos e a pasta após 26/12.
+- 26/12: campanha concluída, 5 de 5 dias publicados sem falha. Pasta e vídeos do Drive: Mauricio volta para Restrito.
