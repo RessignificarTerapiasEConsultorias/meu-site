@@ -290,7 +290,7 @@
           + (cr.economia ? " Sobrou só a reserva: a IA está respondendo no nível Básico para não parar." : "");
         pc.hidden = false;
       } else pc.hidden = true;
-      var T = { classificar: "qualificação", auto: "resposta automática", sugestao: "sugestões", resumo: "resumos", proximo: "próximo passo", bob_estudo: "Bob · estudo", bob_ficha: "Bob · fichas dos leads", bob_revisao: "Bob · revisão da Lia", bob_rodada: "Bob · rodadas de estratégia", bob_conversa: "Bob · conversa com você" };
+      var T = { classificar: "qualificação", auto: "resposta automática", sugestao: "sugestões", resumo: "resumos", proximo: "próximo passo", sessao: "resumo das sessões", bob_estudo: "Bob · estudo", bob_ficha: "Bob · fichas dos leads", bob_revisao: "Bob · revisão da Lia", bob_rodada: "Bob · rodadas de estratégia", bob_conversa: "Bob · conversa com você" };
       var pt = g.por_tipo || {}; $("iaGTipos").textContent = Object.keys(pt).length ? "Onde foi gasto: " + Object.keys(pt).sort(function (a, b) { return pt[b] - pt[a]; }).map(function (k) { return (T[k] || k) + " " + usd(pt[k]); }).join(" · ") + "." : "";
       /* gráfico: gasto acumulado por dia do mês (as barras sobem); linha tracejada = orçamento, quando cabe na escala */
       var W = 640, H = 200, L = 44, R = 8, TOP = 12, B = 26, pw = W - L - R, ph = H - TOP - B;

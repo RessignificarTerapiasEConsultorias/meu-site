@@ -53,7 +53,7 @@ window.Transcrever = (function () {
   }
   /* um motor por vez; parar() encerra na hora */
   function Motor(p, aoBaixar) {
-    const w = new Worker("js/transcrever-worker.js?v=20261227a", { type: "module" }), arqs = {}; let espera = null, morto = false;
+    const w = new Worker("js/transcrever-worker.js?v=20261227b", { type: "module" }), arqs = {}; let espera = null, morto = false;
     const pedir = function (msg, leva) { return new Promise(function (ok, no) { if (morto) return no(new Error("parado")); espera = { ok: ok, no: no }; w.postMessage(msg, leva || []); }); };
     w.onmessage = function (ev) {
       const m = ev.data;
@@ -64,6 +64,8 @@ window.Transcrever = (function () {
     w.onerror = function (ev) { const e = espera; espera = null; if (e) e.no(new Error(ev.message || "a IA não abriu neste navegador")); };
     this.preparar = function () { return pedir({ acao: "preparar", modelo: p.modelo, revisao: p.revisao, motor: p.motor, dtype: p.dtype }); };
     this.trecho = function (som, t) { const c = som.slice(t.a, t.b); return pedir({ acao: "trecho", audio: c }, [c.buffer]); };
+    /* trecho já cortado (sessão ao vivo): devolve { texto, frases: [{ de, texto }] }, com o segundo de cada frase */
+    this.frases = function (som) { return pedir({ acao: "trecho", audio: som, frases: true }, [som.buffer]); };
     this.parar = function () { morto = true; w.terminate(); const e = espera; espera = null; if (e) e.no(new Error("parado")); };
   }
   return { HZ: HZ, aparelho: aparelho, plano: plano, lerAudio: lerAudio, trechos: trechos, Motor: Motor };

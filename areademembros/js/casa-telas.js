@@ -528,10 +528,11 @@
     C.d.ajustes = r.data; C.toast("Salvo."); await C.carregar(); return true;
   }
   C.telas.ajustes = function (corpo, aba) {
-    aba = ["valores", "anamnese", "textos"].indexOf(aba) > -1 ? aba : "valores";
+    aba = ["valores", "anamnese", "textos"].concat(C.ehMaster ? ["sessao"] : []).indexOf(aba) > -1 ? aba : "valores";
     const aj = C.d.ajustes;
-    let h = '<div class="k-cab"><div><h1>Ajustes</h1><p>Valem para todos os seus clientes. O que for diferente para um cliente você muda na ficha dele.</p></div></div>' + sub("#/ajustes/", aba, [["valores", "Valores e horários"], ["anamnese", "Modelo de anamnese"], ["textos", "Textos para o cliente"]]);
-    if (aba === "valores") {
+    let h = '<div class="k-cab"><div><h1>Ajustes</h1><p>Valem para todos os seus clientes. O que for diferente para um cliente você muda na ficha dele.</p></div></div>' + sub("#/ajustes/", aba, [["valores", "Valores e horários"], ["anamnese", "Modelo de anamnese"], ["textos", "Textos para o cliente"]].concat(C.ehMaster ? [["sessao", "Gravação e transcrição"]] : []));
+    if (aba === "sessao") { corpo.innerHTML = h + '<div id="jSessao"></div>'; C.ajustesSessao(corpo.querySelector("#jSessao"), salvarAjustes); }
+    else if (aba === "valores") {
       const dias = Array.isArray(aj.dias) ? aj.dias : [1, 2, 3, 4, 5];
       h += '<section class="t-cartao" style="max-width:640px">' +
         '<div class="t-linha2"><div class="t-campo"><label for="jValor">Valor padrão da sessão</label><input id="jValor" inputmode="decimal" placeholder="Ex.: 180,00" value="' + esc(valorTxt(aj.valor_sessao)) + '"><div class="ajuda">Vale para quem não tem um valor próprio na ficha.</div></div>' +

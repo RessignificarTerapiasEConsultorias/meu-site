@@ -231,3 +231,9 @@ html.ks-mini.tera .ks-volta-mini>span{white-space:nowrap;overflow:hidden;text-ov
   .tera .ks-mapa{flex-wrap:wrap}
 }
 @media print{.tera .ks-cab,.tera .ks-video{display:none!important}}
+/* ligar e desligar a gravação e a transcrição desta sessão */
+.tera .ks-auto{flex:1 1 100%;display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;padding-top:4px}
+.tera .ks-auto .k-check{margin:0}
+.tera .ks-auto .ks-apoio{flex:1 1 180px;min-width:0}
+.tera .ks-ia{margin-bottom:14px}
+.tera .ks-transc{max-height:46vh;overflow:auto;white-space:pre-wrap;line-height:1.6;font-size:15px;padding:12px 14px;border-radius:12px;border:1px solid var(--t-linha)}

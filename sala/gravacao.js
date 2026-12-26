@@ -2,12 +2,14 @@
    Quem atende toca em Gravar, escolhe vídeo ou só áudio e liga o Drive. O pedido aparece na tela de cada pessoa da sala.
    A gravação só começa quando todas autorizam, fica anunciada na tela de todos e qualquer pessoa pode parar.
    Entrou alguém novo, ou alguém caiu e voltou: a gravação pausa e pede a autorização de novo.
-   O arquivo vai para o Drive de quem atende durante a sessão, protegido contra download, com a autorização anotada nele. */
+   O arquivo vai para o Drive de quem atende durante a sessão, protegido contra download, com a autorização anotada nele.
+   A transcrição é outro pedido, com outro sim: a fala vai em trechos para a tela da sessão, no mesmo navegador (ouvido.js).
+   Com o automático ligado, os dois pedidos saem sozinhos quando a pessoa entra. */
 window.SalaGravacao = function (sala) {
   "use strict";
   /* identificador público do site no Google (não é segredo) */
   const GOOGLE_CLIENT_ID = window.GOOGLE_CLIENT_ID_SESSAO || "291456655235-brr2quadkhdh6rgco978td5kv4kt2r8j.apps.googleusercontent.com";
-  const GRAVADOR_JS = "/areademembros/js/sessao-gravador.js?v=20261226g", DRIVE_JS = "/areademembros/js/sessao-drive.js?v=20261226g";
+  const GRAVADOR_JS = "/areademembros/js/sessao-gravador.js?v=20261226g", DRIVE_JS = "/areademembros/js/sessao-drive.js?v=20261226g", OUVIDO_JS = "/sala/ouvido.js?v=20261227b";
   const $ = function (id) { return document.getElementById(id); };
   const esc = function (t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   const IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.500" fill="currentColor"/></svg>';
@@ -33,8 +35,80 @@ window.SalaGravacao = function (sala) {
   const ocupada = function () { return ativa() || estado === "enviando" || estado === "falhou" ? estado : semFicha ? "sem-ficha" : ""; };
   const faltam = function () { return outros().filter(function (p) { return !sim.has(p.session_id); }); };
 
+  /* ---------- transcrição e automático ---------- */
+  /* auto: o que está ligado nesta sessão. A tela da sessão mostra e muda; quem manda é esta parte */
+  const auto = { gravar: false, tipo: "video", transcrever: false }, simT = new Map(), previasT = new Map(), autorizT = [];
+  let texto = false, ouvido = null, notaT = "", faltaDrive = false, preparando = false, tentouEm = 0, anunciado = "";
+  const previaT = function (p) { return (p.user_name && previasT.get(chave(p.user_name))) || null; };
+  const anotarT = function (a) { const i = autorizT.findIndex(function (x) { return x.nome === a.nome; }); if (i < 0) autorizT.push(a); };
+  const faltamT = function () { return texto ? outros().filter(function (p) { return !simT.has(p.session_id); }) : []; };
+  const ouvindo = function () { return texto && outros().length > 0 && !faltamT().length; };
+  const parada = function () { return estado === "parada" || estado === "pronta" || estado === "baixada"; };
+  const situacao = function () { return { gravar: auto.gravar, transcrever: auto.transcrever, texto: ouvindo() ? "ligada" : texto ? "esperando" : "", nota: notaT, drive: faltaDrive && auto.gravar && parada() }; };
+  /* a tela da sessão ligou ou desligou alguma coisa */
+  function ligarAuto(m) {
+    if (typeof m.tipo === "string") auto.tipo = m.tipo === "audio" ? "audio" : "video";
+    if (typeof m.gravar === "boolean" && m.gravar !== auto.gravar) {
+      auto.gravar = m.gravar; nota = ""; faltaDrive = false;
+      if (!m.gravar && ativa()) parar("eu"); else if (!m.gravar && estado === "pedindo") { estado = "parada"; mandar({ acao: "desistiu" }); }
+      else if (m.gravar && sala.call()) ligarDrive();   /* o toque foi agora: a janela do Google pode abrir */
+    }
+    if (typeof m.transcrever === "boolean" && m.transcrever !== auto.transcrever) { auto.transcrever = m.transcrever; notaT = ""; if (!m.transcrever) pararTexto(); }
+    tentouEm = 0; if (auto.gravar || auto.transcrever) aquecer(); gente();
+  }
+  /* deixa tudo carregado antes de entrar: a janela do Google só abre no toque */
+  function aquecer() {
+    if (auto.gravar) carregar().catch(function () {});
+    if (psicologo === null) sala.rpc("atuacao_ler").then(function (r) { if (psicologo === null && r && r.ok && r.psicologo !== null) psicologo = r.psicologo; }).catch(function () {});
+  }
+  function ligarDrive() {
+    if (!auto.gravar || psicologo !== false || !conta || conta.ligada() || !(window.google && google.accounts)) return;
+    conta._pedir(true).then(function () { faltaDrive = false; tentouEm = 0; gente(); }, function () { faltaDrive = true; pintar(); });
+  }
+  const querGravar = function () { return auto.gravar && parada() && !iniciando && !grav; };
+  const querTexto = function () { return auto.transcrever && !texto; };
+  async function automatico() {
+    if (preparando || !sala.dentro || !sala.sessao() || !sala.pode() || !outros().length || !(querGravar() || querTexto()) || Date.now() - tentouEm < 8000) return;
+    preparando = true; tentouEm = Date.now();
+    try {
+      if (psicologo === null || psicologo === undefined) { const r = await sala.rpc("atuacao_ler"); psicologo = r && r.ok ? r.psicologo : undefined; }
+      if (psicologo === null) { if ($("gvVeu").hidden) perguntarAtuacao(); $("gvCaixa").dataset.auto = "1"; }
+      else if (psicologo) { auto.gravar = auto.transcrever = false; notaT = "Gravação e transcrição ficam desligadas para psicólogos."; }
+      else if (psicologo === false) {
+        await lerPrevias();
+        if (querGravar()) {
+          await carregar().catch(function () { faltaDrive = true; });
+          if (window.SessaoGravador && !SessaoGravador.suporte().grava) { auto.gravar = false; nota = "Este navegador não grava. Use o Chrome ou o Edge."; }
+        }
+        /* os dois pedidos saem juntos: a pessoa responde uma vez só */
+        const ps = !!sala.call(), g = ps && querGravar(), t = ps && querTexto();
+        if (t) { texto = true; autorizT.length = 0; simT.clear(); if (estado !== "pedindo" && estado !== "pausada") pedido = Date.now(); pedidos.clear(); }
+        if (g) { if (conta && conta.ligada()) { faltaDrive = false; tipo = auto.tipo; novoPedido(); } else faltaDrive = true; }
+      }
+    } catch (e) { /* tenta de novo na próxima mudança da sala */ }
+    preparando = false; gente();
+  }
+  function novoPedido() { pedido = Date.now(); sim.clear(); pedidos.clear(); autorizacoes.length = 0; nota = ""; arquivo = null; resumo = null; erroEnvio = ""; estado = "pedindo"; }
+  function pararTexto() {
+    if (ouvido) { ouvido.parar(); ouvido = null; }
+    if (texto) { texto = false; simT.clear(); if (estado !== "pedindo") mandar({ acao: "desistiu" }); }
+  }
+  let abrindoOuvido = false;
+  async function ouvir() {
+    if (!ouvindo()) { if (ouvido) ouvido.atualizar([]); return; }   /* entrou alguém que não autorizou: para de ouvir todos */
+    if (!ouvido) {
+      if (abrindoOuvido) return; abrindoOuvido = true;
+      try { if (!window.SalaOuvido) await sala.script(OUVIDO_JS); if (ouvindo() && !ouvido) ouvido = new SalaOuvido(function (t) { t.autorizacoes = autorizT.slice(); sala.trecho(t); }); }
+      catch (e) { notaT = "Não consegui ligar a transcrição."; auto.transcrever = false; texto = false; }
+      abrindoOuvido = false; if (!ouvido) return pintar(); if (!ouvindo()) return;
+    }
+    const ps = pessoas();
+    ouvido.atualizar((ps.local ? [{ id: "local", rotulo: "terapeuta", nome: ps.local.user_name || "Quem atende", som: sala.faixa(ps.local, "audio") }] : []).concat(outros().map(function (p) { return { id: p.session_id, rotulo: "cliente", nome: nomeDe(p), som: sala.faixa(p, "audio") }; })))
+      .catch(function () { notaT = "Não consegui ouvir a sala para transcrever."; auto.transcrever = false; pararTexto(); pintar(); });
+  }
+
   function abrir(html, foco) { $("gvCaixa").innerHTML = html; $("gvVeu").hidden = false; const f = $("gvCaixa").querySelector(foco || "button"); if (f) try { f.focus(); } catch (e) {} }
-  function fechar() { $("gvVeu").hidden = true; $("gvCaixa").innerHTML = ""; }
+  function fechar() { $("gvVeu").hidden = true; const c = $("gvCaixa"); c.innerHTML = ""; delete c.dataset.auto; delete c.dataset.pedido; delete c.dataset.itens; }
   const avisoCaixa = function (t) { const a = $("gvAviso"); if (a) { a.textContent = t || ""; a.hidden = !t; } };
 
   async function carregar() {
@@ -54,15 +128,17 @@ window.SalaGravacao = function (sala) {
     perguntarAtuacao();
   }
   async function lerPrevias() {
-    previas.clear(); const f = sala.sessao(); if (!f) return;
+    previas.clear(); previasT.clear(); const f = sala.sessao(); if (!f) return;
+    if (auto.transcrever) try { const l = await sala.rpc("transcricao_autorizados", { p_sessao: f.id }); (Array.isArray(l) ? l : []).forEach(function (a) { if (a && a.nome) previasT.set(chave(a.nome), a); }); } catch (e) {}
     try { const l = await sala.rpc("gravacao_autorizados", { p_sessao: f.id }); (Array.isArray(l) ? l : []).forEach(function (a) { if (a && a.nome) previas.set(chave(a.nome), a); }); } catch (e) {}   /* sem resposta, pede a autorização normalmente */
   }
   function perguntarAtuacao() {
     abrir('<h2 id="gvTitulo">Antes de gravar</h2><p>Você atende como psicólogo(a), com registro no CRP?</p><p class="sl-mini">A resposta fica guardada na sua conta. Para psicólogos, a gravação fica desligada.</p><p class="sl-aviso" id="gvAviso" role="alert" hidden></p><div class="sl-linha"><button class="sl-btn" type="button" data-gv="psi-nao">Não</button><button class="sl-btn sec" type="button" data-gv="psi-sim">Sim</button></div>', "h2");
   }
   async function responderAtuacao(v, b) {
-    b.disabled = true;
+    b.disabled = true; const sozinho = $("gvCaixa").dataset.auto === "1";
     try { const r = await sala.rpc("atuacao_salvar", { p_psicologo: v }); if (!r || !r.ok) throw 0; } catch (e) { b.disabled = false; return avisoCaixa("Não consegui guardar a resposta. Tente de novo."); }
+    if (sozinho) { psicologo = v; fechar(); tentouEm = 0; aquecer(); return void automatico(); }
     if (!$("gvVeu").hidden) conferirAtuacao();
   }
   function rotulo() { const ja = outros().every(previa), on = conta && conta.ligada(); return ja ? (on ? "Começar a gravar" : "Ligar o Drive e gravar") : on ? "Pedir autorização" : "Ligar o Drive e pedir autorização"; }
@@ -98,13 +174,15 @@ window.SalaGravacao = function (sala) {
       catch (e) { botao.disabled = false; botao.textContent = rotulo(); avisoCaixa((e && e.message) || "Não consegui ligar o Drive."); return; }
     }
     if (!sala.call()) return fechar();
-    fechar();
-    pedido = Date.now(); sim.clear(); pedidos.clear(); autorizacoes.length = 0; nota = ""; arquivo = null; resumo = null; erroEnvio = ""; estado = "pedindo";
-    gente();
+    fechar(); auto.gravar = true; faltaDrive = false; novoPedido(); gente();
   }
+  const pedeGravar = function (p) { return (estado === "pedindo" || estado === "pausada") && !sim.has(p.session_id); }, pedeTexto = function (p) { return texto && !simT.has(p.session_id); };
   /* manda o pedido a quem ainda não respondeu. Quem acabou de entrar pode ainda não ouvir: repete até responder */
   function cobrarResposta() {
-    faltam().forEach(function (p) { const u = pedidos.get(p.session_id) || 0; if (Date.now() - u > 4000) { pedidos.set(p.session_id, Date.now()); mandar({ acao: "pedir", pedido: pedido, tipo: tipo, proximas: !!sala.sessao() }, p.session_id); } });
+    outros().forEach(function (p) {
+      const g = pedeGravar(p), t = pedeTexto(p), u = pedidos.get(p.session_id) || 0; if (!g && !t || Date.now() - u <= 4000) return;
+      pedidos.set(p.session_id, Date.now()); mandar({ acao: "pedir", pedido: pedido, gravar: g, texto: t, tipo: tipo, proximas: !!sala.sessao() }, p.session_id);
+    });
   }
   function fontes() {
     const ps = pessoas(), uma = function (p, rotulo) { return { id: p.local ? "local" : p.session_id, rotulo: rotulo, nome: rotulo === "terapeuta" ? (p.user_name || "Quem atende") : nomeDe(p), som: sala.faixa(p, "audio"), imagem: tipo === "video" ? sala.faixa(p, "video") : null }; };
@@ -118,7 +196,7 @@ window.SalaGravacao = function (sala) {
       grav = novo; estado = "gravando"; nota = "";
       if (!sala.call()) { iniciando = false; return void parar("saiu"); }
       abrirEnvio();
-    } catch (e) { grav = null; estado = "parada"; nota = (e && e.message) || "A gravação não começou."; }
+    } catch (e) { grav = null; estado = "parada"; auto.gravar = false; nota = (e && e.message) || "A gravação não começou."; }
     iniciando = false; anunciar(); gente();
   }
   let abrindo = Promise.resolve(), ficha = null, quandoFoi = null;
@@ -141,6 +219,11 @@ window.SalaGravacao = function (sala) {
     })();
   }
   /* a pessoa parou: o sim dela deixa de valer para as próximas */
+  function pessoaParouTexto() {
+    previasT.clear(); autorizT.forEach(function (a) { delete a.proximas; }); const f = sala.sessao();
+    if (f) sala.rpc("transcricao_desautorizar", { p_sessao: f.id }).catch(function () {});
+    auto.transcrever = false; notaT = "A pessoa pediu para parar a transcrição."; pararTexto(); gente();
+  }
   function pessoaParou() {
     previas.clear(); autorizacoes.forEach(function (a) { delete a.proximas; }); const f = sala.sessao();
     if (f) sala.rpc("gravacao_desautorizar", { p_sessao: f.id }).catch(function () {});
@@ -148,7 +231,7 @@ window.SalaGravacao = function (sala) {
   }
   async function parar(motivo) {
     if (!grav || estado === "enviando") return;
-    const g = grav; estado = "enviando";
+    const g = grav; estado = "enviando"; if (motivo !== "saiu") auto.gravar = false;
     if (motivo !== "saiu") anunciar();
     nota = motivo === "pessoa" ? "A pessoa pediu para parar a gravação." : ""; pintar();
     try { resumo = await g.parar(); } catch (e) { resumo = g.resumo(); }
@@ -176,37 +259,48 @@ window.SalaGravacao = function (sala) {
     } catch (e) { pedacos = antes; erroEnvio = (e && e.message) || "O envio não terminou."; estado = "falhou"; }
     pintar();
   }
-  function anunciar(para) { mandar({ acao: "estado", estado: estado === "gravando" || estado === "pausada" ? estado : "parada", tipo: tipo }, para); }
+  function anunciar(para) { anunciado = String(ouvindo()); mandar({ acao: "estado", estado: estado === "gravando" || estado === "pausada" ? estado : "parada", tipo: tipo, texto: ouvindo() }, para); }
 
   /* chamada sempre que alguém entra, sai, liga ou desliga câmera ou microfone */
   function gente() {
     if (sala.anfitriao()) {
       const lista = outros();
+      if (texto) { lista.forEach(function (p) { const a = previaT(p); if (a && !simT.has(p.session_id)) { simT.set(p.session_id, 1); anotarT(a); } }); simT.forEach(function (v, id) { if (!lista.some(function (p) { return p.session_id === id; })) simT.delete(id); }); }
       if (estado === "pedindo" || ativa()) lista.forEach(function (p) { const a = previa(p); if (a && !sim.has(p.session_id)) { sim.set(p.session_id, 1); anotar(a); } });
       const falta = faltam();
       sim.forEach(function (v, id) { if (!lista.some(function (p) { return p.session_id === id; })) sim.delete(id); });
       if (estado === "pedindo" && lista.length && !falta.length) comecar();
       else if (estado === "gravando" && (falta.length || !lista.length)) { grav.pausar(); estado = "pausada"; anunciar(); }
       else if (estado === "pausada" && lista.length && !falta.length) { grav.retomar(); estado = "gravando"; anunciar(); }
-      if (estado === "pedindo" || estado === "pausada") cobrarResposta();
+      if (estado === "pedindo" || estado === "pausada" || faltamT().length) cobrarResposta();
       if (grav && ativa()) grav.atualizar(fontes());
+      if (texto || ouvido) ouvir();
+      if (String(ouvindo()) !== anunciado) anunciar();
+      automatico();
     } else if (visto && !outros().some(function (p) { return p.owner; })) { visto = null; if (!$("gvVeu").hidden) fechar(); }
     pintar();
   }
 
   /* ---------- lado de quem é atendido ---------- */
   let visto = null, respondido = {};   /* visto: o que quem atende está fazendo agora */
+  const itensDe = function (m) { return (m.gravar !== false ? "g" : "") + (m.texto ? "t" : ""); };   /* página antiga do outro lado não manda "gravar": é pedido de gravação */
   function janelaPedido(m, id, nome) {
-    abrir('<h2 id="gvTitulo">Posso gravar esta sessão?</h2>' +
-      "<p>" + esc(nome) + " quer gravar " + (m.tipo === "audio" ? "<b>só o áudio</b>" : "<b>o vídeo e o áudio</b>") + " desta sessão.</p>" +
-      '<ul class="gv-lista sl-apoio"><li>A gravação fica no Google Drive de quem atende você.</li><li>Se você disser não, a sessão continua normalmente, sem gravar.</li>' + (m.proximas ? "<li>O sim vale para esta e para as próximas sessões. O aviso de gravação aparece sempre.</li>" : "") + '<li>Você pode parar a gravação quando quiser' + (m.proximas ? ". Se parar, na próxima vez eu pergunto de novo" : "") + '.</li></ul>' +
-      '<button class="sl-btn largo" type="button" data-gv="sim">Autorizo gravar</button><button class="sl-btn sec largo" type="button" data-gv="nao">Não autorizo</button>', "h2");
-    $("gvCaixa").dataset.de = id; $("gvCaixa").dataset.pedido = m.pedido;
+    const g = m.gravar !== false, t = !!m.texto, os2 = g && t, que = m.tipo === "audio" ? "só o áudio" : "o vídeo e o áudio";
+    abrir('<h2 id="gvTitulo">' + (os2 ? "Posso gravar e transcrever esta sessão?" : g ? "Posso gravar esta sessão?" : "Posso transcrever esta sessão?") + "</h2>" +
+      "<p>" + esc(nome) + (g ? " quer gravar <b>" + que + "</b>" : " quer") + (os2 ? " e" : "") + (t ? " <b>passar a conversa para texto</b>" : "") + (g && !t ? " desta sessão" : "") + ".</p>" +
+      '<ul class="gv-lista sl-apoio">' + (g ? "<li>A gravação fica no Google Drive de quem atende você.</li>" : "") +
+      (t ? "<li>O texto é feito no computador de quem atende. Uma inteligência artificial (Claude, da Anthropic) lê esse texto e escreve um rascunho do resumo, que quem atende revisa.</li>" : "") +
+      "<li>Se você disser não, a sessão continua normalmente.</li>" + (m.proximas ? "<li>O sim vale para esta e para as próximas sessões. O aviso aparece sempre.</li>" : "") + "<li>Você pode parar quando quiser" + (m.proximas ? ". Se parar, na próxima vez eu pergunto de novo" : "") + ".</li></ul>" +
+      (os2 ? '<button class="sl-btn largo" type="button" data-gv="sim">Autorizo os dois</button><button class="sl-btn sec largo" type="button" data-gv="so-gravar">Só a gravação</button><button class="sl-btn sec largo" type="button" data-gv="so-texto">Só a transcrição</button>'
+        : '<button class="sl-btn largo" type="button" data-gv="sim">' + (g ? "Autorizo gravar" : "Autorizo transcrever") + "</button>") + '<button class="sl-btn sec largo" type="button" data-gv="nao">Não autorizo</button>', "h2");
+    $("gvCaixa").dataset.de = id; $("gvCaixa").dataset.pedido = m.pedido; $("gvCaixa").dataset.itens = itensDe(m);
   }
-  function responder(ok) {
-    const c = $("gvCaixa"), id = c.dataset.de, n = Number(c.dataset.pedido); respondido = { pedido: n, ok: ok };
-    mandar({ acao: "resposta", pedido: n, ok: ok }, id); fechar();
+  function responder(g, t) {
+    const c = $("gvCaixa"), id = c.dataset.de, n = Number(c.dataset.pedido), i = c.dataset.itens || "g"; if (respondido.pedido !== n) respondido = { pedido: n };
+    if (i.indexOf("g") > -1) respondido.gravar = g; if (i.indexOf("t") > -1) respondido.texto = t;
+    mandarResposta(id); fechar();
   }
+  function mandarResposta(id) { mandar({ acao: "resposta", pedido: respondido.pedido, ok: !!respondido.gravar, gravar: respondido.gravar, texto: respondido.texto }, id); }
 
   /* ---------- mensagens entre as telas ---------- */
   function mensagem(ev) {
@@ -215,20 +309,29 @@ window.SalaGravacao = function (sala) {
     if (!sala.anfitriao()) {
       if (!quem || !quem.owner) return;   /* só quem é dono da sala pode pedir ou anunciar gravação */
       if (m.acao === "pedir") {
-        if (respondido.pedido === m.pedido) return mandar({ acao: "resposta", pedido: m.pedido, ok: respondido.ok }, ev.fromId);
-        if ($("gvVeu").hidden || Number($("gvCaixa").dataset.pedido) !== m.pedido) janelaPedido(m, ev.fromId, nomeDe(quem) === "Convidado" ? "Quem atende você" : nomeDe(quem));
+        const it = itensDe(m);
+        if (respondido.pedido === m.pedido && (it.indexOf("g") < 0 || respondido.gravar !== undefined) && (it.indexOf("t") < 0 || respondido.texto !== undefined)) return mandarResposta(ev.fromId);
+        if (respondido.pedido === m.pedido) { if (respondido.gravar !== undefined) m.gravar = false; if (respondido.texto !== undefined) m.texto = false; }
+        if ($("gvVeu").hidden || Number($("gvCaixa").dataset.pedido) !== m.pedido || $("gvCaixa").dataset.itens !== itensDe(m)) janelaPedido(m, ev.fromId, nomeDe(quem) === "Convidado" ? "Quem atende você" : nomeDe(quem));
       } else if (m.acao === "desistiu") { if (!$("gvVeu").hidden) fechar(); }
-      else if (m.acao === "estado") { visto = m.estado === "parada" ? null : { estado: m.estado, tipo: m.tipo, id: ev.fromId }; pintar(); }
+      else if (m.acao === "estado") { visto = m.estado === "parada" && !m.texto ? null : { estado: m.estado, tipo: m.tipo, texto: !!m.texto, id: ev.fromId }; pintar(); }
       return;
     }
     if (!quem) return;
-    if (m.acao === "resposta" && m.pedido === pedido && (estado === "pedindo" || estado === "pausada")) {
-      if (m.ok) {
+    if (m.acao === "resposta" && m.pedido === pedido) {
+      const agora = new Date().toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }), antiga = m.gravar === undefined && m.texto === undefined;
+      if (pedeTexto(quem) && (m.texto !== undefined || antiga && !pedeGravar(quem))) {
+        if (m.texto) { simT.set(ev.fromId, 1); const a = { nome: nomeDe(quem), quando: agora, texto: true }; if (quem.user_name) { a.proximas = true; previasT.set(chave(quem.user_name), a); } anotarT(a); }
+        else { auto.transcrever = false; notaT = nomeDe(quem) + " não autorizou a transcrição."; if (ouvido) { ouvido.parar(); ouvido = null; } texto = false; simT.clear(); }
+      }
+      if (!pedeGravar(quem) || !(antiga || m.gravar !== undefined)) return void gente();
+      if (antiga ? m.ok : m.gravar) {
         if (!sim.has(ev.fromId)) { sim.set(ev.fromId, 1); const a = { nome: nomeDe(quem), quando: new Date().toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }), tipo: tipo }; if (sala.sessao() && quem.user_name) { a.proximas = true; previas.set(chave(quem.user_name), a); } anotar(a); }
         gente();
-      } else if (estado === "pedindo") { estado = "parada"; mandar({ acao: "desistiu" }); nota = nomeDe(quem) + " não autorizou a gravação."; pintar(); }
+      } else if (estado === "pedindo") { estado = "parada"; auto.gravar = false; if (!faltamT().length) mandar({ acao: "desistiu" }); nota = nomeDe(quem) + " não autorizou a gravação."; gente(); }
       else pessoaParou();
-    } else if (m.acao === "parar" && ativa()) pessoaParou();
+    } else if (m.acao === "parar" && m.o === "texto") { if (texto) pessoaParouTexto(); }
+    else if (m.acao === "parar" && ativa()) pessoaParou();
   }
 
   /* ---------- o que aparece ---------- */
@@ -237,28 +340,32 @@ window.SalaGravacao = function (sala) {
   function pintar() {
     const luz = $("gvLuz");
     if (!sala.anfitriao()) {
-      luz.hidden = !visto;
-      if (visto) { luz.textContent = visto.estado === "pausada" ? "Pausada" : "Gravando"; luz.classList.toggle("pausa", visto.estado === "pausada"); }
-      return barra(visto ? "<span>" + (visto.estado === "pausada" ? "A gravação está pausada." : "Esta sessão está sendo gravada (" + (visto.tipo === "audio" ? "só áudio" : "vídeo e áudio") + ").") + '</span><button type="button" data-gv="retirar">Parar a gravação</button>' : "");
+      const gv = visto && visto.estado !== "parada";
+      luz.hidden = !gv;
+      if (gv) { luz.textContent = visto.estado === "pausada" ? "Pausada" : "Gravando"; luz.classList.toggle("pausa", visto.estado === "pausada"); }
+      return barra(visto ? "<span>" + (!gv ? "Esta conversa está sendo passada para texto." : (visto.estado === "pausada" ? "A gravação está pausada." : "Esta sessão está sendo gravada (" + (visto.tipo === "audio" ? "só áudio" : "vídeo e áudio") + ")" + (visto.texto ? " e passada para texto." : ".")) ) + "</span>" +
+        (gv ? '<button type="button" data-gv="retirar">Parar a gravação</button>' : "") + (visto.texto ? '<button type="button" data-gv="retirar-texto">Parar a transcrição</button>' : "") : "");
     }
     const b = $("cGravar"); b.hidden = !sala.pode(); b.classList.toggle("ativo", ativa()); b.disabled = estado === "enviando" || estado === "falhou" || semFicha || iniciando;
     b.querySelector("span").textContent = ativa() ? "Parar gravação" : estado === "pedindo" ? "Cancelar" : estado === "enviando" ? "Enviando" : "Gravar"; b.setAttribute("aria-label", ativa() ? "Parar a gravação" : estado === "pedindo" ? "Cancelar o pedido de gravação" : "Gravar a sessão");
     luz.hidden = !ativa(); luz.classList.toggle("pausa", estado === "pausada"); if (grav) luz.textContent = (estado === "pausada" ? "Pausada " : "Gravando ") + relogio(grav.segundos());
     const falta = faltam().map(nomeDe).join(", "), n = nota ? esc(nota) + " " : "";
-    const texto = estado === "pedindo" ? "Esperando " + (esc(falta) || "a pessoa") + " autorizar a gravação…"
+    const frase = estado === "pedindo" ? "Esperando " + (esc(falta) || "a pessoa") + " autorizar a gravação…"
       : estado === "pausada" ? (falta ? "Gravação pausada: esperando " + esc(falta) + " autorizar." : "Gravação pausada até a pessoa voltar.")
       : estado === "gravando" && erroEnvio ? "Gravando, mas o Drive não respondeu. No fim você baixa o arquivo neste computador."
       : estado === "enviando" ? n + "Terminando de enviar ao Drive. Não feche esta página."
-      : estado === "gravando" && sala.dentro ? "Gravando a sessão."
+      : estado === "gravando" && sala.dentro ? (ouvindo() ? "Gravando e transcrevendo a sessão." : "Gravando a sessão.")
       : estado === "pronta" && semFicha ? "O vídeo está no seu Drive, mas ainda não entrou na ficha." + ' <button type="button" data-gv="ficha">Tentar de novo</button><button type="button" data-gv="so-drive">Deixar só no Drive</button>'
       : estado === "pronta" ? n + "Gravação salva no seu Drive (" + relogio(resumo ? resumo.segundos : 0) + ")." + link()
       : estado === "baixada" ? "A gravação foi para os Downloads deste computador. Ela não está no Drive."
       : estado === "falhou" ? "A gravação não foi para o Drive: " + esc(erroEnvio) + ' <button type="button" data-gv="reenviar">Enviar de novo</button><button type="button" data-gv="baixar">Baixar neste computador</button>'
-      : nota ? "<span>" + esc(nota) + "</span>" : "";
-    barra(texto && texto.charAt(0) !== "<" ? "<span>" + texto.replace(/ (<(?:a|button) .*)$/, "</span> $1") + (/ <(a|button) /.test(texto) ? "" : "</span>") : texto, estado !== "falhou" && estado !== "gravando");
+      : faltaDrive && auto.gravar ? "Para gravar sozinho, falta ligar o seu Drive." + ' <button type="button" data-gv="drive">Ligar o Drive</button>'
+      : faltamT().length ? "Esperando " + esc(faltamT().map(nomeDe).join(", ")) + " autorizar a transcrição…"
+      : nota || notaT ? "<span>" + esc((nota + " " + notaT).trim()) + "</span>" : ouvindo() ? "Transcrevendo a conversa." : "";
+    barra(frase && frase.charAt(0) !== "<" ? "<span>" + frase.replace(/ (<(?:a|button) .*)$/, "</span> $1") + (/ <(a|button) /.test(frase) ? "" : "</span>") : frase, estado !== "falhou" && estado !== "gravando");
     sala.avisar();
     const f = $("gvFim"), t = $("sala").dataset.estado === "saiu" || !sala.call() ? $("gvBarra").innerHTML : "", vale = t && (estado === "enviando" || estado === "pronta" || estado === "falhou" || estado === "baixada"); f.hidden = !vale; if (f._h !== t) { f._h = t; f.innerHTML = vale ? t.replace(/<a /g, '<a class="sl-btn sec" ').replace(/<button /g, '<button class="sl-btn" ') : ""; }
-    clearInterval(tique); if (ativa() || estado === "pedindo") tique = setInterval(function () { if (estado === "pedindo" || estado === "pausada") cobrarResposta(); if (grav && ativa()) luz.textContent = (estado === "pausada" ? "Pausada " : "Gravando ") + relogio(grav.segundos()); }, 1000);
+    clearInterval(tique); if (ativa() || estado === "pedindo" || faltamT().length || auto.transcrever && !texto || auto.gravar && parada() && !faltaDrive) tique = setInterval(function () { if (estado === "pedindo" || estado === "pausada" || faltamT().length) cobrarResposta(); automatico(); if (grav && ativa()) luz.textContent = (estado === "pausada" ? "Pausada " : "Gravando ") + relogio(grav.segundos()); }, 1000);
   }
   function baixar() {
     if (!pedacos.length || !resumo) return;
@@ -267,7 +374,7 @@ window.SalaGravacao = function (sala) {
   }
   /* a chamada acabou */
   function saiu() {
-    fechar(); visto = null;
+    fechar(); visto = null; if (ouvido) { ouvido.parar(); ouvido = null; } texto = false; simT.clear(); tentouEm = 0;
     if (ativa()) parar("saiu"); else if (estado === "pedindo") { estado = "parada"; }
     setTimeout(pintar, 0);
   }
@@ -275,14 +382,15 @@ window.SalaGravacao = function (sala) {
   $("cGravar").querySelector("i").innerHTML = IC;
   document.addEventListener("click", function (e) {
     const b = e.target.closest("#cGravar,[data-gv]"); if (!b) return;
-    if (b.id === "cGravar") { if (ativa()) return void parar("eu"); if (estado === "pedindo") { estado = "parada"; mandar({ acao: "desistiu" }); return void pintar(); } if (ocupada()) return; nota = ""; return void (psicologo === false ? janelaGravar() : conferirAtuacao()); }
+    if (b.id === "cGravar") { if (ativa()) return void parar("eu"); if (estado === "pedindo") { estado = "parada"; auto.gravar = false; mandar({ acao: "desistiu" }); return void gente(); } if (ocupada()) return; nota = ""; return void (psicologo === false ? janelaGravar() : conferirAtuacao()); }
     const a = b.dataset.gv;
-    if (a === "fechar") fechar(); else if (a === "pedir") pedirAutorizacao(b); else if (a === "sim") responder(true); else if (a === "nao") responder(false);
-    else if (a === "retirar" && visto) mandar({ acao: "parar" }, visto.id); else if (a === "baixar") baixar(); else if (a === "reenviar") reenviar();
+    if (a === "fechar") fechar(); else if (a === "pedir") pedirAutorizacao(b); else if (a === "sim") responder(true, true); else if (a === "nao") responder(false, false); else if (a === "so-gravar") responder(true, false); else if (a === "so-texto") responder(false, true);
+    else if (a === "drive") { b.disabled = true; carregar().then(function () { return conta._pedir(true); }).then(function () { faltaDrive = false; tentouEm = 0; gente(); }, function () { faltaDrive = true; $("gvBarra")._h = ""; pintar(); }); }
+    else if (a === "retirar" && visto) mandar({ acao: "parar", o: "gravar" }, visto.id); else if (a === "retirar-texto" && visto) mandar({ acao: "parar", o: "texto" }, visto.id); else if (a === "baixar") baixar(); else if (a === "reenviar") reenviar();
     else if (a === "ficha") { b.disabled = true; guardarNaFicha(); } else if (a === "so-drive") { semFicha = false; pintar(); } else if (a === "perguntar") perguntarAtuacao(); else if (a === "psi-sim") responderAtuacao(true, b); else if (a === "psi-nao") responderAtuacao(false, b);
   });
   /* fechar a página no meio perde o que ainda não subiu: o navegador pergunta antes */
   window.addEventListener("beforeunload", function (e) { if (ocupada()) { e.preventDefault(); e.returnValue = ""; } });
 
-  return { ocupada: ocupada, gente: gente, mensagem: mensagem, saiu: saiu };
+  return { ocupada: ocupada, gente: gente, mensagem: mensagem, saiu: saiu, auto: ligarAuto, situacao: situacao, aoEntrar: ligarDrive, descarregar: function () { if (ouvido) ouvido.descarregar(); } };
 };

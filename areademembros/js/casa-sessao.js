@@ -52,6 +52,10 @@
     mandarTela({ tipo: "fechar" });   /* e a tela da cliente fecha */
   });
 
+  /* o que grava e transcreve nesta sessão: começa como está em Ajustes e muda só aqui */
+  const autoDe = function () { if (!S.r.auto) S.r.auto = { gravar: !!(C.d.ajustes && C.d.ajustes.gravar_auto), transcrever: !!(C.d.ajustes && C.d.ajustes.transcrever_auto) }; return S.r.auto; };
+  const paraSala = function (m) { const q = el("ksQuadro"); if (q && q.contentWindow) try { q.contentWindow.postMessage(Object.assign({ para: "sala" }, m), location.origin); } catch (e) {} };
+
   /* ---------- quem, quando ---------- */
   const sessao = function () { return S ? C.d.sessoes.find(function (x) { return x.id === S.id; }) : null; };
   const gravando = function () { return S && S.sala ? S.sala.gravacao || "" : ""; };   /* gravação em andamento ou ainda subindo para o Drive: o quadro da sala não pode sumir */
@@ -185,6 +189,7 @@
       corpo.innerHTML = '<div class="t-vazio"><b>Sessão não encontrada</b>Ela pode ter sido apagada ou não é de um cliente seu. <a href="#/agenda">Voltar para a agenda</a></div>';
       return;
     }
+    C.transcricao.ler(id);
     if (S && S.id !== id && gravando()) { C.toast("Há uma gravação em andamento ou indo para o Drive. Termine antes de abrir outra sessão.", true); location.hash = "#/sessao/" + S.id; return; }
     if (S && S.id !== id) {
       /* abrir outra sessão no meio de uma chamada: pergunta antes, porque a sala fecha para todos */
@@ -255,7 +260,7 @@
     salvarNota().then(function () { if (!/^#\/sessao\//.test(location.hash || "")) desmontar(); });
   }
   window.addEventListener("hashchange", arrumar);
-  window.addEventListener("beforeunload", function (e) { if (S && S.sala && (S.sala.estado === "chamada" || gravando())) { e.preventDefault(); e.returnValue = ""; } });
+  window.addEventListener("beforeunload", function (e) { if (C.transcricao.ocupada() || S && S.sala && (S.sala.estado === "chamada" || gravando())) { e.preventDefault(); e.returnValue = ""; } });
   window.addEventListener("pagehide", function () { if (S && tNota) salvarNota(); });
   document.addEventListener("visibilitychange", function () { if (document.hidden && S && tNota) salvarNota(); });
 
@@ -373,15 +378,27 @@
       (e === "fim" ? '<button class="t-btn mini" type="button" data-ks-sala="outra">Abrir outra sala</button>' :
         '<button class="t-btn sec mini" type="button" data-ks-sala="copiar">Copiar link</button><a class="t-btn zap mini" target="_blank" rel="noopener" href="' + esc(zap) + '">WhatsApp</a>') +
       '<button class="t-btn sec mini ks-so-cel" type="button" data-ks-sala="tamanho" aria-pressed="' + raizHtml.classList.contains("ks-video-pequeno") + '">' + (raizHtml.classList.contains("ks-video-pequeno") ? "Aumentar" : "Diminuir") + "</button></span>";
-    if (b._h !== h) { b._h = h; b.innerHTML = h; }
+    const au = S.sala.auto, A = !S.fim && au ? '<div class="ks-auto"><label class="k-check">' + C.chave("ksGravar", au.gravar, "Gravar esta sessão") + "<span>Gravar</span></label>" +
+      '<label class="k-check">' + C.chave("ksTranscrever", au.transcrever, "Transcrever esta sessão") + "<span>Transcrever</span></label>" +
+      '<span class="ks-apoio">' + esc(au.drive ? "Falta ligar o seu Drive, no quadro acima." : au.nota || (au.texto === "ligada" ? "Ouvindo a conversa." : au.texto === "esperando" ? "Esperando a autorização." : au.gravar || au.transcrever ? (g > 0 ? "" : "Começa quando " + C.primeiro(c.nome) + " autorizar.") : "")) + "</span></div>" : "";
+    if (b._h !== h + A) { b._h = h + A; b.innerHTML = h + A; }
   }
+  document.addEventListener("change", function (e) {
+    const b = e.target.closest && e.target.closest('[data-chave="ksGravar"],[data-chave="ksTranscrever"]'); if (!b || !S || !S.sala) return;
+    const on = b.classList.contains("on"), k = b.dataset.chave === "ksGravar" ? "gravar" : "transcrever", m = { acao: "auto" }; m[k] = on;
+    if (k === "transcrever" && on) C.transcricao.aquecer();
+    const bb = el("ksVideoBarra"); if (bb) bb._h = ""; paraSala(m);
+  });
   window.addEventListener("message", function (e) {
     if (e.origin !== location.origin || !e.data || e.data.origem !== "sala" || !S || !S.sala) return;
     const q = el("ksQuadro"); if (!q || e.source !== q.contentWindow || e.data.codigo !== S.sala.codigo) return;
+    if (e.data.trecho) { if (e.data.sessao === S.id) C.transcricao.receber(S.id, e.data.trecho); return; }
     S.sala.estado = String(e.data.estado || ""); S.sala.gente = Number(e.data.gente) || 0; S.sala.gravacao = String(e.data.gravacao || "");
     /* quanto durou de verdade: de quando a pessoa entrou até a hora em que saiu. O Encerrar já vem com esse tempo */
     if (!S.fim) { if (S.sala.gente > 0) { if (!S.r.inicio) S.r.inicio = Date.now(); S.r.saida = null; } else if (S.r.inicio && !S.r.saida) S.r.saida = Date.now(); guardar(); }
-    if (e.data.anfitriao && !e.data.temSessao && sessao()) { try { q.contentWindow.postMessage({ para: "sala", acao: "sessao", sessao: { id: S.id, cliente: cliente().nome || "", numero: C.numSessao(sessao()) } }, location.origin); } catch (x) {} }
+    if (e.data.anfitriao && !e.data.temSessao && sessao()) paraSala({ acao: "sessao", sessao: { id: S.id, cliente: cliente().nome || "", numero: C.numSessao(sessao()), gravar: autoDe().gravar, transcrever: autoDe().transcrever, tipo: (C.d.ajustes && C.d.ajustes.gravar_tipo) || "video" } });
+    S.sala.auto = e.data.auto || null; if (S.sala.auto && !S.fim) { S.r.auto = { gravar: !!S.sala.auto.gravar, transcrever: !!S.sala.auto.transcrever }; guardar(); }
+    C.transcricao.chamada(S.id, S.sala.estado === "chamada");
     pintarBarraVideo();
     const quer = raizHtml.classList.contains("ks-mini") ? "mini" : "cheio";
     if (e.data.modo && e.data.modo !== quer) modoQuadro(quer);   /* o quadro recarregou no outro modo */
@@ -786,6 +803,7 @@
         (s.tarefa ? '<p class="ks-tarefa"><small>Tarefa</small>' + esc(s.tarefa) + "</p>" : "") +
         (Number(s.valor) > 0 ? '<p class="ks-apoio" style="margin:8px 0 0">' + brl(s.valor) + (s.pago ? " · pago" : " · a receber") + "</p>" : "") + "</div>" : "") +
       (prox ? '<p class="ks-prox">Próxima sessão: <b>' + esc(C.quando ? C.quando(prox) : C.data(prox.data)) + "</b></p>" : "") +
+      (s.situacao === "realizada" ? C.transcricao.avisoFim(s.id) : "") +
       '<div class="ks-fim-acs">' + '<button class="t-btn' + (prox ? " sec" : "") + '" type="button" data-agendar="' + S.pid + '">' + (prox ? "Agendar outra" : "Agendar a próxima") + "</button>" +
         (zap ? '<a class="t-btn zap" target="_blank" rel="noopener" href="' + esc(zap) + '">Mandar o resumo pelo WhatsApp</a>' : "") +
         '<a class="t-btn sec" href="#/clientes/' + S.pid + '">Abrir a ficha</a><a class="t-btn sec" href="#/inicio">Voltar para O meu dia</a></div>' +
@@ -799,6 +817,7 @@
     const ult = C.d.sessoes.filter(function (x) { return x.perfil_id === S.pid && x.situacao === "realizada" && Number(x.valor) > 0; }).pop();   /* sem valor na ficha: o da última sessão */
     const valor = s.valor != null ? s.valor : c.valor != null ? c.valor : ult ? ult.valor : null, outroDia = s.data !== C.hoje;
     const jan = C.janela({ titulo: "Encerrar a sessão " + C.numSessao(s), selo: C.primeiro(c.nome), semFoco: true, corpo:
+      '<div class="t-aviso info ks-ia" id="eIa" role="status" hidden></div>' +
       (outroDia ? '<div class="t-aviso atencao" style="margin-bottom:14px">Esta sessão está marcada para ' + C.data(s.data) + ". Confira o dia em que ela aconteceu.</div>" +
         '<div class="t-campo"><label for="eData">Data da sessão</label><input id="eData" type="date" value="' + esc(s.data > C.hoje ? C.hoje : s.data) + '"></div>' : "") +
       '<div class="t-campo"><span class="t-rot">Como ' + pri + " saiu (0 a 10)" + (S.r.antes != null ? ' <span class="t-selo neutro">chegou com ' + S.r.antes + "</span>" : "") + "</span>" + C.escala("depois", s.humor_depois) + "</div>" +
@@ -824,6 +843,7 @@
         const g = await C.gravarSessao(s, reg, { tarefaAcao: S.r.tarefaAcao, texto: semNotas ? "" : String(S.r.nota).trim(), nota: semNotas ? "" : S.notaBanco });
         if (!g.ok) { C.toast("Não consegui salvar a sessão. Tente de novo.", true); return; }
         S.fim = true; esquecer(S.id);
+        if (C.transcricao.tem(s.id)) { if (S.r.ia || reg.tema && reg.resumo_cliente) C.transcricao.fechar(s.id); else C.transcricao.depois(s.id); }
         j.fechar();
         if (telaViva()) { T.cena = ""; T.mapa = ""; enviarCena("capa", true); }   /* a tela da cliente volta para a capa */
         if (S.sala) {
@@ -838,9 +858,25 @@
       const k = { eTema: "tema", eResumo: "resumo", eTarefa: "tarefa" }[e.target.id]; if (!k || !S || S.fim) return;
       S.r[k] = e.target.value; guardar();
     });
+    preencherIa(jan, s);
     const fechar0 = jan.fechar;
     jan.fechar = function () { fechar0(); if (S && !S.fim && naRota()) pintar(); };
   }
+  /* a transcrição escreve tema, resumo e tarefa. Só entra em campo vazio: o que você escreveu fica */
+  async function preencherIa(jan, s) {
+    const av = jan.q("#eIa"), au = S.sala && S.sala.auto, aqui = function () { return document.body.contains(jan.el) && S && S.id === s.id && !S.fim; };
+    if (!C.transcricao.tem(s.id) && !(au && au.texto === "ligada")) return;
+    av.hidden = false; av.textContent = "Preparando o texto da conversa…";
+    if (S.sala && S.sala.estado === "chamada") { paraSala({ acao: "texto-agora" }); await new Promise(function (r) { setTimeout(r, 500); }); }
+    const campos = [["#eTema", "tema"], ["#eResumo", "resumo"], ["#eTarefa", "tarefa"]];
+    const r = await C.transcricao.resumir(s.id, function (t) { if (aqui()) av.textContent = t; });
+    if (!aqui()) return;
+    if (!r.ok) { av.className = "t-aviso atencao ks-ia"; av.textContent = r.erro + " Você pode escrever os campos."; return; }
+    let pos = 0; campos.forEach(function (x) { const i = jan.q(x[0]); if (r.sugestao[x[1]] && !i.value.trim()) { i.value = r.sugestao[x[1]]; S.r[x[1]] = i.value; pos++; } });
+    S.r.ia = true; guardar();
+    av.innerHTML = "✨ <span>" + (pos ? "A IA preencheu " + (pos === 1 ? "um campo" : pos + " campos") + " com a conversa. <b>Leia e corrija antes de salvar.</b>" : "A IA terminou, mas os campos já estavam escritos.") + (r.sugestao.tarefa ? "" : " Ela não encontrou uma tarefa combinada.") + "</span>";
+  }
+
   /* o "⋯" do cabeçalho */
   function mais() {
     const s = sessao(); if (!s || !S) return;
