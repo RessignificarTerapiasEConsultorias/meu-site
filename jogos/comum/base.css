@@ -64,3 +64,7 @@ body{font:700 16px/1.4 Nunito,system-ui,sans-serif;color:var(--tinta)}
 .bt.pequeno{margin-top:12px;font-size:17px;padding:6px 10px}
 .mapas .op{flex-direction:column;padding:8px}.mapas canvas{position:static;inset:auto;border-radius:6px;width:132px;height:auto}
 @media(max-height:480px){.arma p,.saldo+p{display:none}.arma{padding:6px 10px 12px}.arma img{aspect-ratio:auto;height:52px}.arma h2{font-size:17px}.bt.pequeno{margin-top:6px;font-size:15px;min-height:40px;padding:2px 8px}.arena .cartao .saldo{position:absolute;right:26px;top:14px;margin:0}.cartao:has(.saldo){position:relative}.mapas canvas{width:80px}.mapas .op{padding:5px 8px;gap:4px;font-size:15px}}
+/* sala: quem chegou e o que falta */
+.situacao{background:#FFF3CC;border:3px solid var(--sol);border-radius:12px;padding:10px 14px;margin:0 0 14px}.situacao.tem{background:#DDF7E6;border-color:#23A062}.situacao p{margin:0;font-weight:800;line-height:1.35}.situacao p+p{margin-top:4px;font-weight:700;font-size:15px}
+.erro.esperando{color:var(--tinta);background:#FFF3CC;border:3px solid var(--sol);border-radius:12px;padding:10px 14px}
+.parte{background:var(--papel);border-radius:12px;padding:12px 16px;margin:0 0 14px}.parte h2{margin:0 0 4px;font:italic 800 22px/1.1 Kanit,system-ui,sans-serif}

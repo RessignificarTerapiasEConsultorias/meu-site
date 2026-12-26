@@ -17,6 +17,7 @@
    controles[id] = { x, y, ang, mirando, fogo, <acao>: true só no instante do toque }
    api.evento(som, aviso) toca som e mostra letreiro para todos; api.fim(dados) encerra. */
 window.Motor = (() => {
+  if (!CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h) { this.rect(x, y, w, h); };   // iPhone com sistema antigo: cantos retos
   const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
   const botao = (texto, f, claro) => { const b = el("button", claro ? "bt claro" : "bt", texto); b.type = "button"; b.onclick = f; return b; };
   const ler = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
@@ -164,7 +165,7 @@ window.Motor = (() => {
       if (novo) { const f = c.querySelector(".bt"); if (f && !arena.classList.contains("toque")) f.focus({ preventScroll: true }); }
     };
     const fila = (...b) => { const f = el("div", "fila"); f.append(...b.filter(Boolean)); return f; };
-    const outros = () => { const a = el("a", "bt claro", "Outros jogos"); a.href = "../index.html"; return a; };
+    const outros = () => { const a = el("a", "bt claro", "Outros jogos"); a.href = "../../"; return a; };
     const ajuda = () => { const dl = el("dl"); for (const [k, v] of arena.classList.contains("toque") ? jogo.controles.toque : jogo.controles.teclado) dl.append(el("dt", "", k), el("dd", "", v)); return dl; };
     const alerta = () => { if (!recado) return null; const e = el("p", "erro", recado); e.setAttribute("role", "alert"); recado = ""; return e; };
     /* ajustes da pessoa, guardados no aparelho. Em jogo.ajustes: nível de 1 a 10 (sem itens) ou lista de itens */
@@ -195,27 +196,52 @@ window.Motor = (() => {
       const mudar = (k, v) => { config[k] = v; guardarConfig(); preparar(); };
       abrir("Monte a partida", [jogo.opcoes(config, mudar, { souDono: true, lado: 0, sozinho: true }), fila(botao("Começar", () => { acordarSom(); iniciar(config, [{ id: EU, nome: "Você", lado: 0 }]); }), botao("Voltar", menu, true))], true);
     }
-    function comAmigos(codigo = "") {
-      let ocupado = false;
+    /* última sala criada neste aparelho: se a página recarregar, dá para reabrir com o mesmo código */
+    const CS = "jogos." + jogo.id + ".sala", salaAntiga = () => { try { const s = JSON.parse(ler(CS)); return s && /^[A-Z0-9]{6}$/.test(s.cod) && Date.now() - s.t < 9e5 ? s.cod : ""; } catch (e) { return ""; } };
+    /* convite: a pessoa abriu o link que recebeu, então só falta o apelido */
+    function comAmigos(codigo = "", convite = false) {
+      let ocupado = false, esperando = false, vez = 0; const antiga = codigo ? "" : salaAntiga();
       const campo = (id, rotulo, valor, max) => { const l = el("label", "campo", rotulo), i = el("input"); i.id = id; i.value = valor; i.maxLength = max; i.autocomplete = "off"; l.append(i); return [l, i]; };
-      const [l1, nome] = campo("apelido", "Seu apelido", ler("jogos.apelido") || "", 14), [l2, cod] = campo("codigo", "Código da sala", codigo, 6); cod.autocapitalize = "characters"; cod.placeholder = "Ex.: KRTBXZ";
-      const er = el("p", "erro", recado); er.setAttribute("role", "alert"); recado = "";
+      const [l1, nome] = campo("apelido", "Seu apelido", ler("jogos.apelido") || "", 14), [l2, cod] = campo("codigo", "Código que aparece na tela do seu amigo", codigo, 6); cod.autocapitalize = "characters"; cod.placeholder = "Ex.: KRTBXZ";
+      const er = el("p", "erro", recado); er.setAttribute("role", "alert"); recado = ""; new MutationObserver(() => { if (er.textContent) er.scrollIntoView({ block: "center", behavior: "smooth" }); }).observe(er, { childList: true });
       const ir = async f => {
-        const n = nome.value.trim(); if (ocupado) return; if (!n) { er.textContent = "Escolha um apelido primeiro."; nome.focus(); return; }
-        ocupado = true; er.textContent = "Conectando..."; gravar("jogos.apelido", n); acordarSom();
-        try { const s = await f(n); if (estado !== "menu" || !er.isConnected) return s.sair(); receber(s); } catch (e) { if (!e.paraPessoa) console.error(e); er.textContent = e.paraPessoa ? e.message : "Algo falhou. Tente de novo."; }
-        ocupado = false;
+        const n = nome.value.trim(); if (ocupado && !esperando) return; if (!n) { er.textContent = "Escolha um apelido primeiro."; nome.focus(); return; }
+        const minha = ++vez; ocupado = true; esperando = false; er.classList.remove("esperando"); er.textContent = "Conectando..."; gravar("jogos.apelido", n); acordarSom();
+        const espera = c => { const segue = minha === vez && estado === "menu" && er.isConnected; if (segue && !esperando) { esperando = true; er.classList.add("esperando"); er.textContent = `Procurando a sala ${c}... Confira se o código é esse. Se for, deixe esta tela aberta: você entra sozinho quando seu amigo voltar para o jogo.`; } return segue; };
+        try { const s = await f(n, espera); if (estado !== "menu" || !er.isConnected) return s.sair(); receber(s); } catch (e) {
+          if (e.parou) { if (minha === vez) Rede.desligar(); return; }
+          if (e.jogo) { const u = new URL("../" + e.jogo + "/index.html" + location.search, location.href); u.searchParams.set("sala", cod.value.trim().toUpperCase()); location.href = u.href; return; }      // código do outro jogo: leva para lá
+          if (!e.paraPessoa) console.error(e); er.classList.remove("esperando"); er.textContent = e.paraPessoa ? e.message : "Algo falhou. Tente de novo.";
+        }
+        ocupado = esperando = false;
       };
-      const criarB = botao("Criar sala", () => ir(n => Rede.criar(jogo.id, n, config)), !!codigo), entrarB = botao("Entrar na sala", () => ir(n => Rede.entrar(jogo.id, cod.value, n, jogo.max)), !codigo);
-      cod.onkeydown = e => { if (e.key === "Enter") entrarB.click(); };
-      abrir("Jogar com amigos", [`Até ${jogo.max} pessoas, cada uma no seu aparelho. Robôs completam as vagas.`, l1, er, fila(criarB), l2, fila(entrarB, botao("Voltar", menu, true))]);
+      const criarB = botao("Criar sala", () => ir(n => Rede.criar(jogo.id, n, limpa(config))), !!codigo || !!antiga), reabrir = antiga && botao("Reabrir a sala " + antiga, () => ir(n => Rede.criar(jogo.id, n, limpa(config), antiga))), entrarB = botao("Entrar na sala", () => ir((n, espera) => Rede.entrar(jogo.id, cod.value, n, jogo.max, espera)), !codigo);
+      cod.autocorrect = "off"; cod.spellcheck = false; cod.onkeydown = e => { if (e.key === "Enter") entrarB.click(); };
+      if (convite) return abrir("Convite para jogar", [`Você foi chamado para a sala ${codigo}. Escreva seu apelido e entre.`, l1, er, fila(entrarB, botao("Voltar", menu, true))]);
+      const parte = (titulo, ...x) => { const d = el("section", "parte"); d.append(el("h2", "", titulo), ...x); return d; };
+      abrir("Jogar com amigos", [`Até ${jogo.max} pessoas, cada uma no seu aparelho. Robôs completam as vagas.`, l1, er,
+        parte("Vou chamar meus amigos", el("p", "", "Crie a sala e toque em Convidar para mandar o link. Só chame quem você conhece."), fila(reabrir || null, criarB)),
+        parte("Meu amigo já criou a sala", el("p", "", "O jeito mais fácil é abrir o link que ele mandar. Ou digite o código de 6 letras e números. Não é o nome dele."), l2, fila(entrarB)), fila(botao("Voltar", menu, true))], true);
     }
 
-    /* sala */
+    /* sala. O que chega pela internet só entra no formato certo: número onde é número, texto curto onde é texto */
+    const limpa = c => Object.fromEntries(Object.entries(jogo.config).map(([k, v]) => { const x = c && c[k]; return [k, typeof v === "number" ? (Number.isFinite(x) ? limitar(Math.round(x), 1, 600) : v) : typeof x === "string" ? x.slice(0, 24) : v]; }));
+    let chegou = ""; const guardarSala = () => { if (sala && sala.souDono) gravar(CS, JSON.stringify({ cod: sala.cod, t: Date.now() })); };
+    /* o recado do alto da sala: quem chegou e o que falta acontecer */
+    const situacao = gente => {
+      const q = el("div", "situacao"), dono = ((sala.gente[sala.dono] || {}).nome || "quem criou a sala"), outros = gente.length - 1, t = []; q.setAttribute("role", "status");
+      if (sala.souDono) t.push(outros ? `${chegou && /entrou/.test(chegou) ? chegou + "! " : ""}${gente.length} pessoas conectadas. Quando todos chegarem, aperte Começar.` : (chegou ? chegou + ". " : "Ninguém entrou ainda. ") + "Quando alguém entrar, o nome aparece aqui e toca um som.", outros ? "" : "Mandou o convite? Volte para esta tela: a sala só funciona com o jogo aberto na sua frente.");
+      else t.push(sala.temDono ? `Você está conectado. Espere: a partida começa quando ${dono} apertar Começar.` : "Quem criou a sala saiu da tela do jogo por um instante. Espere aqui, você continua na sala.", sala.temDono && sala.inicio ? "Se já houver uma partida acontecendo, você entra na próxima." : "");
+      if (outros || !sala.souDono) q.classList.add("tem"); for (const x of t) if (x) q.append(el("p", "", x)); return q;
+    };
     function receber(s) {
       sala = s; meuId = s.eu; numero = s.inicio ? s.inicio.n : 0; estado = "sala";
       try { history.replaceState(null, "", location.pathname + location.search.replace(/[?&]sala=[^&]*/, "").replace(/^&/, "?")); } catch (e) { /* endereço fica como está */ }
-      s.aoMudar = () => { if (s.inicio && s.inicio.n > numero) { numero = s.inicio.n; iniciar(s.inicio.config, s.inicio.elenco); } else if (estado === "sala") verSala(); };
+      if (s.souDono) guardarSala(); const nomes = {}; for (const id in s.gente) nomes[id] = s.gente[id].nome; chegou = "";
+      s.aoMudar = () => {
+        let novo = ""; for (const id in s.gente) if (!nomes[id]) { nomes[id] = String(s.gente[id].nome).slice(0, 14); if (id !== meuId) novo = nomes[id] + " entrou na sala"; } let foi = ""; for (const id in nomes) if (!s.gente[id]) { if (id !== meuId && id !== s.dono) foi = nomes[id] + " saiu da sala"; delete nomes[id]; }
+        if (novo || foi) { chegou = novo || foi; if (novo) som("recorde"); if (s.souDono && estado === "jogando") { espera.textContent = chegou + (novo ? " e joga na próxima partida" : ""); espera.hidden = false; setTimeout(() => { espera.hidden = true; }, 4500); } }
+        if (s.inicio && s.inicio.n > numero) { numero = s.inicio.n; iniciar(limpa(s.inicio.config), (Array.isArray(s.inicio.elenco) ? s.inicio.elenco : []).slice(0, jogo.max).map(j => ({ id: String(j.id), nome: String(j.nome).slice(0, 14), lado: j.lado === 1 ? 1 : 0 }))); } else if (estado === "sala") verSala(); };
       s.aoFechar = m => { sala = null; meuId = EU; recado = m; menu(); };
       s.aoControle = (id, c) => { if (Array.isArray(c)) remotos[id] = c; };
       s.aoFoto = f => { if (!p || s.souDono || f.n !== numero || (f.k <= fotoVista && !f.fim)) return; fotoVista = Math.max(fotoVista, f.k); ultimaFoto = performance.now(); if (estado !== "fim") { p.aplicar(f.j); for (const e of f.ev) if (e[0] > visto) { visto = e[0]; mostrarEvento(e); } if (f.fim) terminar(f.fim); } };
@@ -229,7 +255,7 @@ window.Motor = (() => {
     }
     function verSala() {
       estado = "sala"; btAj.hidden = btPausa.hidden = true; espera.hidden = true;
-      const c = { ...jogo.config, ...sala.config }, eu = sala.gente[meuId] || { lado: 0 }, gente = Object.entries(sala.gente).sort((a, b) => a[1].t - b[1].t || (a[0] < b[0] ? -1 : 1)), lados = jogo.lados(c);
+      const c = limpa(sala.config), eu = sala.gente[meuId] || { lado: 0 }, gente = Object.entries(sala.gente).sort((a, b) => a[1].t - b[1].t || (a[0] < b[0] ? -1 : 1)), lados = jogo.lados(c);
       const pessoas = l => { const u = el("ul", "gente"); for (const [id, g] of l) u.append(el("li", id === meuId ? "voce" : "", g.nome + (id === meuId ? " (você)" : "") + (id === sala.dono ? ", criou a sala" : ""))); return u; };
       const quadro = el("div", "lados"); let cheio = "";
       if (!lados) { const q = el("div", "lado"); q.append(el("h2", "", `Na sala: ${gente.length} de ${jogo.max}`), pessoas(gente)); quadro.append(q); }
@@ -242,8 +268,8 @@ window.Motor = (() => {
       const cod = el("p", "codigo", sala.cod), conv = botao("Convidar", () => convidar(conv), true);
       const comecar = sala.souDono && botao("Começar", () => sala.comecar({ config: c, elenco: gente.map(([id, g]) => ({ id, nome: g.nome, lado: lados ? g.lado : 0 })) })); if (comecar) comecar.disabled = !!cheio;
       const topo = el("div", "topo-sala"); topo.append("Código", cod, conv);
-      abrir("Sala", [topo, cheio && el("p", "erro", cheio), quadro, jogo.opcoes(c, (k, v) => { if (sala.souDono) { config[k] = v; guardarConfig(); } sala.mudarConfig(k, v); }, { souDono: sala.souDono, lado: eu.lado, sozinho: false }),
-        sala.souDono ? null : "Quem criou a sala começa a partida.", fila(comecar || null, btLoja(verSala), botao("Sair da sala", () => { sala.sair(); sala = null; meuId = EU; menu(); }, true))], true);
+      abrir("Sala", [topo, situacao(gente), cheio && el("p", "erro", cheio), quadro, jogo.opcoes(c, (k, v) => { if (sala.souDono) { config[k] = v; guardarConfig(); } sala.mudarConfig(k, v); }, { souDono: sala.souDono, lado: eu.lado, sozinho: false }),
+        fila(comecar || null, btLoja(verSala), botao("Sair da sala", () => { sala.sair(); gravar(CS, ""); sala = null; meuId = EU; menu(); }, true))], true);
     }
 
     /* partida */
@@ -273,7 +299,8 @@ window.Motor = (() => {
     }
     const perdeuFoco = () => { soltarTudo(); if (!sala) pausar(); };
     addEventListener("blur", perdeuFoco); document.addEventListener("visibilitychange", () => { if (document.hidden) perdeuFoco(); });
-    addEventListener("pagehide", () => { if (sala) sala.sair(); });
+    addEventListener("pagehide", () => { guardarSala(); if (sala) sala.sair(); });
+    addEventListener("pageshow", e => { if (e.persisted && sala) location.reload(); });   // voltou pelo botão do navegador: a sala já fechou, começa de novo
 
     /* ciclo */
     let ultimo = 0, sobra = 0, tique = 0;
@@ -301,7 +328,7 @@ window.Motor = (() => {
       requestAnimationFrame(quadro);
     };
     p = jogo.partida({ ...config }, [{ id: EU, nome: "Você", lado: 0 }], { evento() {}, fim() {} }); medir(); Object.assign(cam, p.camera(EU));
-    const convite = new URLSearchParams(location.search).get("sala"); if (convite) comAmigos(convite.slice(0, 6).toUpperCase()); else menu();
+    const convite = new URLSearchParams(location.search).get("sala"); if (convite) comAmigos(convite.slice(0, 6).toUpperCase(), true); else menu();
     requestAnimationFrame(t => { ultimo = t; quadro(t); });
     return m;
   }

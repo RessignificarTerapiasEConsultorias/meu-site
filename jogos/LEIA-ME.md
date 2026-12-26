@@ -24,9 +24,10 @@ Abra `index.html` para ver o menu. São arquivos simples, sem instalação nem e
 2. Ponha uma capa em `img/` e acrescente um bloco em `jogos.js`.
 
 ## Salas online
-Usam o mesmo Firebase do Kart, em um caminho separado (`jogos/CODIGO`). **Só funcionam depois que as regras de `regras-firebase.json` forem somadas às do Kart** (acrescentar o bloco `jogos`, sem apagar os outros).
+Usam o mesmo Firebase do Kart, em um caminho separado (`jogos/CODIGO`), com entrada anônima (`comum/banco.js`, gerado no projeto do Kart). As regras que valem são as de `nova/regras.json`, no projeto do Kart; `regras-firebase.json` ficou só como registro.
 O aparelho de quem cria a sala calcula a partida. Os dados vão direto entre os aparelhos; se a rede não deixar, passam pelo Firebase com mais atraso.
-Teste local: simulador do Realtime Database e `?emulador=PORTA` no endereço (só vale em 127.0.0.1).
+Se quem criou sair da tela para mandar o convite, a sala some do banco e volta com ele. Quem está entrando espera por ela (até uns 5 minutos) e quem já entrou continua na sala (até 2 minutos).
+Teste local: `?emu=ENTRADA-BANCO-CODIGO` (portas dos simuladores; só vale em 127.0.0.1).
 
 ## Kart Online
 O código do kart não fica neste repositório; o menu só abre o endereço dele.
