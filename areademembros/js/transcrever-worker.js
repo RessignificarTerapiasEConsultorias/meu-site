@@ -14,8 +14,9 @@ self.onmessage = async function (ev) {
       await ouvir(new Float32Array(8000), { language: "portuguese", task: "transcribe", max_new_tokens: 4 });
       self.postMessage({ tipo: "pronto" });
     } else if (m.acao === "trecho") {
-      const r = await ouvir(m.audio, { language: "portuguese", task: "transcribe" });
-      self.postMessage({ tipo: "texto", texto: String((r && r.text) || "").trim() });
+      const r = await ouvir(m.audio, m.frases ? { language: "portuguese", task: "transcribe", return_timestamps: true } : { language: "portuguese", task: "transcribe" });
+      const texto = String((r && r.text) || "").trim();
+      self.postMessage({ tipo: "texto", texto: m.frases ? { texto: texto, frases: ((r && r.chunks) || []).map(function (c) { return { de: Number(c.timestamp && c.timestamp[0]) || 0, texto: String(c.text || "").trim() }; }) } : texto });
     }
   } catch (e) { self.postMessage({ tipo: "erro", texto: String((e && e.message) || e) }); }
 };

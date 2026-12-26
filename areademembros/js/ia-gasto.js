@@ -112,7 +112,7 @@
     fmtOrc: function (v) { return usd(v).replace(/,(\d{2})\d+$/, ",$1"); },
     fmtEixo: function (v) { return v === 0 ? "$0" : v >= 1 ? "$" + v.toFixed(0) : "$" + v.toFixed(v >= 0.1 ? 2 : 3); },
     ler: function (g) {
-      var T = { classificar: "qualificação", auto: "resposta automática", sugestao: "sugestões", resumo: "resumos", proximo: "próximo passo" }, pt = g.por_tipo || {};
+      var T = { classificar: "qualificação", auto: "resposta automática", sugestao: "sugestões", resumo: "resumos", proximo: "próximo passo", sessao: "resumo das sessões" }, pt = g.por_tipo || {};
       var total = Number(g.total || 0), orc = Number(g.orcamento || 120), passados = (g.dias || []).length || 1, nCiclo = Number(g.dias_no_mes || 30), proj = total / passados * nCiclo;
       return {
         total: total, orcamento: orc, slots: nCiclo, proj: proj,
