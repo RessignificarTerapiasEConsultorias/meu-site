@@ -170,7 +170,7 @@
     const slug = C.pagina && C.pagina.slug, t = TeraCores.temaSalvo("noite");
     return '<div class="k-menu-rodape">' + item(at, "#/ajustes", "ajustes", "Ajustes") +
       '<button type="button" data-guia>' + ic("guia") + "Orientação guiada</button>" +
-      (slug ? '<a href="/teste/?t=' + encodeURIComponent(slug) + '#admin">' + ic("teste") + "Área do teste</a>" : "") +
+      (slug ? '<a href="/teste/?t=' + encodeURIComponent(slug) + '#admin">' + ic("teste") + "Área do mapa</a>" : "") +
       '<a href="' + C.voltar + '">' + ic("voltar") + 'Voltar ao painel</a><a href="conta.html">' + ic("conta") + 'Minha conta</a><button type="button" data-sair-casa>' + ic("sair") + "Sair</button>" +
       '<span class="t-tema" role="group" aria-label="Tema"><span data-tema="dia" class="' + (t === "dia" ? "at" : "") + '">☀<i> Dia</i></span><span data-tema="noite" class="' + (t === "noite" ? "at" : "") + '">☾<i> Noite</i></span></span></div>';
   }
@@ -179,7 +179,7 @@
     C.$("menu").innerHTML = '<div class="t-marca">' + C.foto(d.nome || C.eu.nome, d.foto_url || d.foto, "") + "<span>Minha Clínica</span></div>" +
       '<button class="t-busca" type="button" data-buscar>' + ic("busca") + "Buscar cliente <kbd>Ctrl K</kbd></button>" +
       '<div class="t-grupo">Início</div>' + item(at, "#/inicio", "inicio", "O meu dia", n(k.atencao, true)) +
-      '<div class="t-grupo">Atender</div>' + item(at, "#/agenda", "agenda", "Agenda", n(k.semRegistro)) + item(at, "#/clientes", "clientes", "Clientes", n(k.anamneses + k.clientesAtraso)) + item(at, "#/testes", "testes", "Testes", n(k.testesProntos, true)) +
+      '<div class="t-grupo">Atender</div>' + item(at, "#/agenda", "agenda", "Agenda", n(k.semRegistro)) + item(at, "#/clientes", "clientes", "Clientes", n(k.anamneses + k.clientesAtraso)) + item(at, "#/testes", "testes", "Mapas", n(k.testesProntos, true)) +
       '<div class="t-grupo">Dinheiro</div>' + item(at, "#/financeiro/a-receber", "financeiro", "Financeiro", n(k.aReceber7)) + item(at, "#/financeiro/dre", "dre", "DRE") +
       rodape2(at);
     const f = C.$("menu").querySelector(".t-marca .t-foto"); if (f) f.style.cssText = "width:36px;height:36px;padding:2px";
@@ -190,7 +190,7 @@
       '<button type="button" class="k-barra-mais" data-mais-sessao aria-label="Nova sessão: agendar ou registrar"><b>' + ic("mais") + "</b>Sessão</button>" +
       '<a class="' + (at === "clientes" ? "at" : "") + '" href="#/clientes"><span class="i">' + ic("clientes") + "</span>Clientes" + n(k.anamneses + k.clientesAtraso) + "</a>" +
       '<a href="#" data-mais class="' + (maisAt ? "at" : "") + '"><span class="i">' + ic("menu") + "</span>Mais" + n(k.aReceber7 + k.testesProntos) + "</a>";
-    C.$("maisCorpo").innerHTML = '<div class="t-grupo">Atender</div>' + item(at, "#/testes", "testes", "Testes", n(k.testesProntos, true)) +
+    C.$("maisCorpo").innerHTML = '<div class="t-grupo">Atender</div>' + item(at, "#/testes", "testes", "Mapas", n(k.testesProntos, true)) +
       '<div class="t-grupo">Dinheiro</div>' + item(at, "#/financeiro/a-receber", "financeiro", "Financeiro", n(k.aReceber7)) + item(at, "#/financeiro/dre", "dre", "DRE") + rodape2(at);
     TeraCores.ligarBotaoTema(C.paleta);
   };
@@ -207,7 +207,7 @@
     const b = e.target.closest("[data-mais-sessao]");
     if (b && C.v2) { e.preventDefault(); C.maisSessao(b.dataset.maisSessao || ""); }
   });
-  /* nas telas que vêm da versão de hoje (Testes, Financeiro, Ajustes): o "+ Sessão" no topo */
+  /* nas telas que vêm da versão de hoje (Mapas, Financeiro, Ajustes): o "+ Sessão" no topo */
   C.depois2 = function (tela, corpo) {
     if (["testes", "financeiro", "ajustes"].indexOf(tela) === -1) return;
     const cab = corpo.querySelector(".k-cab"); if (!cab || cab.querySelector("[data-mais-sessao]")) return;
@@ -274,7 +274,7 @@
     corpo.innerHTML =
       '<div class="k-cab k-cab2"><div><span class="k-sobre">' + esc(C.diaLongo(C.hoje)) + "</span><h1>" + (h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite") + ", " + esc(nome) + "</h1><p>" + proxTxt + '</p></div><div class="k-dir">' + (C.botaoVideo ? C.botaoVideo() : "") +
       (naHora ? '<button class="t-btn" type="button" data-iniciar-sessao="' + naHora.id + '">' + ic("sessao") + "Iniciar sessão · " + esc(C.primeiro(C.nome(naHora.perfil_id))) + "</button>" + btnSessao("", "sec") : btnSessao()) + "</div></div>" +
-      kpis + (d.clientes.length ? "" : '<section class="t-cartao" style="margin-bottom:14px"><h3>Comece por aqui</h3><p style="margin:6px 0 12px;color:var(--t-suave)">Cadastre o seu primeiro cliente ou traga quem já respondeu o seu teste.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="t-btn" type="button" data-novo-cliente>+ Novo cliente</button><a class="t-btn sec" href="#/testes/trazer">Trazer quem fez o teste</a></div></section>') +
+      kpis + (d.clientes.length ? "" : '<section class="t-cartao" style="margin-bottom:14px"><h3>Comece por aqui</h3><p style="margin:6px 0 12px;color:var(--t-suave)">Cadastre o seu primeiro cliente ou traga quem já respondeu o seu mapa.</p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="t-btn" type="button" data-novo-cliente>+ Novo cliente</button><a class="t-btn sec" href="#/testes/trazer">Trazer quem fez o mapa</a></div></section>') +
       '<div class="t-grade2">' +
       '<section class="t-cartao k-hoje"><div class="k-bh"><h3>Hoje</h3><span class="k-apoio">' + (hoje.length ? plural(hoje.filter(function (s) { return s.situacao === "realizada"; }).length, "feita", "feitas") + " de " + hoje.length : "") + '</span><a class="k-link" href="#/agenda/dia/' + C.hoje + '">Agenda →</a></div>' +
       (linha || '<div class="t-vazio"><b>Nenhuma sessão hoje</b>' + (E.dias.indexOf(new Date().getDay()) > -1 ? "Toque em “+ Sessão” para marcar." : "Hoje não é dia de atendimento.") + "</div>") + "</section>" +
@@ -306,7 +306,7 @@
     if (x.atr) l.push('<span class="k-pill erro">' + plural(x.atr, "ação atrasada", "ações atrasadas") + "</span>");
     if (x.semReg) l.push('<span class="k-pill erro">' + plural(x.semReg, "sessão sem registro", "sessões sem registro") + "</span>");
     if (x.anam) l.push('<span class="k-pill info">anamnese nova</span>');
-    if (x.pronto) l.push('<span class="k-pill info">teste pronto</span>');
+    if (x.pronto) l.push('<span class="k-pill info">mapa pronto</span>');
     if (x.aRec) l.push('<span class="k-pill at">' + brl(x.aRec) + " a receber</span>");
     if (c.situacao !== "ativo") l.push('<span class="k-pill">' + C.SITUACAO[c.situacao][0] + "</span>");
     if (!l.length) l.push('<span class="k-pill ok">' + ic("ok") + "tudo em dia</span>");
@@ -333,7 +333,7 @@
         return !q || String(c.nome).toLowerCase().indexOf(q) > -1 || String(c.email || "").toLowerCase().indexOf(q) > -1 || (dq.length > 3 && String(c.telefone || "").replace(/\D/g, "").indexOf(dq) > -1);
       });
       const box = corpo.querySelector("#cLista");
-      if (!l.length) { box.className = ""; box.innerHTML = '<div class="t-vazio"><b>' + (d.clientes.length ? "Ninguém nesta lista" : "Nenhum cliente ainda") + "</b>" + (d.clientes.length ? "Troque o filtro ou a busca." : "Use “Novo cliente” ou traga quem respondeu o seu teste, em Testes.") + "</div>"; return; }
+      if (!l.length) { box.className = ""; box.innerHTML = '<div class="t-vazio"><b>' + (d.clientes.length ? "Ninguém nesta lista" : "Nenhum cliente ainda") + "</b>" + (d.clientes.length ? "Troque o filtro ou a busca." : "Use “Novo cliente” ou traga quem respondeu o seu mapa, em Mapas.") + "</div>"; return; }
       if (vista === "lista") {
         box.className = "k-lista";
         box.innerHTML = l.map(function (c) {

@@ -1,6 +1,6 @@
 /* Casa da terapeuta (Minha Clínica · Fase A + peças da Fase B).
    Cada terapeuta só enxerga os clientes DELA: quem garante é o banco (regras de sigilo), não esta página.
-   Telas: casa-telas.js (Início, Clientes, Agenda, Testes, Financeiro, Ajustes) e casa-ficha.js (a ficha com as 9 abas). */
+   Telas: casa-telas.js (Início, Clientes, Agenda, Mapas, Financeiro, Ajustes) e casa-ficha.js (a ficha com as 9 abas). */
 window.Casa = (function () {
   const C = { telas: {}, d: {}, aberto: null };
   const $ = function (id) { return document.getElementById(id); };
@@ -127,7 +127,7 @@ window.Casa = (function () {
     k.atrasadas = d.acoes.filter(C.atrasada).length;
     k.aReceber = d.sessoes.filter(C.aReceber).length;
     k.alertas = k.semRegistro + k.anamneses + k.atrasadas;
-    /* versão nova: a receber há 7 dias ou mais, testes terminados e não liberados (últimos 14 dias) e clientes com ação atrasada */
+    /* versão nova: a receber há 7 dias ou mais, mapas terminados e não liberados (últimos 14 dias) e clientes com ação atrasada */
     const semana = C.somaDias(C.hoje, -7), quinze = C.somaDias(C.hoje, -14);
     k.aReceber7 = d.sessoes.filter(function (s) { return C.aReceber(s) && s.data <= semana; }).length;
     k.testesProntos = d.testes.filter(function (t) { return t.status === "feito" && !t.mostrar_resultado && String(t.feito_em || "").slice(0, 10) >= quinze; }).length;
@@ -144,7 +144,7 @@ window.Casa = (function () {
     return [
       ["Início", [["#/inicio", "🏠", "O meu dia", n(k.alertas, true)]]],
       ["Atender", [["#/clientes", "👥", "Clientes", n(k.anamneses + k.atrasadas)], ["#/agenda", "📅", "Agenda", n(k.hoje + k.semRegistro)]]],
-      ["Testes", [["#/testes/respostas", "🧪", "Respostas dos testes", ""], ["#/testes/trazer", "⬇️", "Trazer para a Clínica", ""], ["#/testes/agendar", "🗓️", "Agendar teste", ""]]],
+      ["Mapas", [["#/testes/respostas", "🗺️", "Respostas dos mapas", ""], ["#/testes/trazer", "⬇️", "Trazer para a Clínica", ""], ["#/testes/agendar", "🗓️", "Agendar mapa", ""]]],
       ["Financeiro", [["#/financeiro/a-receber", "💳", "A receber", n(k.aReceber)], ["#/financeiro/recebido", "📈", "Recebido", ""], ["#/financeiro/dre", "📊", "DRE", ""]]],
       ["Ajustes", [["#/ajustes/valores", "⏱️", "Valores e horários", ""], ["#/ajustes/anamnese", "📝", "Modelo de anamnese", ""], ["#/ajustes/textos", "💬", "Textos para o cliente", ""]]]
     ];
@@ -155,7 +155,7 @@ window.Casa = (function () {
     const slug = C.pagina && C.pagina.slug;
     return '<div class="k-menu-rodape">' +
       '<button type="button" data-guia>🧭 Orientação guiada</button>' +
-      (slug ? '<a href="/teste/?t=' + encodeURIComponent(slug) + '#admin">🧪 Área do teste</a>' : "") +
+      (slug ? '<a href="/teste/?t=' + encodeURIComponent(slug) + '#admin">🗺️ Área do mapa</a>' : "") +
       '<a href="' + C.voltar + '">↩ Voltar ao painel</a><a href="conta.html">👤 Minha conta</a><button type="button" data-sair-casa>⎋ Sair</button>' + temaBtn() + "</div>";
   }
   C.desenharMenu = function () {
@@ -166,7 +166,7 @@ window.Casa = (function () {
       MENU().map(function (g) { return '<div class="t-grupo">' + g[0] + "</div>" + g[1].map(function (i) { return '<a class="t-item' + (base === i[0] || (base === "#/clientes" && i[0] === "#/clientes") ? " at" : "") + '" href="' + i[0] + '"><span class="i">' + i[1] + "</span>" + i[2] + i[3] + "</a>"; }).join(""); }).join("") + rodape();
     $("menu").querySelector(".t-marca .t-foto").style.cssText = "width:36px;height:36px;padding:2px";
     const k = C.k, b = base.split("/")[1];
-    $("barra").innerHTML = [["#/inicio", "🏠", "Início", n(k.alertas, true), "inicio"], ["#/clientes", "👥", "Clientes", n(k.anamneses + k.atrasadas), "clientes"], ["#/agenda", "📅", "Agenda", n(k.hoje + k.semRegistro), "agenda"], ["#/testes/respostas", "🧪", "Testes", "", "testes"]]
+    $("barra").innerHTML = [["#/inicio", "🏠", "Início", n(k.alertas, true), "inicio"], ["#/clientes", "👥", "Clientes", n(k.anamneses + k.atrasadas), "clientes"], ["#/agenda", "📅", "Agenda", n(k.hoje + k.semRegistro), "agenda"], ["#/testes/respostas", "🗺️", "Mapas", "", "testes"]]
       .map(function (i) { return '<a class="' + (b === i[4] ? "at" : "") + '" href="' + i[0] + '"><span class="i">' + i[1] + "</span>" + i[2] + i[3] + "</a>"; }).join("") +
       '<a href="#" data-mais class="' + (b === "financeiro" || b === "ajustes" ? "at" : "") + '"><span class="i">☰</span>Mais' + n(k.aReceber) + "</a>";
     $("maisCorpo").innerHTML = MENU().slice(3).map(function (g) { return '<div class="t-grupo">' + g[0] + "</div>" + g[1].map(function (i) { return '<a class="t-item" href="' + i[0] + '"><span class="i">' + i[1] + "</span>" + i[2] + i[3] + "</a>"; }).join(""); }).join("") + rodape();
@@ -203,7 +203,7 @@ window.Casa = (function () {
     let tela = h[0] || "inicio";
     if (!T[tela]) tela = "inicio";
     C.desenharMenu();
-    $("topoTitulo").textContent = { inicio: "O meu dia", clientes: "Clientes", agenda: "Agenda", testes: "Testes", financeiro: "Financeiro", ajustes: "Ajustes" }[tela] || "Minha Clínica";
+    $("topoTitulo").textContent = { inicio: "O meu dia", clientes: "Clientes", agenda: "Agenda", testes: "Mapas", financeiro: "Financeiro", ajustes: "Ajustes" }[tela] || "Minha Clínica";
     corpo.innerHTML = "";
     try { T[tela](corpo, h[1], h[2], h[3]); if (C.v2 && C.depois2) C.depois2(tela, corpo); } catch (e) { console.log(e); corpo.innerHTML = '<div class="t-aviso erro">Algo deu errado ao abrir esta tela. Atualize a página.</div>'; }
     if (!C.mesmaTela) window.scrollTo(0, 0);
@@ -219,11 +219,11 @@ window.Casa = (function () {
     try { const m = await supa().rpc("travas_pagina_publica", { p_slug: "mauricio" }); zap = String((m.data && m.data.dados && m.data.dados.whatsapp) || "").replace(/\D/g, ""); } catch (e) {}
     const fant = '<div class="k-fant" aria-hidden="true">' + [0, 1, 2].map(function () { return "<div><i></i><span><u></u><u></u></span><em>🔒</em></div>"; }).join("") + "</div>";
     $("bloqueioCaixa").innerHTML = "<h2>A Clínica Otimizada ainda não está na sua conta</h2>" +
-      (pessoas > 0 ? '<p class="k-grande"><b>' + pessoas + "</b> " + (pessoas === 1 ? "pessoa já fez o seu teste" : "pessoas já fizeram os seus testes") + ".</p>" : "") +
-      '<p style="color:var(--t-suave)">' + (pessoas > 0 ? "Para ver quem " + (pessoas === 1 ? "é" : "são") + ", levar cada uma para o seu consultório e acompanhar sessões, valores e anotações, contrate a Clínica Otimizada." : "Com ela você organiza os seus clientes, as sessões, os pagamentos e as anotações em um só lugar, e traz quem respondeu o seu teste como cliente ativo.") + "</p>" + fant +
+      (pessoas > 0 ? '<p class="k-grande"><b>' + pessoas + "</b> " + (pessoas === 1 ? "pessoa já fez o seu mapa" : "pessoas já fizeram os seus mapas") + ".</p>" : "") +
+      '<p style="color:var(--t-suave)">' + (pessoas > 0 ? "Para ver quem " + (pessoas === 1 ? "é" : "são") + ", levar cada uma para o seu consultório e acompanhar sessões, valores e anotações, contrate a Clínica Otimizada." : "Com ela você organiza os seus clientes, as sessões, os pagamentos e as anotações em um só lugar, e traz quem respondeu o seu mapa como cliente ativo.") + "</p>" + fant +
       '<ul class="k-ganha"><li>Quem são os seus clientes e o histórico de cada um</li><li>Sessões, valores e pagamentos de cada atendimento</li><li>Anamnese e acompanhamento, que você libera para cada cliente ver na área dele</li></ul>' +
       '<div style="display:flex;flex-wrap:wrap;gap:10px"><a class="t-btn" href="../produtos/clinica/">Conhecer a Clínica Otimizada</a>' +
-      (zap ? '<a class="t-btn zap" target="_blank" rel="noopener" href="https://wa.me/' + zap + "?text=" + encodeURIComponent("Oi, Mauricio! Vi na minha área que a Clínica Otimizada está bloqueada" + (pessoas > 0 ? " e que " + pessoas + (pessoas === 1 ? " pessoa já fez" : " pessoas já fizeram") + " o meu teste" : "") + ". Quero entender como funciona e como contratar.") + '">Falar com o Mauricio</a>' : "") + "</div>";
+      (zap ? '<a class="t-btn zap" target="_blank" rel="noopener" href="https://wa.me/' + zap + "?text=" + encodeURIComponent("Oi, Mauricio! Vi na minha área que a Clínica Otimizada está bloqueada" + (pessoas > 0 ? " e que " + pessoas + (pessoas === 1 ? " pessoa já fez" : " pessoas já fizeram") + " o meu mapa" : "") + ". Quero entender como funciona e como contratar.") + '">Falar com o Mauricio</a>' : "") + "</div>";
     $("bloqueio").hidden = false;
   }
 
