@@ -56,10 +56,12 @@
       supa().rpc("terapia_acessos_ler", { p_paciente: id }),
       supa().rpc("perfil_dados_ler", { p_perfil: id }),
       supa().from("testes_resultados").select("id,teste,data,pontuacao,menor_melhor,dimensoes,observacao").eq("perfil_id", id).order("data"),
-      c && c.email ? supa().from("travas_respostas").select("id,dados,criado_em").eq("terapeuta_id", C.eu.id).eq("dados->>email", String(c.email).toLowerCase()).order("criado_em", { ascending: false }).limit(5) : Promise.resolve({ data: [] })
+      c && c.email ? supa().from("travas_respostas").select("id,dados,criado_em").eq("terapeuta_id", C.eu.id).eq("dados->>email", String(c.email).toLowerCase()).order("criado_em", { ascending: false }).limit(5) : Promise.resolve({ data: [] }),
+      ids.length ? supa().from("terapia_gravacoes").select(C.CAMPOS_GRAVACAO).in("sessao_id", ids).order("criado_em") : Promise.resolve({ data: [] })
     ]);
+    const grav = {}; (r[8].data || []).forEach(function (g) { (grav[g.sessao_id] = grav[g.sessao_id] || []).push(g); });
     const notas = {}; (r[2].data || []).forEach(function (x) { notas[x.sessao_id] = true; });
-    C.f = { id: id, areas: (r[0].data || []).filter(function (a) { return a.ativo; }), aval: r[1].data || [], notas: notas, anam: r[3].data || null,
+    C.f = { id: id, areas: (r[0].data || []).filter(function (a) { return a.ativo; }), aval: r[1].data || [], notas: notas, grav: grav, anam: r[3].data || null,
       acessos: (r[4].data && r[4].data.ok) ? r[4].data : { paciente: { secoes: {} }, acompanhantes: [], candidatos: [] }, cad: r[5].data || {}, resultados: r[6].data || [], travas: r[7].data || [] };
   }
   const verSecao = function (secao) { const s = C.f.acessos.paciente.secoes[secao]; return !!(s && (s.ver || s.editar)); };
@@ -316,7 +318,7 @@
         const sel = s.situacao === "agendada" ? ["Sem registro", "atencao"] : C.SES[s.situacao];
         return '<div class="t-ses"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><div style="min-width:0"><b>' + (numero[s.id] ? "Sessão " + numero[s.id] + " · " : "") + C.data(s.data) + (s.tema ? " · " + esc(s.tema) : "") + "</b>" +
           "<small>" + [s.humor_antes != null || s.humor_depois != null ? 'Humor <span class="t-humor-mini">' + (s.humor_antes == null ? "–" : s.humor_antes) + " → " + (s.humor_depois == null ? "–" : s.humor_depois) + "</span>" : "", s.tarefa ? "tarefa: " + esc(s.tarefa) : "", s.valor ? brl(s.valor) + (s.pago ? " pago" : " a receber") : ""].filter(Boolean).join(" · ") + "</small>" +
-          '<span style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">' + (s.situacao !== "realizada" ? '<span class="t-selo ' + sel[1] + '">' + sel[0] + "</span>" : "") + (C.f.notas[s.id] ? '<span class="t-selo so">🔒 Nota privada</span>' : "") + "</span></div>" +
+          '<span style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">' + (s.situacao !== "realizada" ? '<span class="t-selo ' + sel[1] + '">' + sel[0] + "</span>" : "") + (C.f.notas[s.id] ? '<span class="t-selo so">🔒 Nota privada</span>' : "") + C.botaoGravacao(s.id) + "</span></div>" +
           '<button class="t-btn mini' + (s.situacao === "agendada" ? "" : " sec") + '" type="button" data-sessao="' + s.id + '">' + (s.situacao === "agendada" ? "Registrar" : "Abrir") + "</button></div></div>";
       }).join("") + "</div></section>" : '<div class="t-vazio"><b>Nenhuma sessão ainda</b>Use “Registrar sessão” depois de atender, ou “Agendar” para marcar.</div>');
   };
@@ -567,7 +569,7 @@
       const hum = s.humor_antes != null || s.humor_depois != null ? "humor " + (s.humor_antes == null ? "–" : s.humor_antes) + " → " + (s.humor_depois == null ? "–" : s.humor_depois) : "";
       ev.push({ d: s.data + (s.hora || ""), h: item(pend || falt ? "falta" : "ses", pend ? "registro" : "sessao", pend ? "Sessão sem registro" : falt ? "Faltou à sessão" : "Sessão " + numero[s.id] + (s.tema ? " · " + esc(s.tema) : ""),
         [C.quando(s), hum, s.tarefa ? "tarefa: " + esc(s.tarefa) : ""].filter(Boolean).join(" · "),
-        '<div class="k-linha-pe">' + (C.f.notas[s.id] ? pill("so", "🔒 Nota privada") : "") + (s.valor && s.situacao === "realizada" ? pill(s.pago ? "ok" : "at", brl(s.valor) + (s.pago ? " pago" : " a receber")) : "") +
+        '<div class="k-linha-pe">' + (C.f.notas[s.id] ? pill("so", "🔒 Nota privada") : "") + C.botaoGravacao(s.id) + (s.valor && s.situacao === "realizada" ? pill(s.pago ? "ok" : "at", brl(s.valor) + (s.pago ? " pago" : " a receber")) : "") +
         '<button class="t-btn mini' + (pend ? "" : " sec") + '" type="button" data-sessao="' + s.id + '">' + (pend ? "Registrar" : "Abrir") + "</button></div>") });
     });
     C.d.testes.filter(function (t) { return t.perfil_id === id && t.status !== "cancelado"; }).forEach(function (t) {

@@ -235,6 +235,8 @@
         jj.fechar(); C.toast("Sessão salva."); C.atualizar();
       } }, { txt: "Cancelar", cls: "sec" }].concat(s.id ? [{ txt: "Apagar", cls: "sec", acao: async function (jj) {
         if (!(await C.confirmar("Apagar esta sessão?", "A sessão de " + C.data(s.data) + " e as notas privadas dela serão apagadas. Não dá para desfazer.", "Apagar", true))) return;
+        const ga = await supa().from("terapia_gravacoes").select("id").eq("sessao_id", s.id).eq("drive_aberto", true).limit(1);
+        if (ga.data && ga.data.length) { C.toast("A gravação desta sessão está liberada. Tire o acesso antes de apagar.", true); return; }
         const r = await supa().from("terapia_sessoes").delete().eq("id", s.id);
         if (r.error) { C.toast("Não consegui apagar.", true); return; }
         jj.fechar(); C.toast("Sessão apagada."); C.atualizar();

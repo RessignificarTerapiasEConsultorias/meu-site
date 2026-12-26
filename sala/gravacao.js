@@ -22,9 +22,11 @@ window.SalaGravacao = function (sala) {
 
   /* ---------- lado de quem atende ---------- */
   /* parada → pedindo → gravando ⇄ pausada → enviando → pronta | falhou */
-  let estado = "parada", tipo = "video", pedido = 0, conta = null, grav = null, envio = null, pedacos = [], resumo = null, arquivo = null, erroEnvio = "", nota = "", tique = 0, iniciando = false;
+  let estado = "parada", tipo = "video", pedido = 0, conta = null, grav = null, envio = null, pedacos = [], resumo = null, arquivo = null, erroEnvio = "", nota = "", tique = 0, iniciando = false, semFicha = false, psicologo = null;
   const sim = new Map(), pedidos = new Map(), autorizacoes = [];
   const ativa = function () { return estado === "gravando" || estado === "pausada"; };
+  /* o que ainda se perde se a página fechar agora: quem abriu a sala dentro da ficha espera ficar vazio */
+  const ocupada = function () { return ativa() || estado === "enviando" || estado === "falhou" ? estado : semFicha ? "sem-ficha" : ""; };
   const faltam = function () { return outros().filter(function (p) { return !sim.has(p.session_id); }); };
 
   function abrir(html, foco) { $("gvCaixa").innerHTML = html; $("gvVeu").hidden = false; const f = $("gvCaixa").querySelector(foco || "button"); if (f) try { f.focus(); } catch (e) {} }
@@ -36,6 +38,24 @@ window.SalaGravacao = function (sala) {
     if (!window.SessaoDrive) await sala.script(DRIVE_JS);
     if (!conta) conta = new SessaoDrive.Conta(GOOGLE_CLIENT_ID);
     await conta._carregar();   /* o login do Google já fica carregado: assim a janela abre no toque e o navegador não bloqueia */
+  }
+  /* quem atende como psicólogo(a) não grava por aqui: pergunta uma vez e guarda na conta */
+  async function conferirAtuacao() {
+    abrir('<h2 id="gvTitulo">Gravar a sessão</h2><p class="sl-apoio" role="status">Abrindo…</p>', "h2");
+    try { const r = await sala.rpc("atuacao_ler"); psicologo = r && r.ok ? r.psicologo : undefined; } catch (e) { psicologo = undefined; }
+    if ($("gvVeu").hidden || !sala.call()) return;
+    if (psicologo === false) return janelaGravar();
+    if (psicologo === undefined) return abrir('<h2 id="gvTitulo">Gravar a sessão</h2><p class="sl-aviso" role="alert">Não consegui conferir a sua conta agora. Tente de novo em instantes.</p><button class="sl-btn largo" type="button" data-gv="fechar">Fechar</button>');
+    if (psicologo) return abrir('<h2 id="gvTitulo">Gravação desligada</h2><p class="sl-apoio">Você informou que atende como psicólogo(a), com registro no CRP. Por isso, a gravação fica desligada na sua conta. A chamada continua normalmente.</p><button class="sl-btn largo" type="button" data-gv="fechar">Entendi</button><button class="sl-btn sec largo" type="button" data-gv="perguntar">Corrigir a minha resposta</button>');
+    perguntarAtuacao();
+  }
+  function perguntarAtuacao() {
+    abrir('<h2 id="gvTitulo">Antes de gravar</h2><p>Você atende como psicólogo(a), com registro no CRP?</p><p class="sl-mini">A resposta fica guardada na sua conta. Para psicólogos, a gravação fica desligada.</p><p class="sl-aviso" id="gvAviso" role="alert" hidden></p><div class="sl-linha"><button class="sl-btn" type="button" data-gv="psi-nao">Não</button><button class="sl-btn sec" type="button" data-gv="psi-sim">Sim</button></div>', "h2");
+  }
+  async function responderAtuacao(v, b) {
+    b.disabled = true;
+    try { const r = await sala.rpc("atuacao_salvar", { p_psicologo: v }); if (!r || !r.ok) throw 0; } catch (e) { b.disabled = false; return avisoCaixa("Não consegui guardar a resposta. Tente de novo."); }
+    if (!$("gvVeu").hidden) conferirAtuacao();
   }
   function janelaGravar() {
     const gente = outros();
@@ -86,20 +106,24 @@ window.SalaGravacao = function (sala) {
     } catch (e) { grav = null; estado = "parada"; nota = (e && e.message) || "A gravação não começou."; }
     iniciando = false; anunciar(); gente();
   }
-  let abrindo = Promise.resolve();
+  let abrindo = Promise.resolve(), ficha = null, quandoFoi = null;
   function abrirEnvio() {
-    const d = new Date(), quem = autorizacoes.map(function (a) { return a.nome; }).join(" e ") || "Sessão", r = grav.resumo();
-    abrindo = (async function () {
+    ficha = sala.sessao(); quandoFoi = new Date(); erroEnvio = "";
+    abrindo = criarEnvio(grav.mime, grav.resumo().ext).catch(function (e) { erroEnvio = (e && e.message) || "O Drive não respondeu."; pintar(); });
+  }
+  function criarEnvio(mime, ext) {
+    const d = quandoFoi, quem = (ficha && ficha.cliente) || autorizacoes.map(function (a) { return a.nome; }).join(" e ") || "Sessão", r = { ext: ext };
+    return (async function () {
       const tk = await conta.token(), pasta = await SessaoDrive.caminho(tk, ["Sessões Ressignificar", quem.slice(0, 80)]);
       const e = new SessaoDrive.Envio({
         /* depois de aberto, o endereço de envio vale sozinho: com a entrada do Google vencida (1 hora), segue sem abrir janela no meio da sessão */
         token: function () { return conta.ligada() ? conta._token : ""; },
-        nome: "Sessão " + quem.slice(0, 80) + " " + d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) + " " + z(d.getHours()) + "h" + z(d.getMinutes()) + "." + r.ext, mime: grav.mime, pasta: pasta,
+        nome: "Sessão " + (ficha && ficha.numero ? ficha.numero + " " : "") + quem.slice(0, 80) + " " + d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) + " " + z(d.getHours()) + "h" + z(d.getMinutes()) + "." + r.ext, mime: mime, pasta: pasta,
         descricao: "Gravação autorizada na sala. " + autorizacoes.map(function (a) { return a.nome + " autorizou " + (tipo === "video" ? "vídeo e áudio" : "só áudio") + " em " + a.quando + "."; }).join(" ")
       });
       await e.abrir();
       pedacos.slice().forEach(function (b) { e.acrescentar(b); }); envio = e;   /* o que já saiu enquanto o Drive abria */
-    })().catch(function (e) { erroEnvio = (e && e.message) || "O Drive não respondeu."; pintar(); });
+    })();
   }
   async function parar(motivo) {
     if (!grav || estado === "enviando") return;
@@ -108,8 +132,27 @@ window.SalaGravacao = function (sala) {
     nota = motivo === "pessoa" ? "A pessoa pediu para parar a gravação." : ""; pintar();
     try { resumo = await g.parar(); } catch (e) { resumo = g.resumo(); }
     grav = null; await abrindo;
-    try { if (!envio) throw new Error(erroEnvio || "O Drive não abriu o envio."); arquivo = await envio.fechar(); pedacos = []; estado = "pronta"; }
+    try { if (!envio) throw new Error(erroEnvio || "O Drive não abriu o envio."); arquivo = await envio.fechar(); await terminou(); }
     catch (e) { erroEnvio = (e && e.message) || "O envio não terminou."; estado = "falhou"; }
+    pintar();
+  }
+  /* o arquivo está no Drive: anota na sessão da ficha */
+  async function terminou() { semFicha = !!ficha; pedacos = []; estado = "pronta"; if (ficha) await guardarNaFicha(); }
+  async function guardarNaFicha() {
+    for (let i = 0; i < 3 && semFicha; i++) {
+      if (i) await new Promise(function (r) { setTimeout(r, 1500 * i); });
+      try { const r = await sala.rpc("gravacao_guardar", { p_sessao: ficha.id, p_drive: arquivo.id, p_tipo: tipo, p_segundos: Math.round(resumo.segundos), p_autorizacoes: autorizacoes }); if (r && r.ok) semFicha = false; } catch (e) {}
+    }
+    pintar();
+  }
+  /* o Drive falhou: manda o arquivo inteiro outra vez */
+  async function reenviar() {
+    if (estado !== "falhou" || !pedacos.length || !resumo) return;
+    const antes = pedacos;
+    try {
+      if (!conta.ligada()) await conta._pedir(true);
+      estado = "enviando"; pintar(); envio = null; await criarEnvio(resumo.mime, resumo.ext); arquivo = await envio.fechar(); await terminou();
+    } catch (e) { pedacos = antes; erroEnvio = (e && e.message) || "O envio não terminou."; estado = "falhou"; }
     pintar();
   }
   function anunciar(para) { mandar({ acao: "estado", estado: estado === "gravando" || estado === "pausada" ? estado : "parada", tipo: tipo }, para); }
@@ -175,7 +218,7 @@ window.SalaGravacao = function (sala) {
       if (visto) { luz.textContent = visto.estado === "pausada" ? "Pausada" : "Gravando"; luz.classList.toggle("pausa", visto.estado === "pausada"); }
       return barra(visto ? "<span>" + (visto.estado === "pausada" ? "A gravação está pausada." : "Esta sessão está sendo gravada (" + (visto.tipo === "audio" ? "só áudio" : "vídeo e áudio") + ").") + '</span><button type="button" data-gv="retirar">Parar a gravação</button>' : "");
     }
-    const b = $("cGravar"); b.hidden = !sala.pode(); b.classList.toggle("ativo", ativa()); b.disabled = estado === "enviando" || iniciando;
+    const b = $("cGravar"); b.hidden = !sala.pode(); b.classList.toggle("ativo", ativa()); b.disabled = estado === "enviando" || estado === "falhou" || semFicha || iniciando;
     b.querySelector("span").textContent = ativa() ? "Parar gravação" : estado === "pedindo" ? "Cancelar" : estado === "enviando" ? "Enviando" : "Gravar"; b.setAttribute("aria-label", ativa() ? "Parar a gravação" : estado === "pedindo" ? "Cancelar o pedido de gravação" : "Gravar a sessão");
     luz.hidden = !ativa(); luz.classList.toggle("pausa", estado === "pausada"); if (grav) luz.textContent = (estado === "pausada" ? "Pausada " : "Gravando ") + relogio(grav.segundos());
     const falta = faltam().map(nomeDe).join(", "), n = nota ? esc(nota) + " " : "";
@@ -183,16 +226,21 @@ window.SalaGravacao = function (sala) {
       : estado === "pausada" ? (falta ? "Gravação pausada: esperando " + esc(falta) + " autorizar." : "Gravação pausada até a pessoa voltar.")
       : estado === "gravando" && erroEnvio ? "Gravando, mas o Drive não respondeu. No fim você baixa o arquivo neste computador."
       : estado === "enviando" ? n + "Terminando de enviar ao Drive. Não feche esta página."
+      : estado === "gravando" && sala.dentro ? "Gravando a sessão."
+      : estado === "pronta" && semFicha ? "O vídeo está no seu Drive, mas ainda não entrou na ficha." + ' <button type="button" data-gv="ficha">Tentar de novo</button><button type="button" data-gv="so-drive">Deixar só no Drive</button>'
       : estado === "pronta" ? n + "Gravação salva no seu Drive (" + relogio(resumo ? resumo.segundos : 0) + ")." + link()
-      : estado === "falhou" ? "A gravação não foi para o Drive: " + esc(erroEnvio) + ' <button type="button" data-gv="baixar">Baixar neste computador</button>'
+      : estado === "baixada" ? "A gravação foi para os Downloads deste computador. Ela não está no Drive."
+      : estado === "falhou" ? "A gravação não foi para o Drive: " + esc(erroEnvio) + ' <button type="button" data-gv="reenviar">Enviar de novo</button><button type="button" data-gv="baixar">Baixar neste computador</button>'
       : nota ? "<span>" + esc(nota) + "</span>" : "";
     barra(texto && texto.charAt(0) !== "<" ? "<span>" + texto.replace(/ (<(?:a|button) .*)$/, "</span> $1") + (/ <(a|button) /.test(texto) ? "" : "</span>") : texto, estado !== "falhou" && estado !== "gravando");
-    const f = $("gvFim"), t = $("sala").dataset.estado === "saiu" || !sala.call() ? $("gvBarra").innerHTML : "", vale = t && (estado === "enviando" || estado === "pronta" || estado === "falhou"); f.hidden = !vale; if (f._h !== t) { f._h = t; f.innerHTML = vale ? t.replace(/<a /, '<a class="sl-btn sec" ').replace(/<button /, '<button class="sl-btn" ') : ""; }
+    sala.avisar();
+    const f = $("gvFim"), t = $("sala").dataset.estado === "saiu" || !sala.call() ? $("gvBarra").innerHTML : "", vale = t && (estado === "enviando" || estado === "pronta" || estado === "falhou" || estado === "baixada"); f.hidden = !vale; if (f._h !== t) { f._h = t; f.innerHTML = vale ? t.replace(/<a /g, '<a class="sl-btn sec" ').replace(/<button /g, '<button class="sl-btn" ') : ""; }
     clearInterval(tique); if (ativa() || estado === "pedindo") tique = setInterval(function () { if (estado === "pedindo" || estado === "pausada") cobrarResposta(); if (grav && ativa()) luz.textContent = (estado === "pausada" ? "Pausada " : "Gravando ") + relogio(grav.segundos()); }, 1000);
   }
   function baixar() {
     if (!pedacos.length || !resumo) return;
     const a = document.createElement("a"), u = URL.createObjectURL(new Blob(pedacos, { type: resumo.mime })); a.href = u; a.download = "sessao-gravada." + resumo.ext; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+    estado = "baixada"; pintar();
   }
   /* a chamada acabou */
   function saiu() {
@@ -204,13 +252,14 @@ window.SalaGravacao = function (sala) {
   $("cGravar").querySelector("i").innerHTML = IC;
   document.addEventListener("click", function (e) {
     const b = e.target.closest("#cGravar,[data-gv]"); if (!b) return;
-    if (b.id === "cGravar") { if (ativa()) return void parar("eu"); if (estado === "pedindo") { estado = "parada"; mandar({ acao: "desistiu" }); return void pintar(); } if (estado === "enviando") return; nota = ""; return void janelaGravar(); }
+    if (b.id === "cGravar") { if (ativa()) return void parar("eu"); if (estado === "pedindo") { estado = "parada"; mandar({ acao: "desistiu" }); return void pintar(); } if (ocupada()) return; nota = ""; return void (psicologo === false ? janelaGravar() : conferirAtuacao()); }
     const a = b.dataset.gv;
     if (a === "fechar") fechar(); else if (a === "pedir") pedirAutorizacao(b); else if (a === "sim") responder(true); else if (a === "nao") responder(false);
-    else if (a === "retirar" && visto) mandar({ acao: "parar" }, visto.id); else if (a === "baixar") baixar();
+    else if (a === "retirar" && visto) mandar({ acao: "parar" }, visto.id); else if (a === "baixar") baixar(); else if (a === "reenviar") reenviar();
+    else if (a === "ficha") { b.disabled = true; guardarNaFicha(); } else if (a === "so-drive") { semFicha = false; pintar(); } else if (a === "perguntar") perguntarAtuacao(); else if (a === "psi-sim") responderAtuacao(true, b); else if (a === "psi-nao") responderAtuacao(false, b);
   });
   /* fechar a página no meio perde o que ainda não subiu: o navegador pergunta antes */
-  window.addEventListener("beforeunload", function (e) { if (ativa() || estado === "enviando" || estado === "falhou") { e.preventDefault(); e.returnValue = ""; } });
+  window.addEventListener("beforeunload", function (e) { if (ocupada()) { e.preventDefault(); e.returnValue = ""; } });
 
-  return { gente: gente, mensagem: mensagem, saiu: saiu };
+  return { ocupada: ocupada, gente: gente, mensagem: mensagem, saiu: saiu };
 };
