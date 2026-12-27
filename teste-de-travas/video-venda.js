@@ -8,6 +8,13 @@
     var drive = function () {
       if (falhou) return; falhou = true;
       cx.innerHTML = '<iframe title="' + titulo.replace(/"/g, "") + '" src="https://drive.google.com/file/d/' + fig.getAttribute("data-drive") + '/preview?autoplay=1" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="no-referrer"></iframe><div class="lv-bloqueio" aria-hidden="true"></div>';
+      /* o tocador do Google corta os botões abaixo de 420px: desenha maior e encolhe para caber */
+      var f = cx.querySelector("iframe"), caber = function () {
+        var L = cx.clientWidth, A = cx.clientHeight, k = Math.min(1, L / 420);
+        f.style.right = f.style.bottom = "auto"; f.style.transformOrigin = "0 0";
+        f.style.width = (L / k) + "px"; f.style.height = (A / k) + "px"; f.style.transform = k < 1 ? "scale(" + k + ")" : "none";
+      };
+      caber(); window.addEventListener("resize", caber);
     };
     /* data-so-drive: depoimentos tocam sempre pelo Drive e só carregam no toque */
     if (fig.hasAttribute("data-so-drive")) { cx.querySelector(".lv-play").addEventListener("click", function () { document.querySelectorAll("figure.lv video").forEach(function (o) { if (!o.paused) o.pause(); }); drive(); }); return; }
