@@ -52,8 +52,13 @@ window.TelaCenas = (function () {
   Evolucao.prototype.dados = function (d) {
     this.S = d.sessoes || []; this.N = this.S.length; this.E = d.eventos || [];
     this.T = this.S.map(function (s) { return meio(s.data); });
-    /* a linha: quem ainda não tem valor no começo fica sem ponto; depois do primeiro, o último valor vale até mudar */
-    let ult = null; this.L = this.S.map(function (s) { if (s.linha != null) ult = Number(s.linha); return ult; });
+    /* a linha: quem ainda não tem valor no começo fica sem ponto; no fim, vale a última nota */
+    const M = this.M = this.S.map(function (s) { return s.linha == null ? null : Number(s.linha); });
+    this.L = M.map(function (v, i) {   /* entre duas notas, a linha vai direto de uma à outra */
+      if (v != null) return v;
+      let a = i - 1, b = i + 1; while (a >= 0 && M[a] == null) a--; while (b < M.length && M[b] == null) b++;
+      return a < 0 ? null : b >= M.length ? M[a] : M[a] + (M[b] - M[a]) * (i - a) / (b - a);
+    });
     this.pri = this.L.findIndex(function (v) { return v != null; });
   };
   /* posição de uma data na escala das sessões (0 = 1ª sessão, N-1 = a última) */
@@ -73,7 +78,7 @@ window.TelaCenas = (function () {
     if (w < 120 || h < 100 || !this.N) return;
     const c = cores(), S = this.S, N = this.N, u = this.u, L = this.L, eu = this;
     const fs = limita(w / 62, 12, 21), ML = fs * 2.6, MR = fs * 2.2, MT = fs * 3, MB = fs * 3.6, W = w - ML - MR, H = h - MT - MB;
-    const X = function (i) { return ML + (N === 1 ? W / 2 : i / (N - 1) * W); }, Y = function (v) { return MT + (1 - v / 10) * H; };
+    const dx = Math.min(fs * 2.1, W / Math.max(1, N - 1) * 0.3), X = function (i) { return ML + dx + (N === 1 ? W / 2 - dx : i / (N - 1) * (W - 2 * dx)); }, Y = function (v) { return MT + (1 - v / 10) * H; };
     /* grade e notas */
     ctx.textBaseline = "middle"; ctx.textAlign = "right"; ctx.font = "500 " + fs * 0.92 + "px " + SANS; ctx.lineWidth = 1;
     for (let v = 0; v <= 10; v += 2) {
@@ -92,17 +97,17 @@ window.TelaCenas = (function () {
     /* como chegou (bolinha vazada) e como saiu (bolinha cheia) de cada sessão */
     for (let i = 0; i < N; i++) {
       const r = suave(u - i); if (r <= 0 || S[i].antes == null) continue;
-      const x = X(i), ya = Y(S[i].antes), tem = S[i].depois != null, yd = tem ? Y(S[i].antes + (S[i].depois - S[i].antes) * r) : ya;
-      if (tem) { ctx.strokeStyle = rgb(c.texto, 0.28); ctx.lineWidth = fs * 0.5; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x, ya); ctx.lineTo(x, yd); ctx.stroke(); }
+      const tem = S[i].depois != null, x = tem ? X(i) - dx : X(i), xd = x + dx * 2 * r, ya = Y(S[i].antes), yd = tem ? Y(S[i].antes + (S[i].depois - S[i].antes) * r) : ya;
+      if (tem) { ctx.strokeStyle = rgb(c.texto, 0.28); ctx.lineWidth = fs * 0.5; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x, ya); ctx.lineTo(xd, yd); ctx.stroke(); }
       ctx.globalAlpha = r; ctx.fillStyle = rgb(c.fundo); ctx.strokeStyle = rgb(c.texto, 0.85); ctx.lineWidth = Math.max(1.5, fs * 0.13);
       ctx.beginPath(); ctx.arc(x, ya, fs * 0.36, 0, 7); ctx.fill(); ctx.stroke();
-      if (tem) { ctx.fillStyle = rgb(c.texto, 0.95); ctx.beginPath(); ctx.arc(x, yd, fs * 0.4, 0, 7); ctx.fill(); }
+      if (tem) { ctx.fillStyle = rgb(c.texto, 0.95); ctx.beginPath(); ctx.arc(xd, yd, fs * 0.4, 0, 7); ctx.fill(); }
       ctx.globalAlpha = 1;
     }
     if (u <= 0 || this.pri < 0) return;
     /* a linha, até onde o tempo chegou */
     const cab = this.cabeca(), cheio = Math.floor(cab + 1e-9), pts = [];
-    for (let i = this.pri; i <= cheio; i++) pts.push([X(i), Y(L[i]), i]);
+    for (let i = this.pri; i <= cheio; i++) pts.push([X(i), Y(L[i]), this.M[i] == null ? -1 : i]);
     if (cab - cheio > 1e-6 && cab > this.pri) pts.push([X(cab), Y(this.valorEm(cab)), -1]);
     if (!pts.length) return;
     if (u < 1 && this.pri === 0) pts[0][1] = Y(L[0] * suave(u));
@@ -316,13 +321,13 @@ window.TelaCenas = (function () {
   const cartao = function (a, extra) { return '<li><b>' + esc(a.titulo) + "</b><small>" + [a.area ? esc(a.area) : "", extra ? esc(extra) : ""].filter(Boolean).join(" · ") + "</small></li>"; };
   function acoes(d, mesma) {
     const antes = mesma && P.cena._chaves ? P.cena._chaves : null, chaves = {};
-    const col3 = function (cls, titulo, lista, extra, vazio) {
-      return '<section class="' + cls + '"><h3>' + titulo + " <em>" + lista.length + "</em></h3>" + (lista.length ? "<ul>" + lista.slice(0, 6).map(function (a) { const k = cls + "|" + a.titulo; chaves[k] = 1; return cartao(a, extra(a)).replace("<li>", antes && !antes[k] ? '<li class="novo">' : "<li>"); }).join("") + "</ul>" + (lista.length > 6 ? '<p class="tl-mais">e mais ' + (lista.length - 6) + "</p>" : "") : '<p class="tl-vazio">' + vazio + "</p>") + "</section>";
+    const cabe = d.soma && innerWidth > 820 ? 3 : 6, col3 = function (cls, titulo, lista, extra, vazio) {
+      return '<section class="' + cls + '"><h3>' + titulo + " <em>" + lista.length + "</em></h3>" + (lista.length ? "<ul>" + lista.slice(0, cabe).map(function (a) { const k = cls + "|" + a.titulo; chaves[k] = 1; return cartao(a, extra(a)).replace("<li>", antes && !antes[k] ? '<li class="novo">' : "<li>"); }).join("") + "</ul>" + (lista.length > cabe ? '<p class="tl-mais">e mais ' + (lista.length - cabe) + "</p>" : "") : '<p class="tl-vazio">' + vazio + "</p>") + "</section>";
     };
-    const h = '<div class="tl-acoes' + (mesma ? " parada" : "") + '">' +
+    const graf = d.soma && d.soma.length > 1, h = (graf ? '<div class="tl-ac"><div class="tl-ac-g">' + Diagonal.acoes(d.soma, innerWidth <= 820 ? { w: 520, h: 260, f: 17 } : { w: 1180, h: 205, f: 15 }) + "</div>" : "") + '<div class="tl-acoes' + (mesma ? " parada" : "") + '">' +
       col3("c-and", "Em andamento", d.andamento || [], function (a) { return a.prazo ? "até " + dm(a.prazo) : ""; }, "Nada em andamento agora.") +
       col3("c-atraso", "Passaram do prazo", d.atrasadas || [], function (a) { return a.prazo ? "era até " + dm(a.prazo) : ""; }, "Nenhuma passou do prazo.") +
-      col3("c-feitas", "Feitas", d.feitas || [], function (a) { return a.em ? "em " + dm(a.em) : ""; }, "As ações feitas aparecem aqui.") + "</div>";
+      col3("c-feitas", "Feitas", d.feitas || [], function (a) { return a.em ? "em " + dm(a.em) : ""; }, "As ações feitas aparecem aqui.") + "</div>" + (graf ? "</div>" : "");
     const marca = h.replace(/ class="novo"| parada/g, "");
     if (mesma && P.cena._h === marca) return;      /* nada mudou: não mexe na tela */
     P.cena._h = marca; P.cena._chaves = chaves; P.cena.innerHTML = h;
@@ -341,15 +346,12 @@ window.TelaCenas = (function () {
     P.cena._h = marca; P.cena.innerHTML = h;
   }
 
-  /* cada sessão é uma coluna: de onde chegou até onde saiu */
+  /* cada sessão é uma linha na diagonal: de onde chegou até onde saiu */
   function jornada(d, mesma) {
     const todas = d.sessoes || [], l = todas.slice(-20), com = l.filter(function (s) { return s.antes != null || s.depois != null; }), pri1 = com[0], ult = com[com.length - 1];
     const de = pri1 ? (pri1.antes != null ? pri1.antes : pri1.depois) : null, ate = ult ? (ult.depois != null ? ult.depois : ult.antes) : null;
     const h = '<div class="tl-jor' + (l.length > 8 ? " muitas" : "") + (mesma ? " parada" : "") + '"><p class="tl-jor-r">' + (com.length ? "Você chegou com <b>" + nota(de) + "</b> na sessão " + pri1.n + (ult === pri1 ? "" : " e saiu com <b class=\"o\">" + nota(ate) + "</b> na sessão " + ult.n) + "." : "As notas de chegada e de saída aparecem aqui.") + "</p>" +
-      '<div class="tl-jor-c" style="grid-template-columns:repeat(' + Math.max(l.length, 3) + ',minmax(0,1fr))">' + l.map(function (s, i) {
-        const a = s.antes, b = s.depois, tem = a != null && b != null, lo = tem ? Math.min(a, b) : a != null ? a : b, hi = tem ? Math.max(a, b) : lo;
-        return '<div class="tl-jc" style="animation-delay:' + Math.min(i * 0.07, 1) + 's"><div class="tl-jt">' + (lo == null ? '<em class="sem">sem nota</em>' : '<i class="' + (tem && b < a ? "desce" : "") + '" style="bottom:' + lo * 10 + "%;height:" + (hi - lo) * 10 + '%"></i>' + (a != null ? '<u style="bottom:' + a * 10 + '%"><span>' + nota(a) + "</span></u>" : "") + (b != null && b !== a ? '<u class="o" style="bottom:' + b * 10 + '%"><span>' + nota(b) + "</span></u>" : "")) + "</div><b>" + s.n + "ª</b><small>" + dm(s.data) + "</small>" + (l.length <= 8 && s.tema ? "<p>" + esc(s.tema) + "</p>" : "") + "</div>";
-      }).join("") + '</div><p class="tl-jor-l"><span><i></i>como chegou</span><span><i class="o"></i>como saiu</span></p></div>';
+      '<div class="tl-jor-c">' + Diagonal.sessoes(l, innerWidth <= 820 ? { w: Math.max(420, l.length * 90), h: 420, f: 17 } : { w: 1180, h: 450, f: 17, tema: true }) + '</div><p class="tl-jor-l"><span><i></i>como chegou</span><span><i class="o"></i>como saiu</span><span><i class="p"></i>entre uma sessão e outra</span></p></div>';
     const marca = h.replace(" parada", ""); if (mesma && P.cena._h === marca) return;
     P.cena._h = marca; P.cena.innerHTML = h;
     P.pe.textContent = "De 0 a 10, a nota de como você chegou e de como saiu." + (todas.length > l.length ? " Aqui estão as " + l.length + " sessões mais recentes do período." : "");

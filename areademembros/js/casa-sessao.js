@@ -534,7 +534,7 @@
     if (cena === "acoes") {
       if (!acs.length) return avisa("Ainda não há ações para projetar.");
       const item = function (a) { return { titulo: a.titulo, area: nomeArea(a.area_id), prazo: a.prazo || "", em: a.concluida_em || "" }; };
-      return { atrasadas: acs.filter(C.atrasada).sort(function (a, b) { return a.prazo < b.prazo ? -1 : 1; }).map(item),
+      return { soma: C.somaAcoes(acs), atrasadas: acs.filter(C.atrasada).sort(function (a, b) { return a.prazo < b.prazo ? -1 : 1; }).map(item),
         andamento: acs.filter(function (a) { return aberta(a) && !C.atrasada(a); }).sort(function (a, b) { return (a.prazo || "9999") < (b.prazo || "9999") ? -1 : 1; }).map(item),
         feitas: acs.filter(function (a) { return a.status === "feito"; }).sort(function (a, b) { return String(a.concluida_em || "") < String(b.concluida_em || "") ? 1 : -1; }).map(item) };
     }
@@ -552,7 +552,7 @@
       const real = C.d.sessoes.filter(function (x) { return x.perfil_id === S.pid && x.situacao === "realizada" && x.id !== s.id; });
       if (!real.length) return avisa("A evolução aparece depois da primeira sessão registrada.");
       const mediaAte = function (data) { let soma = 0, n = 0; f.areas.forEach(function (a) { let u = null; f.aval.forEach(function (v) { if (v.area_id === a.id && v.data <= data) u = v.nota; }); if (u != null) { soma += u; n++; } }); return n ? soma / n : null; };
-      const lista = real.map(function (x, i) { return { n: i + 1, data: x.data, antes: x.humor_antes, depois: x.humor_depois, linha: mediaAte(x.data) }; });
+      const lista = real.map(function (x, i) { return { n: i + 1, data: x.data, antes: x.humor_antes, depois: x.humor_depois, linha: !i || f.aval.some(function (v) { return v.data > real[i - 1].data && v.data <= x.data; }) || (i === real.length - 1 && s.situacao !== "agendada") ? mediaAte(x.data) : null }; });
       if (s.situacao === "agendada") lista.push({ n: real.length + 1, data: C.hoje > real[real.length - 1].data ? C.hoje : real[real.length - 1].data, antes: S.r.antes == null ? null : S.r.antes, depois: null, hoje: true, linha: mediaAte(C.hoje) });
       const temLinha = lista.some(function (x) { return x.linha != null; });
       if (!temLinha) lista.forEach(function (x) { x.linha = x.depois == null ? null : x.depois; });
@@ -810,7 +810,7 @@
     const feitas = acs.filter(function (a) { return a.status === "feito"; }).sort(function (a, b) { return String(a.concluida_em || "") < String(b.concluida_em || "") ? 1 : -1; });
     const ant = anterior(s), dia = ant && ant.data, novas = dia ? acs.filter(function (a) { return a.status !== "feito" && String(a.criado_em || "").slice(0, 10) >= dia; }).length : 0, prontas = dia ? feitas.filter(function (a) { return String(a.concluida_em || "").slice(0, 10) >= dia; }).length : 0;
     const quadro = '<section class="t-cartao ks-bloco">' + bh(dia ? "Desde a última sessão" : "Plano de ação", dia ? '<span class="ks-apoio">' + C.data(dia) + "</span>" : "") + '<div class="ks-kpis" style="margin:0">' +
-      '<div class="ks-kpi"><small>Feitas</small><b>' + (dia ? prontas : feitas.length) + "</b><span>" + feitas.length + ' no total</span></div><div class="ks-kpi"><small>Pendentes</small><b>' + (pend.length + atr.length) + "</b><span>" + (dia ? novas + (novas === 1 ? " nova" : " novas") : "em aberto") + '</span></div><div class="ks-kpi"><small>Fora do prazo</small><b>' + atr.length + "</b><span>" + (atr.length ? "olhar hoje" : "nenhuma") + "</span></div></div></section>";
+      '<div class="ks-kpi"><small>Feitas</small><b>' + (dia ? prontas : feitas.length) + "</b><span>" + feitas.length + ' no total</span></div><div class="ks-kpi"><small>Pendentes</small><b>' + (pend.length + atr.length) + "</b><span>" + (dia ? novas + (novas === 1 ? " nova" : " novas") : "em aberto") + '</span></div><div class="ks-kpi"><small>Fora do prazo</small><b>' + atr.length + "</b><span>" + (atr.length ? "olhar hoje" : "nenhuma") + '</span></div></div><div class="ks-diag">' + Diagonal.acoes(C.somaAcoes(acs), { w: 460, h: 190, f: 13 }) + "</div></section>";
     return '<div class="ks-proj"><span>Mostrar para ' + pri + ':</span><button type="button" class="t-btn sec mini" data-ks-projetar="acoes">' + IC.tela + 'Ações</button><button type="button" class="t-btn sec mini" data-ks-projetar="plano">' + IC.tela + "Plano</button></div>" + (acs.length ? quadro : "") +
       '<form class="t-cartao ks-bloco ks-nova" data-ks-nova novalidate>' + bh("Nova ação") +
         '<div class="t-campo"><label for="ksAcTit">O que ficou combinado</label><input id="ksAcTit" maxlength="140" autocomplete="off"></div>' +

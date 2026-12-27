@@ -274,7 +274,8 @@ html.ks-mini.tera .ks-volta-mini>span{white-space:nowrap;overflow:hidden;text-ov
 .tera .k-ss-f select,.tera .k-ss-datas input{min-height:38px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--t-borda);background:var(--t-cartao);color:var(--t-texto);font:700 13.5px var(--t-sans)}
 .tera.noite .k-ss-datas input,.tera.noite .k-ss-f select{color-scheme:dark}
 .tera .k-ss-datas{display:flex;gap:10px 16px;flex-wrap:wrap;margin:0 0 14px;font-size:14px;color:var(--t-suave)}
-.tera .k-ss-g{margin:0 0 6px;max-width:640px}
+.tera .k-ss-g{margin:0 0 6px}
+.tera svg.diag{display:block;width:100%;height:auto;font-family:var(--t-sans)}.tera .ks-diag{margin-top:14px}
 .tera .k-ss-mes{margin:18px 0 10px;font:700 14px var(--t-sans);color:var(--t-suave)}
 .tera .k-ss-mes::first-letter{text-transform:uppercase}
 .tera .k-ss{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr);gap:14px;padding:0 0 22px}

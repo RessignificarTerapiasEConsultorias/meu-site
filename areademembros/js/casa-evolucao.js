@@ -74,10 +74,12 @@
         '<select data-evo-mes aria-label="Escolher o mês"><option value="">Por mês</option>' + meses.map(function (m) { return '<option value="' + m + '"' + (f.tipo === "mes" && f.mes === m ? " selected" : "") + ">" + mesTxt(m) + "</option>"; }).join("") + "</select>" + chip("datas", "Por data") +
         '<button type="button" class="ks-link" data-evo-ordem>' + (f.ordem === "inicio" ? "Ver as mais novas primeiro" : "Ver do início") + "</button></div>" +
       (f.tipo === "datas" ? '<div class="k-ss-datas"><label>De <input type="date" data-evo-de value="' + esc(f.de) + '"></label><label>até <input type="date" data-evo-ate value="' + esc(f.ate) + '"></label></div>' : "") +
-      (l.length ? resumo(l) + (comNota.length >= 2 ? '<div class="k-ss-g">' + P().leg("Chega", "Sai") + P().linhas(comNota.map(function (x) { return C.dataCurta(x.s.data); }), comNota.map(function (x) { return x.s.humor_antes; }), comNota.map(function (x) { return x.s.humor_depois; }), "Como chega e como sai de cada sessão") + "</div>" : "") + '<div class="k-sss">' + itens + "</div>"
+      (l.length ? resumo(l) + (comNota.length >= 2 ? '<div class="k-ss-g">' + P().leg("Chega", "Sai") + Diagonal.sessoes(l.slice(-12).map(function (x) { return { n: x.n, data: x.s.data, antes: x.s.humor_antes, depois: x.s.humor_depois }; }), o.sessao || innerWidth < 700 ? { w: 460, h: 250, f: 13 } : { w: 1000, h: 280, f: 14 }) + (l.length > 12 ? '<p class="k-mini">O gráfico mostra as 12 mais recentes.</p>' : "") + "</div>" : "") + '<div class="k-sss">' + itens + "</div>"
         : '<p class="ks-apoio" style="margin:12px 0 0">Nenhuma sessão feita neste período. Escolha outro mês ou toque em Desde o início.</p>') + "</section>";
   };
   const opcoes = {};   /* o jeito como cada lugar pediu para desenhar */
+  /* as ações somadas no tempo, para o gráfico na diagonal */
+  C.somaAcoes = function (acs) { const d = function (v) { return String(v || "").slice(0, 10); }; return Diagonal.somar(acs.map(function (a) { const f = a.status === "feito" ? d(a.concluida_em) || C.hoje : "", c = d(a.criado_em) || f || C.hoje; return { criada: f && f < c ? f : c, feita: f }; }), C.hoje); };
   C.evolucaoOpcoes = function (k, o) { opcoes[k] = o; };
   function redesenhar(e) { const pid = e.dataset.evo, k = e.hasAttribute("data-evo-ks") ? "ks" : "ficha"; e.outerHTML = C.evolucaoHtml(pid, opcoes[k]); if (C.aoFiltrarEvolucao) C.aoFiltrarEvolucao(); }
   document.addEventListener("click", function (ev) {
