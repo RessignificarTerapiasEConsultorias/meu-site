@@ -71,7 +71,7 @@
     }[motivo] || ["A sala não abriu agora", texto || "Tente de novo em instantes."];
     $("fimTitulo").textContent = T[0]; $("fimTexto").textContent = T[1];
     $("fimAcoes").innerHTML = (motivo === "indisponivel" || motivo === "rede" || motivo === "calma" ? '<button class="sl-btn" type="button" data-de-novo>Tentar de novo</button>' : "") +
-      (dono && !DENTRO && motivo !== "navegador" ? '<a class="sl-btn sec" href="' + AREA + '">Voltar para Terapia</a>' : "");
+      (dono && !DENTRO && motivo !== "navegador" ? '<a class="sl-btn sec" href="' + AREA + '">Voltar para a Clínica</a>' : "");
     mostrar("fim");
   }
   function aviso(id, texto, classe) { const e = $(id); e.textContent = texto || ""; e.hidden = !texto; e.className = "sl-aviso" + (classe ? " " + classe : ""); }
@@ -490,7 +490,7 @@
     /* quem atende saiu sem encerrar: a sala continua aberta e o link continua valendo. Lembra de encerrar. */
     const aberta = anfitriao && volta;
     $("saiuTitulo").textContent = T[0]; $("saiuTexto").textContent = T[1] + (aberta ? (DENTRO ? " A sala continua aberta. Para fechar, encerre a sessão no painel ao lado." : " A sala continua aberta e o link ainda funciona. Se a sessão acabou, encerre a sala.") : "");
-    $("saiuAcoes").innerHTML = (volta ? '<button class="sl-btn" type="button" data-de-novo>Entrar de novo</button>' : "") + (aberta && !DENTRO ? '<button class="sl-btn perigo" type="button" data-encerrar-depois>Encerrar a sala</button>' : "") + (anfitriao && !DENTRO ? '<a class="sl-btn sec" href="' + AREA + '">Voltar para Terapia</a>' : "");
+    $("saiuAcoes").innerHTML = (volta ? '<button class="sl-btn" type="button" data-de-novo>Entrar de novo</button>' : "") + (aberta && !DENTRO ? '<button class="sl-btn perigo" type="button" data-encerrar-depois>Encerrar a sala</button>' : "") + (anfitriao && !DENTRO ? '<a class="sl-btn sec" href="' + AREA + '">Voltar para a Clínica</a>' : "");
     mostrar("saiu");
     try { if (call && typeof call.destroy === "function") call.destroy(); } catch (e) {} call = null;
   }
@@ -535,7 +535,7 @@
       return void funcao({ acao: "encerrar", codigo: codigo }).then(function (r) {
         if (!r.ok) { b.disabled = false; b.textContent = "Encerrar a sala"; $("saiuTexto").textContent = r.erro || "Não consegui encerrar a sala. Tente de novo."; return; }
         $("saiuTitulo").textContent = "Sala encerrada"; $("saiuTexto").textContent = "O link deixou de funcionar. Para outra sessão, crie uma sala nova.";
-        $("saiuAcoes").innerHTML = '<a class="sl-btn" href="' + AREA + '">Voltar para Terapia</a>';
+        $("saiuAcoes").innerHTML = '<a class="sl-btn" href="' + AREA + '">Voltar para a Clínica</a>';
       });
     }
     if (b.hasAttribute("data-som")) { somTravado = false; sons.forEach(function (a) { const p = a.play(); if (p && p.catch) p.catch(function () {}); }); return void pintarFaixa(); }
