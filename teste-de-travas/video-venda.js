@@ -1,14 +1,16 @@
 /* Vídeo de apresentação nas páginas de venda (mesmo player da página do Teste de Travas).
    Uso: <figure class="lv" data-drive="ID_DO_DRIVE"> com .lv-caixa, video, .lv-play, .lv-pausa, .lv-cheia, .lv-fim, .lv-barra i.
-   O vídeo fica hospedado no site; se o arquivo falhar, entra o player do Google Drive. */
+   O vídeo fica hospedado no site; se o arquivo falhar, entra o player do Google Drive. Com data-so-drive, toca direto do Drive. */
 (function () {
   Array.prototype.forEach.call(document.querySelectorAll("figure.lv[data-drive]"), function (fig) {
     var cx = fig.querySelector(".lv-caixa"), vd = cx && cx.querySelector("video"); if (!vd) return;
     var fim = cx.querySelector(".lv-fim"), barra = cx.querySelector(".lv-barra i"), falhou = false, titulo = vd.getAttribute("aria-label") || "Vídeo";
     var drive = function () {
       if (falhou) return; falhou = true;
-      cx.innerHTML = '<iframe title="' + titulo.replace(/"/g, "") + '" src="https://drive.google.com/file/d/' + fig.getAttribute("data-drive") + '/preview" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="no-referrer"></iframe><div class="lv-bloqueio" aria-hidden="true"></div>';
+      cx.innerHTML = '<iframe title="' + titulo.replace(/"/g, "") + '" src="https://drive.google.com/file/d/' + fig.getAttribute("data-drive") + '/preview?autoplay=1" allow="autoplay; fullscreen" allowfullscreen referrerpolicy="no-referrer"></iframe><div class="lv-bloqueio" aria-hidden="true"></div>';
     };
+    /* data-so-drive: depoimentos tocam sempre pelo Drive e só carregam no toque */
+    if (fig.hasAttribute("data-so-drive")) { cx.querySelector(".lv-play").addEventListener("click", function () { document.querySelectorAll("figure.lv video").forEach(function (o) { if (!o.paused) o.pause(); }); drive(); }); return; }
     vd.addEventListener("error", drive, true);
     var src = vd.querySelector("source"); if (src) src.addEventListener("error", drive);
     cx.addEventListener("contextmenu", function (e) { e.preventDefault(); });
