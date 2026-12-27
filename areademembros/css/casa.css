@@ -139,3 +139,10 @@
 .tera.k-guiando .k-guia-btn{display:none}
 .tera .k-guia-btn .longo{margin-left:2px}
 @media (prefers-reduced-motion:reduce){.tera .k-guia-foco{transition:none}}
+/* perguntas do primeiro acesso */
+.tera .k-at{border:0;margin:0 0 18px;padding:0;min-width:0}
+.tera .k-at legend{padding:0;margin-bottom:6px;font-weight:700}
+.tera .k-at .k-check{padding:8px 0;min-height:44px}
+.tera .k-at .k-check input{flex:none;margin:0}
+.tera .k-at small{display:block;font-weight:400;font-size:13.5px;color:var(--t-suave)}
+.tera .k-at-erro{margin:0 0 12px;font-weight:600;color:var(--t-erro)}
