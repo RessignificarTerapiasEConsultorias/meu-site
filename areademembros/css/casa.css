@@ -157,3 +157,6 @@
 .tera .k-at .k-check input{flex:none;margin:0}
 .tera .k-at small{display:block;font-weight:400;font-size:13.5px;color:var(--t-suave)}
 .tera .k-at-erro{margin:0 0 12px;font-weight:600;color:var(--t-erro)}
+
+/* rodapé das janelas: com três botões, no celular o último desce em vez de sair da tela */
+.tera .t-jpe{flex-wrap:wrap}
