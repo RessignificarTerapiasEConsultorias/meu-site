@@ -505,6 +505,7 @@
       (zap ? '<a class="t-btn zap" target="_blank" rel="noopener" href="' + zap + '">WhatsApp</a>' : "") +
       (C.sessaoDeAgora && C.sessaoDeAgora(id) ? '<button class="t-btn" type="button" data-iniciar-sessao="' + C.sessaoDeAgora(id).id + '">' + C.ic("sessao") + "Iniciar sessão</button>" + C.btnSessao(id, "sec") : C.btnSessao(id)) +
       '<button class="t-btn sec redondo" type="button" data-f-mais aria-label="Mais ações">⋯</button></div></section>' +
+      (aba !== "cliente-ve" && C.quadroOnline ? C.quadroOnline(id) : "") +
       (aba === "cliente-ve" ? '<a class="k-voltar" href="#/clientes/' + id + '/visao">‹ Voltar à ficha</a>' :
         '<nav class="k-abas" aria-label="Partes da ficha">' + ABAS2.map(function (a) {
           return '<a href="#/clientes/' + id + "/" + a[0] + '"' + (a[0] === aba ? ' aria-current="page" class="at"' : "") + ">" + a[1] +
@@ -513,6 +514,7 @@
       '<div id="fCorpo"></div>';
     const f = corpo.querySelector("#fCorpo");
     f.onclick = null;
+    if (C.ligarOnline) C.ligarOnline();
     if (aba === "cliente-ve") { ABA["cliente-ve"](f, c); const h2 = f.querySelector(".t-secao h2"); if (h2) h2.textContent = "Como " + pri + " vê"; }
     else ABA2[aba](f, c, sub);
     const at = corpo.querySelector(".k-abas .at"); if (at && at.scrollIntoView && window.innerWidth < 860) at.scrollIntoView({ block: "nearest", inline: "center" });

@@ -133,6 +133,12 @@
   }
   const salaDoLink = function (link) { const m = RE_SALA.exec(String(link || "")); return m && (m[1] === location.host || m[1] === DOMINIO) ? m[2] : ""; };
 
+  /* para o quadro "Sessão online" da ficha (casa-online.js): a mesma sala, sem abrir a tela da sessão */
+  C.salaSite = { pedir: funcaoSala, codigo: salaDoLink, trocar: function (id, sala) {
+    const r = ler(id); if (r) { if (sala) r.sala = sala; else delete r.sala; try { sessionStorage.setItem(CHAVE + id, JSON.stringify(r)); } catch (e) {} }
+    if (S && S.id === id && !(S.sala && S.sala.estado === "chamada")) { tirarQuadro(); if (sala) { S.sala = { codigo: sala.codigo, link: sala.link, estado: "", gente: 0 }; S.r.sala = sala; guardar(); } }
+  } };
+
   /* ---------- notas privadas: as desta sessão e as da anterior ---------- */
   async function carregarNotas(s) {
     const ant = anterior(s), ids = [s.id].concat(ant ? [ant.id] : []);
