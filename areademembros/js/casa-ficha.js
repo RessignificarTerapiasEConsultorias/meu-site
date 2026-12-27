@@ -560,9 +560,10 @@
 
   /* ---------- Linha do tempo ---------- */
   ABA2.linha = function (f, c, sub) {
-    sub = sub === "sessoes" || sub === "testes" ? sub : "";
-    f.innerHTML = sub2(c.id, "linha", sub, [["", "Tudo"], ["sessoes", "Sessões"], ["testes", "Mapas"]]) + '<div id="fSub"></div>';
+    sub = sub === "sessoes" || sub === "testes" || sub === "evolucao" ? sub : "";
+    f.innerHTML = sub2(c.id, "linha", sub, [["", "Tudo"], ["evolucao", "Evolução"], ["sessoes", "Sessões"], ["testes", "Mapas"]]) + '<div id="fSub"></div>';
     const box = f.querySelector("#fSub");
+    if (sub === "evolucao") { C.evolucaoOpcoes("ficha", {}); box.innerHTML = C.evolucaoHtml(c.id); return; }
     if (sub) { ABA[sub](box, c); return; }
     const id = c.id, ses = C.d.sessoes.filter(function (s) { return s.perfil_id === id && s.situacao !== "cancelada"; });
     let n = 0; const numero = {}; ses.forEach(function (s) { if (s.situacao === "realizada") numero[s.id] = ++n; });

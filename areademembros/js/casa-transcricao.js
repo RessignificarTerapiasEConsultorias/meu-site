@@ -1,18 +1,37 @@
 /* Minha Clínica: a transcrição da sessão.
    Os trechos de fala chegam da sala (sala/ouvido.js) e viram texto aqui, neste computador (js/transcrever.js). O áudio não é enviado nem guardado.
-   Com placa de vídeo, transcreve durante a chamada; sem ela, ou se ficar pesado, espera a chamada acabar.
+   Transcreve durante a chamada, guarda a cada trecho e, de tempos em tempos, a IA já escreve o rascunho dos campos.
+   Só espera a chamada acabar se o computador não der conta. Cada mudança avisa a tela pelo evento "casa-transcricao".
    Só o texto vai para o banco, e só quem atendeu lê. O servidor (função "sessao-resumo") escreve o rascunho de tema, resumo e tarefa. */
 (function (C) {
   "use strict";
-  const esc = C.esc, LENTO = 12000, JS = "js/transcrever.js?v=20261227b";
+  const esc = C.esc, LENTO = 27000, LENTO_CPU = 45000, TRAVOU = 120000, IA_PRIMEIRA = 75000, IA_CADA = 240000, IA_TEXTO = 700, JS = "js/transcrever.js?v=20261227b";
   const por = new Map();            /* id da sessão -> { sid, fila, falas, base, autoriz, chamada, urgente, total, feitos, erro } */
   const banco = {};                 /* o que já está guardado: id -> linha, sem o texto */
-  let motor = null, abrindo = null, pesado = false, rodando = false, aoBaixar = null, dorme = 0;
+  let motor = null, abrindo = null, pesado = false, rodando = false, aoBaixar = null, dorme = 0, baixado = null, temGpu = false, ultimo = 1e9;
   const z = function (n) { return String(n).padStart(2, "0"); };
   const rel = function (s) { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600); return (h ? h + ":" : "") + z(Math.floor(s % 3600 / 60)) + ":" + z(s % 60); };
   const pausa = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   /* frases que esta IA costuma inventar quando não há fala */
   const INVENTA = /^(legendas? (pela|por|da) .*|.*amara\.org.*|obrigad[oa] por assistir.*|inscreva-se no canal.*|e a[ií],? pessoal\W*|\W*)$/i;
+
+  const avisar = function (sid) { try { document.dispatchEvent(new CustomEvent("casa-transcricao", { detail: { sid: sid || "" } })); } catch (e) {} pilula(); };
+  /* fora da tela da sessão: uma faixa pequena mostra que a conversa ainda está virando texto */
+  function pilula() {
+    const t = Array.from(por.values()).find(function (x) { return !x.chamada && (x.fila.length || x.urgente) && (location.hash || "").indexOf("#/sessao/" + x.sid) !== 0; });
+    let e = document.getElementById("kTextoPil");
+    if (!t) { if (e) e.remove(); return; }
+    if (!e) { e = document.createElement("div"); e.id = "kTextoPil"; e.className = "k-texto-pil"; e.setAttribute("role", "status"); (document.getElementById("casa") || document.body).appendChild(e); }
+    e.innerHTML = progresso(t, true);
+  }
+  function fase(t) {
+    if (t.erro && !rodando) return t.erro;
+    if (t.fila.length && !motor) return baixado != null && baixado < 0.98 ? "Baixando a IA de transcrição: " + Math.round(baixado * 100) + "%. Só na primeira vez." : "Abrindo a IA de transcrição…";
+    if (t.fila.length) return "Passando a conversa para texto: " + t.feitos + " de " + t.total + (t.total === 1 ? " trecho." : " trechos.");
+    return "A IA está lendo a conversa e escrevendo o rascunho…";
+  }
+  const barra = function (t) { return '<i class="ks-barra"><u style="width:' + Math.round(t.total ? Math.max(4, t.feitos / t.total * 100) : 4) + '%"></u></i>'; };
+  const progresso = function (t, curto) { return '<span class="ks-prog-t"><b>' + esc(fase(t)) + "</b>" + barra(t) + "<small>" + (curto ? "Não feche esta página." : "Não feche esta página. Eu aviso quando o rascunho estiver pronto para revisar.") + "</small></span>"; };
 
   /* ---------- o motor, um para toda a página ---------- */
   function script() { return window.Transcrever ? Promise.resolve() : new Promise(function (ok, no) { const s = document.createElement("script"); s.src = JS; s.onload = ok; s.onerror = function () { no(new Error("sem internet")); }; document.head.appendChild(s); }); }
@@ -20,22 +39,22 @@
   function ligar() {
     clearTimeout(dorme); if (motor) return Promise.resolve(motor); if (abrindo) return abrindo;
     abrindo = (async function () {
-      await script(); const ap = await Transcrever.aparelho(); pesado = !ap.gpu;
+      await script(); const ap = await Transcrever.aparelho(); temGpu = !!ap.gpu; pesado = !ap.gpu && (navigator.hardwareConcurrency || 4) < 4;
       const lista = ap.gpu && escolhida() !== "leve" ? ["melhor", "leve"] : ["leve"]; let erro = null;
       for (let i = 0; i < lista.length; i++) {
-        const m = new Transcrever.Motor(Transcrever.plano(lista[i], ap), function (x) { if (aoBaixar) aoBaixar(x); });
-        try { await m.preparar(); m.versao = lista[i]; motor = m; return m; } catch (e) { erro = e; m.parar(); }
+        const m = new Transcrever.Motor(Transcrever.plano(lista[i], ap), function (x) { baixado = x; if (aoBaixar) aoBaixar(x); avisar(); });
+        try { await m.preparar(); m.versao = lista[i]; motor = m; avisar(); return m; } catch (e) { erro = e; m.parar(); }
       }
       throw erro;
     })();
     const fim = function () { abrindo = null; }; abrindo.then(fim, fim); return abrindo;
   }
-  function descansar() { clearTimeout(dorme); dorme = setTimeout(function () { if (motor && !rodando) { motor.parar(); motor = null; } }, 90000); }   /* devolve a memória do computador */
+  function descansar(ms) { clearTimeout(dorme); dorme = setTimeout(function () { if (Array.from(por.values()).some(function (t) { return t.chamada; })) return descansar(ms); if (motor && !rodando) { motor.parar(); motor = null; } }, ms || 90000); }   /* devolve a memória do computador */
 
   /* ---------- a fila ---------- */
   function nova(sid) {
     let t = por.get(sid); if (t) return t;
-    t = { sid: sid, fila: [], falas: [], base: "", autoriz: [], chamada: true, urgente: false, total: 0, feitos: 0, erro: "", salvo: 0, seg0: 0, desde: 0, mudou: 0, pronta: null };
+    t = { sid: sid, fila: [], falas: [], base: "", autoriz: [], chamada: true, urgente: false, total: 0, feitos: 0, erro: "", salvo: 0, seg0: 0, desde: 0, mudou: 0, pronta: null, salvoEm: 0, inicio: performance.now(), iaEm: 0, iaLen: 0, ia: null, rascunho: null, semIa: "" };
     /* a página recarregou no meio: continua o texto que já estava guardado */
     t.pronta = Promise.resolve(supa().from("terapia_transcricoes").select("texto,segundos,autorizacoes").eq("sessao_id", sid).maybeSingle()).then(function (r) { if (r.data && r.data.texto) { t.base = r.data.texto; t.seg0 = Number(r.data.segundos) || 0; } }, function () {});
     por.set(sid, t); return t;
@@ -47,18 +66,22 @@
       for (;;) {
         const t = Array.from(por.values()).find(podeAgora); if (!t) break;
         await t.pronta;
-        let m; try { m = await ligar(); } catch (e) { por.forEach(function (x) { x.erro = "A IA de transcrição não abriu neste computador."; }); break; }
+        let m; try { m = await ligar(); } catch (e) { por.forEach(function (x) { x.erro = "A IA de transcrição não abriu neste computador."; avisar(x.sid); }); break; }
         if (!podeAgora(t)) continue;   /* descobriu agora que é pesado: espera a chamada acabar */
         const x = t.fila[0], som = new Float32Array(x.som.length); for (let i = 0; i < som.length; i++) som[i] = x.som[i] / 32768;
         const a = performance.now(); let r = null;
-        try { r = await m.frases(som); } catch (e) {
+        let vigia = 0;
+        try { r = await Promise.race([m.frases(som), new Promise(function (_, no) { vigia = setTimeout(function () { no(new Error("demorou")); }, TRAVOU); })]); clearTimeout(vigia); } catch (e) {
+          clearTimeout(vigia);
           motor = null; m.parar(); x.vezes = (x.vezes || 0) + 1; if (x.vezes < 2) continue;
           t.erro = "Um trecho da conversa não virou texto.";
         }
         t.fila.shift(); t.feitos++;
         if (r) juntar(t, x, r);
-        if (t.chamada && !t.urgente && performance.now() - a > LENTO) pesado = true;
-        if (t.feitos - t.salvo >= 6) { t.salvo = t.feitos; await guardar(t, false); }
+        ultimo = performance.now() - a;
+        if (t.chamada && !t.urgente && ultimo > (temGpu ? LENTO : LENTO_CPU)) pesado = true;
+        avisar(t.sid);
+        if (!t.fila.length || performance.now() - t.salvoEm > 15000) { t.salvoEm = performance.now(); if (await guardar(t, false)) rascunhar(t); }
       }
     } finally { rodando = false; }
     if (motor) descansar();
@@ -92,17 +115,30 @@
     t.erro = "Não consegui guardar a transcrição. Confira a internet."; return false;
   }
 
+  /* durante a chamada: a IA relê a conversa de tempos em tempos e atualiza o rascunho dos campos */
+  function rascunhar(t, agora) {
+    if (t.ia || t.semIa || t.urgente || !t.chamada) return t.ia || null;
+    const n = texto(t).length, p = performance.now(), espera = t.iaEm ? p - t.iaEm : p - t.inicio;
+    if (n < 200 || (agora ? n === t.iaLen : n - t.iaLen < IA_TEXTO || espera < (t.iaEm ? IA_CADA : IA_PRIMEIRA))) return null;
+    t.iaEm = p; avisar(t.sid);
+    t.ia = pedirResumo(t.sid).then(function (r) {
+      t.ia = null;
+      if (r.ok) { t.rascunho = r.sugestao; t.iaLen = n; t.iaHora = new Date(); t.iaErro = ""; } else { t.iaErro = r.erro; if (r.parar) t.semIa = r.erro; }
+      avisar(t.sid); return r;
+    });
+    avisar(t.sid); return t.ia;
+  }
+
   /* espera virar texto tudo o que já chegou */
   async function terminar(t, dizer) {
-    t.urgente = true; t.erro = "";
-    aoBaixar = function (x) { if (dizer) dizer(x > 0.98 ? "Preparando a IA…" : "Baixando a IA de transcrição: " + Math.round(x * 100) + "%. Só na primeira vez."); };
-    await t.pronta; tocar();
-    while (t.fila.length && !(t.erro && !rodando)) {
-      if (motor && dizer) dizer("Passando a conversa para texto: faltam " + t.fila.length + (t.fila.length === 1 ? " trecho." : " trechos.") + (t.feitos ? "" : " Pode levar alguns minutos."));
-      if (!rodando) tocar(); await pausa(400);
-    }
-    aoBaixar = null; t.urgente = false;
-    return !t.fila.length && await guardar(t, true);
+    t.urgente = true; t.erro = ""; avisar(t.sid);
+    const conta = function () { if (dizer) dizer(fase(t), t.total ? t.feitos / t.total : 0); };
+    conta(); await t.pronta; tocar();
+    while (t.fila.length && !(t.erro && !rodando)) { conta(); if (!rodando) tocar(); await pausa(300); }
+    const ok = !t.fila.length && await guardar(t, true);
+    if (t.ia) await t.ia;   /* um rascunho pedido durante a chamada não pode chegar depois do final */
+    if (!ok) { t.urgente = false; avisar(t.sid); }
+    return ok;
   }
   /* as últimas falas chegam quando a sala fecha */
   async function saiuDaChamada(sid) { const t = por.get(sid); for (let i = 0; t && t.chamada && i < 40; i++) await pausa(250); await pausa(300); if (t) t.chamada = false; }
@@ -112,7 +148,7 @@
       const r = await fetch(SUPABASE_URL + "/functions/v1/sessao-resumo", { method: "POST", headers: { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + (ss ? ss.access_token : "") }, body: JSON.stringify({ sessao_id: sid, perguntas: C.modelo().map(function (m) { return { k: m.k, p: m.p }; }) }) });
       const j = await r.json().catch(function () { return {}; });
       if (j && j.ok && j.sugestao) { banco[sid] = Object.assign({ sessao_id: sid }, banco[sid], { sugestao: j.sugestao, usada: false }); return { ok: true, sugestao: j.sugestao }; }
-      return { ok: false, erro: (j && j.erro) || "A IA não respondeu agora. A transcrição está guardada." };
+      return { ok: false, parar: r.status === 403 || r.status === 429 || r.status === 503, erro: (j && j.erro) || "A IA não respondeu agora. A transcrição está guardada." };
     } catch (e) { return { ok: false, erro: "Sem conexão com a IA. A transcrição está guardada." }; }
   }
 
@@ -121,36 +157,48 @@
       if (!x || !(x.som instanceof Int16Array) || !Array.isArray(x.pecas) || !x.pecas.length) return;
       const t = nova(sid); if (!t.desde) t.desde = x.pecas[0].em; else t.desde = t.falas.length ? t.desde : Math.min(t.desde, x.pecas[0].em);
       if (Array.isArray(x.autorizacoes) && x.autorizacoes.length) t.autoriz = x.autorizacoes;
-      t.fila.push(x); t.total++; t.resumo = null; tocar();
+      t.fila.push(x); t.total++; t.resumo = null; avisar(sid); tocar();
     },
     chamada: function (sid, on) { const t = por.get(sid); if (t && t.chamada !== on) { t.chamada = on; tocar(); } },
-    aquecer: function () { ligar().then(descansar, function () {}); },
+    aquecer: function () { ligar().then(function () { descansar(900000); }, function () {}); },
     tem: function (sid) { const t = por.get(sid); return !!(t && t.total) || !!banco[sid]; },
+    /* o que a aba "Ao vivo" mostra */
+    vivo: function (sid) {
+      const t = por.get(sid), b = banco[sid]; if (!t) return { total: 0, feitos: 0, falta: 0, linhas: [], rascunho: b && !b.usada ? b.sugestao || null : null };
+      return { total: t.total, feitos: t.feitos, falta: t.fila.length, linhas: texto(t).split("\n").filter(Boolean), rascunho: t.rascunho, lendo: !!t.ia, hora: t.iaHora || null, iaErro: t.iaErro || "", semIa: t.semIa, erro: t.erro, abrindo: !motor, fase: fase(t), espera: pesado && t.chamada && !t.urgente, novo: texto(t).length > t.iaLen };
+    },
+    atualizarAgora: function (sid) { const t = por.get(sid); return t ? rascunhar(t, true) : null; },
+    /* com placa de vídeo e sem fila, a sala manda trechos curtos: o texto aparece mais perto da fala */
+    curto: function (sid) { const t = por.get(sid); return temGpu && !!motor && ultimo < 4000 && !(t && t.fila.length > 3); },
+    /* o que já estava escrito pela metade quando a sessão foi salva: a revisão troca pelo texto final */
+    parcial: function (sid, v) { try { if (v) sessionStorage.setItem("casa_sessao_ia_" + sid, JSON.stringify(v)); else return JSON.parse(sessionStorage.getItem("casa_sessao_ia_" + sid) || "null") || {}; } catch (e) {} return {}; },
     ocupada: function () { return Array.from(por.values()).some(function (t) { return t.fila.length || t.mudou; }); },
-    ler: async function (sid) { if (banco[sid] !== undefined) return; banco[sid] = null; try { const r = await supa().from("terapia_transcricoes").select("sessao_id,usada,sugestao").eq("sessao_id", sid).maybeSingle(); if (r.data && !banco[sid]) banco[sid] = r.data; } catch (e) {} },
+    ler: async function (sid) { if (banco[sid] !== undefined) return; banco[sid] = null; try { const r = await supa().from("terapia_transcricoes").select("sessao_id,usada,sugestao,atualizado_em").eq("sessao_id", sid).maybeSingle(); if (r.data && !banco[sid]) banco[sid] = r.data; } catch (e) {} },
     /* devolve { ok, sugestao } ou { ok: false, erro }. Chamar de novo sem conversa nova não gasta outra vez */
     resumir: function (sid, dizer) {
       const t = por.get(sid);
-      if (!t || !t.total) { const b = banco[sid]; if (b && b.sugestao) return Promise.resolve({ ok: true, sugestao: b.sugestao }); if (dizer) dizer("A IA está lendo a conversa…"); return pedirResumo(sid); }
+      if (!t || !t.total) { const b = banco[sid]; if (b && b.sugestao && (b.usada || !(Date.parse(b.atualizado_em) > Date.parse(b.sugestao.em) + 5000))) return Promise.resolve({ ok: true, sugestao: b.sugestao }); if (dizer) dizer("A IA está lendo a conversa…"); return pedirResumo(sid); }
       if (t.resumo) { if (dizer) dizer("A IA está lendo a conversa…"); return t.resumo; }
       const p = t.resumo = (async function () {
         if (!(await terminar(t, dizer))) return { ok: false, erro: t.erro || "Não encontrei fala para transcrever." };
-        if (dizer) dizer("A IA está lendo a conversa e escrevendo o rascunho…");
+        if (dizer) dizer("A IA está lendo a conversa e escrevendo o rascunho…", 1);
+        if (t.rascunho && t.iaLen === texto(t).length) return { ok: true, sugestao: t.rascunho };
         return pedirResumo(sid);
       })();
-      p.then(function (r) { if (!r.ok && t.resumo === p) t.resumo = null; }, function () { t.resumo = null; });
+      const fim = function () { t.urgente = false; avisar(sid); };
+      p.then(function (r) { if (!r.ok && t.resumo === p) t.resumo = null; fim(); }, function () { t.resumo = null; fim(); });
       return p;
     },
     /* salvou antes de a IA terminar: ela continua, e o rascunho espera a revisão */
     depois: function (sid) { const eu = this; saiuDaChamada(sid).then(function () { return eu.resumir(sid); }).then(function (r) { C.toast(r.ok ? "A IA escreveu o rascunho da sessão. Falta você revisar." : r.erro, !r.ok); if (C.f) C.f.velho = true; C.mesmaTela = true; C.render(); }); },
     /* os campos já foram escritos à mão: só guarda o texto */
-    fechar: function (sid) { const t = por.get(sid); if (t && t.total) saiuDaChamada(sid).then(function () { return terminar(t); }).then(function () { if (C.f) C.f.velho = true; }); this.revisada(sid); },
+    fechar: function (sid) { const t = por.get(sid); if (t && t.total) saiuDaChamada(sid).then(function () { return terminar(t); }).then(function () { t.urgente = false; avisar(sid); if (C.f) C.f.velho = true; }); this.revisada(sid); },
     revisada: function (sid) { if (banco[sid]) banco[sid].usada = true; supa().from("terapia_transcricoes").update({ usada: true }).eq("sessao_id", sid).then(function () {}, function () {}); },
     avisoFim: function (sid) {
       const t = por.get(sid), b = banco[sid];
-      if (t && (t.fila.length || t.urgente)) return '<div class="t-aviso info ks-ia" style="margin-top:14px">✨ <span>A conversa ainda está virando texto. Não feche esta página: aviso quando o rascunho estiver pronto.</span></div>';
+      if (t && (t.fila.length || t.urgente)) return '<div class="t-aviso info ks-ia" style="margin-top:14px" data-ia-fim="' + sid + '">✨ ' + progresso(t) + "</div>";
       if (b && b.sugestao && !b.usada) return '<div class="t-aviso info ks-ia" style="margin-top:14px">✨ <span>A IA escreveu tema, resumo e tarefa. O cliente só vê depois que você revisar.</span> <button class="t-btn mini" type="button" data-revisar="' + sid + '">Revisar</button></div>';
-      return b ? '<p class="ks-apoio" style="margin:10px 0 0"><button type="button" class="ks-link" data-transcricao="' + sid + '">Ler a transcrição</button></p>' : "";
+      return b ? '<p class="ks-apoio" style="margin:10px 0 0"><button type="button" class="ks-link" data-transcricao="' + sid + '">' + (b.sugestao ? "Ler a transcrição" : "Ler a transcrição e escrever o resumo com a IA") + "</button></p>" : "";
     }
   };
 
@@ -206,11 +254,12 @@
     const s = C.d.sessoes.find(function (x) { return x.id === sid; }); if (!s) return;
     const r = await supa().from("terapia_transcricoes").select("sugestao,usada").eq("sessao_id", sid).maybeSingle(), g = r.data && r.data.sugestao;
     if (!g) return C.toast("Ainda não há rascunho da IA para esta sessão.", true);
+    const meio = C.transcricao.parcial(sid), pega = function (k, v, n) { return !v || meio[k] && v === meio[k] ? n || v : v; };   /* o que foi salvo pela metade dá lugar ao final */
     const pri = C.primeiro(C.nome(s.perfil_id)), ve = '<span class="t-selo ve">👁 O cliente pode ver</span>';
     const jan = C.janela({ titulo: "Revisar a sessão " + C.numSessao(s), selo: pri, semFoco: true, corpo:
       '<div class="t-aviso info ks-ia">✨ <span>A IA escreveu o que estava vazio. <b>Leia e corrija antes de salvar.</b></span></div>' +
-      '<div class="t-campo"><label for="vTema">Tema da sessão</label><input id="vTema" maxlength="160" value="' + esc(s.tema || g.tema) + '"></div>' +
-      '<div class="t-campo"><label for="vResumo">Resumo para o cliente ' + ve + '</label><textarea id="vResumo" maxlength="4000" rows="6">' + esc(s.resumo_cliente || g.resumo) + "</textarea></div>" +
+      '<div class="t-campo"><label for="vTema">Tema da sessão</label><input id="vTema" maxlength="160" value="' + esc(pega("tema", s.tema, g.tema)) + '"></div>' +
+      '<div class="t-campo"><label for="vResumo">Resumo para o cliente ' + ve + '</label><textarea id="vResumo" maxlength="4000" rows="6">' + esc(pega("resumo", s.resumo_cliente, g.resumo)) + "</textarea></div>" +
       '<div class="t-campo"><label for="vTarefa">Tarefa até a próxima sessão ' + ve + '</label><input id="vTarefa" maxlength="400" value="' + esc(s.tarefa || g.tarefa) + '">' +
         '<label class="k-check k-check-p">' + C.chave("vAcao", true, "Também vira ação no plano") + "<span>Também vira ação no plano de " + esc(pri) + "</span></label></div><div id=\"iaMais\"></div>",
       botoes: [{ txt: "Salvar", acao: async function (j) {
@@ -224,6 +273,10 @@
       } }, { txt: "Agora não", cls: "sec" }] });
     if (!r.data.usada) await C.iaExtras(jan, "#iaMais", s.perfil_id, g);   /* já revisada: não acrescenta de novo */
   };
+  document.addEventListener("casa-transcricao", function () {
+    document.querySelectorAll("[data-ia-fim]").forEach(function (e) { const t = por.get(e.dataset.iaFim); if (t && (t.fila.length || t.urgente)) e.innerHTML = "✨ " + progresso(t); });
+  });
+  window.addEventListener("hashchange", pilula);
   document.addEventListener("click", function (e) {
     let b = e.target.closest("[data-transcricao]"); if (b) return void C.verTranscricao(b.dataset.transcricao);
     b = e.target.closest("[data-revisar]"); if (b) C.revisarSessao(b.dataset.revisar);
@@ -250,7 +303,7 @@
     q("#jVersao").addEventListener("change", function () { try { localStorage.setItem("transcricao_versao", this.value); } catch (e) {} if (motor && !rodando) { motor.parar(); motor = null; } q("#jBaixado").textContent = ""; });
     q("#jBaixar").addEventListener("click", async function () {
       const b = this, p = q("#jBaixado"); b.disabled = true; p.textContent = "Abrindo…"; aoBaixar = function (x) { p.textContent = x > 0.98 ? "Preparando. Pode levar um minuto…" : "Baixando: " + Math.round(x * 100) + "%"; };
-      try { const m = await ligar(); p.textContent = "Pronto: versão " + (m.versao === "melhor" ? "de melhor qualidade" : "mais leve") + ". " + (pesado ? "Sem placa de vídeo compatível, o texto fica pronto alguns minutos depois da chamada." : "Este computador consegue transcrever durante a chamada."); descansar(); }
+      try { const m = await ligar(); p.textContent = "Pronto: versão " + (m.versao === "melhor" ? "de melhor qualidade" : "mais leve") + ". " + (pesado ? "Este computador é simples para isso: o texto fica pronto alguns minutos depois da chamada." : "O texto aparece durante a chamada, na aba Ao vivo." + (temGpu ? "" : " Sem placa de vídeo compatível, ele vem com um pouco de atraso.")); descansar(); }
       catch (e) { p.textContent = "Não consegui preparar. Confira a internet e tente de novo."; }
       aoBaixar = null; b.disabled = false;
     });

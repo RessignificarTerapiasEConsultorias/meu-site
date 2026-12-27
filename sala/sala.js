@@ -519,6 +519,7 @@
     if (e.data.acao === "modo") { const quer = e.data.modo === "mini"; if (document.documentElement.classList.contains("sl-canto") !== quer) { document.documentElement.classList.toggle("sl-canto", quer); quadros.forEach(encaixar); } avisarPai(); }
     else if (e.data.acao === "sessao") { const x = e.data.sessao || {}; daSessao = /^[0-9a-f-]{36}$/i.test(x.id || "") ? { id: x.id, cliente: String(x.cliente || "").slice(0, 80), numero: Number(x.numero) || 0 } : null; if (grava && daSessao) grava.auto({ gravar: !!x.gravar, transcrever: !!x.transcrever, tipo: x.tipo }); avisarPai(); if (grava && emChamada) grava.gente(); }
     else if (e.data.acao === "auto") { if (grava) grava.auto(e.data); avisarPai(); }
+    else if (e.data.acao === "ritmo") { if (grava) grava.ritmo(e.data.curto); }
     else if (e.data.acao === "texto-agora") { if (grava) grava.descarregar(); }
     else if (e.data.acao === "encerrar") encerrarDeFora();
     else if (e.data.acao === "sair") sair();

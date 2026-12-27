@@ -1,5 +1,5 @@
 /* Casa da terapeuta: a tela da sessão (#/sessao/<id da sessão>).
-   Durante o atendimento: o vídeo (quando a chamada é pelo site) ao lado do painel com Roteiro, Evolução, Ações, Mapas e Notas,
+   Durante o atendimento: o vídeo (quando a chamada é pelo site) ao lado do painel com Roteiro, Ao vivo, Histórico, Evolução, Ações, Mapas e Notas,
    e o Encerrar, que salva tudo na ficha de uma vez (o mesmo registro da janela "Registrar sessão").
    O cabeçalho e o vídeo ficam FORA do #corpo: a casa redesenha o #corpo a cada coisa salva, e a chamada não pode cair por isso.
    Pelo mesmo motivo, se você abre outra parte da Clínica no meio da chamada, o vídeo continua pequeno no canto.
@@ -9,7 +9,7 @@
   const esc = C.esc, brl = C.brl;
   const el = function (id) { return document.getElementById(id); };
   const CHAVE = "casa_sessao_", ANTES_MIN = 30, HORAS_SALA = 6, DOMINIO = "ressignificarterapiaseconsultorias.com";
-  const ABAS = [["roteiro", "Roteiro"], ["evolucao", "Evolução"], ["acoes", "Ações"], ["mapas", "Mapas"], ["notas", "Notas"]];
+  const ABAS = [["roteiro", "Roteiro"], ["vivo", "Ao vivo"], ["historico", "Histórico"], ["evolucao", "Evolução"], ["acoes", "Ações"], ["mapas", "Mapas"], ["notas", "Notas"]];
   const RE_SALA = /^https:\/\/([^/?#]+)\/sala\/\?c=([A-Za-z0-9]{16,40})$/;
   const svg = function (d) { return '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + "</svg>"; };
   const IC = {
@@ -398,13 +398,17 @@
   window.addEventListener("message", function (e) {
     if (e.origin !== location.origin || !e.data || e.data.origem !== "sala" || !S || !S.sala) return;
     const q = el("ksQuadro"); if (!q || e.source !== q.contentWindow || e.data.codigo !== S.sala.codigo) return;
-    if (e.data.trecho) { if (e.data.sessao === S.id) C.transcricao.receber(S.id, e.data.trecho); return; }
+    if (e.data.trecho) { if (e.data.sessao === S.id) { S.r.ia = false; C.transcricao.receber(S.id, e.data.trecho); } return; }
     S.sala.estado = String(e.data.estado || ""); S.sala.gente = Number(e.data.gente) || 0; S.sala.gravacao = String(e.data.gravacao || "");
     /* quanto durou de verdade: de quando a pessoa entrou até a hora em que saiu. O Encerrar já vem com esse tempo */
     if (!S.fim) { if (S.sala.gente > 0) { if (!S.r.inicio) S.r.inicio = Date.now(); S.r.saida = null; } else if (S.r.inicio && !S.r.saida) S.r.saida = Date.now(); guardar(); }
     if (e.data.anfitriao && !e.data.temSessao && sessao()) paraSala({ acao: "sessao", sessao: { id: S.id, cliente: cliente().nome || "", numero: C.numSessao(sessao()), gravar: autoDe().gravar, transcrever: autoDe().transcrever, tipo: (C.d.ajustes && C.d.ajustes.gravar_tipo) || "video" } });
     S.sala.auto = e.data.auto || null; if (S.sala.auto && !S.fim) { S.r.auto = { gravar: !!S.sala.auto.gravar, transcrever: !!S.sala.auto.transcrever }; guardar(); }
     C.transcricao.chamada(S.id, S.sala.estado === "chamada");
+    if (S.sala.auto && S.sala.auto.transcrever && !S.fim && !S.sala.quente) { S.sala.quente = true; C.transcricao.aquecer(); }   /* a IA já fica aberta antes da primeira fala */
+    if (!e.data.temSessao) S.sala.curto = null;
+    if (S.sala.auto && S.sala.auto.texto === "ligada" && !S.r.viuVivo && !S.fim) { S.r.viuVivo = true; guardar(); if (S.aba === "roteiro" && naRota()) { S.aba = "vivo"; S.rolagem = 0; pintar(); } }   /* na primeira vez, abre a aba sozinha */
+    pintarVivo();
     pintarBarraVideo();
     const quer = raizHtml.classList.contains("ks-mini") ? "mini" : "cheio";
     if (e.data.modo && e.data.modo !== quer) modoQuadro(quer);   /* o quadro recarregou no outro modo */
@@ -478,7 +482,7 @@
      o que recebe daqui, por um canal entre páginas deste site, nesta máquina. Nunca vão para lá notas privadas, o comentário
      que o cliente deixou numa ação, nem valores. Ela só muda quando quem atende escolhe o que projetar. */
   const T = { canal: null, janela: null, vista: 0, cena: "", mapa: "", estado: null, sessao: "" };
-  const NOME_CENA = { capa: "a capa", evolucao: "Evolução", roda: "Roda da vida", acoes: "Ações", plano: "Plano" };
+  const NOME_CENA = { capa: "a capa", evolucao: "Evolução", roda: "Roda da vida", acoes: "Ações", plano: "Plano", jornada: "Sessão a sessão" };
   const MAPAS_COM_AREAS = ["vida", "autoestima", "dinheiro", "procrastinacao"];   /* os que guardam "áreas"; o Profissional guarda a energia em outro formato */
   function codigoTela() {
     try {
@@ -538,6 +542,7 @@
       if (!f.areas.length) return avisa("O plano aparece quando as áreas forem escolhidas.");
       return { areas: f.areas.map(function (a) { const ag = p.ultima(a.id), ini = p.primeira(a.id); return { nome: a.nome, meta: a.meta || "", agora: ag, ini: ag != null && ini != null && ini !== ag ? ini : null, acoes: acs.filter(function (x) { return aberta(x) && x.area_id === a.id; }).map(function (x) { return x.titulo; }) }; }) };
     }
+    if (cena === "jornada") return C.evolucaoParaTela(S.pid) || avisa("Não há sessões feitas neste período.");
     if (cena === "roda") {
       const com = f.areas.filter(function (a) { return p.ultima(a.id) !== null; });
       if (com.length < 3) return avisa("A roda aparece quando pelo menos 3 áreas tiverem nota.");
@@ -627,7 +632,7 @@
     const j = C.janela({ titulo: "Projetar para " + nomeC, semFoco: true, corpo:
       '<p style="margin:0 0 12px">' + pri + " vê só o que você escolher aqui, numa janela à parte. As suas notas privadas e os valores nunca aparecem nela.</p>" +
       '<div class="k-lista">' +
-      linha("evolucao", "📈", "Evolução", "A linha anda sessão a sessão") + linha("roda", "🎡", "Roda da vida", "As áreas em colunas, do início até agora") +
+      linha("jornada", "🪜", "Sessão a sessão", "Como chegou e como saiu de cada sessão, com o tema") + linha("evolucao", "📈", "Evolução", "A linha anda sessão a sessão") + linha("roda", "🎡", "Roda da vida", "As áreas em colunas, do início até agora") +
       linha("acoes", "✅", "Ações", "Em andamento, fora do prazo e feitas") + linha("plano", "🧭", "Plano", "Áreas, metas e próximos passos") +
       (S.mapas || []).map(function (m) { return linha("mapa|" + m.id, (C.TESTE[m.teste] || ["🗺️"])[0], esc(m.nome), "As áreas do mapa, com as notas de " + C.data(m.em)); }).join("") +
       (viva ? linha("capa", "🌙", "Esconder", "Volta para a capa: só o nome e o dia") : "") + "</div>" +
@@ -647,11 +652,11 @@
     const atr = acoesDe().filter(C.atrasada).length;
     raiz.innerHTML =
       '<nav class="ks-abas" role="tablist" aria-label="Partes da sessão">' + ABAS.map(function (a) {
-        return '<button type="button" role="tab" id="ksAba-' + a[0] + '" aria-selected="' + (a[0] === S.aba) + '"' + (a[0] === S.aba ? ' class="at"' : "") + ' data-ks-aba="' + a[0] + '">' + a[1] + (a[0] === "acoes" && atr ? '<em class="erro" aria-label="' + atr + ' atrasadas">' + atr + "</em>" : "") + "</button>";
+        return '<button type="button" role="tab" id="ksAba-' + a[0] + '" aria-selected="' + (a[0] === S.aba) + '"' + (a[0] === S.aba ? ' class="at"' : "") + ' data-ks-aba="' + a[0] + '">' + a[1] + (a[0] === "vivo" ? '<i class="ks-luz" id="ksVivoLuz"></i>' : "") + (a[0] === "acoes" && atr ? '<em class="erro" aria-label="' + atr + ' atrasadas">' + atr + "</em>" : "") + "</button>";
       }).join("") + "</nav>" +
       '<div class="ks-tela-barra" id="ksTelaBarra" hidden></div>' +
       '<div class="ks-aba" role="tabpanel" aria-labelledby="ksAba-' + S.aba + '">' + (ABA[S.aba] || ABA.roteiro)(s, cliente()) + "</div>";
-    pintarNotaEstado(); pintarTela(); telaAoVivo();
+    pintarNotaEstado(); pintarTela(); pintarVivo(); telaAoVivo();
     const corpo = el("corpo"); if (corpo && S.rolagem) corpo.scrollTop = S.rolagem;
   }
 
@@ -710,6 +715,60 @@
       (ant ? ultimaHtml(ant) : '<section class="t-cartao ks-bloco">' + bh("Primeira sessão") + '<p class="ks-apoio" style="margin:0">Ainda não há sessão anterior registrada.' + (C.d.anamneses && C.d.anamneses[S.pid] ? ' <a class="ks-link" href="#/clientes/' + S.pid + '/sobre/anamnese">Ler a anamnese de ' + pri + "</a>" : "") + "</p></section>");
   };
 
+  /* ---------- Ao vivo: a conversa virando texto e a IA preenchendo os campos ---------- */
+  ABA.vivo = function (s, c) {
+    const pri = esc(C.primeiro(c.nome)), ve = '<span class="t-selo ve">👁 ' + pri + " pode ver depois</span>";
+    return '<div class="ks-vivo-topo" id="ksVivoEstado" role="status"></div>' +
+      '<section class="t-cartao ks-bloco">' + bh("Registro da sessão", '<span class="ks-apoio">pode corrigir enquanto conversa</span>') +
+        '<div class="t-campo"><label for="kvTema">Tema</label><input id="kvTema" data-ks="tema" maxlength="160" value="' + esc(S.r.tema) + '"></div>' +
+        '<div class="t-campo"><label for="kvResumo">Resumo ' + ve + '</label><textarea id="kvResumo" data-ks="resumo" maxlength="4000" rows="5">' + esc(S.r.resumo) + "</textarea></div>" +
+        '<div class="t-campo" style="margin-bottom:8px"><label for="kvTarefa">Tarefa até a próxima sessão ' + ve + '</label><input id="kvTarefa" data-ks="tarefa" maxlength="400" value="' + esc(S.r.tarefa) + '"></div>' +
+        '<div id="ksVivoIa"></div></section>' +
+      '<section class="t-cartao ks-bloco">' + bh("Conversa", '<span class="ks-apoio">🔒 só você vê</span>') + '<div class="ks-vivo-tx" id="ksVivoTx" tabindex="0" aria-label="Conversa em texto"></div></section>';
+  };
+  /* a IA só escreve em campo vazio ou no que ela mesma escreveu antes. O que você mudou fica */
+  function campoLivre(k) { const v = String(S.r[k] || ""), a = S.r.iaV && S.r.iaV[k]; return a == null ? !v.trim() : v === a; }
+  function aplicarIa(g) {
+    let n = 0; if (!g || !S || S.fim) return 0;
+    ["tema", "resumo", "tarefa"].forEach(function (k) {
+      const v = String(g[k] || ""), foco = document.activeElement; if (!v || !campoLivre(k) || foco && foco.dataset && foco.dataset.ks === k) return;
+      (S.r.iaV = S.r.iaV || {})[k] = v; n++; if (S.r[k] === v) return; S.r[k] = v;
+      const r = el("ksPainel"); if (r) r.querySelectorAll('[data-ks="' + k + '"]').forEach(function (e) { e.value = v; e.classList.remove("ks-chegou"); void e.offsetWidth; e.classList.add("ks-chegou"); });
+    });
+    guardar(); atualizarPassos(); return n;
+  }
+  function pintarVivo() {
+    if (!S || S.fim) return;
+    const v = C.transcricao.vivo(S.id), au = S.sala && S.sala.auto, on = !!(au && au.texto === "ligada"), luz = el("ksVivoLuz");
+    if (luz) luz.className = "ks-luz" + (on ? " on" : "");
+    const quer = C.transcricao.curto(S.id); if (on && S.sala.curto !== quer) { S.sala.curto = quer; paraSala({ acao: "ritmo", curto: quer }); }
+    if (v.rascunho && v.hora && S.vivoHora !== v.hora) { S.vivoHora = v.hora; aplicarIa(v.rascunho); }
+    const troca = function (id, h) { const e = el(id); if (e && e._h !== h) { e._h = h; e.innerHTML = h; return e; } return null; };
+    troca("ksVivoEstado", C.vivoEstado(v, S.sala)); troca("ksVivoIa", C.vivoIa(v));
+    const tx = el("ksVivoTx"), fundo = tx && tx.scrollHeight - tx.scrollTop - tx.clientHeight < 60; if (troca("ksVivoTx", C.vivoTexto(v)) && (fundo || !tx._ja)) { tx._ja = true; tx.scrollTop = tx.scrollHeight; }
+  }
+  document.addEventListener("casa-transcricao", function () { if (S && naRota()) pintarVivo(); });
+
+  /* ---------- Histórico: as outras sessões e a anamnese, sem sair da chamada ---------- */
+  ABA.historico = function (s, c) {
+    const f = F(); if (!f) return esqueleto();
+    const pri = esc(C.primeiro(c.nome)), sub = S.hist || "sessoes", chip = function (k, t) { return '<button type="button" class="k-chip" data-ks-hist="' + k + '" aria-pressed="' + (sub === k) + '">' + t + "</button>"; };
+    if (!S.notasTodas) { S.notasTodas = {}; lerNotasTodas(); }
+    C.evolucaoOpcoes("ks", { sessao: true, notas: S.notasTodas });
+    return '<div class="ks-proj"><span>Mostrar para ' + pri + ':</span><button type="button" class="t-btn sec mini" data-ks-projetar="jornada">' + IC.tela + 'Sessão a sessão</button><button type="button" class="t-btn sec mini" data-ks-projetar="evolucao">' + IC.tela + 'Evolução</button><button type="button" class="t-btn sec mini" data-ks-projetar="acoes">' + IC.tela + "Ações</button></div>" +
+      '<p class="ks-so">🔒 Esta parte é só sua. ' + pri + " vê apenas o que você projetar. Ao compartilhar, escolha a guia “Sessão de " + pri + "”, e não a tela inteira.</p>" +
+      '<div class="ks-hist">' + chip("sessoes", "Sessões") + chip("anamnese", "Anamnese") + "</div>" +
+      (sub === "anamnese" ? C.anamneseLer(S.pid) : C.evolucaoHtml(S.pid, { sessao: true, notas: S.notasTodas }));
+  };
+  async function lerNotasTodas() {
+    const id = S.id, ids = C.d.sessoes.filter(function (x) { return x.perfil_id === S.pid && x.situacao === "realizada"; }).map(function (x) { return x.id; }); if (!ids.length) return;
+    const r = await supa().from("terapia_notas_privadas").select("sessao_id,texto").in("sessao_id", ids);
+    if (!S || S.id !== id) return; if (r.error) { S.notasTodas = null; return C.toast("Não consegui abrir as notas das outras sessões agora.", true); }
+    (r.data || []).forEach(function (x) { if (x.texto) S.notasTodas[x.sessao_id] = x.texto; });
+    if (S.aba === "historico" && naRota()) pintar();
+  }
+  C.aoFiltrarEvolucao = function () { if (S && T.cena === "jornada") telaAoVivo(); };   /* o filtro também vale para o que está projetado */
+
   /* ---------- Evolução ---------- */
   ABA.evolucao = function (s, c) {
     const f = F(), p = P(); if (!f) return esqueleto();
@@ -749,7 +808,10 @@
     const atr = acs.filter(C.atrasada).sort(function (a, b) { return a.prazo < b.prazo ? -1 : 1; });
     const pend = acs.filter(function (a) { return (a.status === "a_fazer" || a.status === "em_andamento") && !C.atrasada(a); }).sort(function (a, b) { return (a.prazo || "9999") < (b.prazo || "9999") ? -1 : 1; });
     const feitas = acs.filter(function (a) { return a.status === "feito"; }).sort(function (a, b) { return String(a.concluida_em || "") < String(b.concluida_em || "") ? 1 : -1; });
-    return '<div class="ks-proj"><span>Mostrar para ' + pri + ':</span><button type="button" class="t-btn sec mini" data-ks-projetar="acoes">' + IC.tela + 'Ações</button><button type="button" class="t-btn sec mini" data-ks-projetar="plano">' + IC.tela + "Plano</button></div>" +
+    const ant = anterior(s), dia = ant && ant.data, novas = dia ? acs.filter(function (a) { return a.status !== "feito" && String(a.criado_em || "").slice(0, 10) >= dia; }).length : 0, prontas = dia ? feitas.filter(function (a) { return String(a.concluida_em || "").slice(0, 10) >= dia; }).length : 0;
+    const quadro = '<section class="t-cartao ks-bloco">' + bh(dia ? "Desde a última sessão" : "Plano de ação", dia ? '<span class="ks-apoio">' + C.data(dia) + "</span>" : "") + '<div class="ks-kpis" style="margin:0">' +
+      '<div class="ks-kpi"><small>Feitas</small><b>' + (dia ? prontas : feitas.length) + "</b><span>" + feitas.length + ' no total</span></div><div class="ks-kpi"><small>Pendentes</small><b>' + (pend.length + atr.length) + "</b><span>" + (dia ? novas + (novas === 1 ? " nova" : " novas") : "em aberto") + '</span></div><div class="ks-kpi"><small>Fora do prazo</small><b>' + atr.length + "</b><span>" + (atr.length ? "olhar hoje" : "nenhuma") + "</span></div></div></section>";
+    return '<div class="ks-proj"><span>Mostrar para ' + pri + ':</span><button type="button" class="t-btn sec mini" data-ks-projetar="acoes">' + IC.tela + 'Ações</button><button type="button" class="t-btn sec mini" data-ks-projetar="plano">' + IC.tela + "Plano</button></div>" + (acs.length ? quadro : "") +
       '<form class="t-cartao ks-bloco ks-nova" data-ks-nova novalidate>' + bh("Nova ação") +
         '<div class="t-campo"><label for="ksAcTit">O que ficou combinado</label><input id="ksAcTit" maxlength="140" autocomplete="off"></div>' +
         '<div class="ks-linha2"><div class="t-campo"><label for="ksAcArea">Área</label><select id="ksAcArea"><option value="">Sem área</option>' + f.areas.map(function (a) { return '<option value="' + a.id + '">' + esc(a.nome) + "</option>"; }).join("") + "</select></div>" +
@@ -850,8 +912,9 @@
         const g = await C.gravarSessao(s, reg, { tarefaAcao: S.r.tarefaAcao, texto: semNotas ? "" : (notaS && nIa ? notaS + "\n\n" : notaS) + nIa, nota: semNotas ? "" : S.notaBanco });
         if (!g.ok) { C.toast("Não consegui salvar a sessão. Tente de novo.", true); return; }
         const an = await C.iaSalvarAnamnese(j, pid, data);
+        const V = S.r.iaV || {}, proprio = reg.tema && reg.resumo_cliente && S.r.tema !== V.tema && S.r.resumo !== V.resumo;   /* escritos por você, e não pelo rascunho ao vivo */
         S.fim = true; esquecer(S.id);
-        if (C.transcricao.tem(s.id)) { if (S.r.ia || reg.tema && reg.resumo_cliente) C.transcricao.fechar(s.id); else C.transcricao.depois(s.id); }
+        if (C.transcricao.tem(s.id)) { if (S.r.ia || proprio) C.transcricao.fechar(s.id); else { C.transcricao.parcial(s.id, S.r.iaV || {}); C.transcricao.depois(s.id); } }
         j.fechar();
         if (telaViva()) { T.cena = ""; T.mapa = ""; enviarCena("capa", true); }   /* a tela da cliente volta para a capa */
         if (S.sala) {
@@ -875,13 +938,17 @@
   async function preencherIa(jan, s) {
     const av = jan.q("#eIa"), au = S.sala && S.sala.auto, aqui = function () { return document.body.contains(jan.el) && S && S.id === s.id && !S.fim; };
     if (!C.transcricao.tem(s.id) && !(au && au.texto === "ligada")) return;
-    av.hidden = false; av.textContent = "Preparando o texto da conversa…";
+    const dizer = function (t, x) {
+      if (!aqui()) return; if (!av.querySelector(".ks-prog-t")) av.innerHTML = '✨ <span class="ks-prog-t"><b></b><i class="ks-barra"><u></u></i><small>Pode esperar aqui ou já salvar: eu termino sozinho e aviso quando estiver pronto para revisar.</small></span>';
+      av.querySelector("b").textContent = t; av.querySelector("u").style.width = Math.round(Math.max(0.04, x || 0) * 100) + "%";
+    };
+    av.hidden = false; dizer("Passando as últimas falas para texto…", 0);
     if (S.sala && S.sala.estado === "chamada") { paraSala({ acao: "texto-agora" }); await new Promise(function (r) { setTimeout(r, 500); }); }
-    const campos = [["#eTema", "tema"], ["#eResumo", "resumo"], ["#eTarefa", "tarefa"]];
-    const r = await C.transcricao.resumir(s.id, function (t) { if (aqui()) av.textContent = t; });
+    const r = await C.transcricao.resumir(s.id, dizer);
     if (!aqui()) return;
     if (!r.ok) { av.className = "t-aviso atencao ks-ia"; av.textContent = r.erro + " Você pode escrever os campos."; return; }
-    let pos = 0; campos.forEach(function (x) { const i = jan.q(x[0]); if (r.sugestao[x[1]] && !i.value.trim()) { i.value = r.sugestao[x[1]]; S.r[x[1]] = i.value; pos++; } });
+    const antes = { tema: S.r.tema, resumo: S.r.resumo, tarefa: S.r.tarefa }; let pos = aplicarIa(r.sugestao);
+    [["#eTema", "tema"], ["#eResumo", "resumo"], ["#eTarefa", "tarefa"]].forEach(function (x) { const i = jan.q(x[0]); if (i.value === String(antes[x[1]] || "")) i.value = S.r[x[1]] || ""; });
     S.r.ia = true; guardar();
     pos += await C.iaExtras(jan, "#iaMais", S.pid, r.sugestao, S.r.iaEd); if (!aqui()) return;
     av.innerHTML = "✨ <span>" + (pos ? "A IA preencheu " + (pos === 1 ? "um campo" : pos + " campos") + " com a conversa. <b>Leia e corrija antes de salvar.</b>" : "A IA terminou, mas os campos já estavam escritos.") + (r.sugestao.tarefa ? "" : " Ela não encontrou uma tarefa combinada.") + "</span>";
@@ -937,6 +1004,9 @@
     if ((b = t.closest("[data-iniciar-sessao]"))) { e.preventDefault(); C.iniciarSessao("", b.dataset.iniciarSessao); return; }
     if (!S) return;
     if ((b = t.closest("[data-ks-aba]"))) { S.aba = b.dataset.ksAba; S.rolagem = 0; pintar(); const at = document.querySelector("#ksPainel .ks-abas .at"); if (at) at.focus(); return; }
+    if ((b = t.closest("[data-ks-hist]"))) { S.hist = b.dataset.ksHist; pintar(); return; }
+    if (t.closest("[data-ks-ligar-texto]")) { C.transcricao.aquecer(); paraSala({ acao: "auto", transcrever: true }); return; }
+    if (t.closest("[data-ks-ia-agora]")) { C.transcricao.atualizarAgora(S.id); return; }
     if ((b = t.closest("[data-ks-passo]"))) { const k = b.dataset.ksPasso, p = passos(sessao(), cliente()).find(function (x) { return x.k === k; }); if (p) { S.r.passos[k] = !p.ok; guardar(); atualizarPassos(); } return; }
     if ((b = t.closest('[data-escala="ksAntes"] button'))) { S.r.antes = C.lerEscala(el("ksPainel"), "ksAntes"); guardar(); atualizarPassos(); agendarHumor(); telaAoVivo(); return; }
     if (t.closest("[data-ks-encerrar]")) { encerrar(); return; }

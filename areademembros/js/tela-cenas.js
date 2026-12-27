@@ -223,7 +223,7 @@ window.TelaCenas = (function () {
 
   function montar(partes) { P = partes; window.addEventListener("resize", function () { desenhar(); }); }
   function tema() { K = null; desenhar(); }
-  const TITULO = { capa: "", evolucao: "Sua evolução", roda: "Sua roda da vida", acoes: "Suas ações", plano: "Seu plano" };
+  const TITULO = { capa: "", evolucao: "Sua evolução", roda: "Sua roda da vida", acoes: "Suas ações", plano: "Seu plano", jornada: "Sessão a sessão" };
 
   /* o tempo da evolução: 1 segundo por sessão, ou 1 segundo por dia */
   function uDoRelogio() {
@@ -341,6 +341,20 @@ window.TelaCenas = (function () {
     P.cena._h = marca; P.cena.innerHTML = h;
   }
 
+  /* cada sessão é uma coluna: de onde chegou até onde saiu */
+  function jornada(d, mesma) {
+    const todas = d.sessoes || [], l = todas.slice(-20), com = l.filter(function (s) { return s.antes != null || s.depois != null; }), pri1 = com[0], ult = com[com.length - 1];
+    const de = pri1 ? (pri1.antes != null ? pri1.antes : pri1.depois) : null, ate = ult ? (ult.depois != null ? ult.depois : ult.antes) : null;
+    const h = '<div class="tl-jor' + (l.length > 8 ? " muitas" : "") + (mesma ? " parada" : "") + '"><p class="tl-jor-r">' + (com.length ? "Você chegou com <b>" + nota(de) + "</b> na sessão " + pri1.n + (ult === pri1 ? "" : " e saiu com <b class=\"o\">" + nota(ate) + "</b> na sessão " + ult.n) + "." : "As notas de chegada e de saída aparecem aqui.") + "</p>" +
+      '<div class="tl-jor-c" style="grid-template-columns:repeat(' + Math.max(l.length, 3) + ',minmax(0,1fr))">' + l.map(function (s, i) {
+        const a = s.antes, b = s.depois, tem = a != null && b != null, lo = tem ? Math.min(a, b) : a != null ? a : b, hi = tem ? Math.max(a, b) : lo;
+        return '<div class="tl-jc" style="animation-delay:' + Math.min(i * 0.07, 1) + 's"><div class="tl-jt">' + (lo == null ? '<em class="sem">sem nota</em>' : '<i class="' + (tem && b < a ? "desce" : "") + '" style="bottom:' + lo * 10 + "%;height:" + (hi - lo) * 10 + '%"></i>' + (a != null ? '<u style="bottom:' + a * 10 + '%"><span>' + nota(a) + "</span></u>" : "") + (b != null && b !== a ? '<u class="o" style="bottom:' + b * 10 + '%"><span>' + nota(b) + "</span></u>" : "")) + "</div><b>" + s.n + "ª</b><small>" + dm(s.data) + "</small>" + (l.length <= 8 && s.tema ? "<p>" + esc(s.tema) + "</p>" : "") + "</div>";
+      }).join("") + '</div><p class="tl-jor-l"><span><i></i>como chegou</span><span><i class="o"></i>como saiu</span></p></div>';
+    const marca = h.replace(" parada", ""); if (mesma && P.cena._h === marca) return;
+    P.cena._h = marca; P.cena.innerHTML = h;
+    P.pe.textContent = "De 0 a 10, a nota de como você chegou e de como saiu." + (todas.length > l.length ? " Aqui estão as " + l.length + " sessões mais recentes do período." : "");
+  }
+
   /* troca a cena (ou atualiza a mesma, sem recomeçar a animação) */
   function mostrar(m) {
     if (!P || !m || !m.cena) return;
@@ -350,10 +364,10 @@ window.TelaCenas = (function () {
     atual = m.cena; P.raiz.dataset.cena = atual;
     const nome = prim();
     P.titulo.textContent = atual === "mapa" ? "Seu " + (d.nome || "mapa") : atual === "evolucao" && nome ? "Sua evolução, " + nome : TITULO[atual] || "";
-    P.olho.textContent = atual === "capa" ? "" : atual === "mapa" ? (d.em ? "Respondido em " + dm(d.em) + "/" + String(d.em).slice(0, 4) : "") : (d.olho || "");
+    P.olho.textContent = atual === "jornada" ? (d.periodo || "") : atual === "capa" ? "" : atual === "mapa" ? (d.em ? "Respondido em " + dm(d.em) + "/" + String(d.em).slice(0, 4) : "") : (d.olho || "");
     P.pe.textContent = atual === "mapa" ? "Este resultado não é um diagnóstico e não define quem você é: é um retrato de agora." : (d.pe || "");
     if (P.quem) P.quem.innerHTML = m.quem && m.quem.terapeuta ? (m.quem.foto ? '<img alt="" src="' + esc(m.quem.foto) + '">' : "") + "<span>" + esc(m.quem.terapeuta) + "</span>" : "";
-    if (atual === "capa") capa(d); else if (atual === "evolucao") evolucao(d, mesma); else if (atual === "roda") roda(d, mesma, false); else if (atual === "mapa") roda(d, mesma, true); else if (atual === "acoes") acoes(d, mesma); else if (atual === "plano") plano(d, mesma);
+    if (atual === "capa") capa(d); else if (atual === "evolucao") evolucao(d, mesma); else if (atual === "roda") roda(d, mesma, false); else if (atual === "mapa") roda(d, mesma, true); else if (atual === "acoes") acoes(d, mesma); else if (atual === "plano") plano(d, mesma); else if (atual === "jornada") jornada(d, mesma);
     ligarQuadros(atual === "evolucao" || atual === "roda" || atual === "mapa");
     desenhar();
   }
