@@ -237,3 +237,8 @@ html.ks-mini.tera .ks-volta-mini>span{white-space:nowrap;overflow:hidden;text-ov
 .tera .ks-auto .ks-apoio{flex:1 1 180px;min-width:0}
 .tera .ks-ia{margin-bottom:14px}
 .tera .ks-transc{max-height:46vh;overflow:auto;white-space:pre-wrap;line-height:1.6;font-size:15px;padding:12px 14px;border-radius:12px;border:1px solid var(--t-linha)}
+
+/* o que a IA tirou da conversa para a anamnese */
+.ks-ia-an{border:1px solid var(--t-ouro-borda);background:var(--t-ouro-fundo);border-radius:16px;padding:14px 16px 2px;margin:0 0 16px}
+.ks-ia-an h3{margin:0 0 4px}
+.ks-ia-an>.k-mini{margin:0 0 12px}

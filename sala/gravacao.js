@@ -289,7 +289,7 @@ window.SalaGravacao = function (sala) {
     abrir('<h2 id="gvTitulo">' + (os2 ? "Posso gravar e transcrever esta sessão?" : g ? "Posso gravar esta sessão?" : "Posso transcrever esta sessão?") + "</h2>" +
       "<p>" + esc(nome) + (g ? " quer gravar <b>" + que + "</b>" : " quer") + (os2 ? " e" : "") + (t ? " <b>passar a conversa para texto</b>" : "") + (g && !t ? " desta sessão" : "") + ".</p>" +
       '<ul class="gv-lista sl-apoio">' + (g ? "<li>A gravação fica no Google Drive de quem atende você.</li>" : "") +
-      (t ? "<li>O texto é feito no computador de quem atende. Uma inteligência artificial (Claude, da Anthropic) lê esse texto e escreve um rascunho do resumo, que quem atende revisa.</li>" : "") +
+      (t ? "<li>O texto é feito no computador de quem atende. Uma inteligência artificial (Claude, da Anthropic) lê esse texto e escreve um rascunho do resumo, das anotações e da anamnese, que quem atende revisa.</li>" : "") +
       "<li>Se você disser não, a sessão continua normalmente.</li>" + (m.proximas ? "<li>O sim vale para esta e para as próximas sessões. O aviso aparece sempre.</li>" : "") + "<li>Você pode parar quando quiser" + (m.proximas ? ". Se parar, na próxima vez eu pergunto de novo" : "") + ".</li></ul>" +
       (os2 ? '<button class="sl-btn largo" type="button" data-gv="sim">Autorizo os dois</button><button class="sl-btn sec largo" type="button" data-gv="so-gravar">Só a gravação</button><button class="sl-btn sec largo" type="button" data-gv="so-texto">Só a transcrição</button>'
         : '<button class="sl-btn largo" type="button" data-gv="sim">' + (g ? "Autorizo gravar" : "Autorizo transcrever") + "</button>") + '<button class="sl-btn sec largo" type="button" data-gv="nao">Não autorizo</button>', "h2");

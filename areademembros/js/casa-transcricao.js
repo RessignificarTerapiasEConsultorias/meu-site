@@ -109,7 +109,7 @@
   async function pedirResumo(sid) {
     try {
       const ss = (await supa().auth.getSession()).data.session;
-      const r = await fetch(SUPABASE_URL + "/functions/v1/sessao-resumo", { method: "POST", headers: { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + (ss ? ss.access_token : "") }, body: JSON.stringify({ sessao_id: sid }) });
+      const r = await fetch(SUPABASE_URL + "/functions/v1/sessao-resumo", { method: "POST", headers: { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + (ss ? ss.access_token : "") }, body: JSON.stringify({ sessao_id: sid, perguntas: C.modelo().map(function (m) { return { k: m.k, p: m.p }; }) }) });
       const j = await r.json().catch(function () { return {}; });
       if (j && j.ok && j.sugestao) { banco[sid] = Object.assign({ sessao_id: sid }, banco[sid], { sugestao: j.sugestao, usada: false }); return { ok: true, sugestao: j.sugestao }; }
       return { ok: false, erro: (j && j.erro) || "A IA não respondeu agora. A transcrição está guardada." };
@@ -166,7 +166,7 @@
     const t = r.data, n = C.numSessao(s), quem = (t.autorizacoes || []).map(function (a) { return a.nome + " em " + a.quando; }).join("; "), g = t.sugestao;
     C.janela({ titulo: "Transcrição " + n, selo: C.primeiro(C.nome(s.perfil_id)), semFoco: true, corpo:
       (t.completa ? "" : '<div class="t-aviso atencao" style="margin-bottom:12px">Esta transcrição está incompleta: a página fechou antes de terminar.</div>') +
-      (g ? '<h3 style="margin:0 0 6px">Resumo da IA</h3><p style="margin:0 0 6px"><b>' + esc(g.tema) + '</b></p><p style="margin:0 0 14px">' + esc(g.resumo) + (g.tarefa ? "<br><b>Tarefa:</b> " + esc(g.tarefa) : "") + "</p>" : "") +
+      (g ? '<h3 style="margin:0 0 6px">Resumo da IA</h3><p style="margin:0 0 6px"><b>' + esc(g.tema) + '</b></p><p style="margin:0 0 14px">' + esc(g.resumo) + (g.tarefa ? "<br><b>Tarefa:</b> " + esc(g.tarefa) : "") + (g.notas ? "<br><b>Anotações:</b> " + esc(g.notas) : "") + (g.anamnese || []).map(function (x) { const m = C.modelo().find(function (y) { return y.k === x.k; }); return "<br><b>" + esc(m ? m.p : x.k) + "</b> " + esc(x.texto); }).join("") + "</p>" : "") +
       '<h3 style="margin:0 0 6px">Conversa</h3><div class="ks-transc" tabindex="0">' + esc(t.texto) + "</div>" +
       '<p class="k-mini" style="margin:10px 0 0">🔒 Só você vê. Feita por um programa: pode ter palavras trocadas. Fica guardada até você apagar. Autorização: ' + esc(quem || "sem registro") + ".</p>",
       botoes: [{ txt: g ? "Revisar o registro" : "Escrever o resumo com a IA", acao: async function (j) { if (!g) { const x = await C.transcricao.resumir(sid); if (!x.ok) return C.toast(x.erro, true); } j.fechar(); C.revisarSessao(sid); } },
@@ -177,24 +177,52 @@
           banco[sid] = null; por.delete(sid); j.fechar(); C.toast("Transcrição apagada."); if (C.f) C.f.velho = true; C.atualizar();
         } }] });
   };
+  /* ---------- o que mais a IA tirou da conversa: anotações privadas e anamnese ----------
+     Os campos aparecem já escritos e entram junto com o Salvar. Resposta que já existia não é apagada: o novo entra embaixo, com a data. */
+  C.iaExtras = async function (jan, onde, pid, g, ed) {
+    const cx = jan.q(onde), itens = g.anamnese || []; if (!cx || !g.notas && !itens.length) return 0;
+    const a = itens.length ? await supa().from("terapia_anamnese").select("dados").eq("perfil_id", pid).maybeSingle() : { data: null };
+    if (!jan.el.isConnected) return 0;
+    const dados = (a.data && a.data.dados) || {}, mod = {}, pri = esc(C.primeiro(C.nome(pid))); C.modelo().forEach(function (m) { mod[m.k] = m.p; });
+    const l = a.error ? [] : itens.filter(function (x) { return mod[x.k] && x.texto; }), val = function (k, v) { return esc(ed && ed[k] != null ? ed[k] : v); };
+    cx.innerHTML = (g.notas ? '<div class="t-campo"><label for="iaNotas">✨ Anotações da sessão <span class="t-selo so">🔒 Só você vê</span></label><textarea id="iaNotas" data-ia="notas" maxlength="4000" rows="5">' + val("notas", g.notas) + '</textarea><div class="ajuda">Entram embaixo das suas notas privadas.</div></div>' : "") +
+      (l.length ? '<div class="ks-ia-an"><h3>✨ Anamnese de ' + pri + '</h3><p class="k-mini">' + (l.length === 1 ? "A conversa respondeu uma pergunta." : "A conversa respondeu " + l.length + " perguntas.") + " Apague o que não quiser guardar." + " Se a anamnese estiver liberada, " + pri + " também lê." + "</p>" +
+        l.map(function (x) { const v = String(dados[x.k] || "").trim(); return '<div class="t-campo"><label for="ia_' + esc(x.k) + '">' + esc(mod[x.k]) + "</label>" + (v ? '<div class="ajuda" style="margin:0 0 6px">Já estava, e continua: “' + esc(v.length > 160 ? v.slice(0, 160) + "…" : v) + "”</div>" : "") + '<textarea id="ia_' + esc(x.k) + '" data-ia="' + esc(x.k) + '" data-ia-an maxlength="1500" rows="2">' + val(x.k, x.texto) + "</textarea></div>"; }).join("") + "</div>" : "");
+    return l.length + (g.notas ? 1 : 0);
+  };
+  C.iaNotas = function (jan) { const n = jan.q("#iaNotas"); return n ? n.value.trim() : ""; };
+  /* lê a anamnese de novo antes de gravar: a pessoa pode ter respondido enquanto isso. Devolve false só se não conseguiu guardar */
+  C.iaSalvarAnamnese = async function (jan, pid, data) {
+    const l = Array.from(jan.el.querySelectorAll("[data-ia-an]")).map(function (t) { return [t.dataset.ia, t.value.trim()]; }).filter(function (x) { return x[1]; }); if (!l.length) return true;
+    const a = await supa().from("terapia_anamnese").select("dados").eq("perfil_id", pid).maybeSingle(); if (a.error) return false;
+    const nova = C.anamneseNova(pid), nd = Object.assign({}, a.data && a.data.dados), agora = new Date().toISOString();
+    l.forEach(function (x) { const v = String(nd[x[0]] || "").trim(); if (v.indexOf(x[1]) === -1) nd[x[0]] = v ? v + "\n[" + C.data(data) + "] " + x[1] : x[1]; });
+    const r = await supa().from("terapia_anamnese").upsert({ perfil_id: pid, dados: nd, atualizado_em: agora, atualizado_por: C.eu.id }, { onConflict: "perfil_id" }); if (r.error) return false;
+    if (!nova) await supa().from("terapia_fichas").upsert({ perfil_id: pid, anamnese_lida_em: agora }, { onConflict: "perfil_id" });
+    return true;
+  };
   /* o rascunho da IA ao lado do que já está no registro. Nada muda até salvar */
   C.revisarSessao = async function (sid) {
     const s = C.d.sessoes.find(function (x) { return x.id === sid; }); if (!s) return;
-    const r = await supa().from("terapia_transcricoes").select("sugestao").eq("sessao_id", sid).maybeSingle(), g = r.data && r.data.sugestao;
+    const r = await supa().from("terapia_transcricoes").select("sugestao,usada").eq("sessao_id", sid).maybeSingle(), g = r.data && r.data.sugestao;
     if (!g) return C.toast("Ainda não há rascunho da IA para esta sessão.", true);
     const pri = C.primeiro(C.nome(s.perfil_id)), ve = '<span class="t-selo ve">👁 O cliente pode ver</span>';
-    C.janela({ titulo: "Revisar a sessão " + C.numSessao(s), selo: pri, semFoco: true, corpo:
+    const jan = C.janela({ titulo: "Revisar a sessão " + C.numSessao(s), selo: pri, semFoco: true, corpo:
       '<div class="t-aviso info ks-ia">✨ <span>A IA escreveu o que estava vazio. <b>Leia e corrija antes de salvar.</b></span></div>' +
       '<div class="t-campo"><label for="vTema">Tema da sessão</label><input id="vTema" maxlength="160" value="' + esc(s.tema || g.tema) + '"></div>' +
       '<div class="t-campo"><label for="vResumo">Resumo para o cliente ' + ve + '</label><textarea id="vResumo" maxlength="4000" rows="6">' + esc(s.resumo_cliente || g.resumo) + "</textarea></div>" +
       '<div class="t-campo"><label for="vTarefa">Tarefa até a próxima sessão ' + ve + '</label><input id="vTarefa" maxlength="400" value="' + esc(s.tarefa || g.tarefa) + '">' +
-        '<label class="k-check k-check-p">' + C.chave("vAcao", true, "Também vira ação no plano") + "<span>Também vira ação no plano de " + esc(pri) + "</span></label></div>",
+        '<label class="k-check k-check-p">' + C.chave("vAcao", true, "Também vira ação no plano") + "<span>Também vira ação no plano de " + esc(pri) + "</span></label></div><div id=\"iaMais\"></div>",
       botoes: [{ txt: "Salvar", acao: async function (j) {
         const v = function (q) { return j.q(q).value.trim() || null; };
-        const x = await C.gravarSessao(s, { perfil_id: s.perfil_id, data: s.data, situacao: s.situacao, tema: v("#vTema"), resumo_cliente: v("#vResumo"), tarefa: v("#vTarefa") }, { tarefaAcao: C.lerChave(j.el, "vAcao") });
+        if (!(await C.iaSalvarAnamnese(j, s.perfil_id, s.data))) return C.toast("Não consegui guardar a anamnese. Nada foi salvo: tente de novo.", true);
+        const nIa = C.iaNotas(j); let nota = "";
+        if (nIa) { const n = await supa().from("terapia_notas_privadas").select("texto").eq("sessao_id", sid).maybeSingle(); if (n.error) return C.toast("Não consegui abrir as suas notas. Tente de novo.", true); nota = String((n.data && n.data.texto) || "").trim(); }
+        const x = await C.gravarSessao(s, { perfil_id: s.perfil_id, data: s.data, situacao: s.situacao, tema: v("#vTema"), resumo_cliente: v("#vResumo"), tarefa: v("#vTarefa") }, { tarefaAcao: C.lerChave(j.el, "vAcao"), texto: nIa ? (nota ? nota + "\n\n" : "") + nIa : "", nota: "" });
         if (!x.ok) return C.toast("Não consegui salvar. Tente de novo.", true);
-        C.transcricao.revisada(sid); j.fechar(); C.toast(x.semAcao ? "Salvo, mas a tarefa não entrou no plano." : "Registro salvo.", x.semAcao); if (C.f) C.f.velho = true; C.atualizar();
+        C.transcricao.revisada(sid); j.fechar(); C.toast(x.semNota ? "Salvo, mas as anotações da IA não. Elas estão na transcrição, em Resumo da IA." : x.semAcao ? "Salvo, mas a tarefa não entrou no plano." : "Registro salvo.", x.semNota || x.semAcao); if (C.f) C.f.velho = true; C.atualizar();
       } }, { txt: "Agora não", cls: "sec" }] });
+    if (!r.data.usada) await C.iaExtras(jan, "#iaMais", s.perfil_id, g);   /* já revisada: não acrescenta de novo */
   };
   document.addEventListener("click", function (e) {
     let b = e.target.closest("[data-transcricao]"); if (b) return void C.verTranscricao(b.dataset.transcricao);
@@ -211,7 +239,7 @@
     raiz.innerHTML = '<section class="t-cartao" style="max-width:640px;margin-bottom:14px">' +
       linha("jGravar", aj.gravar_auto, "Gravar todas as sessões", "Começa sozinho quando a pessoa entra na sala e já autorizou. Vai para o seu Google Drive.") +
       '<div class="t-campo"><label for="jTipo">O que gravar</label><select id="jTipo"><option value="video">Vídeo e áudio</option><option value="audio"' + (aj.gravar_tipo === "audio" ? " selected" : "") + ">Só áudio</option></select></div>" +
-      linha("jTransc", aj.transcrever_auto, "Transcrever todas as sessões", "A conversa vira texto neste computador e a IA preenche tema, resumo e tarefa. Você revisa antes de o cliente ver.") +
+      linha("jTransc", aj.transcrever_auto, "Transcrever todas as sessões", "A conversa vira texto neste computador e a IA preenche o tema, o resumo, a tarefa, as suas anotações e a anamnese. Você revisa antes de salvar.") +
       '<p class="k-mini">Vale para as sessões por vídeo dentro do site. Cada pessoa autoriza na primeira vez. Em cada sessão, dá para desligar só naquela, embaixo do vídeo.</p>' +
       '<button class="t-btn" type="button" id="jSalvarS">Salvar</button></section>' +
       '<section class="t-cartao" style="max-width:640px"><h3 style="margin:0 0 6px">Preparar este computador</h3><p class="k-mini" style="margin:0 0 12px">A transcrição usa uma IA gratuita, que o navegador baixa uma vez (de 250 a 760 MB). Baixe antes da primeira sessão, no computador em que você atende.</p>' +
