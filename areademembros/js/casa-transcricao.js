@@ -156,19 +156,19 @@
 
   /* ---------- na ficha ---------- */
   C.botaoTranscricao = function (sid) {
-    const t = C.f && C.f.transc && C.f.transc[sid]; if (!t || new Date(t.expira_em) <= new Date()) return "";
+    const t = C.f && C.f.transc && C.f.transc[sid]; if (!t) return "";   /* não tem prazo: fica até quem atendeu apagar */
     return '<button class="t-btn sec mini" type="button" data-transcricao="' + sid + '">Transcrição</button>' + (t.sugestao && !t.usada ? '<button class="t-btn mini" type="button" data-revisar="' + sid + '">✨ Revisar</button>' : "");
   };
   C.verTranscricao = async function (sid) {
     const s = C.d.sessoes.find(function (x) { return x.id === sid; }); if (!s) return;
-    const r = await supa().from("terapia_transcricoes").select("texto,segundos,completa,autorizacoes,sugestao,usada,criado_em,expira_em").eq("sessao_id", sid).maybeSingle();
+    const r = await supa().from("terapia_transcricoes").select("texto,segundos,completa,autorizacoes,sugestao,usada,criado_em").eq("sessao_id", sid).maybeSingle();
     if (r.error || !r.data) return C.toast("Não encontrei a transcrição.", true);
     const t = r.data, n = C.numSessao(s), quem = (t.autorizacoes || []).map(function (a) { return a.nome + " em " + a.quando; }).join("; "), g = t.sugestao;
     C.janela({ titulo: "Transcrição " + n, selo: C.primeiro(C.nome(s.perfil_id)), semFoco: true, corpo:
       (t.completa ? "" : '<div class="t-aviso atencao" style="margin-bottom:12px">Esta transcrição está incompleta: a página fechou antes de terminar.</div>') +
       (g ? '<h3 style="margin:0 0 6px">Resumo da IA</h3><p style="margin:0 0 6px"><b>' + esc(g.tema) + '</b></p><p style="margin:0 0 14px">' + esc(g.resumo) + (g.tarefa ? "<br><b>Tarefa:</b> " + esc(g.tarefa) : "") + "</p>" : "") +
       '<h3 style="margin:0 0 6px">Conversa</h3><div class="ks-transc" tabindex="0">' + esc(t.texto) + "</div>" +
-      '<p class="k-mini" style="margin:10px 0 0">🔒 Só você vê. Feita por um programa: pode ter palavras trocadas. No site até ' + new Date(t.expira_em).toLocaleDateString("pt-BR") + ". Autorização: " + esc(quem || "sem registro") + ".</p>",
+      '<p class="k-mini" style="margin:10px 0 0">🔒 Só você vê. Feita por um programa: pode ter palavras trocadas. Fica guardada até você apagar. Autorização: ' + esc(quem || "sem registro") + ".</p>",
       botoes: [{ txt: g ? "Revisar o registro" : "Escrever o resumo com a IA", acao: async function (j) { if (!g) { const x = await C.transcricao.resumir(sid); if (!x.ok) return C.toast(x.erro, true); } j.fechar(); C.revisarSessao(sid); } },
         { txt: "Copiar", cls: "sec", acao: async function () { try { await navigator.clipboard.writeText(t.texto); C.toast("Copiado."); } catch (e) { C.toast("Não consegui copiar.", true); } } },
         { txt: "Apagar", cls: "sec", acao: async function (j) {

@@ -58,7 +58,7 @@
       supa().from("testes_resultados").select("id,teste,data,pontuacao,menor_melhor,dimensoes,observacao,visivel_cliente,resposta_id").eq("perfil_id", id).order("data"),
       c && c.email ? supa().from("travas_respostas").select("id,dados,criado_em").eq("terapeuta_id", C.eu.id).eq("dados->>email", String(c.email).toLowerCase()).order("criado_em", { ascending: false }).limit(5) : Promise.resolve({ data: [] }),
       ids.length ? supa().from("terapia_gravacoes").select(C.CAMPOS_GRAVACAO).in("sessao_id", ids).order("criado_em") : Promise.resolve({ data: [] }),
-      ids.length ? supa().from("terapia_transcricoes").select("sessao_id,usada,sugestao,expira_em").in("sessao_id", ids) : Promise.resolve({ data: [] })
+      ids.length ? supa().from("terapia_transcricoes").select("sessao_id,usada,sugestao").in("sessao_id", ids) : Promise.resolve({ data: [] })
     ]);
     const transc = {}; (r[9].data || []).forEach(function (t) { transc[t.sessao_id] = t; });
     const grav = {}; (r[8].data || []).forEach(function (g) { (grav[g.sessao_id] = grav[g.sessao_id] || []).push(g); });
