@@ -87,13 +87,13 @@
     const la = fc && !Fuso.mesmaHora(fc, fa, ini) ? "Para " + esc(nome) + ": " + Fuso.hora(ini, fc) + ", " + esc(Fuso.apelido(fc, ini)) + "." : "";
     const g = Fuso.google({ titulo: "Sessão com " + (cli.nome || "cliente"), inicio: ini, minutos: o.minutos || 50, fuso: fa, convidado: cli.email || "",
       detalhes: "Sessão de terapia. Área do cliente: " + AREA, repetir: vezes > 1 ? { vezes: vezes, intervalo: o.passo === 14 ? 2 : 1 } : null });
-    const zap = C.zap(cli.telefone, C.textoConvite(o));
+    const zap = C.zap(cli.telefone, C.textoConvite(o)), auto = !!(C.agendaG && C.agendaG.conectada);   /* conectada: a sessão entra sozinha (casa-agenda-google.js) */
     C.janela({ titulo: "Sessão agendada", selo: nome, semFoco: true,
       corpo: '<p style="margin:0 0 6px;font-weight:700">' + esc(Fuso.quando(ini, fa)) + (vezes > 1 ? " · e mais " + (vezes - 1) + (o.passo === 14 ? ", a cada 15 dias" : ", toda semana") : "") + "</p>" +
         (la ? '<p class="k-fuso" style="margin:0 0 12px">' + la + "</p>" : "") +
-        '<div class="k-conv"><a class="t-btn" target="_blank" rel="noopener" href="' + esc(g) + '">Pôr na minha Agenda Google</a>' +
+        (auto ? '<p data-ag-estado role="status" style="margin:0 0 12px">' + C.agendaG.estado() + "</p>" : "") + '<div class="k-conv">' + (auto ? "" : '<a class="t-btn" target="_blank" rel="noopener" href="' + esc(g) + '">Pôr na minha Agenda Google</a>') +
         (zap ? '<a class="t-btn zap" target="_blank" rel="noopener" href="' + esc(zap) + '">Avisar ' + esc(nome) + " pelo WhatsApp</a>" : "") + "</div>" +
-        '<p class="k-mini" style="margin:12px 0 0">O Google abre o evento já preenchido' + (cli.email ? ", com " + esc(nome) + " na lista de convidados" : "") + ": confira e salve." + (zap ? " A mensagem do WhatsApp abre pronta, com o horário de " + esc(nome) + ", e só vai quando você enviar." : "") + "</p>",
+        '<p class="k-mini" style="margin:12px 0 0">' + (auto ? "" : "O Google abre o evento já preenchido" + (cli.email ? ", com " + esc(nome) + " na lista de convidados" : "") + ": confira e salve.") + (zap ? " A mensagem do WhatsApp abre pronta, com o horário de " + esc(nome) + ", e só vai quando você enviar." : "") + "</p>",
       botoes: [{ txt: "Fechar", cls: "sec" }] });
   };
 

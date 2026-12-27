@@ -95,11 +95,13 @@
   }
   C.expediente = expediente;
   const doDia = function (dia) { return C.d.sessoes.filter(function (s) { return s.data === dia && s.situacao !== "cancelada"; }).sort(function (a, b) { return String(a.hora || "") < String(b.hora || "") ? -1 : 1; }); };
+  /* os compromissos da Agenda Google, quando conectada (casa-agenda-google.js) */
+  const doGoogle = function (dia) { return C.ocupadoGoogle ? C.ocupadoGoogle(dia) : []; };
   /* horários livres de um dia (só do agora em diante, só nos dias de atendimento) */
   function livres(dia) {
     const E = expediente();
     if (dia < C.hoje || E.dias.indexOf(new Date(dia + "T12:00:00").getDay()) === -1) return [];
-    const ocup = doDia(dia).filter(function (s) { return s.hora; }).map(function (s) { const a = min(s.hora); return [a, a + (Number(s.duracao_min) || E.dur)]; });
+    const ocup = doDia(dia).filter(function (s) { return s.hora; }).map(function (s) { const a = min(s.hora); return [a, a + (Number(s.duracao_min) || E.dur)]; }).concat(doGoogle(dia).map(function (o) { return [o.ini, o.fim]; }));
     const desde = dia === C.hoje ? C.agoraMin() : -1, l = [];
     for (let t = E.ini; t + E.dur <= E.fim; t += E.passo) {
       if (t < desde) continue;
@@ -130,6 +132,7 @@
     const hj = dia === C.hoje, agora = C.agoraMin();
     const itens = doDia(dia).map(function (s) { const t = min(s.hora); return { t: t == null ? -1 : t, s: s }; });
     janelas(dia).forEach(function (w) { itens.push({ t: w.ini, w: w }); });
+    doGoogle(dia).forEach(function (o) { itens.push({ t: o.ini, g: o }); });
     itens.sort(function (a, b) { return a.t - b.t || (a.w ? 1 : -1); });
     if (!itens.length) return "";
     const prox = hj ? itens.find(function (i) { return i.s && i.s.situacao === "agendada" && i.t > agora; }) : null;
@@ -141,6 +144,7 @@
         h += '<div class="k-h livre"><time>' + hhmm(i.w.ini) + '</time><button type="button" class="k-livre" data-agendar data-dia="' + dia + '" data-hora="' + hhmm(i.w.ini) + '">Livre até ' + hhmm(i.w.fim) + " · <b>+ agendar</b></button></div>";
         return;
       }
+      if (i.g) { h += '<div class="k-h goo"><time>' + (i.g.inteiro ? "dia" : hhmm(i.g.ini)) + '</time><div class="k-goo"><b>' + esc(i.g.titulo) + "</b><small>" + (i.g.inteiro ? "o dia todo" : "até " + (i.g.fim === 1440 ? "o fim do dia" : hhmm(i.g.fim))) + " · Agenda Google</small></div></div>"; return; }
       const s = i.s, c = C.d.porId[s.perfil_id] || {}, n = s.situacao === "realizada" ? C.numSessao(s) : null;
       const pend = s.situacao === "agendada" && C.passou(s);
       const naHora = !!(C.podeIniciar && C.podeIniciar(s));   /* de 30 minutos antes até o fim do horário: abre a tela da sessão (casa-sessao.js) */
@@ -246,6 +250,7 @@
     d.sessoes.filter(function (s) { return s.situacao === "agendada" && s.data < C.hoje; }).slice().reverse().forEach(function (s) {
       al.push(linhaAl("erro", "registro", "Sessão sem registro · " + esc(C.primeiro(C.nome(s.perfil_id))), quando(s) + (s.tema ? " · " + esc(s.tema) : ""), "Registrar →", 'data-sessao="' + s.id + '"'));
     });
+    if (C.alertasGoogle) C.alertasGoogle().forEach(function (a) { al.push(linhaAl("at", "agenda", a.b, a.small, "Resolver →", a.attr)); });
     const atr = {}; d.acoes.filter(C.atrasada).forEach(function (a) { (atr[a.perfil_id] = atr[a.perfil_id] || []).push(a); });
     Object.keys(atr).forEach(function (pid) { const l = atr[pid]; al.push(linhaAl("erro", "acao", esc(C.primeiro(C.nome(pid))) + " · " + plural(l.length, "ação atrasada", "ações atrasadas"), "“" + esc(l[0].titulo) + "”" + (l.length > 1 ? " e mais " + (l.length - 1) : ""), "Ver o plano →", 'href="#/clientes/' + pid + '/plano"')); });
     d.clientes.filter(function (c) { return C.anamneseNova(c.id); }).forEach(function (c) { const a = d.anamneses[c.id]; al.push(linhaAl("at", "anamnese", esc(C.primeiro(c.nome)) + " respondeu a anamnese", a ? "em " + C.data(a.atualizado_em) : "", "Ler →", 'href="#/clientes/' + c.id + '/sobre/anamnese"')); });
@@ -403,6 +408,7 @@
       const hj = d === C.hoje, w = new Date(d + "T12:00:00").getDay(), trab = E.dias.indexOf(w) > -1;
       let h = "";
       livres(d).forEach(function (t) { h += '<button type="button" class="k-b livre" data-agendar data-dia="' + d + '" data-hora="' + hhmm(t) + '" style="top:' + y(t) + "px;height:" + (E.dur / 60 * PPH - 3) + 'px" aria-label="Agendar ' + dsem(d) + " " + C.dataCurta(d) + " às " + hhmm(t) + '"><span>+ ' + hhmm(t) + "</span></button>"; });
+      doGoogle(d).forEach(function (o) { const a = Math.max(h0, o.ini), b = Math.min(h1, o.fim); if (b > a) h += '<div class="k-b goo" style="top:' + y(a) + "px;height:" + Math.max(20, (b - a) / 60 * PPH - 3) + 'px" title="' + esc(o.titulo) + ' · Agenda Google"><b>' + esc(o.titulo) + "</b></div>"; });
       doDia(d).forEach(function (s) {
         const t = min(s.hora); if (t == null) return;
         const c = C.d.porId[s.perfil_id] || {}, dur = Number(s.duracao_min) || E.dur;
@@ -417,7 +423,7 @@
       '<section class="t-cartao k-sem-cartao"><div class="k-sem-caixa"><div class="k-sem" style="--cols:' + dias.length + '">' +
       '<div class="k-sem-cab"><span></span>' + cab + "</div>" +
       '<div class="k-sem-corpo" style="height:' + alt + "px;--pph:" + PPH + 'px"><div class="k-sem-horas">' + horas + "</div>" + cols + "</div></div></div>" +
-      '<div class="k-leg2"><span><i class="real"></i>Realizada</span><span><i class="ag"></i>Agendada</span><span><i class="sem"></i>Sem registro</span><span><i class="falta"></i>Faltou</span><span><i class="livre"></i>Livre: toque para agendar</span></div></section>' +
+      '<div class="k-leg2"><span><i class="real"></i>Realizada</span><span><i class="ag"></i>Agendada</span><span><i class="sem"></i>Sem registro</span><span><i class="falta"></i>Faltou</span><span><i class="livre"></i>Livre: toque para agendar</span>' + (C.agendaG && C.agendaG.conectada ? '<span><i class="goo"></i>Agenda Google</span>' : "") + '</div></section>' +
       (E.definido ? "" : '<p class="k-apoio" style="margin:10px 2px 0">Os horários livres seguem o seu expediente. Ajuste em <a href="#/ajustes/valores">Ajustes</a>.</p>');
     const hj = box.querySelector(".k-agora-l"), cx = box.querySelector(".k-sem-caixa");
     if (hj && cx && cx.scrollWidth > cx.clientWidth) { const col = hj.parentElement; cx.scrollLeft = Math.max(0, col.offsetLeft - 60); }
