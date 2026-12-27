@@ -828,7 +828,7 @@
       '<div class="t-linha2"><div class="t-campo"><label for="eValor">Valor da sessão</label><input id="eValor" inputmode="decimal" value="' + esc(valorTxt(valor)) + '" placeholder="Sem valor"></div>' +
       '<div class="t-campo"><span class="t-rot">Pagamento</span><label class="k-check" style="padding:9px 0">' + C.chave("pago", s.pago, "Pago") + "<span>Já foi pago</span></label></div></div>" +
       '<div class="t-campo"><label for="eDur">Duração (minutos)</label><input id="eDur" type="number" min="1" max="300" value="' + (S.r.inicio ? Math.min(300, Math.max(1, Math.round(((S.r.saida || Date.now()) - S.r.inicio) / 60000))) : durDe(s)) + '">' + (S.r.inicio ? '<div class="ajuda">Contada pela chamada. Pode mudar.</div>' : "") + "</div>" +
-      '<p class="k-mini" style="margin:0">As suas notas privadas já estão salvas.' + (S.sala ? " Ao salvar, a sala de vídeo fecha para todos." : "") + "</p>",
+      '<div id="iaMais"></div><p class="k-mini" style="margin:0">As suas notas privadas já estão salvas.' + (S.sala ? " Ao salvar, a sala de vídeo fecha para todos." : "") + "</p>",
       botoes: [{ txt: "Salvar e encerrar", acao: async function (j) {
         const vTxt = j.q("#eValor").value.trim(), v = vTxt ? C.lerValor(vTxt) : null;
         if (vTxt && v === null) { C.toast("Confira o valor da sessão.", true); return; }
@@ -840,8 +840,10 @@
           tema: S.r.tema.trim() || null, resumo_cliente: S.r.resumo.trim() || null, tarefa: S.r.tarefa.trim() || null, valor: v, pago: pago, pago_em: pago ? (s.pago_em || C.hoje) : null, duracao_min: Number(j.q("#eDur").value) || null };
         clearTimeout(tNota); tNota = null; clearTimeout(tHumor);
         const semNotas = S.notaErro || S.notaBanco === null || S.r.nota == null;   /* sem ter lido as notas, o Encerrar não mexe nelas */
-        const g = await C.gravarSessao(s, reg, { tarefaAcao: S.r.tarefaAcao, texto: semNotas ? "" : String(S.r.nota).trim(), nota: semNotas ? "" : S.notaBanco });
+        const nIa = C.iaNotas(j), notaS = semNotas ? "" : String(S.r.nota).trim(), pid = S.pid;
+        const g = await C.gravarSessao(s, reg, { tarefaAcao: S.r.tarefaAcao, texto: semNotas ? "" : (notaS && nIa ? notaS + "\n\n" : notaS) + nIa, nota: semNotas ? "" : S.notaBanco });
         if (!g.ok) { C.toast("Não consegui salvar a sessão. Tente de novo.", true); return; }
+        const an = await C.iaSalvarAnamnese(j, pid, data);
         S.fim = true; esquecer(S.id);
         if (C.transcricao.tem(s.id)) { if (S.r.ia || reg.tema && reg.resumo_cliente) C.transcricao.fechar(s.id); else C.transcricao.depois(s.id); }
         j.fechar();
@@ -851,10 +853,11 @@
           if (gravando()) { C.toast("Sessão salva. Terminando de enviar a gravação: não feche esta página."); await C.atualizar(); }   /* a tela já mostra a sessão encerrada; o quadro fica até o envio terminar */
           await fechou;
         }
-        C.toast(g.semNota ? "A sessão foi salva, mas as notas privadas não. Abra o registro e tente de novo." : g.semAcao ? "A sessão foi salva, mas a tarefa não entrou no plano." : "Sessão salva na ficha.", g.semNota || g.semAcao);
+        C.toast(!an ? "A sessão foi salva, mas a anamnese não. As respostas estão na transcrição, em Resumo da IA." : nIa && semNotas ? "A sessão foi salva, mas as anotações da IA não. Elas estão na transcrição, em Resumo da IA." : g.semNota ? "A sessão foi salva, mas as notas privadas não. Abra o registro e tente de novo." : g.semAcao ? "A sessão foi salva, mas a tarefa não entrou no plano." : "Sessão salva na ficha.", !an || nIa && semNotas || g.semNota || g.semAcao);
         await C.atualizar();
       } }, { txt: "Voltar", cls: "sec" }] });
     jan.el.addEventListener("input", function (e) {
+      if (e.target.dataset.ia && S && !S.fim) { (S.r.iaEd = S.r.iaEd || {})[e.target.dataset.ia] = e.target.value; return guardar(); }
       const k = { eTema: "tema", eResumo: "resumo", eTarefa: "tarefa" }[e.target.id]; if (!k || !S || S.fim) return;
       S.r[k] = e.target.value; guardar();
     });
@@ -874,6 +877,7 @@
     if (!r.ok) { av.className = "t-aviso atencao ks-ia"; av.textContent = r.erro + " Você pode escrever os campos."; return; }
     let pos = 0; campos.forEach(function (x) { const i = jan.q(x[0]); if (r.sugestao[x[1]] && !i.value.trim()) { i.value = r.sugestao[x[1]]; S.r[x[1]] = i.value; pos++; } });
     S.r.ia = true; guardar();
+    pos += await C.iaExtras(jan, "#iaMais", S.pid, r.sugestao, S.r.iaEd); if (!aqui()) return;
     av.innerHTML = "✨ <span>" + (pos ? "A IA preencheu " + (pos === 1 ? "um campo" : pos + " campos") + " com a conversa. <b>Leia e corrija antes de salvar.</b>" : "A IA terminou, mas os campos já estavam escritos.") + (r.sugestao.tarefa ? "" : " Ela não encontrou uma tarefa combinada.") + "</span>";
   }
 
