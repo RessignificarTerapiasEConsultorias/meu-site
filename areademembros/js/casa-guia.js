@@ -95,7 +95,7 @@
       J(naJan(".k-check"), "3. O cliente vê o resultado?", "Desligado, o resultado fica só com você até a hora de conversar na sessão. Você libera depois, quando quiser."),
       J(naJan(".t-jpe"), "4. Confirme", "Toque em “Agendar mapa”. O código é criado sozinho, e o mapa entra na área do cliente."),
       { rota: "#/testes/agendar", alvo: function () { return $("#tCorpo .t-teste") || $("#tCorpo .t-vazio"); }, titulo: "Avise e acompanhe", texto: "Em Mapas, “Agendar mapa”, ficam todos os que você passou. Enquanto não foi feito, há o botão “Avisar no WhatsApp”, com a mensagem pronta. Quando o cliente termina, aparece “Feito”. A chave “Cliente vê o resultado” fica ao lado." },
-      { rota: null, alvo: null, titulo: "O que o cliente faz", texto: M ? "Ele entra na área dele, abre “Meu processo”, toca na aba “Testes” e em “Fazer o teste agora”." : "Ele entra na área dele, abre uma das partes de “O seu processo”, toca na aba “Testes” e em “Fazer o teste agora”. Se pedir um código, é o que aparece ao lado do mapa, na ficha." },
+      { rota: null, alvo: null, titulo: "O que o cliente faz", texto: "Ele entra na área dele e o mapa já aparece na primeira tela, com o botão “Fazer o mapa”. Se pedir um código, é o que aparece ao lado do mapa, na ficha." },
       { cliente: true, rota: rota, alvo: function () { return $("#corpo [data-puxar-mapa]"); }, titulo: "Já fez um mapa antes?", texto: "“Puxar mapa já feito” encontra as respostas pelo e-mail ou pelo nome e coloca na ficha, sem a pessoa responder de novo." },
       final("Com o mapa feito, você conversa sobre ele na sessão.")];
   }
