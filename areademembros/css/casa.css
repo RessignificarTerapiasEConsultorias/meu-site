@@ -137,6 +137,17 @@
 .tera .k-guia-dica h3{font-family:var(--t-serif)}
 .tera .k-guia-dica button:focus-visible{outline:3px solid #c9a24a;outline-offset:2px}
 .tera.k-guiando .k-guia-btn{display:none}
+/* passo com janela aberta: o cartão fica ao lado dela, quando cabe */
+@media (min-width:1180px){.tera.k-guia-com-jan .k-guia-dica{left:auto;right:20px;margin:0;width:min(330px,calc((100vw - 640px)/2 - 32px));top:50%;bottom:auto;transform:translateY(-50%)}}
+@media (min-width:1180px) and (max-width:1339px){.tera.k-guia-com-jan .k-guia-jan{justify-content:flex-start;padding-left:40px}.tera.k-guia-com-jan .k-guia-dica{width:330px}}
+@media (max-width:1179px){.tera.k-guia-com-jan .k-guia-jan .t-jcorpo{padding-bottom:300px}}
+.tera .k-ex{margin:0 0 14px;padding:10px 12px 12px;border:1.5px dashed #cdbf9e;border-radius:14px;display:flex;flex-wrap:wrap;gap:7px;align-items:center;max-height:34vh;overflow-y:auto}
+.tera .k-ex>small{flex:1 0 100%;font:700 13px var(--t-sans);color:#75664d}
+.tera .k-ex-b{border:1.5px solid #cdbf9e;border-radius:999px;padding:6px 12px;font:700 13.5px var(--t-sans);color:#2a1d0f}
+.tera .k-ex-b.o{background:#c9a24a;border-color:#c9a24a}
+.tera .k-ex em{font:500 13.5px var(--t-sans);color:#4a3c2a}
+.tera .k-ex-c{flex:1 0 100%;display:grid;gap:1px;font:500 14px/1.35 var(--t-sans);color:#2a1d0f}
+.tera .k-ex-c b{font-size:13px;color:#75664d}
 .tera .k-guia-btn .longo{margin-left:2px}
 @media (prefers-reduced-motion:reduce){.tera .k-guia-foco{transition:none}}
 /* perguntas do primeiro acesso */

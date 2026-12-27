@@ -1,4 +1,4 @@
-/* Casa da terapeuta: orientação guiada. Passa pelas telas da Minha Clínica destacando uma parte de cada vez. */
+/* Casa da terapeuta: orientação guiada. A pessoa escolhe o assunto; o guia passa pelas telas destacando uma parte de cada vez. */
 (function (C) {
   const $ = function (s) { return document.querySelector(s); };
   const esc = C.esc;
@@ -48,9 +48,89 @@
         texto: "Esse é o caminho. Quando quiser rever, é só tocar em “Orientação guiada”" + (cel() ? ", em Mais." : ", no menu.") }
     ];
   }
-  function passos() {
+
+  /* ================= ROTEIROS: um passo a passo por assunto =================
+     jan: abre a janela de verdade, só para mostrar. Ela fica travada durante a orientação: nada é gravado.
+     ex: um exemplo desenhado no cartão, para o que só existe com a sessão acontecendo. */
+  const naJan = function (sel, de) { return function () { const l = document.querySelectorAll("#janelas .k-guia-jan"), v = l[l.length - 1], e = v && v.querySelector(sel); return e ? (de ? e.closest(de) : e) : null; }; };
+  const chip = function (t, o) { return '<span class="k-ex-b' + (o ? " o" : "") + '">' + esc(t) + "</span>"; };
+  const exemplo = function (h) { return '<div class="k-ex"><small>Exemplo</small>' + h + "</div>"; };
+  const campoEx = function (r, v) { return '<div class="k-ex-c"><b>' + esc(r) + "</b><span>" + esc(v) + "</span></div>"; };
+  const final = function (texto) { return { rota: null, alvo: null, titulo: "Pronto!", texto: texto + " Para rever, toque em “Orientação guiada”" + (cel() ? ", em Mais." : ", no menu.") }; };
+
+  function passosCliente(id, nome) {
+    const M = C.ehMaster, abre = function () { C.novoCliente(); };
+    const botao = { rota: "#/clientes", alvo: function () { return $("#corpo [data-novo-cliente]"); }, titulo: "Comece em “+ Novo cliente”",
+      texto: M ? "Fica no alto da tela Clientes. São duas partes: criar o acesso da pessoa e, depois, trazer essa pessoa para a clínica." : "Fica no alto da tela Clientes. Leva menos de um minuto." };
+    const L = M ? [botao,
+      { rota: "#/clientes", jan: "novo", abre: abre, alvo: naJan('a[href="painel-master.html"]', "p"), titulo: "1. Crie o acesso da pessoa",
+        texto: "Se ela ainda não tem cadastro, toque em “painel master”. Em “Pessoas e acessos”, preencha o nome, o e-mail e o WhatsApp, toque em “Gerar senha”, deixe o tipo de acesso em Cliente e toque em “Criar acesso”. No fim aparece uma mensagem pronta para mandar à pessoa." },
+      { rota: "#/clientes", jan: "novo", abre: abre, alvo: naJan("#nmPessoa", ".t-campo"), titulo: "2. Escolha a pessoa",
+        texto: "Volte para “+ Novo cliente” e escolha o nome na lista. Só aparece quem já tem acesso e ainda não está na clínica." },
+      { rota: "#/clientes", jan: "novo", abre: abre, alvo: naJan(".t-jpe"), titulo: "3. Adicione",
+        texto: "Toque em “Adicionar como cliente”. A ficha abre na hora, e a pessoa já pode ver o processo na área dela." }
+    ] : !(C.pagina && C.pagina.slug) ? [botao,
+      { rota: "#/clientes", alvo: null, titulo: "Antes, a sua página do mapa", texto: "É por ela que o cliente entra na área dele. Monte a sua página primeiro. Depois, “+ Novo cliente” abre o cadastro." }
+    ] : [botao,
+      { rota: "#/clientes", jan: "novo", abre: abre, alvo: naJan("#nNome", ".t-campo"), titulo: "1. O nome", texto: "Escreva o nome completo: ele aparece na ficha, na agenda e nas mensagens prontas." },
+      { rota: "#/clientes", jan: "novo", abre: abre, alvo: naJan("#nEmail", ".t-campo"), titulo: "2. O e-mail", texto: "É com ele que o cliente entra na área dele. Confira letra por letra. Nada é enviado agora." },
+      { rota: "#/clientes", jan: "novo", abre: abre, alvo: naJan(".t-linha2"), titulo: "3. WhatsApp e valor", texto: "O WhatsApp liga os botões de mensagem pronta. O valor em branco usa o seu valor padrão." },
+      { rota: "#/clientes", jan: "novo", abre: abre, alvo: naJan(".t-jpe"), titulo: "4. Cadastre e convide", texto: "Toque em “Cadastrar cliente”. Em seguida o site pergunta se você quer mandar o convite, para a pessoa criar a senha e entrar." },
+      { rota: "#/testes/trazer", alvo: function () { return $("#tCorpo .k-lista") || $("#tCorpo .t-vazio"); }, titulo: "Quem já fez o seu mapa", texto: "Quem respondeu pelo seu link aparece aqui. “Trazer para a Clínica” já preenche o cadastro com os dados que a pessoa deixou." }
+    ];
+    return L.concat([
+      { cliente: true, rota: "#/clientes/{id}/sobre", alvo: function () { return $("#fSub .t-cartao"); }, titulo: "Complete o cadastro", texto: "Na ficha, em “Sobre”, ficam o valor da sessão, o fuso e os dados pessoais. Ali do lado está a anamnese. Aqui o exemplo é a ficha de " + nome + "." },
+      { cliente: true, rota: "#/clientes/{id}/cliente-ve", alvo: function () { return perto("#fCorpo .k-ver", ".t-cartao"); }, titulo: "Escolha o que o cliente vê", texto: "Ligue ou desligue cada parte. As suas notas privadas e o financeiro nunca aparecem para o cliente." },
+      final("O próximo passo é escolher os mapas do cliente.")]);
+  }
+
+  function passosMapas(id, nome) {
+    const M = C.ehMaster, abre = function () { C.agendarTeste(id || ""); }, rota = id ? "#/clientes/{id}/linha/testes" : "#/testes/agendar";
+    const J = function (alvo, titulo, texto) { return { rota: rota, jan: "mapa", abre: abre, alvo: alvo, titulo: titulo, texto: texto }; };
+    return [
+      { cliente: true, rota: rota, alvo: function () { return $("#corpo .k-abas"); }, titulo: "Abra a ficha do cliente", texto: "Em Clientes, toque no nome. Depois abra “Linha do tempo” e toque em “Mapas”. Aqui o exemplo é a ficha de " + nome + "." },
+      { rota: rota, alvo: function () { return $("#corpo [data-agendar-teste]"); }, titulo: "Toque em “+ Agendar mapa”", texto: "É por aqui que o cliente recebe um mapa." + (id ? " O mesmo botão fica no ⋯ da ficha e na tela da sessão." : "") },
+      J(naJan("#tTeste", ".t-campo"), "1. Escolha o mapa", "A lista mostra os mapas ativos na sua conta. É um por vez: para dar mais de um, repita."),
+      J(naJan("#tData", ".t-campo"), "2. Escolha a data", "O cliente só consegue abrir o mapa a partir desse dia. Para liberar agora, deixe a data de hoje."),
+      J(naJan(".k-check"), "3. O cliente vê o resultado?", "Desligado, o resultado fica só com você até a hora de conversar na sessão. Você libera depois, quando quiser."),
+      J(naJan(".t-jpe"), "4. Confirme", "Toque em “Agendar mapa”. O código é criado sozinho, e o mapa entra na área do cliente."),
+      { rota: "#/testes/agendar", alvo: function () { return $("#tCorpo .t-teste") || $("#tCorpo .t-vazio"); }, titulo: "Avise e acompanhe", texto: "Em Mapas, “Agendar mapa”, ficam todos os que você passou. Enquanto não foi feito, há o botão “Avisar no WhatsApp”, com a mensagem pronta. Quando o cliente termina, aparece “Feito”. A chave “Cliente vê o resultado” fica ao lado." },
+      { rota: null, alvo: null, titulo: "O que o cliente faz", texto: M ? "Ele entra na área dele, abre “Meu processo”, toca na aba “Testes” e em “Fazer o teste agora”." : "Ele entra na área dele, abre uma das partes de “O seu processo”, toca na aba “Testes” e em “Fazer o teste agora”. Se pedir um código, é o que aparece ao lado do mapa, na ficha." },
+      { cliente: true, rota: rota, alvo: function () { return $("#corpo [data-puxar-mapa]"); }, titulo: "Já fez um mapa antes?", texto: "“Puxar mapa já feito” encontra as respostas pelo e-mail ou pelo nome e coloca na ficha, sem a pessoa responder de novo." },
+      final("Com o mapa feito, você conversa sobre ele na sessão.")];
+  }
+
+  function passosAtender(id, nome, auto) {
+    const M = C.ehMaster, abre = function () { C.agendarSessao(id || ""); }, hoje = function () { return cartao("Hoje"); };
+    const L = [];
+    if (auto) L.push({ rota: "#/ajustes/sessao", alvo: function () { return $("#jSessao .t-cartao"); }, titulo: "Uma vez só: ligue o automático", texto: "Em Ajustes, “Gravação e transcrição”, ligue “Transcrever todas as sessões” e, se quiser, “Gravar todas as sessões”. Depois toque em Salvar." },
+      { rota: "#/ajustes/sessao", alvo: function () { return perto("#jBaixar", ".t-cartao"); }, titulo: "Uma vez só: prepare o computador", texto: "Toque em “Preparar agora” no computador em que você atende. Ele baixa a IA que transforma a conversa em texto (de 250 a 760 MB). Faça isso antes da primeira sessão." });
+    L.push({ rota: "#/agenda", jan: "sessao", abre: abre, alvo: naJan("#aData", ".t-linha2"), titulo: "1. Agende a sessão", texto: "Toque em “+ Sessão”, escolha o cliente, o dia e a hora, e confirme em “Agendar”. Dá para repetir toda semana de uma vez." },
+      { rota: "#/inicio", alvo: hoje, titulo: "2. Toque em “Iniciar sessão”", texto: "Perto da hora, o botão aparece em “O meu dia” e na ficha do cliente. Ele abre a tela da sessão: roteiro, evolução, ações, mapas e notas." });
+    if (M) L.push({ rota: null, alvo: null, titulo: "3. Abra a sala e chame o cliente", texto: "Na tela da sessão, toque em “Abrir a sala de vídeo”. O cliente entra pela área dele, em “Entrar na sessão”, ou pelo link que você manda no WhatsApp.", ex: chip("Abrir a sala de vídeo", 1) + chip("Copiar link") + chip("WhatsApp") });
+    else L.push({ rota: null, alvo: null, titulo: "3. Abra a chamada", texto: "Na tela da sessão, guarde o endereço da chamada (Meet, Zoom). O cliente entra pela área dele, em “Entrar na sessão”. Se for presencial, use só o painel.", ex: chip("Pôr o endereço da chamada", 1) });
+    if (auto) L.push({ rota: null, alvo: null, titulo: "4. O cliente autoriza", texto: "Ao entrar, ele vê o pedido para gravar e transcrever. Nada começa antes do sim. Se disser não, a sessão continua normalmente.", ex: chip("Autorizo os dois", 1) + chip("Só a gravação") + chip("Só a transcrição") + chip("Não autorizo") },
+      { rota: null, alvo: null, titulo: "5. Converse", texto: "Embaixo do vídeo aparece “Ouvindo a conversa”. Ali você também desliga a gravação ou a transcrição só nesta sessão. Se os dois aparelhos estiverem perto, use fone, para não dar eco. Deixe a página aberta até o fim.", ex: chip("Gravar", 1) + chip("Transcrever", 1) + "<em>Ouvindo a conversa.</em>" });
+    const n = auto ? 6 : 4;
+    L.push(auto ? { rota: null, alvo: null, titulo: n + ". Toque em “Encerrar sessão”", texto: "A IA lê a conversa e preenche os campos sozinha. O que você já escreveu no tema, no resumo e na tarefa não é trocado.", ex: campoEx("Tema", "O peso de sempre dizer sim") + campoEx("Resumo para o cliente", "Hoje você contou como tem sido difícil recusar pedidos.") + campoEx("Tarefa", "Dizer não a um pedido pequeno") + campoEx("🔒 Anotações, só você vê", "Dor central: medo de decepcionar") + campoEx("Anamnese · sono", "Contou que acorda às 3h") } :
+      { rota: null, alvo: null, titulo: n + ". Toque em “Encerrar sessão”", texto: "Escreva o tema, o resumo e a tarefa, e marque de 0 a 10 como o cliente saiu.", ex: campoEx("Tema", "O peso de sempre dizer sim") + campoEx("Tarefa", "Dizer não a um pedido pequeno") });
+    L.push({ rota: null, alvo: null, titulo: (n + 1) + ". " + (auto ? "Leia, corrija e salve" : "Salve"), texto: (auto ? "A transcrição pode errar palavras, e o cliente pode ver o resumo, a tarefa e a anamnese, se estiverem liberados. Corrija ou apague o que quiser. " : "") + "“Salvar e encerrar” guarda tudo na ficha, e a tarefa entra no plano como ação." });
+    L.push({ cliente: true, rota: "#/clientes/{id}/linha/sessoes", alvo: function () { return $("#fSub .t-ses") || $("#fSub .t-vazio") || $("#fSub"); }, titulo: "Fica tudo na ficha", texto: "Cada sessão guarda o registro dela" + (auto ? ", a gravação e a transcrição, quando existirem." : ".") + " Aqui o exemplo é a ficha de " + nome + "." });
+    return L.concat([final("Antes de atender um cliente de verdade, faça uma sessão de teste com o seu celular no papel do cliente.")]);
+  }
+
+  const ROTEIROS = [["conhecer", "🧭", "Conhecer a clínica", "Um passeio por todas as telas"], ["cliente", "👤", "Adicionar um cliente", "Do cadastro ao que ele vê"], ["mapas", "🗺️", "Escolher os mapas do cliente", "Agendar, avisar e liberar o resultado"], ["atender", "🎥", "Fazer uma sessão", ""]];
+  C.guiaEscolher = function () {
+    if (!C.d || !C.d.clientes) return;
+    const mv = $("#maisVeu"); if (mv) mv.hidden = true;
+    const j = C.janela({ titulo: "Orientação guiada", semFoco: true, corpo: '<p style="margin:0 0 14px">O que você quer aprender agora? Eu mostro na tela, um passo de cada vez. Nada é gravado.</p><div class="k-lista">' +
+      ROTEIROS.map(function (r) { return '<button class="k-linha" type="button" data-roteiro="' + r[0] + '"><span class="t-foto"><b>' + r[1] + '</b></span><span class="k-meio"><b>' + r[2] + "</b><small>" + (r[3] || (C.ehMaster ? "Vídeo, transcrição e a IA preenchendo os campos" : "De agendar a encerrar")) + "</small></span></button>"; }).join("") + "</div>" });
+    j.el.addEventListener("click", function (e) { const b = e.target.closest("[data-roteiro]"); if (b) { j.fechar(); C.guia(b.dataset.roteiro); } });
+  };
+
+  function passos(qual, auto) {
     const id = clienteExemplo(), nome = id ? C.primeiro((C.d.porId[id] || {}).nome) : "";
-    const L = C.v2 ? passos2(id, nome) : [
+    const L = qual === "cliente" ? passosCliente(id, nome) : qual === "mapas" ? passosMapas(id, nome) : qual === "atender" ? passosAtender(id, nome, auto) : C.v2 ? passos2(id, nome) : [
       { rota: "#/inicio", alvo: function () { return cel() ? $("#barra") : $("#menu"); }, fixo: true, titulo: "Bem-vindo à sua Minha Clínica",
         texto: cel() ? "Aqui fica o seu consultório inteiro. Use a barra de baixo para ir de uma parte a outra. Em “Mais” ficam o financeiro e os ajustes." : "Aqui fica o seu consultório inteiro: clientes, agenda, mapas, financeiro e ajustes. Use este menu para ir de uma parte a outra." },
       { rota: "#/inicio", alvo: function () { return $("#corpo .t-kpis"); }, titulo: "O seu dia em números",
@@ -128,6 +208,8 @@
   }
   function rolarAte(el, fixo) {
     if (fixo) return;
+    const cx = el.closest(".t-jcorpo"); if (cx) { cx.scrollTop += el.getBoundingClientRect().top - cx.getBoundingClientRect().top - 12; return; }
+    if (el.closest(".t-janela")) return;
     const r = el.getBoundingClientRect(), topo = cel() ? 70 : 24;
     window.scrollTo(0, Math.max(0, window.scrollY + r.top - topo));
   }
@@ -148,15 +230,27 @@
       location.hash = rota;
     });
   }
+  /* a janela do passo: abre a de verdade e trava, para ninguém gravar sem querer durante a orientação */
+  let janela = "";
+  function fecharJanela() { document.querySelectorAll("#janelas .k-guia-jan").forEach(function (v) { v.remove(); }); janela = ""; document.documentElement.classList.remove("k-guia-com-jan"); }
+  function abrirJanela(p) {
+    if (janela === (p.jan || "") && (!janela || $("#janelas .k-guia-jan"))) return;
+    fecharJanela(); if (!p.jan) return;
+    p.abre(); const v = document.querySelector("#janelas .t-veu:last-child"); if (!v) return;
+    v.classList.add("k-guia-jan"); v.inert = true; janela = p.jan; document.documentElement.classList.add("k-guia-com-jan");
+  }
   async function mostrar(n, dir) {
     i = n; const p = L[i];
+    if (janela && janela !== p.jan) fecharJanela();
     dica.innerHTML = '<h3>' + esc(p.titulo) + '</h3><p class="k-mini" style="margin:0">Um instante…</p>';
     if (p.rota && location.hash !== p.rota) await trocarTela(p.rota);
+    if (!ativo || i !== n) return;
+    abrirJanela(p);
     const el = await esperar(p.alvo, 6000);
     if (!ativo || i !== n) return;
     if (p.alvo && !el) { if (dir < 0 ? i > 0 : i < L.length - 1) return mostrar(i + (dir < 0 ? -1 : 1), dir); }
     alvo = el; if (el) rolarAte(el, p.fixo);
-    dica.innerHTML = "<h3>" + esc(p.titulo) + "</h3><p>" + esc(p.texto) + '</p><div class="l"><span class="pg">' + (i + 1) + " de " + L.length + "</span><span>" +
+    dica.innerHTML = "<h3>" + esc(p.titulo) + "</h3><p>" + esc(p.texto) + "</p>" + (p.ex ? exemplo(p.ex) : "") + '<div class="l"><span class="pg">' + (i + 1) + " de " + L.length + "</span><span>" +
       (i > 0 ? '<button type="button" class="v" data-a="v">Voltar</button> ' : "") + '<button type="button" data-a="p">' + (i < L.length - 1 ? "Próximo" : "Concluir") + '</button> <button type="button" class="x" data-a="x" aria-label="Fechar a orientação">✕</button></span></div>';
     posicionar(); setTimeout(posicionar, 250);
     const b = dica.querySelector('[data-a="p"]'); if (b) b.focus({ preventScroll: true });
@@ -164,15 +258,18 @@
   function proximo() { if (i < L.length - 1) mostrar(i + 1, 1); else fechar(); }
   function voltar() { if (i > 0) mostrar(i - 1, -1); }
   function fechar() {
-    ativo = false; alvo = null;
+    ativo = false; alvo = null; fecharJanela();
     bloq.hidden = true; foco.hidden = true; dica.classList.remove("ver", "topo", "meio");
     document.documentElement.classList.remove("k-guiando");
     try { localStorage.setItem(CHAVE, "1"); } catch (e) {}
     if (btn) btn.hidden = true;
   }
-  C.guia = function () {
-    if (!C.d || !C.d.clientes) return;
-    montar(); L = passos(); ativo = true;
+  C.guia = async function (qual) {
+    if (!C.d || !C.d.clientes || ativo) return;
+    let auto = C.ehMaster;   /* gravação e transcrição: só na conta liberada, e nunca para psicólogos */
+    if (qual === "atender" && auto) { try { const r = await supa().rpc("atuacao_ler"); if (r.data && r.data.ok && r.data.psicologo) auto = false; } catch (e) {} }
+    if (ativo) return;
+    montar(); L = passos(qual, auto); ativo = true;
     const mv = $("#maisVeu"); if (mv) mv.hidden = true;
     document.querySelectorAll("#janelas .t-veu").forEach(function (v) { v.remove(); });
     bloq.hidden = false; foco.hidden = false; dica.classList.add("ver");
@@ -180,7 +277,7 @@
     if (btn) btn.hidden = true;
     mostrar(0, 1);
   };
-  document.addEventListener("click", function (e) { if (e.target.closest("[data-guia]")) { e.preventDefault(); C.guia(); } });
+  document.addEventListener("click", function (e) { if (e.target.closest("[data-guia]")) { e.preventDefault(); C.guiaEscolher(); } });
   document.addEventListener("keydown", function (e) {
     if (!ativo) return;
     if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); fechar(); }

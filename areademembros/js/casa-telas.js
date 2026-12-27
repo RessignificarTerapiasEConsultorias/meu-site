@@ -259,7 +259,7 @@
     C.janela({ titulo: "Agendar mapa", corpo:
       '<div class="t-campo"><label for="jCli">Cliente</label>' + selCliente(pid) + "</div>" +
       '<div class="t-campo"><label for="tTeste">Mapa</label><select id="tTeste">' + ts.map(function (t) { return '<option value="' + t + '">' + C.TESTE[t][0] + " " + C.TESTE[t][1] + "</option>"; }).join("") + "</select></div>" +
-      '<div class="t-campo"><label for="tData">Disponível a partir de</label><input id="tData" type="date" value="' + C.hoje + '"><div class="ajuda">O mapa aparece em “Meus testes”, na área do cliente, a partir desta data.</div></div>' +
+      '<div class="t-campo"><label for="tData">Disponível a partir de</label><input id="tData" type="date" value="' + C.hoje + '"><div class="ajuda">O mapa aparece para o cliente na aba “Testes” do processo dele, a partir desta data.</div></div>' +
       '<label class="k-check">' + C.chave("mostrar", false, "Mostrar o resultado") + "<span>Mostrar o resultado ao cliente assim que ele terminar</span></label>",
       botoes: [{ txt: "Agendar mapa", acao: async function (j) {
         const p = j.q("#jCli").value; if (!p) { C.toast("Escolha o cliente.", true); return; }
@@ -458,7 +458,7 @@
     box.innerHTML = '<div class="k-cab" style="margin-top:0"><p style="margin:0">Mapas ativos na sua conta: ' + ts.map(function (t) { return C.TESTE[t][0] + " " + C.TESTE[t][1]; }).join(", ") + '.</p><div class="k-dir"><button class="t-btn" type="button" data-agendar-teste>+ Agendar mapa</button></div></div>' +
       (l.length ? l.map(function (t) {
         const c = C.d.porId[t.perfil_id] || {}, T = C.TESTE[t.teste] || ["🗺️", t.teste];
-        const msg = "Oi, " + C.primeiro(c.nome) + "! Separei o " + T[1] + " para você. Ele aparece na sua área, em Meus testes" + (t.disponivel_em > C.hoje ? ", a partir de " + C.data(t.disponivel_em) : "") + ". Se pedir um código, use " + t.codigo + ".";
+        const msg = "Oi, " + C.primeiro(c.nome) + "! Separei o " + T[1] + " para você. Ele aparece na sua área, no seu processo, na aba Testes" + (t.disponivel_em > C.hoje ? ", a partir de " + C.data(t.disponivel_em) : "") + ". Se pedir um código, use " + t.codigo + ".";
         return '<div class="t-teste"><div><b>' + T[0] + " " + esc(T[1]) + (t.status === "feito" ? ' <span class="t-selo ok">Feito</span>' : ' <span class="t-selo atencao">Agendado</span>') + "</b><small>" + esc(c.nome || "") + " · " + (t.status === "feito" && t.feito_em ? "feito em " + C.data(t.feito_em) : "disponível a partir de " + C.data(t.disponivel_em)) + " · código " + esc(t.codigo) + "</small></div>" +
           '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label class="k-check" style="font-size:14px">' + '<button type="button" class="t-chave' + (t.mostrar_resultado ? " on" : "") + '" role="switch" aria-checked="' + t.mostrar_resultado + '" aria-label="Resultado liberado ao cliente" data-liberar="' + t.id + '"></button>Cliente vê o resultado</label>' +
           (t.status !== "feito" && C.zap(c.telefone) ? '<a class="t-btn mini zap" target="_blank" rel="noopener" href="' + C.zap(c.telefone, msg) + '">Avisar no WhatsApp</a>' : "") + "</div></div>";
