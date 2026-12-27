@@ -107,6 +107,20 @@
     catch (e) { C.toast(e.message, true); return false; }
   };
 
+  /* horário que já passou: pergunta antes de agendar (5 minutos de folga para quem marca "agora").
+     Devolve a hora a usar, ou null se a pessoa quiser corrigir. Antes do meio-dia, oferece a mesma hora da tarde (06:22 → 18:22). */
+  C.conferirHorario = function (data, hora) {
+    const rel = C.temFuso && window.Fuso ? Fuso.relogio(new Date(), C.fusoAgenda()) : null, hoje = rel ? rel.data : C.hoje, agora = rel ? C.minutos(rel.hora) : C.agoraMin();   /* o relógio da agenda, não o do aparelho */
+    const antes = data < hoje || (data === hoje && !!hora && C.minutos(hora) < agora - 5);
+    if (!antes) return Promise.resolve({ hora: hora });
+    const m = hora ? C.minutos(hora) + 720 : 0, tarde = data === hoje && m > agora && m < 1440 && m - 720 < 720 ? String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0") : "";
+    return new Promise(function (ok) {
+      const b = function (txt, cls, v) { return { txt: txt, cls: cls, acao: function (j) { j.fechar(); ok(v); } }; };
+      C.janela({ titulo: "Esse horário já passou", fixa: true, semFoco: true, corpo: '<p style="margin:0">Você escolheu <b>' + (data === hoje ? "hoje" : C.data(data)) + (hora ? ", às " + esc(hora) : "") + "</b>. É isso mesmo?" + (tarde ? " Se era à tarde ou à noite, toque em “Agendar às " + tarde + "”." : "") + "</p>",
+        botoes: (tarde ? [b("Agendar às " + tarde, "", { hora: tarde })] : []).concat([b("Corrigir o horário", tarde ? "sec" : "", null), b("Agendar assim mesmo", "sec", { hora: hora })]) });
+    });
+  };
+
   /* agendar uma sessão (ou várias, toda semana no mesmo horário) */
   C.agendarSessao = function (pid, data, hora) {
     const aj = C.d.ajustes;
@@ -123,7 +137,9 @@
         if (!d) { C.toast("Escolha a data.", true); return; }
         const link = C.temFuso ? C.lerLink(j.q("#aLink").value) : { ok: true, valor: null };
         if (!link.ok) { C.toast("O endereço da videochamada precisa começar com https://", true); return; }
-        const passo = rep === "q4" ? 14 : 7, vezes = rep === "q4" ? 4 : Number(rep), hr = j.q("#aHora").value || null, dur = Number(j.q("#aDur").value) || null;
+        const passo = rep === "q4" ? 14 : 7, vezes = rep === "q4" ? 4 : Number(rep), dur = Number(j.q("#aDur").value) || null;
+        const certo = await C.conferirHorario(d, j.q("#aHora").value || null); if (!certo) return;
+        const hr = certo.hora;
         const cli = C.d.porId[p], linhas = [];
         /* fuso: a sessão é marcada no relógio de quem atende; o banco calcula o instante exato para o cliente ver no horário dele */
         const comFuso = C.temFuso ? { fuso: C.fusoAgenda(), link_chamada: link.valor } : {};
@@ -227,6 +243,10 @@
           const lk = jj.q("#rLink") ? C.lerLink(jj.q("#rLink").value) : null;
           if (lk && !lk.ok) { C.toast("O endereço da videochamada precisa começar com https://", true); return; }
           reg.fuso = C.fusoAgenda(); if (lk) reg.link_chamada = lk.valor;
+        }
+        if (reg.situacao === "agendada" && (!s.id || reg.data !== s.data || (reg.hora || "") !== C.hora(s.hora))) {
+          const certo = await C.conferirHorario(reg.data, reg.hora); if (!certo) return;
+          reg.hora = certo.hora;
         }
         const g = await C.gravarSessao(s, reg, { tarefaAcao: C.lerChave(jj.el, "tarefaAcao"), texto: jj.q("#rNota").value.trim(), nota: nota });
         if (!g.ok) { C.toast("Não consegui salvar a sessão. Tente de novo.", true); return; }
