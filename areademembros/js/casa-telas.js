@@ -528,10 +528,11 @@
     C.d.ajustes = r.data; C.toast("Salvo."); await C.carregar(); return true;
   }
   C.telas.ajustes = function (corpo, aba) {
-    aba = ["valores", "anamnese", "textos"].concat(C.ehMaster ? ["sessao"] : []).indexOf(aba) > -1 ? aba : "valores";
+    aba = ["valores", "anamnese", "textos", "uso"].concat(C.ehMaster ? ["sessao"] : []).indexOf(aba) > -1 ? aba : "valores";
     const aj = C.d.ajustes;
-    let h = '<div class="k-cab"><div><h1>Ajustes</h1><p>Valem para todos os seus clientes. O que for diferente para um cliente você muda na ficha dele.</p></div></div>' + sub("#/ajustes/", aba, [["valores", "Valores e horários"], ["anamnese", "Modelo de anamnese"], ["textos", "Textos para o cliente"]].concat(C.ehMaster ? [["sessao", "Gravação e transcrição"]] : []));
+    let h = '<div class="k-cab"><div><h1>Ajustes</h1><p>Valem para todos os seus clientes. O que for diferente para um cliente você muda na ficha dele.</p></div></div>' + sub("#/ajustes/", aba, [["valores", "Valores e horários"], ["anamnese", "Modelo de anamnese"], ["textos", "Textos para o cliente"], ["uso", "Como você usa"]].concat(C.ehMaster ? [["sessao", "Gravação e transcrição"]] : []));
     if (aba === "sessao") { corpo.innerHTML = h + '<div id="jSessao"></div>'; C.ajustesSessao(corpo.querySelector("#jSessao"), salvarAjustes); }
+    else if (aba === "uso") { corpo.innerHTML = h + '<div id="jUso"></div>'; C.ajustesAtuacao(corpo.querySelector("#jUso")); }
     else if (aba === "valores") {
       const dias = Array.isArray(aj.dias) ? aj.dias : [1, 2, 3, 4, 5];
       h += '<section class="t-cartao" style="max-width:640px">' +

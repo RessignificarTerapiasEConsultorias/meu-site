@@ -43,14 +43,14 @@ window.Casa = (function () {
     const veu = document.createElement("div");
     veu.className = "t-veu";
     veu.innerHTML = '<div class="t-janela" role="dialog" aria-modal="true" aria-label="' + C.esc(o.titulo) + '">' +
-      '<div class="t-jcab"><h2>' + C.esc(o.titulo) + "</h2>" + (o.selo ? '<span class="t-selo neutro">' + C.esc(o.selo) + "</span>" : "") + '<button class="x" type="button" aria-label="Fechar">✕</button></div>' +
+      '<div class="t-jcab"><h2>' + C.esc(o.titulo) + "</h2>" + (o.selo ? '<span class="t-selo neutro">' + C.esc(o.selo) + "</span>" : "") + '<button class="x" type="button" aria-label="Fechar"' + (o.fixa ? " hidden" : "") + '>✕</button></div>' +
       '<div class="t-jcorpo">' + (o.corpo || "") + "</div>" +
       (o.botoes && o.botoes.length ? '<div class="t-jpe">' + o.botoes.map(function (b, i) { return '<button type="button" class="t-btn ' + (b.cls || "") + '" data-b="' + i + '">' + C.esc(b.txt) + "</button>"; }).join("") + "</div>" : "") + "</div>";
     const ant = document.activeElement;
     const j = { el: veu, q: function (s) { return veu.querySelector(s); }, fechar: function () { veu.remove(); document.removeEventListener("keydown", tecla); if (ant && ant.focus) ant.focus(); } };
-    function tecla(e) { if (e.key === "Escape") j.fechar(); }
+    function tecla(e) { if (e.key === "Escape" && !o.fixa) j.fechar(); }
     veu.addEventListener("click", function (e) {
-      if (e.target === veu || e.target.closest(".x")) return j.fechar();
+      if (e.target === veu || e.target.closest(".x")) { if (!o.fixa) j.fechar(); return; }
       const b = e.target.closest("[data-b]"); if (!b) return;
       const bt = o.botoes[Number(b.dataset.b)];
       if (bt && bt.acao) { const r = bt.acao(j, b); if (r && r.then) { b.classList.add("carregando"); r.finally(function () { b.classList.remove("carregando"); }); } } else j.fechar();
@@ -264,6 +264,7 @@ window.Casa = (function () {
     if (!location.hash) history.replaceState(null, "", "#/inicio");
     C.render();
     if (C.botaoGuia) C.botaoGuia();
+    if (C.perguntarAtuacao) C.perguntarAtuacao();
   };
   return C;
 })();
