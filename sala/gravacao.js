@@ -9,7 +9,7 @@ window.SalaGravacao = function (sala) {
   "use strict";
   /* identificador público do site no Google (não é segredo) */
   const GOOGLE_CLIENT_ID = window.GOOGLE_CLIENT_ID_SESSAO || "291456655235-brr2quadkhdh6rgco978td5kv4kt2r8j.apps.googleusercontent.com";
-  const GRAVADOR_JS = "/areademembros/js/sessao-gravador.js?v=20261226g", DRIVE_JS = "/areademembros/js/sessao-drive.js?v=20261226g", OUVIDO_JS = "/sala/ouvido.js?v=20261227b";
+  const GRAVADOR_JS = "/areademembros/js/sessao-gravador.js?v=20261226g", DRIVE_JS = "/areademembros/js/sessao-drive.js?v=20261226g", OUVIDO_JS = "/sala/ouvido.js?v=20261227r";
   const $ = function (id) { return document.getElementById(id); };
   const esc = function (t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   const IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.500" fill="currentColor"/></svg>';
@@ -38,7 +38,7 @@ window.SalaGravacao = function (sala) {
   /* ---------- transcrição e automático ---------- */
   /* auto: o que está ligado nesta sessão. A tela da sessão mostra e muda; quem manda é esta parte */
   const auto = { gravar: false, tipo: "video", transcrever: false }, simT = new Map(), previasT = new Map(), autorizT = [];
-  let texto = false, ouvido = null, notaT = "", faltaDrive = false, preparando = false, tentouEm = 0, anunciado = "";
+  let curto = false, texto = false, ouvido = null, notaT = "", faltaDrive = false, preparando = false, tentouEm = 0, anunciado = "";
   const previaT = function (p) { return (p.user_name && previasT.get(chave(p.user_name))) || null; };
   const anotarT = function (a) { const i = autorizT.findIndex(function (x) { return x.nome === a.nome; }); if (i < 0) autorizT.push(a); };
   const faltamT = function () { return texto ? outros().filter(function (p) { return !simT.has(p.session_id); }) : []; };
@@ -98,7 +98,7 @@ window.SalaGravacao = function (sala) {
     if (!ouvindo()) { if (ouvido) ouvido.atualizar([]); return; }   /* entrou alguém que não autorizou: para de ouvir todos */
     if (!ouvido) {
       if (abrindoOuvido) return; abrindoOuvido = true;
-      try { if (!window.SalaOuvido) await sala.script(OUVIDO_JS); if (ouvindo() && !ouvido) ouvido = new SalaOuvido(function (t) { t.autorizacoes = autorizT.slice(); sala.trecho(t); }); }
+      try { if (!window.SalaOuvido) await sala.script(OUVIDO_JS); if (ouvindo() && !ouvido) ouvido = new SalaOuvido(function (t) { t.autorizacoes = autorizT.slice(); sala.trecho(t); }, curto); }
       catch (e) { notaT = "Não consegui ligar a transcrição."; auto.transcrever = false; texto = false; }
       abrindoOuvido = false; if (!ouvido) return pintar(); if (!ouvindo()) return;
     }
@@ -392,5 +392,5 @@ window.SalaGravacao = function (sala) {
   /* fechar a página no meio perde o que ainda não subiu: o navegador pergunta antes */
   window.addEventListener("beforeunload", function (e) { if (ocupada()) { e.preventDefault(); e.returnValue = ""; } });
 
-  return { ocupada: ocupada, gente: gente, mensagem: mensagem, saiu: saiu, auto: ligarAuto, situacao: situacao, aoEntrar: ligarDrive, descarregar: function () { if (ouvido) ouvido.descarregar(); } };
+  return { ocupada: ocupada, gente: gente, mensagem: mensagem, saiu: saiu, auto: ligarAuto, situacao: situacao, aoEntrar: ligarDrive, ritmo: function (c) { curto = !!c; if (ouvido) ouvido.ritmo(curto); }, descarregar: function () { if (ouvido) ouvido.descarregar(); } };
 };

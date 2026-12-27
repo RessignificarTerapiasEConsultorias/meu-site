@@ -242,3 +242,66 @@ html.ks-mini.tera .ks-volta-mini>span{white-space:nowrap;overflow:hidden;text-ov
 .ks-ia-an{border:1px solid var(--t-ouro-borda);background:var(--t-ouro-fundo);border-radius:16px;padding:14px 16px 2px;margin:0 0 16px}
 .ks-ia-an h3{margin:0 0 4px}
 .ks-ia-an>.k-mini{margin:0 0 12px}
+
+/* ao vivo: a conversa virando texto e os campos se preenchendo */
+.tera .ks-luz{display:inline-block;flex:none;width:9px;height:9px;border-radius:50%;background:var(--t-linha)}
+.tera .ks-luz.on{background:#E5484D;animation:ks-pulsa 1.6s infinite}
+.tera .ks-luz.erro{background:var(--t-erro)}
+@keyframes ks-pulsa{50%{opacity:.35}}
+@keyframes ks-chegou{from{background:var(--t-ouro-fundo);border-color:var(--t-ouro-bruto)}}
+.tera .ks-chegou{animation:ks-chegou 2.5s}
+.tera .ks-vivo-topo{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 14px;margin:0 0 12px;border-radius:16px;background:var(--t-cartao);border:1px solid var(--t-borda);font-size:14.5px}
+.tera .ks-vivo-topo>span:nth-child(2){flex:1 1 200px;min-width:0}
+.tera .ks-vivo-topo small{display:block;color:var(--t-suave)}
+.tera .ks-vivo-ia{margin:4px 0 0}
+.tera .ks-vivo-n{margin-top:12px;padding:11px 14px;border-radius:14px;background:var(--t-cartao2);border:1px solid var(--t-linha)}
+.tera .ks-vivo-n small{color:var(--t-suave);font-weight:700}
+.tera .ks-vivo-n p{margin:6px 0 0;white-space:pre-line;font-size:14.5px;line-height:1.5}
+.tera .ks-vivo-tx{max-height:340px;overflow:auto;font-size:15px;line-height:1.5}
+.tera .ks-vivo-tx p{margin:0 0 11px}
+.tera .ks-vivo-tx small{color:var(--t-suave);font-variant-numeric:tabular-nums}
+.tera .ks-vivo-tx p.eu b{color:var(--t-ouro)}
+.tera .ks-prog-t{display:block;flex:1;min-width:0}
+.tera .ks-prog-t small{display:block}
+.tera .ks-barra{display:block;height:8px;margin:8px 0;border-radius:99px;background:var(--t-linha);overflow:hidden}
+.tera .ks-barra u{display:block;height:100%;border-radius:99px;background:var(--t-ouro-bruto);transition:width .4s}
+.k-texto-pil{position:fixed;z-index:60;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(320px,calc(100vw - 32px));padding:12px 16px;border-radius:16px;background:var(--t-cartao);color:var(--t-texto);border:1px solid var(--t-ouro-borda);box-shadow:0 10px 30px rgba(0,0,0,.35);font-size:14px}
+.tera .ks-so{margin:0 0 12px;font-size:13.5px;line-height:1.45;color:var(--t-suave)}
+.tera .ks-hist{display:flex;gap:8px;margin:0 0 12px}
+
+/* evolução sessão a sessão */
+.tera .k-ss-f{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.tera .k-ss-f select,.tera .k-ss-datas input{min-height:38px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--t-borda);background:var(--t-cartao);color:var(--t-texto);font:700 13.5px var(--t-sans)}
+.tera.noite .k-ss-datas input,.tera.noite .k-ss-f select{color-scheme:dark}
+.tera .k-ss-datas{display:flex;gap:10px 16px;flex-wrap:wrap;margin:0 0 14px;font-size:14px;color:var(--t-suave)}
+.tera .k-ss-g{margin:0 0 6px}
+.tera svg.diag{display:block;width:100%;height:auto;font-family:var(--t-sans)}.tera .ks-diag{margin-top:14px}
+.tera .k-ss-mes{margin:18px 0 10px;font:700 14px var(--t-sans);color:var(--t-suave)}
+.tera .k-ss-mes::first-letter{text-transform:uppercase}
+.tera .k-ss{position:relative;display:grid;grid-template-columns:36px minmax(0,1fr);gap:14px;padding:0 0 22px}
+.tera .k-ss::before{content:"";position:absolute;left:17px;top:36px;bottom:0;width:2px;background:var(--t-linha)}
+.tera .k-ss:last-child::before{display:none}
+.tera .k-ss-num{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--t-ouro-fundo);border:1.5px solid var(--t-ouro-borda);color:var(--t-ouro);font:700 15px var(--t-sans)}
+.tera .k-ss-cab{margin:0 0 6px}
+.tera .k-ss-cab b{display:block;font:600 18px/1.25 var(--t-serif);color:var(--t-titulo);overflow-wrap:anywhere}
+.tera .k-ss-cab small,.tera .k-ss-volta,.tera .k-ss-sem{color:var(--t-suave);font-size:13.5px}
+.tera .k-ss-volta,.tera .k-ss-sem{margin:8px 0 0}
+.tera .k-ss-n{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--t-suave)}
+.tera .k-ss-n b{font:600 22px var(--t-serif);color:var(--t-titulo)}
+.tera .k-ss-n b.o{color:var(--t-ouro)}
+.tera .k-ss-d{font:700 13px var(--t-sans);font-style:normal}
+.tera .k-ss-d.sobe{color:var(--t-ok)}.tera .k-ss-d.desce{color:var(--t-erro)}
+.tera .k-ss-t{position:relative;height:8px;margin:8px 8px 2px;border-radius:99px;background:var(--t-linha);max-width:420px}
+.tera .k-ss-t i{position:absolute;top:0;bottom:0;background:var(--t-ok)}
+.tera .k-ss-t i.desce{background:var(--t-erro)}
+.tera .k-ss-t u{position:absolute;top:-4px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--t-suave);border:3px solid var(--t-cartao)}
+.tera .k-ss-t u.o{background:var(--t-ouro-bruto)}
+.tera .k-ss-tar{margin:10px 0 0;font-size:14.5px}
+.tera .k-ss-tar small{color:var(--t-suave);font-weight:700;margin-right:4px}
+.tera .k-ss-tar em{font:700 12px var(--t-sans);font-style:normal;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.tera .k-ss-ok{background:var(--t-ok-fundo);color:var(--t-ok)}.tera .k-ss-at{background:var(--t-erro-fundo);color:var(--t-erro)}.tera .k-ss-pe{background:var(--t-ouro-fundo);color:var(--t-ouro)}
+.tera .k-ss-pe-b{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tera .k-ss .ks-mais{margin-top:8px}
+.tera .k-sas .ks-kpi b i{font-style:normal;font-size:.7em;color:var(--t-suave)}
+@media (prefers-reduced-motion:reduce){.tera .ks-luz.on,.tera .ks-chegou{animation:none}}
+@media (min-width:981px){.tera .ks-abas{gap:1px}.tera .ks-abas button{padding:0 8px;font-size:13.5px}}

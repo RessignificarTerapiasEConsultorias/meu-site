@@ -1,8 +1,11 @@
-/* Ouve a sala para a transcrição. Separa a fala de cada pessoa, tira o silêncio e entrega trechos de até 28 segundos.
+/* Ouve a sala para a transcrição. Separa a fala de cada pessoa, tira o silêncio e entrega trechos de até 28 segundos (até 14, quando o computador é rápido).
    Não grava arquivo e não envia nada pela internet: quem recebe os trechos é a tela da sessão, neste mesmo navegador. */
-window.SalaOuvido = function (aoTrecho) {
+window.SalaOuvido = function (aoTrecho, curto) {
   "use strict";
-  const HZ = 16000, Q = HZ / 10, MAX = 28 * HZ, PAUSA = HZ / 2, ESPERA = 75; /* sem fechar um trecho, entrega depois de 75 s */
+  const HZ = 16000, Q = HZ / 10, PAUSA = HZ / 2;
+  let MAX, ESPERA; /* sem fechar um trecho, entrega depois de ESPERA segundos */
+  function ritmo(c) { MAX = (c ? 14 : 28) * HZ; ESPERA = c ? 10 : 35; }
+  ritmo(curto);
   const CODIGO = "registerProcessor('ouvido',class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(" + Q + ");this.n=0}process(e){const c=e[0]&&e[0][0];if(c)for(let i=0;i<c.length;i++){this.b[this.n++]=c[i];if(this.n===this.b.length){this.port.postMessage(this.b);this.b=new Float32Array(" + Q + ");this.n=0}}return true}})";
   const gente = new Map(); let ctx = null, pronto = null, fechado = false;
   function abrir() {
@@ -49,5 +52,5 @@ window.SalaOuvido = function (aoTrecho) {
   }
   function descarregar() { gente.forEach(function (p) { entregar(p); p.calado = 99; }); }
   function parar() { descarregar(); fechado = true; gente.forEach(soltar); gente.clear(); if (ctx) try { ctx.close(); } catch (e) {} }
-  return { atualizar: atualizar, descarregar: descarregar, parar: parar };
+  return { atualizar: atualizar, descarregar: descarregar, parar: parar, ritmo: ritmo };
 };

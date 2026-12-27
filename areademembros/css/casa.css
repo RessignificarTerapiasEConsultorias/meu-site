@@ -157,3 +157,25 @@
 .tera .k-at .k-check input{flex:none;margin:0}
 .tera .k-at small{display:block;font-weight:400;font-size:13.5px;color:var(--t-suave)}
 .tera .k-at-erro{margin:0 0 12px;font-weight:600;color:var(--t-erro)}
+
+/* rodapé das janelas: com três botões, no celular o último desce em vez de sair da tela */
+.tera .t-jpe{flex-wrap:wrap}
+
+/* ficha do cliente: o quadro da sessão online */
+.tera .k-online{margin:14px 0 16px;padding:18px 20px;display:grid;gap:12px;border:1px solid var(--t-ouro-borda,var(--t-borda))}
+.tera .k-on-topo{display:flex;align-items:center;gap:14px}
+.tera .k-on-ic{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--t-ouro-fundo);color:var(--t-ouro)}
+.tera .k-on-ic svg{width:24px;height:24px}
+.tera .k-on-topo h2{margin:0;font-size:20px}
+.tera .k-on-topo p{margin:2px 0 0;font-size:15.5px;color:var(--t-suave)}
+.tera .k-on-topo p b{color:var(--t-titulo)}
+.tera .k-on-rot{font:700 14px var(--t-sans);color:var(--t-titulo);margin-bottom:-6px}
+.tera .k-on-link,.tera .k-on-hora input{box-sizing:border-box;padding:12px 13px;border-radius:12px;border:1.5px solid var(--t-campo-borda);background:var(--t-campo);color:var(--t-texto);font:600 16px var(--t-sans)}
+.tera .k-on-link{width:100%;text-overflow:ellipsis}
+.tera .k-on-acs{display:flex;flex-wrap:wrap;gap:10px}
+.tera .k-on-pe{margin:0;font-size:14px;color:var(--t-suave)}
+.tera .k-on-at{color:var(--t-atencao);font-weight:600}
+.tera .k-on-hora{display:grid;gap:8px;font-size:14.5px}
+.tera .k-on-hora span{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media(max-width:560px){.tera .k-online{padding:16px}.tera .k-on-acs>.t-btn{flex:1 1 100%;justify-content:center;text-align:center}}
+.tera.noite .k-on-hora input{color-scheme:dark}
