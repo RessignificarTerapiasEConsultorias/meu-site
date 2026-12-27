@@ -20,3 +20,15 @@
 .ps .ps-depois{margin-top:12px;padding-top:12px;border-top:1px solid var(--ps-linha)}
 .ps .ps-depois b{font-weight:700;color:inherit}
 @media(prefers-reduced-motion:reduce){.ps-falta.agora::before{animation:none}}
+
+/* cartão "Seu mapa para fazer" (js/mapas-cliente.js), na área dos clientes do Mauricio */
+#mapasParaFazer .ps-olho{margin:0 0 6px;font:700 12.5px/1.3 var(--sans,inherit);letter-spacing:.07em;text-transform:uppercase;color:var(--gold2,#E8CB7E)}
+.mc-lista{list-style:none;margin:0;padding:0}
+.mc-lista li{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 0}
+.mc-lista li+li{border-top:1px solid rgba(232,203,126,.22)}
+.mc-ic{font-size:26px;line-height:1}
+.mc-txt{flex:1 1 200px;min-width:0}
+.mc-txt b{display:block;font:600 20px/1.25 var(--serif,inherit)}
+.mc-txt small{display:block;font-size:14.5px;margin-top:2px;opacity:.85}
+.mc-lista .btn{flex:none;margin:0}
+@media(max-width:520px){.mc-lista .btn{width:100%}}

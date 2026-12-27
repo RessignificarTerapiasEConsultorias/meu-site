@@ -14,10 +14,13 @@
   }
   if (!master) document.querySelectorAll(".so-master").forEach(function (el) { el.remove(); });
 
+  /* quem atende: o Mauricio, ou a terapeuta do cliente (nome e página dos mapas) */
+  let slugMapa = eu.papel === "paciente" ? "" : "mauricio", quem = eu.papel === "paciente" ? "a sua terapeuta" : "Mauricio", oQuem = eu.papel === "paciente" ? quem : "o Mauricio";
+
   /* o visual da terapia (tema Noite/Dia e as cores da terapeuta), para o master e para o cliente */
   if (window.TeraCores) {
-    let paleta = null;
-    if (eu.papel === "paciente") { try { const rp0 = await supa().rpc("paciente_painel"); paleta = (rp0.data && rp0.data.terapeuta && rp0.data.terapeuta.paleta) || null; } catch (e) {} }
+    let paleta = null;   // e o nome e a página de quem atende, quando é cliente de terapeuta
+    if (eu.papel === "paciente") { try { const rp0 = await supa().rpc("paciente_painel"); const T0 = (rp0.data && rp0.data.terapeuta) || {}; paleta = T0.paleta || null; slugMapa = T0.slug || ""; quem = T0.primeiro || "a sua terapeuta"; oQuem = quem; } catch (e) {} }
     document.documentElement.classList.add("velho");
     TeraCores.aplicar(paleta, TeraCores.temaSalvo("noite"));
   }
@@ -46,10 +49,10 @@
   const pid = pessoa.id;
   const primeiroNome = pessoa.nome.split(" ")[0];
   document.getElementById("titulo").textContent = master ? "Terapia: " + pessoa.nome : (modo === "acompanhante" ? "Terapia de " + pessoa.nome : "Seu processo terapêutico");
-  document.getElementById("subtitulo").textContent = master ? pessoa.email : (modo === "acompanhante" ? "Você acompanha " + primeiroNome + ". Aqui aparece só o que o Mauricio liberou para você." : "Acompanhe as suas áreas, ações, sessões e testes.");
+  document.getElementById("subtitulo").textContent = master ? pessoa.email : (modo === "acompanhante" ? "Você acompanha " + primeiroNome + ". Aqui aparece só o que " + oQuem + " liberou para você." : "Acompanhe as suas áreas, ações, sessões e mapas.");
   document.getElementById("textoSigilo").textContent = modo === "acompanhante" ? "Sigiloso: você vê apenas o que foi liberado e não deve compartilhar com outras pessoas." : master
     ? "Sigiloso: só você e " + primeiroNome + " acessam. A equipe de suporte não vê nada desta página. As notas privadas das sessões só você vê."
-    : "Tudo o que está aqui é sigiloso: só você e o Mauricio têm acesso.";
+    : "Tudo o que está aqui é sigiloso: só você e " + oQuem + " têm acesso.";
   document.getElementById("areaTerapia").hidden = false;
 
   /* ---------- o que esta pessoa pode ver e editar (definido pelo Mauricio) ---------- */
@@ -472,7 +475,7 @@
     const dl = document.getElementById("listaTestes");
     if (dl) dl.innerHTML = nomes.map(function (n) { return '<option value="' + esc(n) + '">'; }).join("");
     const box = document.getElementById("listaTestesRes");
-    if (!nomes.length) { box.innerHTML = '<div class="cartao"><p class="vazio">Nenhum resultado de teste registrado ainda.</p></div>'; return; }
+    if (!nomes.length) { box.innerHTML = '<div class="cartao"><p class="vazio">Nenhum resultado de mapa registrado ainda.</p></div>'; return; }
     box.innerHTML = nomes.map(function (nome, k) {
       const l = testes.filter(function (t) { return t.teste === nome; });
       const comPont = l.filter(function (t) { return t.pontuacao !== null; });
@@ -481,13 +484,13 @@
         const a = +comPont[0].pontuacao, b = +comPont[comPont.length - 1].pontuacao;
         const melhorou = l[l.length - 1].menor_melhor ? b < a : b > a;
         const v = a ? Math.abs(b - a) / Math.abs(a) : 0;
-        leitura = '<li class="' + (b === a ? "" : (melhorou ? "bom" : "alerta")) + '">Do primeiro teste (' + dataBR(comPont[0].data) + ") para o último (" + dataBR(comPont[comPont.length - 1].data) +
+        leitura = '<li class="' + (b === a ? "" : (melhorou ? "bom" : "alerta")) + '">Do primeiro mapa (' + dataBR(comPont[0].data) + ") para o último (" + dataBR(comPont[comPont.length - 1].data) +
           "), a pontuação foi de " + String(a).replace(".", ",") + " para " + String(b).replace(".", ",") +
           (b === a ? ": sem mudança." : (melhorou ? ": melhora de " : ": piora de ") + pct(v) + ".") + "</li>";
-      } else leitura = '<li>Ao repetir este teste, aparece aqui a comparação com o primeiro resultado.</li>';
+      } else leitura = '<li>Ao repetir este mapa, aparece aqui a comparação com o primeiro resultado.</li>';
       return '<div class="cartao"><h2>' + esc(nome) + "</h2>" + '<ul class="insights" style="margin-bottom:14px">' + leitura + "</ul>" +
         '<div class="graficos"><div><span class="rotulo">Pontuação geral ao longo do tempo</span><div class="graf baixo"><canvas id="gt-' + k + '"></canvas></div></div>' +
-        '<div><span class="rotulo">Dimensões: primeiro x último teste</span><div class="graf baixo"><canvas id="gd-' + k + '"></canvas></div></div></div>' +
+        '<div><span class="rotulo">Dimensões: primeiro x último mapa</span><div class="graf baixo"><canvas id="gd-' + k + '"></canvas></div></div></div>' +
         '<div class="tabela-wrap" style="margin-top:14px"><table class="t"><thead><tr><th>Data</th><th class="n">Pontuação</th><th>Dimensões</th><th>Observação</th>' + (master ? "<th></th>" : "") + "</tr></thead><tbody>" +
         l.slice().reverse().map(function (t) {
           return "<tr><td>" + dataBR(t.data) + '</td><td class="n">' + (t.pontuacao === null ? "–" : String(t.pontuacao).replace(".", ",")) + '</td><td class="quebra">' +
@@ -558,7 +561,7 @@
     const ed = !!d.pode_editar && pode("cadastro", "editar");
     ["cadEndereco", "cadProf", "cadEc", "cadCpf"].forEach(function (id) { document.getElementById(id).disabled = !ed; });
     document.getElementById("cadSalvar").hidden = !ed;
-    document.getElementById("cadInfo").textContent = ed ? "Estas informações são opcionais. Para mudar o telefone ou o e-mail, fale com o Mauricio." : "Você pode ler, mas não editar.";
+    document.getElementById("cadInfo").textContent = ed ? "Estas informações são opcionais. Para mudar o telefone ou o e-mail, fale com " + oQuem + "." : "Você pode ler, mas não editar.";
   }
   document.getElementById("formCadastro").addEventListener("submit", async function (e) {
     e.preventDefault();
@@ -636,10 +639,9 @@
     }
   }
   /* ================= TESTES AGENDADOS ================= */
-  const SLUG_TESTE = "mauricio";
   const NOME_T = { travas: "Teste de Travas Mentais", tracos: "Teste de Traços de Caráter", mpcc: "MPCC · Perfil Comportamental", disc: "Análise Comportamental DISC", ansiedade: "Teste de Ansiedade", familia: "Raízes em Família", vida: "Mapa da Vida", procrastinacao: "Mapa da Procrastinação", profissional: "Mapa Profissional", autoestima: "Mapa da Autoestima", dinheiro: "Mapa do Dinheiro" };
   const PASTA_T = { travas: "teste-de-travas", tracos: "tracos-de-carater", mpcc: "mpcc", disc: "disc", ansiedade: "teste-de-ansiedade", familia: "travas-em-familia", vida: "mapa-da-vida", procrastinacao: "mapa-da-procrastinacao", profissional: "mapa-profissional", autoestima: "mapa-da-autoestima", dinheiro: "mapa-do-dinheiro" };
-  const linkTeste = function (c, teste) { return "https://ressignificarterapiaseconsultorias.com/" + SLUG_TESTE + "/" + (PASTA_T[teste] || PASTA_T.travas) + "/?c=" + encodeURIComponent(c); };   // o nome do teste vai no endereço
+  const linkTeste = function (c, teste) { return "https://ressignificarterapiaseconsultorias.com/" + (slugMapa ? encodeURIComponent(slugMapa) + "/" + (PASTA_T[teste] || PASTA_T.travas) : "teste") + "/?c=" + encodeURIComponent(c); };   // o nome do teste vai no endereço
   const somarDias = function (iso, n) { const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); };
   const fAg = document.getElementById("formAgendar");
   if (fAg) {
@@ -660,12 +662,12 @@
   function desenharAgendados() {
     const box = document.getElementById("cartaoAgendados"), ul = document.getElementById("listaAgendados");
     box.hidden = !agendados.length && !master;
-    if (!agendados.length) { ul.innerHTML = '<li class="vazio">Nenhum teste agendado ainda.</li>'; return; }
-    document.getElementById("tituloAgendados").textContent = master ? "Testes agendados" : "Seus testes";
+    if (!agendados.length) { ul.innerHTML = '<li class="vazio">Nenhum mapa agendado ainda.</li>'; return; }
+    document.getElementById("tituloAgendados").textContent = master ? "Mapas agendados" : "Seus mapas";
     ul.innerHTML = agendados.slice().sort(function (a, b) { return (a.status === "feito") - (b.status === "feito") || (a.disponivel_em < b.disponivel_em ? -1 : 1); }).map(function (t) {
       const nome = NOME_T[t.teste] || t.teste, libera = t.disponivel_em <= hoje, feito = t.status === "feito";
       let info, acoesHtml = "";
-      if (feito) info = "Feito em " + dataBR(t.feito_em) + ". " + (t.mostrar_resultado ? (master ? "O cliente vê o resultado." : "O resultado está logo abaixo.") : (master ? "O cliente ainda não vê o resultado." : "O Mauricio vai liberar o resultado para você."));
+      if (feito) info = "Feito em " + dataBR(t.feito_em) + ". " + (t.mostrar_resultado ? (master ? "O cliente vê o resultado." : "O resultado está logo abaixo.") : (master ? "O cliente ainda não vê o resultado." : oQuem.charAt(0).toUpperCase() + oQuem.slice(1) + " vai liberar o resultado para você."));
       else info = libera ? (master ? "Disponível para o cliente desde " + dataBR(t.disponivel_em) + "." : "Já pode fazer. Separe uns minutos com calma.") : "Disponível a partir de " + dataBR(t.disponivel_em) + ".";
       if (master) {
         info += " Código <b>" + esc(t.codigo) + "</b>.";
@@ -676,9 +678,9 @@
             '<a class="btn peq" style="background:#1FA855;color:#fff" target="_blank" rel="noopener" href="https://wa.me/' + String(pessoa.telefone || "").replace(/\D/g, "") + "?text=" + encodeURIComponent(msg) + '">Mandar no WhatsApp</a>' +
             '<button class="btn peq perigo" type="button" data-cancelar="' + t.id + '">Cancelar</button>') + "</div>";
       } else if (!feito && libera) {
-        acoesHtml = '<div style="margin-top:8px"><a class="btn auto" href="' + linkTeste(t.codigo, t.teste) + '" target="_blank" rel="noopener">Fazer o teste agora</a></div>';
+        acoesHtml = '<div style="margin-top:8px"><a class="btn auto" href="' + linkTeste(t.codigo, t.teste) + '" target="_blank" rel="noopener">Fazer o mapa agora</a></div>';
       }
-      return '<li class="acao' + (!feito && libera && !master ? " atrasada" : "") + '"><div class="acao-linha"><b>' + esc(nome) + "</b>" +
+      return '<li class="acao"><div class="acao-linha"><b>' + esc(nome) + "</b>" +
         '<span class="selo' + (feito ? " ok" : "") + '">' + (feito ? "Feito" : (libera ? "Disponível" : "Agendado")) + "</span></div>" +
         '<div class="acao-info">' + info + "</div>" + acoesHtml + "</li>";
     }).join("");
