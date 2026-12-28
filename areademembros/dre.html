@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="css/estilo.css?v=202611130100">
 <link rel="stylesheet" href="css/dre-casa.css?v=202612033">
 <link rel="stylesheet" href="css/dre-tema.css?v=202612033">
+<style>.cob-pergunta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;padding:12px 14px;border:1px solid #C9A24A;border-radius:12px}.cob-pergunta{scroll-margin-bottom:110px}.cob-pergunta[hidden]{display:none}.cob-pergunta b,.cob-pergunta small{flex:1 0 100%}#lCob{max-width:100%}</style>
 </head>
 <body>
 <div class="carregando" id="carregando">Carregando...</div>
@@ -79,6 +80,8 @@
                 <button type="button" class="tipo" data-tipo="cmv" aria-pressed="false">Custo<small>mercadoria para revender</small></button>
                 <button type="button" class="tipo" data-tipo="despesa" aria-pressed="false"><span data-rot="despesa">Despesa</span><small data-rot="despesaDica">aluguel, folha, contas</small></button>
               </div>
+              <div style="margin-top:14px" id="blocoCob" hidden><label for="lCob">É pagamento de um cliente?</label><select id="lCob"><option value="">Não é pagamento de cobrança</option></select>
+                <small id="lCobNota" hidden>Ao salvar, entra na DRE e na meta do mês, e a cobrança fica paga. A Lia para de cobrar por WhatsApp, e-mail e SMS.</small></div>
               <div class="grade g2" style="margin-top:14px">
                 <div><label for="lData">Data</label><input id="lData" type="date" required></div>
                 <div class="campo-valor"><label for="lValor">Valor (R$)</label><input id="lValor" inputmode="decimal" placeholder="0,00" required autocomplete="off"></div>
@@ -87,6 +90,7 @@
               <div style="margin-top:14px" id="blocoProduto"><label for="lProduto">Produto ou canal <span class="vazio">(opcional)</span></label><select id="lProduto"></select>
                 <small>Cadastre seus produtos e canais em Ajustes › Produtos e canais.</small></div>
               <div style="margin-top:14px"><label for="lDesc">Descrição <span class="vazio">(opcional)</span></label><input id="lDesc" maxlength="140" placeholder="Ex.: venda balcão, fornecedor X"></div>
+              <div class="cob-pergunta" id="lCobPergunta" role="alert" hidden></div>
               <div class="acoes">
                 <button class="btn auto" type="submit" id="lSalvar">Salvar lançamento</button>
                 <button class="btn auto contorno" type="submit" id="lSalvarOutro" data-outro="1">Salvar e lançar outro</button>
@@ -510,7 +514,7 @@
 <script src="js/i18n.js?v=202611110736"></script>
 <script src="js/fluxo.js?v=202612033"></script>
 <script src="js/painel-geral.js?v=202611120412"></script>
-<script src="js/dre.js?v=202612033"></script>
+<script src="js/dre.js?v=202612281"></script>
 <script src="js/terapia-cores.js?v=202612031"></script>
 <script src="js/dre-casa.js?v=202612034"></script>
 </body>
