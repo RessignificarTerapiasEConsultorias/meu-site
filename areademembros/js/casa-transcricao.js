@@ -8,7 +8,7 @@
   const esc = C.esc, LENTO = 27000, LENTO_CPU = 45000, TRAVOU = 120000, IA_PRIMEIRA = 75000, IA_CADA = 240000, IA_TEXTO = 700, JS = "js/transcrever.js?v=20261227b";
   const por = new Map();            /* id da sessão -> { sid, fila, falas, base, autoriz, chamada, urgente, total, feitos, erro } */
   const banco = {};                 /* o que já está guardado: id -> linha, sem o texto */
-  let motor = null, abrindo = null, pesado = false, rodando = false, aoBaixar = null, dorme = 0, baixado = null, temGpu = false, ultimo = 1e9;
+  let motor = null, abrindo = null, pesado = false, rodando = false, aoBaixar = null, dorme = 0, baixado = null, temGpu = false, ultimo = 1e9, aliviar = false, lentos = 0;
   const z = function (n) { return String(n).padStart(2, "0"); };
   const rel = function (s) { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600); return (h ? h + ":" : "") + z(Math.floor(s % 3600 / 60)) + ":" + z(s % 60); };
   const pausa = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
@@ -35,7 +35,7 @@
 
   /* ---------- o motor, um para toda a página ---------- */
   function script() { return window.Transcrever ? Promise.resolve() : new Promise(function (ok, no) { const s = document.createElement("script"); s.src = JS; s.onload = ok; s.onerror = function () { no(new Error("sem internet")); }; document.head.appendChild(s); }); }
-  const escolhida = function () { try { return localStorage.getItem("transcricao_versao") || ""; } catch (e) { return ""; } };
+  const escolhida = function () { try { return localStorage.getItem("transcricao_versao") || localStorage.getItem("transcricao_lenta") || ""; } catch (e) { return ""; } };
   function ligar() {
     clearTimeout(dorme); if (motor) return Promise.resolve(motor); if (abrindo) return abrindo;
     abrindo = (async function () {
@@ -79,9 +79,17 @@
         t.fila.shift(); t.feitos++;
         if (r) juntar(t, x, r);
         ultimo = performance.now() - a;
-        if (t.chamada && !t.urgente && ultimo > (temGpu ? LENTO : LENTO_CPU)) pesado = true;
+        /* demorou mais do que a própria fala, duas vezes seguidas: troca para a versão mais leve e continua. Só para se nem a leve der conta */
+        const demorou = !r || ultimo > Math.max(8000, x.som.length / 16000 * 800); lentos = demorou ? lentos + 1 : 0;
+        if (t.chamada && !t.urgente && lentos >= 2) {
+          if (temGpu && escolhida() !== "leve") { try { localStorage.setItem("transcricao_lenta", "leve"); } catch (e) {} lentos = 0; if (escolhida() === "leve" && motor) { motor.parar(); motor = null; baixado = null; } }
+          else if (ultimo > (temGpu ? LENTO : LENTO_CPU)) pesado = true;
+        }
         avisar(t.sid);
         if (!t.fila.length || performance.now() - t.salvoEm > 15000) { t.salvoEm = performance.now(); if (await guardar(t, false)) rascunhar(t); }
+        /* durante a chamada, descansa entre um trecho e outro: a imagem e o som usam o mesmo computador. O que atrasar vira texto depois */
+        const ate = performance.now() + Math.min(15000, ultimo * (aliviar ? 1.5 : 0.3));
+        while (t.chamada && !t.urgente && performance.now() < ate) await pausa(100);
       }
     } finally { rodando = false; }
     if (motor) descansar();
@@ -160,6 +168,7 @@
       t.fila.push(x); t.total++; t.resumo = null; avisar(sid); tocar();
     },
     chamada: function (sid, on) { const t = por.get(sid); if (t && t.chamada !== on) { t.chamada = on; tocar(); } },
+    aliviar: function (on) { aliviar = !!on; },   /* a sala avisou que o computador está sobrecarregado */
     aquecer: function () { ligar().then(function () { descansar(900000); }, function () {}); },
     tem: function (sid) { const t = por.get(sid); return !!(t && t.total) || !!banco[sid]; },
     /* o que a aba "Ao vivo" mostra */
@@ -300,7 +309,7 @@
       '<button class="t-btn sec" type="button" id="jBaixar">Preparar agora</button> <a class="ks-link" href="teste-transcricao.html" style="margin-left:10px">Testar a transcrição</a><p class="k-mini" id="jBaixado" role="status" style="margin:10px 0 0"></p></section>';
     const q = function (x) { return raiz.querySelector(x); };
     q("#jSalvarS").addEventListener("click", async function (e) { e.target.classList.add("carregando"); await salvar({ gravar_auto: C.lerChave(raiz, "jGravar"), transcrever_auto: C.lerChave(raiz, "jTransc"), gravar_tipo: q("#jTipo").value }); e.target.classList.remove("carregando"); });
-    q("#jVersao").addEventListener("change", function () { try { localStorage.setItem("transcricao_versao", this.value); } catch (e) {} if (motor && !rodando) { motor.parar(); motor = null; } q("#jBaixado").textContent = ""; });
+    q("#jVersao").addEventListener("change", function () { try { localStorage.setItem("transcricao_versao", this.value); localStorage.removeItem("transcricao_lenta"); } catch (e) {} if (motor && !rodando) { motor.parar(); motor = null; } q("#jBaixado").textContent = ""; });
     q("#jBaixar").addEventListener("click", async function () {
       const b = this, p = q("#jBaixado"); b.disabled = true; p.textContent = "Abrindo…"; aoBaixar = function (x) { p.textContent = x > 0.98 ? "Preparando. Pode levar um minuto…" : "Baixando: " + Math.round(x * 100) + "%"; };
       try { const m = await ligar(); p.textContent = "Pronto: versão " + (m.versao === "melhor" ? "de melhor qualidade" : "mais leve") + ". " + (pesado ? "Este computador é simples para isso: o texto fica pronto alguns minutos depois da chamada." : "O texto aparece durante a chamada, na aba Ao vivo." + (temGpu ? "" : " Sem placa de vídeo compatível, ele vem com um pouco de atraso.")); descansar(); }

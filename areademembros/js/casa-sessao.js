@@ -404,7 +404,7 @@
     if (!S.fim) { if (S.sala.gente > 0) { if (!S.r.inicio) S.r.inicio = Date.now(); S.r.saida = null; } else if (S.r.inicio && !S.r.saida) S.r.saida = Date.now(); guardar(); }
     if (e.data.anfitriao && !e.data.temSessao && sessao()) paraSala({ acao: "sessao", sessao: { id: S.id, cliente: cliente().nome || "", numero: C.numSessao(sessao()), gravar: autoDe().gravar, transcrever: autoDe().transcrever, tipo: (C.d.ajustes && C.d.ajustes.gravar_tipo) || "video" } });
     S.sala.auto = e.data.auto || null; if (S.sala.auto && !S.fim) { S.r.auto = { gravar: !!S.sala.auto.gravar, transcrever: !!S.sala.auto.transcrever }; guardar(); }
-    C.transcricao.chamada(S.id, S.sala.estado === "chamada");
+    C.transcricao.chamada(S.id, S.sala.estado === "chamada"); C.transcricao.aliviar(!!e.data.pesado);
     if (S.sala.auto && S.sala.auto.transcrever && !S.fim && !S.sala.quente) { S.sala.quente = true; C.transcricao.aquecer(); }   /* a IA já fica aberta antes da primeira fala */
     if (!e.data.temSessao) S.sala.curto = null;
     if (S.sala.auto && S.sala.auto.texto === "ligada" && !S.r.viuVivo && !S.fim) { S.r.viuVivo = true; guardar(); if (S.aba === "roteiro" && naRota()) { S.aba = "vivo"; S.rolagem = 0; pintar(); } }   /* na primeira vez, abre a aba sozinha */
