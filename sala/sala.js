@@ -260,6 +260,7 @@
     else if (call && emChamada && call.participants().local && faixa(call.participants().local, "screenVideo")) h = 'Você está mostrando a sua tela. <button type="button" data-parar-tela>Parar</button>';
     else if (redeRuim) h = "Sua internet está fraca. Diminuí a imagem para o som não falhar.";
     else if (cpuAlta) h = "Este aparelho está sobrecarregado. Diminuí a imagem. Se puder, feche outros programas.";
+    else if (pausaDeQuem()) h = esc(pausaDeQuem());
     else { const n = redeRuimDeQuem(); if (n) h = "A internet de " + esc(n) + " está fraca."; }
     if (f._h !== h) { f._h = h; f.innerHTML = h; }
     f.hidden = !h;
@@ -419,7 +420,9 @@
     call.on("network-connection", function (ev) { if (!ev) return; if (ev.event === "interrupted") reconectando = true; else if (ev.event === "connected") reconectando = false; pintarFaixa(); });
     call.on("network-quality-change", function (ev) { const q = ev && (ev.networkState || ev.threshold); const antes = redeRuim; redeRuim = q === "low" || q === "bad" || q === "very-low"; if (antes !== redeRuim) contarRede(); ajustar(); });
     call.on("cpu-load-change", function (ev) { cpuAlta = !!ev && ev.cpuLoadState === "high"; ajustar(); });
-    call.on("participant-joined", function () { if (redeRuim) contarRede(); });
+    call.on("participant-joined", function (ev) { if (redeRuim) contarRede(); if (ev && ev.participant) foraDe.delete(ev.participant.user_name); pintarFaixa(); });
+    call.on("participant-left", function (ev) { const p = ev && ev.participant; if (p && pausaDe.get(p.session_id)) { pausaDe.delete(p.session_id); foraDe.set(p.user_name, Date.now()); } pintarFaixa(); });
+    call.on("track-stopped", function (ev) { const p = ev && ev.participant; if (p && p.local && emChamada) religar(2000); });
     call.on("error", function (ev) {
       const t = ev && ev.error && ev.error.type, dito = String((ev && ev.errorMsg) || (ev && ev.error && ev.error.msg) || "").slice(0, 120);
       try { console.log("sala: a Daily encerrou com erro:", t || "(sem tipo)", dito); } catch (e) {}
@@ -432,11 +435,11 @@
         : motivoSaida === "cheia" ? "Não consegui entrar na sala. Ela está cheia."
         : "Não consegui entrar na sala. Tente de novo." + (anfitriao && dito && motivoSaida === "conexao" ? " Motivo informado pela Daily: " + dito + "." : ""));
     });
-    call.on("app-message", function (ev) { const d = ev && ev.data; if (d && d.sala === "rede") { redeDe.set(ev.fromId, d.ruim === true); pintarFaixa(); return; } if (grava) grava.mensagem(ev); });
+    call.on("app-message", function (ev) { const d = ev && ev.data; if (d && d.sala === "rede") { redeDe.set(ev.fromId, d.ruim === true); pintarFaixa(); return; } if (d && d.sala === "pausa") { if (d.on === true) pausaDe.set(ev.fromId, 1); else pausaDe.delete(ev.fromId); pintarFaixa(); return; } if (grava) grava.mensagem(ev); });
     call.on("left-meeting", function () { if (emChamada) saiu(); });
   }
   async function prepararChamada() {
-    try { await carregarScript(DAILY_JS); } catch (e) { aviso("antesAviso", "Não consegui carregar a chamada. Confira a internet e atualize a página."); return; }
+    try { if (!(window.Daily || window.DailyIframe)) await carregarScript(DAILY_JS); } catch (e) { aviso("antesAviso", "Não consegui carregar a chamada. Confira a internet e atualize a página."); return; }
     const D = window.Daily || window.DailyIframe;
     if (!D || typeof D.createCallObject !== "function") { aviso("antesAviso", "Não consegui carregar a chamada. Atualize a página."); return; }
     let sup = { supported: true };
@@ -454,7 +457,7 @@
     try { const r0 = await Promise.race([call.enumerateDevices(), new Promise(function (r) { setTimeout(function () { r(null); }, 2500); })]); aparelhos = (r0 && r0.devices) || []; } catch (e) {}
     if (guardadoDe("cam")) abrir.videoSource = guardadoDe("cam");
     if (guardadoDe("mic")) abrir.audioSource = guardadoDe("mic");
-    try { await call.startCamera(abrir); } catch (e) { /* o aviso vem pelo evento camera-error */ }
+    try { await (voltando ? ateQue(call.startCamera(abrir), 12000) : call.startCamera(abrir)); } catch (e) { /* o aviso vem pelo evento camera-error */ }
     clearTimeout(lembrete); if (/Toque em Permitir\.$/.test($("antesAviso").textContent)) aviso("antesAviso", "");
     try { if (typeof call.startLocalAudioLevelObserver === "function") call.startLocalAudioLevelObserver(150); } catch (e) {}
     $("entrar").disabled = false;
@@ -462,13 +465,14 @@
     try { await atualizarAparelhos(); await aplicarGuardados(); await atualizarAparelhos(); } catch (e) {}
     pintar();
   }
-  async function entrar() {
+  async function entrar(auto) {
+    auto = auto === true;
     const b = $("entrar"), nome = anfitriao ? "" : $("nome").value.replace(/\s+/g, " ").trim();
     aviso("antesAviso", "");
     if (!anfitriao && nome.length < 2) { aviso("antesAviso", "Escreva o seu nome para entrar."); $("nome").focus(); return; }
     if (!call) { aviso("antesAviso", "A chamada ainda está carregando. Espere um instante e toque de novo."); return; }
     b.disabled = true; b.textContent = "Entrando…";
-    if (anfitriao && DENTRO && grava) grava.aoEntrar();   /* gravação automática: o login do Google abre neste toque */
+    if (!auto && anfitriao && DENTRO && grava) grava.aoEntrar();   /* gravação automática: o login do Google abre neste toque */
     const r = await funcao({ acao: "entrar", codigo: codigo, nome: nome });
     if (!r.ok) {
       b.disabled = false; b.textContent = "Entrar na sala";
@@ -480,7 +484,9 @@
     motivoSaida = "";
     try { await call.join({ url: r.url, token: r.token }); }
     catch (e) { if ($("sala").dataset.estado === "antes") { b.disabled = false; b.textContent = "Entrar na sala"; if (!$("antesAviso").textContent) aviso("antesAviso", "Não consegui entrar na sala. Tente de novo."); } return; }
-    economia = false; redeRuim = false; cpuAlta = false; redeDe.clear();
+    economia = false; redeRuim = false; cpuAlta = false; redeDe.clear(); foraDe.clear(); emPausa = false; religaN = 0;
+    if (!auto) { try { quer.mic = call.localAudio() !== false; quer.cam = call.localVideo() !== false; } catch (e) {} }
+    lembrar(true);
     emChamada = true; entrouEm = Date.now(); sozinhoDesde = 0;
     try { if (typeof call.stopLocalAudioLevelObserver === "function") call.stopLocalAudioLevelObserver(); } catch (e) {}
     ligar($("previa"), null);
@@ -501,12 +507,72 @@
   async function travarTela() { try { if (navigator.wakeLock && document.visibilityState === "visible") trava = await navigator.wakeLock.request("screen"); } catch (e) {} }
   document.addEventListener("visibilitychange", function () { if (emChamada && document.visibilityState === "visible") travarTela(); });
 
+  /* ---------- pausa e volta sozinha ----------
+     Atendeu uma ligação ou abriu outro aplicativo: o celular tira a câmera e o microfone da página e pode derrubar a chamada.
+     Quem ficou vê que a pessoa está em pausa. Quando ela volta para esta tela, a sala entra de novo sem perguntar nada. */
+  const VOLTA_MS = 15 * 60000, CHAVE_VOLTA = "sala_volta", quer = { mic: true, cam: true }, pausaDe = new Map(), foraDe = new Map();
+  let voltando = false, voltaAte = 0, voltaTempo = 0, tentando = false, vezes = 0, destruindo = null, religa = 0, religaN = 0, emPausa = false;
+  function lembrar(on) { try { if (on) sessionStorage.setItem(CHAVE_VOLTA, JSON.stringify({ c: codigo, em: Date.now(), mic: quer.mic, cam: quer.cam })); else sessionStorage.removeItem(CHAVE_VOLTA); } catch (e) {} }
+  function lembrado() { try { const v = JSON.parse(sessionStorage.getItem(CHAVE_VOLTA) || "null"); return v && v.c === codigo && Date.now() - v.em < VOLTA_MS ? v : null; } catch (e) { return null; } }
+  const ateQue = function (p, ms) { return Promise.race([Promise.resolve(p), new Promise(function (r) { setTimeout(r, ms); })]); };   /* a volta não fica presa esperando a câmera */
+  function comecarVolta() {
+    voltando = true; vezes = 0; voltaAte = Date.now() + VOLTA_MS; lembrar(true);
+    $("saiuTitulo").textContent = "A chamada foi interrompida"; $("saiuTexto").textContent = "Estou voltando para a sala. Se você atendeu uma ligação, termine com calma: a volta é automática quando esta tela estiver aberta.";
+    $("saiuAcoes").innerHTML = '<button class="sl-btn" type="button" data-voltar>Voltar agora</button><button class="sl-btn sec" type="button" data-nao-voltar>Não voltar</button>';
+    mostrar("saiu"); marcarVolta(1200);
+  }
+  function marcarVolta(ms) { clearTimeout(voltaTempo); if (voltando) voltaTempo = setTimeout(tentarVolta, ms); }
+  function pararVolta() { voltando = false; clearTimeout(voltaTempo); lembrar(false); }
+  async function tentarVolta() {
+    if (!voltando || tentando) return;
+    if (document.visibilityState !== "visible" || navigator.onLine === false) return;   /* quando a tela ou a internet voltar, tenta na hora */
+    if (Date.now() > voltaAte) { pararVolta(); motivoSaida = "conexao"; return telaSaiu(); }
+    tentando = true; vezes++;
+    try { await ateQue(destruindo, 5000); if (call) { const c = call; call = null; await ateQue(c.destroy(), 5000); } await prepararChamada(); if (call && voltando) { aplicarQuer(); await entrar(true); } } catch (e) {}
+    tentando = false;
+    if (emChamada) { voltando = false; return religar(3000); }
+    if ($("sala").dataset.estado === "fim") return pararVolta();   /* a sala foi encerrada enquanto isso */
+    if (voltando) { if ($("sala").dataset.estado !== "saiu") mostrar("saiu"); marcarVolta(Math.min(15000, 2000 * vezes)); }
+  }
+  /* quem estava com o microfone ou a câmera desligados volta do mesmo jeito */
+  function aplicarQuer() { try { if (!quer.mic) call.setLocalAudio(false); if (!quer.cam) call.setLocalVideo(false); } catch (e) {} }
+  const parou = function (tipo) { const p = call && call.participants().local, t = p && p.tracks && p.tracks[tipo], f = t && (t.persistentTrack || t.track); return !t || t.state === "blocked" && !(t.blocked && t.blocked.byPermissions) || !(t.state === "blocked") && (!f || f.readyState === "ended" || f.muted); };
+  /* a ligação terminou e a chamada continua de pé: pega de volta o microfone e a câmera que o celular tirou */
+  function religar(ms) { clearTimeout(religa); religa = setTimeout(function () {
+    if (!emChamada || !call || document.visibilityState !== "visible") return;
+    const m = quer.mic && parou("audio"), v = quer.cam && parou("video");
+    if (!m && !v) { religaN = 0; return pausar(false); }
+    if (++religaN > 60) return;
+    try { if (m) { call.setLocalAudio(false, { forceDiscardTrack: true }); call.setLocalAudio(true); } if (v) { call.setLocalVideo(false); call.setLocalVideo(true); } } catch (e) {}
+    religar(4000);
+  }, ms); }
+  function pausar(on) { if (emPausa === on) return; emPausa = on; if (emChamada && call) try { call.sendAppMessage({ sala: "pausa", on: on }, "*"); } catch (e) {} }
+  const primeiroNome = function (n) { return String(n || "A outra pessoa").split(" ")[0]; };
+  function pausaDeQuem() {
+    if (!call || !emChamada) return ""; const ps = call.participants();
+    foraDe.forEach(function (em, n) { if (Date.now() - em > VOLTA_MS) foraDe.delete(n); });
+    const k = Object.keys(ps).find(function (k) { return k !== "local" && pausaDe.get(ps[k].session_id); });
+    if (k) return primeiroNome(ps[k].user_name) + " está em pausa: atendeu uma ligação ou abriu outro aplicativo.";
+    const n = foraDe.keys().next().value; return n ? primeiroNome(n) + " caiu ao sair da tela. A volta é automática quando abrir a sala de novo." : "";
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible") { if (voltando) marcarVolta(300); else if (emChamada) religar(1500); }
+    else if (emChamada) { lembrar(true); if (movel) pausar(true); }
+  });
+  window.addEventListener("online", function () { if (voltando) marcarVolta(500); });
+  window.addEventListener("pageshow", function (e) { if (e.persisted && voltando) marcarVolta(300); });
+
   function saiu() {
     if (grava) grava.saiu();   /* antes de soltar as imagens e os sons: fecha a gravação e termina o envio */
-    emChamada = false; clearInterval(relogio); clearTimeout(voltaEm); $("slTempo").hidden = true; $("aparelhos").hidden = true;
+    emChamada = false; clearInterval(relogio); clearTimeout(voltaEm); clearTimeout(religa); emPausa = false; pausaDe.clear(); $("slTempo").hidden = true; $("aparelhos").hidden = true;
     try { if (trava) trava.release(); } catch (e) {} trava = null;
     quadros.forEach(function (el) { ligar(el.querySelector("video"), null); el.remove(); }); quadros.clear();
     sons.forEach(function (a) { ligar(a, null); a.remove(); }); sons.clear(); ligar($("eu"), null);
+    try { if (call && typeof call.destroy === "function") destruindo = Promise.resolve(call.destroy()).catch(function () {}); } catch (e) {} call = null;
+    if (motivoSaida === "" || motivoSaida === "conexao") return comecarVolta();   /* não foi a pessoa que saiu: volta sozinha */
+    lembrar(false); telaSaiu();
+  }
+  function telaSaiu() {
     const T = {
       encerrou: ["Sala encerrada", "O link deixou de funcionar. Para outra sessão, crie uma sala nova."],
       ejetado: ["A sessão foi encerrada", anfitriao ? "A sala foi fechada." : "Quem atende você fechou a sala."],
@@ -523,7 +589,6 @@
     $("saiuTitulo").textContent = T[0]; $("saiuTexto").textContent = T[1] + (aberta ? (DENTRO ? " A sala continua aberta. Para fechar, encerre a sessão no painel ao lado." : " A sala continua aberta e o link ainda funciona. Se a sessão acabou, encerre a sala.") : "");
     $("saiuAcoes").innerHTML = (volta ? '<button class="sl-btn" type="button" data-de-novo>Entrar de novo</button>' : "") + (aberta && !DENTRO ? '<button class="sl-btn perigo" type="button" data-encerrar-depois>Encerrar a sala</button>' : "") + (anfitriao && !DENTRO ? '<a class="sl-btn sec" href="' + AREA + '">Voltar para a Clínica</a>' : "");
     mostrar("saiu");
-    try { if (call && typeof call.destroy === "function") call.destroy(); } catch (e) {} call = null;
   }
   async function sair() { if (!call) return; motivoSaida = "saiu"; try { await call.leave(); } catch (e) { saiu(); } }
   async function encerrar(botao) {
@@ -538,7 +603,7 @@
   /* a tela da sessão mandou encerrar: tira as pessoas, apaga a sala e sai (a confirmação já foi feita lá) */
   async function encerrarDeFora() {
     if (!anfitriao) return;
-    motivoSaida = "encerrou";
+    pararVolta(); motivoSaida = "encerrou";
     try { if (call && emChamada) { const ps = call.participants(); Object.keys(ps).forEach(function (k) { if (k !== "local") call.updateParticipant(k, { eject: true }); }); } } catch (e) {}
     await funcao({ acao: "encerrar", codigo: codigo });
     if (call && emChamada) { try { await call.leave(); } catch (e) { saiu(); } return; }
@@ -560,6 +625,8 @@
   document.addEventListener("click", function (e) {
     const b = e.target.closest("button,a"); if (!b) return;
     if (b.hasAttribute("data-copiar")) return void copiar(b);
+    if (b.hasAttribute("data-voltar")) { vezes = 0; return void marcarVolta(0); }
+    if (b.hasAttribute("data-nao-voltar")) { pararVolta(); motivoSaida = "saiu"; if (call) { try { call.destroy(); } catch (e2) {} call = null; } return void telaSaiu(); }
     if (b.hasAttribute("data-de-novo")) return void location.reload();
     if (b.hasAttribute("data-encerrar")) return void encerrar(b);
     if (b.hasAttribute("data-encerrar-depois")) {   /* quem atende já saiu da chamada e encerra a sala pela tela de saída */
@@ -575,8 +642,8 @@
     if (b.hasAttribute("data-ap-fechar")) return void fecharAparelhos();
     if (!call) return;
     if (b.hasAttribute("data-ajustes")) return void abrirAparelhos(b);
-    if (b.hasAttribute("data-mic")) { try { call.setLocalAudio(!call.localAudio()); } catch (e2) {} return; }
-    if (b.hasAttribute("data-cam")) { try { call.setLocalVideo(!call.localVideo()); } catch (e2) {} return; }
+    if (b.hasAttribute("data-mic")) { try { quer.mic = !call.localAudio(); call.setLocalAudio(!call.localAudio()); } catch (e2) {} return; }
+    if (b.hasAttribute("data-cam")) { try { quer.cam = !call.localVideo(); call.setLocalVideo(!call.localVideo()); } catch (e2) {} return; }
     if (b.id === "cVirar") { try { call.cycleCamera({ preferDifferentFacingMode: true }); } catch (e2) {} return; }
     if (b.id === "cTela") { try { if (faixa(call.participants().local, "screenVideo")) call.stopScreenShare(); else call.startScreenShare(); } catch (e2) {} return; }
     if (b.id === "cSala") { painelAberto = !painelAberto; return void pintar(); }
@@ -607,6 +674,9 @@
     $("slTitulo").textContent = anfitriao ? "Sua sala" : (r.com ? "Sessão com " + r.com : "Sala de sessão");
     document.title = $("slTitulo").textContent + " | Ressignificar";
     if (/FBAN|FBAV|Instagram|Line\//i.test(navigator.userAgent)) aviso("antesAviso", "Se a câmera não abrir aqui, toque nos três pontinhos e escolha abrir no navegador.", "info");
+    /* a página recarregou no meio da chamada (o celular fecha páginas que ficam atrás de outro aplicativo): entra direto */
+    const v = lembrado();
+    if (v && (anfitriao || $("nome").value.trim().length > 1)) { quer.mic = v.mic !== false; quer.cam = v.cam !== false; return comecarVolta(); }
     mostrar("antes");
     prepararChamada();
   })();
