@@ -213,7 +213,7 @@
     lCobPergunta.innerHTML = "<b>Este valor é igual ao de uma cobrança em aberto. É o pagamento dela?</b>" + iguais.map(function (c) {
       return '<button type="button" class="btn peq" data-cob-sim="' + c.id + '">Sim: ' + esc(cobNome(c)) + ", vence " + dataBR(c.vencimento) + "</button>";
     }).join("") + '<button type="button" class="btn peq contorno" data-cob-nao>Não é</button><small>Depois de responder, toque em Salvar.</small>';
-    lCobPergunta.hidden = false; lCobPergunta.scrollIntoView({ block: "nearest" }); lCobPergunta.querySelector("button").focus();
+    lCobPergunta.hidden = false; lCobPergunta.querySelector("button").focus({ preventScroll: true }); lCobPergunta.scrollIntoView({ block: "center" });
     return true;
   }
 
