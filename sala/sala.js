@@ -25,6 +25,7 @@
     tela: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M12 13V8m-2.5 2.5L12 8l2.5 2.5"/></svg>',
     link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/></svg>',
     ajustes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M19 6h1M4 12h3M13 12h7M4 18h10M20 18h0"/><circle cx="16" cy="6" r="2.2"/><circle cx="10" cy="12" r="2.2"/><circle cx="17" cy="18" r="2.2"/></svg>',
+    ruido: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4M7 7v10M11 4v16M15 8v8"/><path d="M19 5l.6 1.600 1.600.6-1.600.6L19 9.400l-.6-1.600-1.600-.6 1.600-.6z"/></svg>',
     sair: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13.500c5.500-4.700 12.500-4.700 18 0l-1.800 2.700-4-1.500v-2.400a9 9 0 0 0-6.400 0v2.400l-4 1.500z"/></svg>'
   };
 
@@ -258,6 +259,7 @@
     if (reconectando) h = "Reconectando…";
     else if (somTravado) h = 'O som está parado. <button type="button" data-som>Tocar o som</button>';
     else if (call && emChamada && call.participants().local && faixa(call.participants().local, "screenVideo")) h = 'Você está mostrando a sua tela. <button type="button" data-parar-tela>Parar</button>';
+    else if (ruidoAviso) h = esc(ruidoAviso);
     else if (redeRuim) h = "Sua internet está fraca. Diminuí a imagem para o som não falhar.";
     else if (cpuAlta) h = "Este aparelho está sobrecarregado. Diminuí a imagem. Se puder, feche outros programas.";
     else if (pausaDeQuem()) h = esc(pausaDeQuem());
@@ -419,7 +421,8 @@
     call.on("local-audio-level", function (ev) { const w = Math.min(100, Math.round((ev && ev.audioLevel || 0) * 300)) + "%"; $("nivel").style.width = w; $("apNivel").style.width = w; });
     call.on("network-connection", function (ev) { if (!ev) return; if (ev.event === "interrupted") reconectando = true; else if (ev.event === "connected") reconectando = false; pintarFaixa(); });
     call.on("network-quality-change", function (ev) { const q = ev && (ev.networkState || ev.threshold); const antes = redeRuim; redeRuim = q === "low" || q === "bad" || q === "very-low"; if (antes !== redeRuim) contarRede(); ajustar(); });
-    call.on("cpu-load-change", function (ev) { cpuAlta = !!ev && ev.cpuLoadState === "high"; ajustar(); });
+    call.on("cpu-load-change", function (ev) { cpuAlta = !!ev && ev.cpuLoadState === "high"; ajustar(); if (cpuAlta && ruido) trocarRuido(false, "Este aparelho ficou sobrecarregado: desliguei o filtro de ruído."); });
+    call.on("nonfatal-error", function (ev) { if (ev && ev.type === "audio-processor-error") ruidoFalhou(); });
     call.on("participant-joined", function (ev) { if (redeRuim) contarRede(); if (ev && ev.participant) foraDe.delete(ev.participant.user_name); pintarFaixa(); });
     call.on("participant-left", function (ev) { const p = ev && ev.participant; if (p && pausaDe.get(p.session_id)) { pausaDe.delete(p.session_id); foraDe.set(p.user_name, Date.now()); } pintarFaixa(); });
     call.on("track-stopped", function (ev) { const p = ev && ev.participant; if (p && p.local && emChamada) religar(2000); });
@@ -445,7 +448,7 @@
     let sup = { supported: true };
     try { if (typeof D.supportedBrowser === "function") sup = D.supportedBrowser() || sup; } catch (e) {}
     if (sup.supported === false) return fim("navegador");
-    movel = !!sup.mobile || /Android|iPhone|iPad/i.test(navigator.userAgent); podeTela = !!sup.supportsScreenShare && !movel;
+    movel = !!sup.mobile || /Android|iPhone|iPad/i.test(navigator.userAgent); podeTela = !!sup.supportsScreenShare && !movel; ruidoPode = !!sup.supportsAudioProcessing; ruido = false; pintarRuido();
     $("cVirar").hidden = !movel; $("cTela").hidden = !(podeTela && anfitriao);
     try { call = D.createCallObject({ subscribeToTracksAutomatically: true, sendSettings: Object.assign(qualidade(false), { screenVideo: "motion-and-detail-balanced" }) }); } catch (e) { aviso("antesAviso", "Não consegui abrir a chamada. Atualize a página."); return; }
     eventos();
@@ -485,7 +488,7 @@
     try { await call.join({ url: r.url, token: r.token }); }
     catch (e) { if ($("sala").dataset.estado === "antes") { b.disabled = false; b.textContent = "Entrar na sala"; if (!$("antesAviso").textContent) aviso("antesAviso", "Não consegui entrar na sala. Tente de novo."); } return; }
     economia = false; redeRuim = false; cpuAlta = false; redeDe.clear(); foraDe.clear(); emPausa = false; religaN = 0;
-    if (!auto) { try { quer.mic = call.localAudio() !== false; quer.cam = call.localVideo() !== false; } catch (e) {} }
+    if (!auto) { quer.ruido = false; try { quer.mic = call.localAudio() !== false; quer.cam = call.localVideo() !== false; } catch (e) {} }
     lembrar(true);
     emChamada = true; entrouEm = Date.now(); sozinhoDesde = 0;
     try { if (typeof call.stopLocalAudioLevelObserver === "function") call.stopLocalAudioLevelObserver(); } catch (e) {}
@@ -507,10 +510,30 @@
   async function travarTela() { try { if (navigator.wakeLock && document.visibilityState === "visible") trava = await navigator.wakeLock.request("screen"); } catch (e) {} }
   document.addEventListener("visibilitychange", function () { if (emChamada && document.visibilityState === "visible") travarTela(); });
 
+  /* ---------- reduzir ruído ----------
+     Filtro da Daily no microfone de quem liga: tira ventilador, rua, teclado. Pesa no processador e é cobrado por minuto de uso:
+     começa sempre desligado, e a sala desliga sozinha se o aparelho não der conta. */
+  let ruido = false, ruidoMexendo = false, ruidoPode = false, ruidoAviso = "", ruidoTempo = 0;
+  function pintarRuido() { const b = $("cRuido"); b.hidden = !ruidoPode; b.disabled = ruidoMexendo; b.classList.toggle("ativo", ruido); b.setAttribute("aria-pressed", String(ruido)); b.querySelector("span").textContent = movel ? "Ruído" : ruidoMexendo ? "Um instante" : ruido ? "Ruído reduzido" : "Reduzir ruído"; b.setAttribute("aria-label", ruido ? "Desligar o filtro de ruído" : "Reduzir o ruído do meu microfone"); }
+  function avisarRuido(t) { ruidoAviso = t; clearTimeout(ruidoTempo); ruidoTempo = setTimeout(function () { ruidoAviso = ""; pintarFaixa(); }, 9000); pintarFaixa(); }
+  async function trocarRuido(on, aviso) {
+    if (!call || !ruidoPode || ruidoMexendo) return;
+    ruidoMexendo = true; pintarRuido(); let certo = true;
+    try { await call.updateInputSettings({ audio: { processor: { type: on ? "noise-cancellation" : "none" } } }); } catch (e) { certo = false; }
+    ruidoMexendo = false; ruido = on && certo; quer.ruido = ruido; pintarRuido();
+    if (on && !certo) avisarRuido("Não consegui ligar o filtro de ruído neste aparelho. O seu microfone continua como estava."); else if (aviso) avisarRuido(aviso);
+  }
+  /* quando o filtro falha, a Daily desliga o microfone: liga de novo, sem o filtro */
+  function ruidoFalhou() {
+    ruido = false; quer.ruido = false; pintarRuido();
+    if (quer.mic && call) try { call.setLocalAudio(true); } catch (e) {}
+    avisarRuido("O filtro de ruído pesou neste aparelho e foi desligado. O seu microfone continua ligado.");
+  }
+
   /* ---------- pausa e volta sozinha ----------
      Atendeu uma ligação ou abriu outro aplicativo: o celular tira a câmera e o microfone da página e pode derrubar a chamada.
      Quem ficou vê que a pessoa está em pausa. Quando ela volta para esta tela, a sala entra de novo sem perguntar nada. */
-  const VOLTA_MS = 15 * 60000, CHAVE_VOLTA = "sala_volta", quer = { mic: true, cam: true }, pausaDe = new Map(), foraDe = new Map();
+  const VOLTA_MS = 15 * 60000, CHAVE_VOLTA = "sala_volta", quer = { mic: true, cam: true, ruido: false }, pausaDe = new Map(), foraDe = new Map();
   let voltando = false, voltaAte = 0, voltaTempo = 0, tentando = false, vezes = 0, destruindo = null, religa = 0, religaN = 0, emPausa = false;
   function lembrar(on) { try { if (on) sessionStorage.setItem(CHAVE_VOLTA, JSON.stringify({ c: codigo, em: Date.now(), mic: quer.mic, cam: quer.cam })); else sessionStorage.removeItem(CHAVE_VOLTA); } catch (e) {} }
   function lembrado() { try { const v = JSON.parse(sessionStorage.getItem(CHAVE_VOLTA) || "null"); return v && v.c === codigo && Date.now() - v.em < VOLTA_MS ? v : null; } catch (e) { return null; } }
@@ -530,7 +553,7 @@
     tentando = true; vezes++;
     try { await ateQue(destruindo, 5000); if (call) { const c = call; call = null; await ateQue(c.destroy(), 5000); } await prepararChamada(); if (call && voltando) { aplicarQuer(); await entrar(true); } } catch (e) {}
     tentando = false;
-    if (emChamada) { voltando = false; return religar(3000); }
+    if (emChamada) { voltando = false; if (quer.ruido) trocarRuido(true); return religar(3000); }
     if ($("sala").dataset.estado === "fim") return pararVolta();   /* a sala foi encerrada enquanto isso */
     if (voltando) { if ($("sala").dataset.estado !== "saiu") mostrar("saiu"); marcarVolta(Math.min(15000, 2000 * vezes)); }
   }
@@ -644,6 +667,7 @@
     if (b.hasAttribute("data-ajustes")) return void abrirAparelhos(b);
     if (b.hasAttribute("data-mic")) { try { quer.mic = !call.localAudio(); call.setLocalAudio(!call.localAudio()); } catch (e2) {} return; }
     if (b.hasAttribute("data-cam")) { try { quer.cam = !call.localVideo(); call.setLocalVideo(!call.localVideo()); } catch (e2) {} return; }
+    if (b.id === "cRuido") return void trocarRuido(!ruido);
     if (b.id === "cVirar") { try { call.cycleCamera({ preferDifferentFacingMode: true }); } catch (e2) {} return; }
     if (b.id === "cTela") { try { if (faixa(call.participants().local, "screenVideo")) call.stopScreenShare(); else call.startScreenShare(); } catch (e2) {} return; }
     if (b.id === "cSala") { painelAberto = !painelAberto; return void pintar(); }
@@ -659,7 +683,7 @@
   /* ---------- começar ---------- */
   (async function () {
     document.querySelectorAll("[data-mic] i").forEach(function (i) { i.innerHTML = IC.mic; }); document.querySelectorAll("[data-cam] i").forEach(function (i) { i.innerHTML = IC.cam; });
-    $("cVirar").querySelector("i").innerHTML = IC.virar; $("cTela").querySelector("i").innerHTML = IC.tela; $("cSala").querySelector("i").innerHTML = IC.link; $("cSair").querySelector("i").innerHTML = IC.sair;
+    $("cVirar").querySelector("i").innerHTML = IC.virar; $("cTela").querySelector("i").innerHTML = IC.tela; $("cSala").querySelector("i").innerHTML = IC.link; $("cSair").querySelector("i").innerHTML = IC.sair; $("cRuido").querySelector("i").innerHTML = IC.ruido;
     document.querySelectorAll("[data-ajustes] i").forEach(function (i) { i.innerHTML = IC.ajustes; });
     if (!/^[A-Za-z0-9]{16,40}$/.test(codigo)) return fim("invalido");
     if (typeof SUPABASE_URL !== "string") return fim("indisponivel");
