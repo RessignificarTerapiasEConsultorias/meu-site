@@ -165,3 +165,16 @@ p{margin:0}
 .sl-canto .gv-barra,.sl-canto .gv-luz{display:none}
 @media(prefers-reduced-motion:no-preference){.gv-luz:not(.pausa)::before{animation:gv-pulsa 1.6s ease-in-out infinite}}
 @keyframes gv-pulsa{50%{opacity:.35}}
+
+/* ---------- volume de cada pessoa (só no computador) ---------- */
+.sl-vol{position:absolute;top:10px;right:10px;z-index:3;display:grid;justify-items:end;gap:6px;max-width:calc(100% - 20px)}
+.sl-vol>button{display:flex;align-items:center;gap:6px;min-width:40px;height:40px;padding:0 10px;justify-content:center;border-radius:20px;border:1px solid var(--linha);background:rgba(5,12,26,.72);color:var(--texto);font:600 13px/1 inherit;font-family:inherit;cursor:pointer}
+.sl-vol>button svg{width:19px;height:19px}.sl-vol>button span:empty{display:none}
+.sl-vol.mexido>button{border-color:var(--ouro);color:var(--ouro)}
+.sl-vol-cx{width:250px;max-width:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;background:var(--painel);border:1px solid var(--linha);box-shadow:0 18px 40px -14px rgba(0,0,0,.9);display:grid;gap:8px;font-size:13.5px;color:var(--texto)}
+.sl-vol-cx>div{display:flex;align-items:center;gap:10px}.sl-vol-cx input[type=range]{flex:1;min-width:0;accent-color:var(--ouro)}
+.sl-vol-cx output{min-width:44px;text-align:right;font-weight:600}.sl-vol-cx p{margin:0;color:var(--suave);font-size:12.5px}
+.sl-vol-cx button{justify-self:start;border:0;background:none;padding:4px 0;color:var(--ouro);font:inherit;font-weight:600;cursor:pointer}
+.sl-vol-cx label{display:flex;align-items:center;gap:8px;padding-top:8px;border-top:1px solid var(--linha);cursor:pointer}.sl-vol-cx input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--ouro)}
+.sl-vol button:focus-visible{outline:3px solid var(--ouro);outline-offset:2px}
+.sl-canto .sl-vol{display:none}

@@ -25,6 +25,7 @@
     tela: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4M12 13V8m-2.5 2.5L12 8l2.5 2.5"/></svg>',
     link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.700-5.700l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3a4 4 0 0 0 5.700 5.700l1-1"/></svg>',
     ajustes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M19 6h1M4 12h3M13 12h7M4 18h10M20 18h0"/><circle cx="16" cy="6" r="2.2"/><circle cx="10" cy="12" r="2.2"/><circle cx="17" cy="18" r="2.2"/></svg>',
+    vol: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg>',
     ruido: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10v4M7 7v10M11 4v16M15 8v8"/><path d="M19 5l.6 1.600 1.600.6-1.600.6L19 9.400l-.6-1.600-1.600-.6 1.600-.6z"/></svg>',
     sair: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 13.500c5.500-4.700 12.500-4.700 18 0l-1.800 2.700-4-1.500v-2.400a9 9 0 0 0-6.400 0v2.400l-4 1.500z"/></svg>'
   };
@@ -158,6 +159,72 @@
   window.addEventListener("resize", function () { quadros.forEach(encaixar); });
   const iniciais = function (n) { const p = String(n || "?").trim().split(/\s+/); return ((p[0] || "?")[0] + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase(); };
 
+  /* ---------- volume de cada pessoa ----------
+     Só muda o que se ouve neste aparelho. Até 100% é o volume do próprio tocador; acima disso o som passa por um reforço com
+     limitador, para não estourar. Equilibrar: aproxima quem está baixo de quem está mais alto (nunca abaixa ninguém).
+     Só no computador: no celular o volume é o do aparelho. O ajuste vale pelo nome, para continuar quando a pessoa cai e volta. */
+  const VMAX = 3, volumes = new Map(), reforcos = new Map(), ouvidos = new Map();
+  let ctxVol = null, equilibra = false, volAberto = "";
+  const chaveVol = function (p) { return String(p.user_name || p.session_id).trim().toLowerCase(); };
+  function volumeDe(p) {
+    const m = volumes.get(chaveVol(p)); if (m != null) return m;
+    if (!equilibra) return 1;
+    let maior = 0; ouvidos.forEach(function (o) { if (o.n >= 10) maior = Math.max(maior, o.media); });
+    const o = ouvidos.get(p.session_id); return o && o.n >= 10 && maior ? Math.min(2.5, Math.max(1, Math.round(maior / o.media * 10) / 10)) : 1;
+  }
+  function soltarReforco(id) { const r = reforcos.get(id); if (!r) return; reforcos.delete(id); try { r.origem.disconnect(); r.ganho.disconnect(); r.limite.disconnect(); } catch (e) {} }
+  function sairPor(id) { if (ctxVol && ctxVol.setSinkId) try { const r = ctxVol.setSinkId(id === "default" ? "" : id || ""); if (r && r.catch) r.catch(function () {}); } catch (e) {} }
+  function aplicarVolume(id, a, v) {
+    if (movel) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (v > 1 && AC && a._track) {
+      try {
+        if (!ctxVol) { ctxVol = new AC(); sairPor(atuais.som); ctxVol.onstatechange = volumesTodos; }
+        if (ctxVol.state === "running") {
+          let r = reforcos.get(id);
+          if (r && r.track !== a._track) { soltarReforco(id); r = null; }
+          if (!r) {
+            r = { track: a._track, origem: ctxVol.createMediaStreamSource(new MediaStream([a._track])), ganho: ctxVol.createGain(), limite: ctxVol.createDynamicsCompressor() };
+            r.limite.threshold.value = -6; r.limite.knee.value = 4; r.limite.ratio.value = 16; r.limite.attack.value = .003; r.limite.release.value = .2;
+            r.origem.connect(r.ganho); r.ganho.connect(r.limite); r.limite.connect(ctxVol.destination); reforcos.set(id, r);
+          }
+          r.ganho.gain.setTargetAtTime(v, ctxVol.currentTime, .15); a.muted = true; return;
+        }
+        const p = ctxVol.resume(); if (p && p.catch) p.catch(function () {});
+      } catch (e) {}
+    }
+    soltarReforco(id); a.muted = false; a.volume = Math.max(0, Math.min(1, v));   /* sem reforço, no mínimo toca normal */
+  }
+  function volumesTodos() {
+    if (!call || !emChamada || movel) return; const ps = call.participants();
+    Object.keys(ps).forEach(function (k) {
+      if (k === "local") return; const p = ps[k], id = p.session_id + ":audio", a = sons.get(id), v = volumeDe(p); if (a) aplicarVolume(id, a, v);
+      const q = quadros.get(p.session_id), cx = q && q.querySelector(".sl-vol"); if (!cx) return;
+      const pc = Math.round(v * 100), aberto = volAberto === p.session_id, nome = p.user_name || "Convidado", bt = cx.querySelector("button");
+      cx.hidden = !a; cx.classList.toggle("aberto", aberto); cx.classList.toggle("mexido", pc !== 100); bt.setAttribute("aria-expanded", String(aberto)); bt.setAttribute("aria-label", "Volume de " + nome + ": " + pc + "%");
+      bt.querySelector("span").textContent = pc === 100 ? "" : pc + "%"; cx.querySelector(".sl-vol-cx").hidden = !aberto;
+      const r = cx.querySelector("input[type=range]"); r.setAttribute("aria-label", "Volume de " + nome); if (r.value !== String(pc)) r.value = pc;
+      cx.querySelector("output").textContent = pc + "%"; cx.querySelector("input[type=checkbox]").checked = equilibra;
+    });
+  }
+  /* mede só quando a pessoa está falando: trechos perto do pico recente dela */
+  function ouvirNiveis(ev) {
+    const l = (ev && ev.participantsAudioLevel) || {}; if (!equilibra) return;
+    Object.keys(l).forEach(function (id) {
+      const x = Number(l[id]) || 0, o = ouvidos.get(id) || { pico: 0, media: 0, n: 0 };
+      o.pico = Math.max(x, o.pico * .995); if (o.pico >= .02 && x >= o.pico * .4) { o.media = o.n ? o.media * .93 + x * .07 : x; o.n++; } ouvidos.set(id, o);
+    });
+    if (!ouvirNiveis.em || Date.now() - ouvirNiveis.em > 1500) { ouvirNiveis.em = Date.now(); volumesTodos(); }
+  }
+  function equilibrar(on) {
+    equilibra = on; ouvidos.clear(); if (on) volumes.clear();
+    try { const r = on ? call.startRemoteParticipantsAudioLevelObserver(200) : call.stopRemoteParticipantsAudioLevelObserver(); if (r && r.catch) r.catch(function () {}); } catch (e) {}
+    volumesTodos();
+  }
+  const donoVol = function (el) { const c = el.closest(".sl-vol"); return c && call ? call.participants()[c.dataset.de] : null; };
+  document.addEventListener("input", function (e) { if (!e.target.closest || !e.target.closest(".sl-vol") || e.target.type !== "range") return; const p = donoVol(e.target); if (p) { volumes.set(chaveVol(p), Number(e.target.value) / 100); volumesTodos(); } });
+  document.addEventListener("change", function (e) { if (e.target.closest && e.target.closest(".sl-vol") && e.target.type === "checkbox") equilibrar(e.target.checked); });
+
   function pintarPrevia() {
     if (!call) return;
     const eu = call.participants().local, v = faixa(eu, "video"), semCam = !v;
@@ -186,7 +253,7 @@
       let el = quadros.get(q.id);
       if (!el) {
         el = document.createElement("div"); el.className = "sl-quadro" + (q.tela ? " tela" : "");
-        el.innerHTML = '<span class="sl-iniciais"></span><video playsinline autoplay muted></video><span class="sl-rotulo"></span>';
+        el.innerHTML = '<span class="sl-iniciais"></span><video playsinline autoplay muted></video><span class="sl-rotulo"></span>' + (q.tela || movel ? "" : '<div class="sl-vol" data-de="' + esc(q.id) + '" hidden><button type="button" data-vol title="Volume desta pessoa para você" aria-expanded="false">' + IC.vol + '<span></span></button><div class="sl-vol-cx" hidden><div><input type="range" min="0" max="' + VMAX * 100 + '" step="10" value="100"><output>100%</output></div><p>Muda só o que você ouve.</p><button type="button" data-vol-normal>Voltar ao normal</button><label><input type="checkbox"> Equilibrar o volume de todos</label></div></div>');
         const vd = el.querySelector("video"); vd.addEventListener("loadedmetadata", function () { encaixar(el); }); vd.addEventListener("resize", function () { encaixar(el); });
         quadros.set(q.id, el);
       }
@@ -209,7 +276,8 @@
         ligar(a, t);
       });
     });
-    sons.forEach(function (a, id) { if (!somVivo[id]) { ligar(a, null); a.remove(); sons.delete(id); } });
+    sons.forEach(function (a, id) { if (!somVivo[id]) { soltarReforco(id); ligar(a, null); a.remove(); sons.delete(id); } });
+    volumesTodos();
     quadros.forEach(encaixar);
     /* quem atende: o link fica à vista enquanto espera e recolhe quando alguém entra (o botão Sala abre de novo) */
     if (anfitriao && !DENTRO) {
@@ -355,7 +423,7 @@
     $("apNota").textContent = semCam ? "A sua câmera está desligada. Ligue no botão Câmera para ver a imagem." : "A escolha fica guardada neste aparelho para as próximas chamadas.";
   }
   async function aplicarSom(id) {
-    atuais.som = id || "";
+    atuais.som = id || ""; if (id) sairPor(id);
     if (!podeSom || !id) return;
     for (const a of Array.from(sons.values())) { try { await a.setSinkId(id); } catch (e) {} }
   }
@@ -422,6 +490,7 @@
     call.on("network-connection", function (ev) { if (!ev) return; if (ev.event === "interrupted") reconectando = true; else if (ev.event === "connected") reconectando = false; pintarFaixa(); });
     call.on("network-quality-change", function (ev) { const q = ev && (ev.networkState || ev.threshold); const antes = redeRuim; redeRuim = q === "low" || q === "bad" || q === "very-low"; if (antes !== redeRuim) contarRede(); ajustar(); });
     call.on("cpu-load-change", function (ev) { cpuAlta = !!ev && ev.cpuLoadState === "high"; ajustar(); if (cpuAlta && ruido) trocarRuido(false, "Este aparelho ficou sobrecarregado: desliguei o filtro de ruído."); });
+    call.on("remote-participants-audio-level", ouvirNiveis);
     call.on("nonfatal-error", function (ev) { if (ev && ev.type === "audio-processor-error") ruidoFalhou(); });
     call.on("participant-joined", function (ev) { if (redeRuim) contarRede(); if (ev && ev.participant) foraDe.delete(ev.participant.user_name); pintarFaixa(); });
     call.on("participant-left", function (ev) { const p = ev && ev.participant; if (p && pausaDe.get(p.session_id)) { pausaDe.delete(p.session_id); foraDe.set(p.user_name, Date.now()); } pintarFaixa(); });
@@ -553,7 +622,7 @@
     tentando = true; vezes++;
     try { await ateQue(destruindo, 5000); if (call) { const c = call; call = null; await ateQue(c.destroy(), 5000); } await prepararChamada(); if (call && voltando) { aplicarQuer(); await entrar(true); } } catch (e) {}
     tentando = false;
-    if (emChamada) { voltando = false; if (quer.ruido) trocarRuido(true); return religar(3000); }
+    if (emChamada) { voltando = false; if (quer.ruido) trocarRuido(true); if (equilibra) equilibrar(true); return religar(3000); }
     if ($("sala").dataset.estado === "fim") return pararVolta();   /* a sala foi encerrada enquanto isso */
     if (voltando) { if ($("sala").dataset.estado !== "saiu") mostrar("saiu"); marcarVolta(Math.min(15000, 2000 * vezes)); }
   }
@@ -646,7 +715,10 @@
 
   /* ---------- cliques ---------- */
   document.addEventListener("click", function (e) {
+    if (volAberto && !e.target.closest(".sl-vol")) { volAberto = ""; volumesTodos(); }
     const b = e.target.closest("button,a"); if (!b) return;
+    if (b.hasAttribute("data-vol")) { const d = b.parentNode.dataset.de; volAberto = volAberto === d ? "" : d; return void volumesTodos(); }
+    if (b.hasAttribute("data-vol-normal")) { const p = donoVol(b); if (p) { volumes.set(chaveVol(p), 1); volumesTodos(); } return; }
     if (b.hasAttribute("data-copiar")) return void copiar(b);
     if (b.hasAttribute("data-voltar")) { vezes = 0; return void marcarVolta(0); }
     if (b.hasAttribute("data-nao-voltar")) { pararVolta(); motivoSaida = "saiu"; if (call) { try { call.destroy(); } catch (e2) {} call = null; } return void telaSaiu(); }
@@ -675,7 +747,7 @@
   });
   [["cam", "apCam"], ["mic", "apMic"], ["som", "apSom"]].forEach(function (x) { $(x[1]).addEventListener("change", function () { trocarAparelho(x[0], this.value); }); });
   $("aparelhos").addEventListener("click", function (e) { if (e.target === this) fecharAparelhos(); });   /* toque fora da janela fecha */
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") fecharAparelhos(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { fecharAparelhos(); if (volAberto) { volAberto = ""; volumesTodos(); } } });
   $("entrar").addEventListener("click", entrar);
   $("nome").addEventListener("keydown", function (e) { if (e.key === "Enter") entrar(); });
   window.addEventListener("pagehide", function () { try { if (call && emChamada) call.leave(); } catch (e) {} });
