@@ -134,7 +134,7 @@
   function escolherTipo(t) {
     tipoSel = t;
     document.querySelectorAll("#tipos .tipo").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.tipo === t ? "true" : "false"); });
-    preencherContas();
+    preencherContas(); mostrarCob();
   }
   document.getElementById("tipos").addEventListener("click", function (e) {
     const b = e.target.closest(".tipo");
@@ -160,8 +160,65 @@
     }
   }
 
+  /* ---------- a entrada é o pagamento de um cliente? (só o master, na DRE que recebe as cobranças) ----------
+     Escolher a cobrança dá baixa nela junto com o lançamento: WhatsApp, e-mail e SMS de cobrança só saem para cobrança em aberto. */
+  const lCob = document.getElementById("lCob"), lCobBox = document.getElementById("blocoCob"), lCobPergunta = document.getElementById("lCobPergunta");
+  let cobAbertas = [], recebeCob = false, cobConta = "", cobNaoE = "";
+  const cobNome = function (c) { return (c.perfis && c.perfis.nome) || "Cliente"; };
+  const cobCurta = function (c) { const d = String(c.descricao || ""); return d.length > 46 ? d.slice(0, 44).trim() + "…" : d; };
+  async function carregarCobrancas() {
+    if (eu.papel !== "master" || !lCob) return;
+    if (!recebeCob) {
+      const rp = await supa().from("preferencias").select("dados").eq("perfil_id", eu.id).maybeSingle();
+      const d = (rp.data && rp.data.dados) || {}; recebeCob = d.dre_empresa_id === eid; cobConta = d.dre_conta_id || "";
+    }
+    if (!recebeCob) return;
+    const lim = new Date(); lim.setDate(lim.getDate() + 62);
+    const r = await supa().from("cobrancas").select("id,descricao,vencimento,valor,forma,perfis(nome)").is("pago_em", null).is("lancamento_id", null).lte("vencimento", lim.toISOString().slice(0, 10)).order("vencimento");
+    cobAbertas = r.data || [];
+    const atual = lCob.value;
+    lCob.innerHTML = '<option value="">Não é pagamento de cobrança</option>' + cobAbertas.map(function (c) {
+      return '<option value="' + c.id + '">' + esc(cobNome(c) + " · " + brl(c.valor) + " · vence " + dataBR(c.vencimento) + " · " + cobCurta(c)) + "</option>";
+    }).join("");
+    lCob.value = cobAbertas.some(function (c) { return c.id === atual; }) ? atual : "";
+    mostrarCob();
+  }
+  const cobEscolhida = function () { return lCobBox && !lCobBox.hidden ? cobAbertas.find(function (c) { return c.id === lCob.value; }) : null; };
+  function mostrarCob() {
+    if (!lCobBox) return;
+    lCobBox.hidden = !(recebeCob && tipoSel === "receita" && !editId && cobAbertas.length);
+    document.getElementById("lCobNota").hidden = !cobEscolhida();
+    lCobPergunta.hidden = true;
+  }
+  function usarCobranca(c) {
+    lCob.value = c.id; lValor.value = String((+c.valor).toFixed(2)).replace(".", ",");
+    lDesc.value = ("Recebido: " + cobNome(c) + " · " + c.descricao).slice(0, 140);
+    if (!lConta.value && contaMap[cobConta]) lConta.value = cobConta;
+    mostrarCob();
+  }
+  if (lCob) {
+    lCob.addEventListener("change", function () { const c = cobAbertas.find(function (x) { return x.id === lCob.value; }); if (c) usarCobranca(c); else mostrarCob(); });
+    lCobPergunta.addEventListener("click", function (e) {
+      const b = e.target.closest("button"); if (!b) return;
+      const c = cobAbertas.find(function (x) { return x.id === b.dataset.cobSim; });
+      if (c) usarCobranca(c); else { cobNaoE = lValor.value; lCobPergunta.hidden = true; }
+      document.getElementById("lSalvar").focus();
+    });
+  }
+  /* entrada com o mesmo valor de uma cobrança em aberto e nada escolhido: pergunta antes de salvar */
+  function perguntarCobranca(valor) {
+    if (!lCobBox || lCobBox.hidden || lCob.value || cobNaoE === lValor.value) return false;
+    const iguais = cobAbertas.filter(function (c) { return Math.abs(+c.valor - valor) < 0.005; }).slice(0, 4);
+    if (!iguais.length) return false;
+    lCobPergunta.innerHTML = "<b>Este valor é igual ao de uma cobrança em aberto. É o pagamento dela?</b>" + iguais.map(function (c) {
+      return '<button type="button" class="btn peq" data-cob-sim="' + c.id + '">Sim: ' + esc(cobNome(c)) + ", vence " + dataBR(c.vencimento) + "</button>";
+    }).join("") + '<button type="button" class="btn peq contorno" data-cob-nao>Não é</button><small>Depois de responder, toque em Salvar.</small>';
+    lCobPergunta.hidden = false; lCobPergunta.scrollIntoView({ block: "nearest" }); lCobPergunta.querySelector("button").focus();
+    return true;
+  }
+
   function limparForm() {
-    editId = null;
+    editId = null; cobNaoE = ""; if (lCob) lCob.value = ""; mostrarCob();
     lValor.value = ""; lDesc.value = "";
     if (lProduto) lProduto.value = "";
     document.getElementById("tituloForm").textContent = "Novo lançamento";
@@ -176,6 +233,9 @@
     if (!lData.value) { aviso("Escolha a data.", true); return; }
     if (!(valor > 0)) { aviso("Escreva um valor maior que zero. Ex.: 1.250,90", true); lValor.focus(); return; }
     if (!lConta.value) { aviso("Escolha a conta.", true); lConta.focus(); return; }
+    const cob = editId ? null : cobEscolhida(), editado = editId;
+    if (!editId && perguntarCobranca(valor)) return;
+    if (cob && Math.abs(+cob.valor - valor) >= 0.005 && !confirm("O valor lançado (" + brl(valor) + ") é diferente da cobrança (" + brl(cob.valor) + "). Dar baixa na cobrança inteira mesmo assim?")) return;
     const reg = {
       empresa_id: eid, conta_id: lConta.value, data: lData.value, valor: valor,
       descricao: lDesc.value.trim() || null,
@@ -185,16 +245,25 @@
     botao.disabled = true;
     const r = editId
       ? await supa().from("lancamentos").update(reg).eq("id", editId)
-      : await supa().from("lancamentos").insert(reg);
+      : cob ? await supa().from("lancamentos").insert(reg).select("id").single() : await supa().from("lancamentos").insert(reg);
+    if (r.error) { botao.disabled = false; aviso("Não foi possível salvar o lançamento.", true); return; }
+    let baixa = null;
+    if (cob) {   /* só dá baixa se a cobrança ainda estiver em aberto (pode ter sido paga em outra tela) */
+      baixa = await supa().from("cobrancas").update({ pago_em: reg.data, lancamento_id: r.data.id }).eq("id", cob.id).is("pago_em", null).select("id");
+      if (baixa.error || !(baixa.data || []).length) {
+        const volta = await supa().from("lancamentos").delete().eq("id", r.data.id);
+        botao.disabled = false; await carregarCobrancas();
+        aviso(volta.error ? "O valor entrou na DRE, mas a cobrança não foi baixada. Dê a baixa no Financeiro." : "Não salvei: esta cobrança não aceitou a baixa ou já estava paga. Confira no Financeiro.", true); return;
+      }
+    } else if (editado && recebeCob) await supa().from("cobrancas").update({ pago_em: reg.data }).eq("lancamento_id", editado);
     botao.disabled = false;
-    if (r.error) { aviso("Não foi possível salvar o lançamento.", true); return; }
-    aviso(editId ? "Lançamento atualizado." : "Lançamento salvo: " + brl(valor));
+    aviso(editId ? "Lançamento atualizado." : cob ? "Recebido de " + cobNome(cob) + ": " + brl(valor) + " na DRE e cobrança baixada. A Lia não cobra mais esta." : "Lançamento salvo: " + brl(valor));
     const outro = !!(e.submitter && e.submitter.dataset.outro);
     const anoLanc = +lData.value.slice(0, 4), mesLanc = +lData.value.slice(5, 7) - 1;
     limparForm();
     if (anoLanc !== ano) { ano = anoLanc; selAno.value = ano; }
     mes = mesLanc; selMes.value = mes;
-    await carregarAno();
+    await Promise.all([carregarAno(), carregarCobrancas()]);
     desenharTudo();
     document.dispatchEvent(new CustomEvent("dre-salvou", { detail: { outro: outro } }));
     if (outro) lValor.focus();
@@ -257,7 +326,12 @@
     if (bd) {
       const l = lanc.find(function (x) { return x.id === bd.dataset.del; });
       if (!l || !confirm("Apagar este lançamento de " + brl(l.valor) + " do dia " + dataBR(l.data) + "?")) return;
+      let ligada = null;
+      if (recebeCob) { const rl = await supa().from("cobrancas").select("id,descricao").eq("lancamento_id", l.id).maybeSingle(); ligada = rl.data; }
+      const reabrir = !!ligada && confirm("Este lançamento é o pagamento da cobrança “" + ligada.descricao + "”.\n\nOK: apagar e deixar a cobrança em aberto de novo (os lembretes voltam).\nCancelar: apagar só da DRE, e a cobrança continua paga.");
       const { error } = await supa().from("lancamentos").delete().eq("id", l.id);
+      if (!error && reabrir) { await supa().from("cobrancas").update({ pago_em: null, lancamento_id: null }).eq("id", ligada.id); }
+      if (!error && ligada) carregarCobrancas();
       if (error) { aviso("Não foi possível apagar.", true); return; }
       if (editId === l.id) limparForm();
       lanc = lanc.filter(function (x) { return x.id !== l.id; });
@@ -786,7 +860,7 @@
   await carregarCadastros();
   escolherTipo("receita");
   desenharCadastros();
-  await carregarAno();
+  await Promise.all([carregarAno(), carregarCobrancas()]);
   await membrosProntos;
 
   /* ---------- o que a moldura (dre-casa.js) usa ---------- */
