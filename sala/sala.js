@@ -55,7 +55,7 @@
     if (!DENTRO) return;
     let gente = 0;
     try { if (call && emChamada) gente = Object.keys(call.participants()).filter(function (k) { return k !== "local"; }).length; } catch (e) {}
-    const m = { origem: "sala", codigo: codigo, estado: $("sala").dataset.estado, anfitriao: anfitriao, gente: gente, gravacao: grava ? grava.ocupada() : "", temSessao: !!daSessao, auto: grava && daSessao ? grava.situacao() : null, motivo: motivoSaida, modo: document.documentElement.classList.contains("sl-canto") ? "mini" : "cheio" };
+    const m = { origem: "sala", codigo: codigo, estado: $("sala").dataset.estado, anfitriao: anfitriao, gente: gente, gravacao: grava ? grava.ocupada() : "", temSessao: !!daSessao, pesado: emChamada && cpuAlta, auto: grava && daSessao ? grava.situacao() : null, motivo: motivoSaida, modo: document.documentElement.classList.contains("sl-canto") ? "mini" : "cheio" };
     const marca = JSON.stringify(m); if (marca === ultimoAviso) return; ultimoAviso = marca;
     try { window.parent.postMessage(m, location.origin); } catch (e) {}
   }
@@ -227,12 +227,40 @@
     botoes(); pintarFaixa(); avisarPai(); if (grava) grava.gente();
   }
   let redeRuim = false, reconectando = false;
+  /* imagem mais leve: o som vem primeiro. No normal, manda a imagem em tamanho médio; quando a internet oscila ou o computador
+     fica sobrecarregado, manda e recebe a imagem pequena. Volta ao normal depois de um tempo sem problema. */
+  const CALMA = 40000, redeDe = new Map();
+  let economia = false, cpuAlta = false, voltaEm = 0;
+  function qualidade(baixa) {
+    const e = movel ? { low: { maxBitrate: 150000, maxFramerate: 15, scaleResolutionDownBy: 2 }, medium: { maxBitrate: 500000, maxFramerate: 20, scaleResolutionDownBy: 1 } }
+      : { low: { maxBitrate: 150000, maxFramerate: 15, scaleResolutionDownBy: 4 }, medium: { maxBitrate: 600000, maxFramerate: 24, scaleResolutionDownBy: 2 } };
+    return { video: { encodings: e, maxQuality: baixa ? "low" : "medium" } };
+  }
+  function ajustar() {
+    if (!call || !emChamada) return;
+    const pesa = redeRuim || cpuAlta; clearTimeout(voltaEm);
+    if (pesa !== economia) { if (pesa) aplicarQualidade(true); else voltaEm = setTimeout(function () { aplicarQualidade(false); }, CALMA); }
+    pintarFaixa(); avisarPai();
+  }
+  function aplicarQualidade(baixa) {
+    if (!call || !emChamada) return; economia = baixa;
+    try { Promise.resolve(call.updateSendSettings(qualidade(baixa))).catch(function () {}); } catch (e) {}
+    try { Promise.resolve(call.updateReceiveSettings({ base: { video: { layer: baixa ? 0 : 2 } } })).catch(function () {}); } catch (e) {}
+    pintarFaixa();
+  }
+  function redeRuimDeQuem() {
+    if (!call || !emChamada) return ""; const ps = call.participants();
+    return Object.keys(ps).filter(function (k) { return k !== "local" && redeDe.get(ps[k].session_id || k); }).map(function (k) { return String(ps[k].user_name || "outra pessoa").split(" ")[0]; })[0] || "";
+  }
+  function contarRede() { try { call.sendAppMessage({ sala: "rede", ruim: redeRuim }, "*"); } catch (e) {} }
   function pintarFaixa() {
     const f = $("faixa"); let h = "";
     if (reconectando) h = "Reconectando…";
     else if (somTravado) h = 'O som está parado. <button type="button" data-som>Tocar o som</button>';
     else if (call && emChamada && call.participants().local && faixa(call.participants().local, "screenVideo")) h = 'Você está mostrando a sua tela. <button type="button" data-parar-tela>Parar</button>';
-    else if (redeRuim) h = "Sua internet está fraca: a imagem pode travar.";
+    else if (redeRuim) h = "Sua internet está fraca. Diminuí a imagem para o som não falhar.";
+    else if (cpuAlta) h = "Este aparelho está sobrecarregado. Diminuí a imagem. Se puder, feche outros programas.";
+    else { const n = redeRuimDeQuem(); if (n) h = "A internet de " + esc(n) + " está fraca."; }
     if (f._h !== h) { f._h = h; f.innerHTML = h; }
     f.hidden = !h;
   }
@@ -389,7 +417,9 @@
     });
     call.on("local-audio-level", function (ev) { const w = Math.min(100, Math.round((ev && ev.audioLevel || 0) * 300)) + "%"; $("nivel").style.width = w; $("apNivel").style.width = w; });
     call.on("network-connection", function (ev) { if (!ev) return; if (ev.event === "interrupted") reconectando = true; else if (ev.event === "connected") reconectando = false; pintarFaixa(); });
-    call.on("network-quality-change", function (ev) { const q = ev && (ev.networkState || ev.threshold); redeRuim = q === "bad" || q === "very-low"; pintarFaixa(); });
+    call.on("network-quality-change", function (ev) { const q = ev && (ev.networkState || ev.threshold); const antes = redeRuim; redeRuim = q === "low" || q === "bad" || q === "very-low"; if (antes !== redeRuim) contarRede(); ajustar(); });
+    call.on("cpu-load-change", function (ev) { cpuAlta = !!ev && ev.cpuLoadState === "high"; ajustar(); });
+    call.on("participant-joined", function () { if (redeRuim) contarRede(); });
     call.on("error", function (ev) {
       const t = ev && ev.error && ev.error.type, dito = String((ev && ev.errorMsg) || (ev && ev.error && ev.error.msg) || "").slice(0, 120);
       try { console.log("sala: a Daily encerrou com erro:", t || "(sem tipo)", dito); } catch (e) {}
@@ -402,7 +432,7 @@
         : motivoSaida === "cheia" ? "Não consegui entrar na sala. Ela está cheia."
         : "Não consegui entrar na sala. Tente de novo." + (anfitriao && dito && motivoSaida === "conexao" ? " Motivo informado pela Daily: " + dito + "." : ""));
     });
-    call.on("app-message", function (ev) { if (grava) grava.mensagem(ev); });
+    call.on("app-message", function (ev) { const d = ev && ev.data; if (d && d.sala === "rede") { redeDe.set(ev.fromId, d.ruim === true); pintarFaixa(); return; } if (grava) grava.mensagem(ev); });
     call.on("left-meeting", function () { if (emChamada) saiu(); });
   }
   async function prepararChamada() {
@@ -414,7 +444,7 @@
     if (sup.supported === false) return fim("navegador");
     movel = !!sup.mobile || /Android|iPhone|iPad/i.test(navigator.userAgent); podeTela = !!sup.supportsScreenShare && !movel;
     $("cVirar").hidden = !movel; $("cTela").hidden = !(podeTela && anfitriao);
-    try { call = D.createCallObject({ subscribeToTracksAutomatically: true }); } catch (e) { aviso("antesAviso", "Não consegui abrir a chamada. Atualize a página."); return; }
+    try { call = D.createCallObject({ subscribeToTracksAutomatically: true, sendSettings: Object.assign(qualidade(false), { screenVideo: "motion-and-detail-balanced" }) }); } catch (e) { aviso("antesAviso", "Não consegui abrir a chamada. Atualize a página."); return; }
     eventos();
     /* se a pessoa ainda não respondeu ao pedido do navegador, explica o que fazer */
     const lembrete = setTimeout(function () { if (!$("antesAviso").textContent) aviso("antesAviso", "O navegador está pedindo para usar a câmera e o microfone. Toque em Permitir.", "info"); }, 1800);
@@ -450,6 +480,7 @@
     motivoSaida = "";
     try { await call.join({ url: r.url, token: r.token }); }
     catch (e) { if ($("sala").dataset.estado === "antes") { b.disabled = false; b.textContent = "Entrar na sala"; if (!$("antesAviso").textContent) aviso("antesAviso", "Não consegui entrar na sala. Tente de novo."); } return; }
+    economia = false; redeRuim = false; cpuAlta = false; redeDe.clear();
     emChamada = true; entrouEm = Date.now(); sozinhoDesde = 0;
     try { if (typeof call.stopLocalAudioLevelObserver === "function") call.stopLocalAudioLevelObserver(); } catch (e) {}
     ligar($("previa"), null);
@@ -472,7 +503,7 @@
 
   function saiu() {
     if (grava) grava.saiu();   /* antes de soltar as imagens e os sons: fecha a gravação e termina o envio */
-    emChamada = false; clearInterval(relogio); $("slTempo").hidden = true; $("aparelhos").hidden = true;
+    emChamada = false; clearInterval(relogio); clearTimeout(voltaEm); $("slTempo").hidden = true; $("aparelhos").hidden = true;
     try { if (trava) trava.release(); } catch (e) {} trava = null;
     quadros.forEach(function (el) { ligar(el.querySelector("video"), null); el.remove(); }); quadros.clear();
     sons.forEach(function (a) { ligar(a, null); a.remove(); }); sons.clear(); ligar($("eu"), null);

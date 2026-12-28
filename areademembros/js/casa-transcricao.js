@@ -8,7 +8,7 @@
   const esc = C.esc, LENTO = 27000, LENTO_CPU = 45000, TRAVOU = 120000, IA_PRIMEIRA = 75000, IA_CADA = 240000, IA_TEXTO = 700, JS = "js/transcrever.js?v=20261227b";
   const por = new Map();            /* id da sessão -> { sid, fila, falas, base, autoriz, chamada, urgente, total, feitos, erro } */
   const banco = {};                 /* o que já está guardado: id -> linha, sem o texto */
-  let motor = null, abrindo = null, pesado = false, rodando = false, aoBaixar = null, dorme = 0, baixado = null, temGpu = false, ultimo = 1e9;
+  let motor = null, abrindo = null, pesado = false, rodando = false, aoBaixar = null, dorme = 0, baixado = null, temGpu = false, ultimo = 1e9, aliviar = false;
   const z = function (n) { return String(n).padStart(2, "0"); };
   const rel = function (s) { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600); return (h ? h + ":" : "") + z(Math.floor(s % 3600 / 60)) + ":" + z(s % 60); };
   const pausa = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
@@ -82,6 +82,9 @@
         if (t.chamada && !t.urgente && ultimo > (temGpu ? LENTO : LENTO_CPU)) pesado = true;
         avisar(t.sid);
         if (!t.fila.length || performance.now() - t.salvoEm > 15000) { t.salvoEm = performance.now(); if (await guardar(t, false)) rascunhar(t); }
+        /* durante a chamada, descansa entre um trecho e outro: a imagem e o som usam o mesmo computador. O que atrasar vira texto depois */
+        const ate = performance.now() + Math.min(15000, ultimo * (aliviar ? 1.5 : 0.3));
+        while (t.chamada && !t.urgente && performance.now() < ate) await pausa(100);
       }
     } finally { rodando = false; }
     if (motor) descansar();
@@ -160,6 +163,7 @@
       t.fila.push(x); t.total++; t.resumo = null; avisar(sid); tocar();
     },
     chamada: function (sid, on) { const t = por.get(sid); if (t && t.chamada !== on) { t.chamada = on; tocar(); } },
+    aliviar: function (on) { aliviar = !!on; },   /* a sala avisou que o computador está sobrecarregado */
     aquecer: function () { ligar().then(function () { descansar(900000); }, function () {}); },
     tem: function (sid) { const t = por.get(sid); return !!(t && t.total) || !!banco[sid]; },
     /* o que a aba "Ao vivo" mostra */
