@@ -89,9 +89,11 @@ p{margin:0}
   .sl-marca b{font-size:17px}
   .sl-grade[data-n="2"]{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}
   .sl-eu{width:30vw;right:10px;bottom:10px}
+  .sl-espera{padding-bottom:calc(22.5vw + 24px)}   /* o aviso fica acima da própria câmera, sem um cobrir o outro */
   .sl-c{min-width:62px}
   .sl-c i{width:44px;height:44px}
 }
+@media(max-width:560px) and (max-height:330px){.sl-espera{padding:12px calc(30vw + 22px) 12px 16px;text-align:left;place-items:center start}.sl-espera p{font-size:18px}.sl-espera small{font-size:13.5px;margin-top:6px}}
 @media(prefers-reduced-motion:no-preference){.sl-espera p::after{content:"";display:inline-block;width:.6em;text-align:left;animation:sl-pontos 1.4s steps(4,end) infinite}}
 @keyframes sl-pontos{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
 
