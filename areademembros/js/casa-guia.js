@@ -125,9 +125,9 @@
       { rota: "#/inicio", alvo: function () { return $("#corpo [data-video-na-hora]"); }, titulo: "1. Toque em “Videochamada na hora”", texto: "O botão fica no alto de “O meu dia”. Serve para uma conversa sem sessão marcada: a pessoa não precisa ser cliente cadastrada." },
       J(naJan('[data-b="0"]'), "2. Toque em “Criar sala agora”", "Em poucos segundos aparece o link da sala, que vale por 24 horas."),
       J(naJan(".t-jcorpo"), "3. Mande o link e entre", "Copie o link ou mande pelo WhatsApp. Depois toque em “Entrar na sala”. A pessoa entra sem login: escreve o nome e permite a câmera e o microfone.", chip("Copiar link", 1) + chip("Mandar pelo WhatsApp") + chip("Entrar na sala →")),
-      { rota: null, alvo: null, titulo: "4. Dentro da sala", texto: "Antes de entrar, escolha a câmera, o microfone e o som. No computador, você pode compartilhar a tela, reduzir o ruído do ambiente e ajustar o volume de cada pessoa." },
-      { rota: null, alvo: null, titulo: "5. Quer a transcrição na ficha?", texto: "Então comece pela ficha do cliente, em “Iniciar sessão”. A sala na hora não fica ligada a nenhum cliente, por isso a conversa não vai para a ficha." },
-      { rota: null, alvo: null, titulo: "6. Encerre a sala", texto: "Ao terminar, encerre a sala. O link para de funcionar para todo mundo.", ex: chip("Encerrar", 1) },
+      { rota: null, alvo: null, titulo: "4. Dentro da sala", texto: "Antes de entrar, escolha a câmera, o microfone e o som. No computador, você pode compartilhar a tela, reduzir o ruído do ambiente e ajustar o volume de cada pessoa. Embaixo do vídeo ficam Gravar e Transcrever: começam quando a pessoa autoriza." },
+      { rota: null, alvo: null, titulo: "5. A pessoa já é sua cliente?", texto: "Então comece pela ficha dela, em “Iniciar sessão”: a conversa vai para a ficha. Na sala na hora, o texto e o resumo ficam em “Reuniões guardadas”, nesta mesma janela." },
+      { rota: null, alvo: null, titulo: "6. Encerre a reunião", texto: "Ao terminar, toque em Encerrar. O link para de funcionar e a IA escreve o resumo e os próximos passos.", ex: chip("Encerrar", 1) },
       final("Faça um teste com o seu celular no papel da outra pessoa.")];
   }
 

@@ -29,7 +29,7 @@
     const dia = d.toDateString() === hoje.toDateString() ? "hoje" : d.toDateString() === amanha.toDateString() ? "amanhã" : d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
     return dia + ", " + hora(iso);
   }
-  const zap = function (link) { return "https://wa.me/?text=" + encodeURIComponent("Oi! Para a nossa sessão por vídeo, toque neste link e permita a câmera e o microfone: " + link); };
+  const zap = function (link) { return "https://wa.me/?text=" + encodeURIComponent("Oi! Para a nossa conversa por vídeo, toque neste link e permita a câmera e o microfone: " + link); };
 
   function passos(detalhe) {
     return '<div class="t-aviso atencao" style="display:grid;gap:10px"><b>' + esc(detalhe || "Falta ligar a conta da Daily, o serviço que faz o vídeo. São dois passos, uma vez só:") + "</b>" +
@@ -46,18 +46,19 @@
       '<div class="t-campo" style="margin:0"><input readonly value="' + esc(s.link) + '" aria-label="Link da sala" data-sala-link></div>' +
       '<div style="display:flex;flex-wrap:wrap;gap:8px"><button class="t-btn mini" type="button" data-sala-copiar>Copiar link</button>' +
       '<a class="t-btn sec mini" target="_blank" rel="noopener" href="' + esc(zap(s.link)) + '">Mandar pelo WhatsApp</a>' +
-      '<a class="t-btn sec mini" href="' + esc(caminho) + '">Entrar na sala →</a>' +
+      (caminho === "#" ? "" : '<button class="t-btn sec mini" type="button" data-sala-entrar>Entrar na sala →</button>') +
       '<button class="t-btn sec mini" type="button" data-sala-encerrar>Encerrar</button></div>' +
       '<small class="k-mini" style="margin:0">A pessoa entra sem login. O link vale até ' + esc(ate(s.expira_em)) + ".</small></div>";
   }
 
+  C.funcaoSala = funcao; C.zapSala = zap;
   C.botaoVideo = function () { return C.podeVideo ? '<button class="t-btn sec" type="button" data-video-na-hora>' + ICONE + "Videochamada na hora</button>" : ""; };
 
   C.videoNaHora = function () {
     if (!C.podeVideo) return;
     const j = C.janela({ titulo: "Videochamada na hora", corpo:
-      '<p style="margin:0 0 12px">Crie uma sala, mande o link e atenda dentro do site. A pessoa entra sem login, pelo celular ou pelo computador.</p>' +
-      '<div id="kvEstado" role="status">Conferindo…</div><div id="kvNova" hidden></div><div id="kvAbertas" hidden></div>' +
+      '<p style="margin:0 0 12px">Crie uma sala, mande o link e converse dentro do site. A pessoa entra sem login. Serve para apresentar o seu trabalho a quem ainda não é cliente: também grava e transcreve.</p>' +
+      '<div id="kvEstado" role="status">Conferindo…</div><div id="kvNova" hidden></div><div id="kvAbertas" hidden></div><div id="kvFeitas" hidden></div>' +
       '<p class="k-mini" style="margin:16px 0 0">Para atender um cliente da sua lista, use Iniciar sessão, na ficha dele: a sala abre ao lado do painel.' + (C.ehMaster ? ' <a href="teste-sessao.html">Abrir o teste de gravação deste computador</a>.' : "") + "</p>",
       botoes: [{ txt: "Criar sala agora", acao: function () { return criar(); } }, { txt: "Fechar", cls: "sec" }] });
     const q = function (s) { return j.q(s); }, btn = q('[data-b="0"]');
@@ -100,6 +101,7 @@
       const b = ev.target.closest("button"); if (!b) return;
       if (b.hasAttribute("data-sala-conferir")) return void conferir();
       const cx = b.closest("[data-sala]"); if (!cx) return;
+      if (b.hasAttribute("data-sala-entrar")) { b.disabled = true; const abriu = await C.abrirReuniao(cx.dataset.sala, cx.querySelector("[data-sala-link]").value); if (abriu) j.fechar(); else b.disabled = false; return; }
       if (b.hasAttribute("data-sala-copiar")) {
         const campo = cx.querySelector("[data-sala-link]"), diz = function (t) { b.textContent = t; setTimeout(function () { b.textContent = "Copiar link"; }, 1800); };
         try { await navigator.clipboard.writeText(campo.value); diz("Copiado"); }
@@ -114,7 +116,7 @@
         const era = cx.parentNode; cx.remove(); if (era === q("#kvNova")) era.hidden = true; if (!q("#kvAbertas").children.length) q("#kvAbertas").hidden = true;
       }
     });
-    conferir();
+    conferir(); if (C.reunioesFeitas) C.reunioesFeitas(q("#kvFeitas"), vivo);
     return j;
   };
 
