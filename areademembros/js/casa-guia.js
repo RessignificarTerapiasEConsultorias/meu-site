@@ -101,7 +101,7 @@
   }
 
   function passosAtender(id, nome, auto) {
-    const M = C.ehMaster, abre = function () { C.agendarSessao(id || ""); }, hoje = function () { return cartao("Hoje"); };
+    const M = C.podeVideo, abre = function () { C.agendarSessao(id || ""); }, hoje = function () { return cartao("Hoje"); };
     const L = [];
     if (auto) L.push({ rota: "#/ajustes/sessao", alvo: function () { return $("#jSessao .t-cartao"); }, titulo: "Uma vez só: ligue o automático", texto: "Em Ajustes, “Gravação e transcrição”, ligue “Transcrever todas as sessões” e, se quiser, “Gravar todas as sessões”. Depois toque em Salvar." },
       { rota: "#/ajustes/sessao", alvo: function () { return perto("#jBaixar", ".t-cartao"); }, titulo: "Uma vez só: prepare o computador", texto: "Toque em “Preparar agora” no computador em que você atende. Ele baixa a IA que transforma a conversa em texto (de 250 a 760 MB). Faça isso antes da primeira sessão." });
@@ -119,18 +119,30 @@
     return L.concat([final("Antes de atender um cliente de verdade, faça uma sessão de teste com o seu celular no papel do cliente.")]);
   }
 
-  const ROTEIROS = [["conhecer", "🧭", "Conhecer a clínica", "Um passeio por todas as telas"], ["cliente", "👤", "Adicionar um cliente", "Do cadastro ao que ele vê"], ["mapas", "🗺️", "Escolher os mapas do cliente", "Agendar, avisar e liberar o resultado"], ["atender", "🎥", "Fazer uma sessão", ""]];
+  function passosSala() {
+    const abre = function () { C.videoNaHora(); }, J = function (alvo, titulo, texto, ex) { return { rota: "#/inicio", jan: "sala", abre: abre, alvo: alvo, titulo: titulo, texto: texto, ex: ex }; };
+    return [
+      { rota: "#/inicio", alvo: function () { return $("#corpo [data-video-na-hora]"); }, titulo: "1. Toque em “Videochamada na hora”", texto: "O botão fica no alto de “O meu dia”. Serve para uma conversa sem sessão marcada: a pessoa não precisa ser cliente cadastrada." },
+      J(naJan('[data-b="0"]'), "2. Toque em “Criar sala agora”", "Em poucos segundos aparece o link da sala, que vale por 24 horas."),
+      J(naJan(".t-jcorpo"), "3. Mande o link e entre", "Copie o link ou mande pelo WhatsApp. Depois toque em “Entrar na sala”. A pessoa entra sem login: escreve o nome e permite a câmera e o microfone.", chip("Copiar link", 1) + chip("Mandar pelo WhatsApp") + chip("Entrar na sala →")),
+      { rota: null, alvo: null, titulo: "4. Dentro da sala", texto: "Antes de entrar, escolha a câmera, o microfone e o som. No computador, você pode compartilhar a tela, reduzir o ruído do ambiente e ajustar o volume de cada pessoa." },
+      { rota: null, alvo: null, titulo: "5. Quer a transcrição na ficha?", texto: "Então comece pela ficha do cliente, em “Iniciar sessão”. A sala na hora não fica ligada a nenhum cliente, por isso a conversa não vai para a ficha." },
+      { rota: null, alvo: null, titulo: "6. Encerre a sala", texto: "Ao terminar, encerre a sala. O link para de funcionar para todo mundo.", ex: chip("Encerrar", 1) },
+      final("Faça um teste com o seu celular no papel da outra pessoa.")];
+  }
+
+  const ROTEIROS = [["conhecer", "🧭", "Conhecer a clínica", "Um passeio por todas as telas"], ["cliente", "👤", "Adicionar um cliente", "Do cadastro ao que ele vê"], ["mapas", "🗺️", "Escolher os mapas do cliente", "Agendar, avisar e liberar o resultado"], ["atender", "🎥", "Fazer uma sessão", ""], ["sala", "📹", "Criar uma sala de vídeo na hora", "O link, o convite e a entrada"]];
   C.guiaEscolher = function () {
     if (!C.d || !C.d.clientes) return;
     const mv = $("#maisVeu"); if (mv) mv.hidden = true;
     const j = C.janela({ titulo: "Orientação guiada", semFoco: true, corpo: '<p style="margin:0 0 14px">O que você quer aprender agora? Eu mostro na tela, um passo de cada vez. Nada é gravado.</p><div class="k-lista">' +
-      ROTEIROS.map(function (r) { return '<button class="k-linha" type="button" data-roteiro="' + r[0] + '"><span class="t-foto"><b>' + r[1] + '</b></span><span class="k-meio"><b>' + r[2] + "</b><small>" + (r[3] || (C.ehMaster ? "Vídeo, transcrição e a IA preenchendo os campos" : "De agendar a encerrar")) + "</small></span></button>"; }).join("") + "</div>" });
+      ROTEIROS.filter(function (r) { return r[0] !== "sala" || C.podeVideo; }).map(function (r) { return '<button class="k-linha" type="button" data-roteiro="' + r[0] + '"><span class="t-foto"><b>' + r[1] + '</b></span><span class="k-meio"><b>' + r[2] + "</b><small>" + (r[3] || (C.podeVideo ? "Vídeo, transcrição e a IA preenchendo os campos" : "De agendar a encerrar")) + "</small></span></button>"; }).join("") + "</div>" });
     j.el.addEventListener("click", function (e) { const b = e.target.closest("[data-roteiro]"); if (b) { j.fechar(); C.guia(b.dataset.roteiro); } });
   };
 
   function passos(qual, auto) {
     const id = clienteExemplo(), nome = id ? C.primeiro((C.d.porId[id] || {}).nome) : "";
-    const L = qual === "cliente" ? passosCliente(id, nome) : qual === "mapas" ? passosMapas(id, nome) : qual === "atender" ? passosAtender(id, nome, auto) : C.v2 ? passos2(id, nome) : [
+    const L = qual === "cliente" ? passosCliente(id, nome) : qual === "mapas" ? passosMapas(id, nome) : qual === "atender" ? passosAtender(id, nome, auto) : qual === "sala" ? passosSala() : C.v2 ? passos2(id, nome) : [
       { rota: "#/inicio", alvo: function () { return cel() ? $("#barra") : $("#menu"); }, fixo: true, titulo: "Bem-vindo à sua Minha Clínica",
         texto: cel() ? "Aqui fica o seu consultório inteiro. Use a barra de baixo para ir de uma parte a outra. Em “Mais” ficam o financeiro e os ajustes." : "Aqui fica o seu consultório inteiro: clientes, agenda, mapas, financeiro e ajustes. Use este menu para ir de uma parte a outra." },
       { rota: "#/inicio", alvo: function () { return $("#corpo .t-kpis"); }, titulo: "O seu dia em números",
@@ -266,7 +278,7 @@
   }
   C.guia = async function (qual) {
     if (!C.d || !C.d.clientes || ativo) return;
-    let auto = C.ehMaster;   /* gravação e transcrição: só na conta liberada, e nunca para psicólogos */
+    let auto = C.podeVideo;   /* gravação e transcrição: só na conta liberada, e nunca para psicólogos */
     if (qual === "atender" && auto) { try { const r = await supa().rpc("atuacao_ler"); if (r.data && r.data.ok && r.data.psicologo) auto = false; } catch (e) {} }
     if (ativo) return;
     montar(); L = passos(qual, auto); ativo = true;
@@ -284,6 +296,13 @@
     else if (e.key === "ArrowRight") { e.preventDefault(); proximo(); }
     else if (e.key === "ArrowLeft") { e.preventDefault(); voltar(); }
   }, true);
+
+  /* quem vem do painel master pelo botão "Orientação guiada" cai em #/inicio/guia: abre O meu dia com a lista de assuntos */
+  const render0 = C.render;
+  C.render = function () {
+    if (!/^#\/inicio\/guia\b/.test(location.hash)) return render0.apply(this, arguments);
+    history.replaceState(null, "", "#/inicio"); render0.apply(this, arguments); C.guiaEscolher();
+  };
 
   /* botão flutuante: pulsa até a primeira vez; depois a orientação fica no menu */
   C.botaoGuia = function () {

@@ -1,4 +1,4 @@
-/* Minha Clínica · Videochamada na hora (em teste: só o master vê).
+/* Minha Clínica · Videochamada na hora (o master e quem está liberada).
    Uma sala sem cliente marcado: cria, mostra o link para mandar e lista as salas abertas. Antes ficava na página antiga
    de Terapia. Para atender alguém da lista, o caminho é Iniciar sessão, na ficha: a sala abre ao lado do painel.
    O botão Entrar abre a sala nesta mesma aba, de propósito: é nela que o login está, e é pelo login que a sala reconhece
@@ -51,14 +51,14 @@
       '<small class="k-mini" style="margin:0">A pessoa entra sem login. O link vale até ' + esc(ate(s.expira_em)) + ".</small></div>";
   }
 
-  C.botaoVideo = function () { return C.ehMaster ? '<button class="t-btn sec" type="button" data-video-na-hora>' + ICONE + "Videochamada na hora</button>" : ""; };
+  C.botaoVideo = function () { return C.podeVideo ? '<button class="t-btn sec" type="button" data-video-na-hora>' + ICONE + "Videochamada na hora</button>" : ""; };
 
   C.videoNaHora = function () {
-    if (!C.ehMaster) return;
+    if (!C.podeVideo) return;
     const j = C.janela({ titulo: "Videochamada na hora", corpo:
-      '<p style="margin:0 0 12px">Crie uma sala, mande o link e atenda dentro do site. A pessoa entra sem login, pelo celular ou pelo computador. Está em teste: só você vê.</p>' +
+      '<p style="margin:0 0 12px">Crie uma sala, mande o link e atenda dentro do site. A pessoa entra sem login, pelo celular ou pelo computador.</p>' +
       '<div id="kvEstado" role="status">Conferindo…</div><div id="kvNova" hidden></div><div id="kvAbertas" hidden></div>' +
-      '<p class="k-mini" style="margin:16px 0 0">Para atender um cliente da sua lista, use Iniciar sessão, na ficha dele: a sala abre ao lado do painel. <a href="teste-sessao.html">Abrir o teste de gravação deste computador</a>.</p>',
+      '<p class="k-mini" style="margin:16px 0 0">Para atender um cliente da sua lista, use Iniciar sessão, na ficha dele: a sala abre ao lado do painel.' + (C.ehMaster ? ' <a href="teste-sessao.html">Abrir o teste de gravação deste computador</a>.' : "") + "</p>",
       botoes: [{ txt: "Criar sala agora", acao: function () { return criar(); } }, { txt: "Fechar", cls: "sec" }] });
     const q = function (s) { return j.q(s); }, btn = q('[data-b="0"]');
     const vivo = function () { return document.body.contains(j.el); };
@@ -69,6 +69,7 @@
       const r = await funcao({ acao: "estado" }); if (!vivo()) return;
       const e = q("#kvEstado");
       if (r.erro) { e.innerHTML = '<div class="t-aviso erro">' + esc(r.erro) + ' <button class="t-btn sec mini" type="button" data-sala-conferir style="margin-left:8px">Tentar de novo</button></div>'; return; }
+      if (!C.ehMaster && (!r.configurada || r.valida === false)) { e.innerHTML = '<div class="t-aviso erro">O vídeo está fora do ar agora. Avise o Mauricio.</div>'; return; }
       if (!r.configurada) { e.innerHTML = passos(""); return; }
       if (r.valida === false) { e.innerHTML = passos(r.detalhe || "A Daily não aceitou a chave."); return; }
       e.innerHTML = '<div class="t-aviso info">Pronto para usar.</div>'; btn.disabled = false;
@@ -86,7 +87,7 @@
       const r = await funcao({ acao: "criar" }); if (!vivo()) return;
       if (!r.ok) {
         const semChave = r.motivo === "sem_chave" || r.motivo === "chave_recusada";
-        if (semChave) { e.innerHTML = passos(r.motivo === "chave_recusada" ? r.erro : ""); btn.disabled = true; }
+        if (semChave && C.ehMaster) { e.innerHTML = passos(r.motivo === "chave_recusada" ? r.erro : ""); btn.disabled = true; }
         else e.innerHTML = '<div class="t-aviso erro">' + esc(r.erro || "Não consegui criar a sala. Tente de novo.") + "</div>";
         return;
       }

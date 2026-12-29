@@ -36,7 +36,7 @@
   function pintar() {
     const x = caixa(); if (!x) return;
     const pid = x.dataset.pid, c = C.d.porId[pid]; if (!c) return;
-    const s = sessaoDe(pid), pri = esc(C.primeiro(c.nome)), M = C.ehMaster;
+    const s = sessaoDe(pid), pri = esc(C.primeiro(c.nome)), M = C.podeVideo;
     const topo = function (tit, sub) { return '<div class="k-on-topo"><span class="k-on-ic">' + C.ic("sessao") + "</span><div><h2>Sessão online</h2><p>" + tit + (sub ? " · " + sub : "") + "</p></div></div>"; };
     if (!s) {
       x.dataset.sid = "";
@@ -65,7 +65,7 @@
     x.innerHTML = h;
   }
   async function conferir() {
-    if (!C.ehMaster || Date.now() - salasEm < 60000) return;
+    if (!C.podeVideo || Date.now() - salasEm < 60000) return;
     const x = caixa(), s = x && sessaoDe(x.dataset.pid);
     if (!s || !C.salaSite.codigo(linkDe(s))) return;
     const r = await C.salaSite.pedir({ acao: "listar" });
