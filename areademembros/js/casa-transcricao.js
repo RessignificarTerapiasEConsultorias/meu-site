@@ -304,7 +304,7 @@
     if (psi) { raiz.innerHTML = '<section class="t-cartao" style="max-width:640px"><div class="t-aviso atencao" style="margin:0">Você informou que atende como psicólogo(a), com registro no CRP. Por isso, a gravação e a transcrição ficam desligadas na sua conta.</div></section>'; return; }
     const linha = function (k, on, t, d) { return '<div class="t-campo"><label class="k-check">' + C.chave(k, on, t) + "<span><b>" + t + '</b></span></label><div class="ajuda">' + d + "</div></div>"; };
     raiz.innerHTML = '<section class="t-cartao" style="max-width:640px;margin-bottom:14px">' +
-      linha("jGravar", aj.gravar_auto, "Gravar todas as sessões", "Começa sozinho quando a pessoa entra na sala e já autorizou. Vai para o seu Google Drive.") +
+      linha("jGravar", aj.gravar_auto, "Gravar todas as sessões", "Começa sozinho quando a pessoa entra na sala e já autorizou. Vai para o Google Drive, como explicado no quadro abaixo.") +
       '<div class="t-campo"><label for="jTipo">O que gravar</label><select id="jTipo"><option value="video">Vídeo e áudio</option><option value="audio"' + (aj.gravar_tipo === "audio" ? " selected" : "") + ">Só áudio</option></select></div>" +
       linha("jTransc", aj.transcrever_auto, "Transcrever todas as sessões", "A conversa vira texto neste computador e a IA preenche o tema, o resumo, a tarefa, as suas anotações e a anamnese. Você revisa antes de salvar.") +
       '<p class="k-mini">Vale para as sessões por vídeo dentro do site. Cada pessoa autoriza na primeira vez. Em cada sessão, dá para desligar só naquela, embaixo do vídeo.</p>' +
