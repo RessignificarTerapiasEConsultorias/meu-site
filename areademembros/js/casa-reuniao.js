@@ -53,7 +53,7 @@
         (R.celular && !R.fim ? '<p class="ks-apoio">No celular a chamada funciona normalmente, sem gravar nem transcrever.</p>' : au && !R.fim ? '<div class="ks-auto"><label class="k-check">' + C.chave("krGravar", au.gravar, "Gravar esta reunião") + "<span>Gravar</span></label>" + '<label class="k-check">' + C.chave("krTranscrever", au.transcrever, "Transcrever esta reunião") + "<span>Transcrever</span></label>" +
           '<span class="ks-apoio">' + esc(au.drive ? "Sem gravar: o Google Drive não está conectado." : au.nota || (au.texto === "ligada" ? "Ouvindo a conversa." : au.texto === "esperando" ? "Esperando a autorização." : (au.gravar || au.transcrever) && !g ? "Começa quando a pessoa entrar e autorizar." : "")) + "</span></div>" : ""));
     }
-    el("krVideo").hidden = !!R.fim && !R.gravacao; el("krTela").classList.toggle("so-texto", !!R.fim && !R.gravacao);
+    el("krVideo").hidden = !!R.fim && !R.gravacao; el("krTela").classList.toggle("so-texto", !!R.fim && !R.gravacao); el("krTela").classList.toggle("so-video", !!R.celular);
     const b = el("krTela").querySelector('[data-kr="encerrar"]'); b.hidden = !!R.fim;
     const S = { auto: au };
     troca("krEstado", R.fim === "pronta" ? "<span>✓</span><span><b>" + (R.resumo ? "Reunião guardada, com o resumo." : esc(R.erro || "Reunião encerrada.")) + "</b><small>Ela fica em Videochamada na hora, na lista de reuniões.</small></span>"
