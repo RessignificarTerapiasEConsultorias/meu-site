@@ -147,7 +147,7 @@
       botoes: [].concat(g ? [{ txt: "Copiar resumo", acao: function (j, b) { return copiar(b, resumoTexto(g)); } }] : x.texto ? [{ txt: "Escrever o resumo com a IA", acao: async function (j) { C.transcricao.avulsa(id); const s = await C.transcricao.resumir(id); if (!s.ok) return C.toast(s.erro, true); j.fechar(); ver(id, mudou); } }] : [],
         x.texto ? [{ txt: "Copiar conversa", cls: "sec", acao: function (j, b) { return copiar(b, legivel(x.texto)); } }] : [],
         [{ txt: "Apagar", cls: "sec", acao: async function (j) {
-          if (!(await C.confirmar("Apagar esta reunião?", "O texto e o resumo serão apagados do site." + (gr.length ? " O vídeo continua no seu Google Drive." : "") + " Não dá para desfazer.", "Apagar", true))) return;
+          if (!(await C.confirmar("Apagar esta reunião?", "O texto e o resumo serão apagados do site." + (gr.length ? " O vídeo continua no Google Drive." : "") + " Não dá para desfazer.", "Apagar", true))) return;
           const d = await supa().from("reunioes_avulsas").delete().eq("id", id); if (d.error) return C.toast("Não consegui apagar.", true); C.transcricao.esquecer(id); j.fechar(); C.toast("Reunião apagada."); mudou();
         } }]) });
   }

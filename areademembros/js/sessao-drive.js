@@ -30,7 +30,8 @@ window.SessaoDrive = (function () {
   /* ---------- conta Google ----------
      Com "chamar" (a função clinica-drive), a pessoa conecta o Drive uma vez e o servidor renova o acesso sozinho, sem janela.
      Sem o servidor, ou se ele não responder, vale o jeito antigo: a janela do Google dá um acesso de 1 hora. */
-  function Conta(clientId, chamar) { this.clientId = clientId; this._chamar = chamar || null; this._servidor = ""; this._token = ""; this._vence = 0; this._cliente = null; }
+  function Conta(clientId, chamar) { this.clientId = clientId; this._chamar = chamar || null; this._servidor = ""; this._token = ""; this._vence = 0; this._cliente = null; this.casa = false; this.casaOk = false; }
+  /* casa: a pessoa grava no Drive da Ressignificar. Aqui não chega acesso nenhum: o servidor abre cada envio e devolve só o endereço dele */
   Conta.prototype._gis = function () {
     if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
     return new Promise(function (ok, falha) {
@@ -47,6 +48,7 @@ window.SessaoDrive = (function () {
     if (!eu._chamar) return Promise.resolve(false);
     if (!eu._buscando) eu._buscando = Promise.resolve(eu._chamar({ acao: "token" })).catch(function () { return {}; }).then(function (r) {
       eu._buscando = null;
+      if (r && r.casa) { eu.casa = true; eu.casaOk = !!r.conectada; return true; }
       if (r && r.ok && r.token) { eu._servidor = "sim"; eu._guardar(r.token, r.vence_em); return true; }
       eu._servidor = r && (r.motivo === "desconectada" || r.motivo === "reconectar") ? "nao" : "fora"; return false;
     });
@@ -54,7 +56,7 @@ window.SessaoDrive = (function () {
   };
   /* deixa pronto: já conectada, vem com acesso e nem carrega o Google; senão, carrega para a janela abrir no toque */
   Conta.prototype._carregar = function () {
-    const eu = this; if (eu._folga()) return Promise.resolve();
+    const eu = this; if (eu._folga() || eu.casa && eu.casaOk) return Promise.resolve();
     return eu._buscar().then(function (ok) { return ok ? undefined : eu._gis(); });
   };
   /* a conexão que vale para sempre: precisa vir de um toque */
@@ -77,6 +79,7 @@ window.SessaoDrive = (function () {
   };
   Conta.prototype._pedir = function (silencioso) {
     const eu = this;
+    if (eu.casa) return eu._buscar().then(function () { if (!eu.casaOk) throw new Error("O Drive da Ressignificar não está conectado. Avise a equipe."); return ""; });
     if (eu._servidor === "nao") return eu._conectar();
     if (eu._servidor === "sim") return eu._buscar().then(function (ok) { if (ok) return eu._token; return eu._gis().then(function () { throw new Error("Toque de novo para ligar o Google Drive."); }); });
     return this._gis().then(function () {
@@ -94,8 +97,9 @@ window.SessaoDrive = (function () {
     });
   };
   Conta.prototype.entrar = function () { return this._pedir(false); };                 // precisa vir de um clique
-  Conta.prototype.ligada = function () { return !!this._token && Date.now() < this._vence; };
+  Conta.prototype.ligada = function () { return this.casa ? this.casaOk : !!this._token && Date.now() < this._vence; };
   Conta.prototype.token = function () {                                              // renova quando falta pouco para vencer
+    if (this.casa) return Promise.resolve("");
     if (this._folga()) return Promise.resolve(this._token);
     if (!this._token) return Promise.reject(new Error("Falta ligar o Google Drive."));
     const eu = this; return (eu._servidor === "sim" ? eu._buscar() : eu._pedir(true)).catch(function () {}).then(function () { return eu._token; });

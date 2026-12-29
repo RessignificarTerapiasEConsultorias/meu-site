@@ -9,7 +9,7 @@ window.SalaGravacao = function (sala) {
   "use strict";
   /* identificador público do site no Google (não é segredo) */
   const GOOGLE_CLIENT_ID = window.GOOGLE_CLIENT_ID_SESSAO || "291456655235-brr2quadkhdh6rgco978td5kv4kt2r8j.apps.googleusercontent.com";
-  const GRAVADOR_JS = "/areademembros/js/sessao-gravador.js?v=20261226g", DRIVE_JS = "/areademembros/js/sessao-drive.js?v=20261229b", OUVIDO_JS = "/sala/ouvido.js?v=20261227r";
+  const GRAVADOR_JS = "/areademembros/js/sessao-gravador.js?v=20261226g", DRIVE_JS = "/areademembros/js/sessao-drive.js?v=20261229h", OUVIDO_JS = "/sala/ouvido.js?v=20261227r";
   const $ = function (id) { return document.getElementById(id); };
   const esc = function (t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   const IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.500" fill="currentColor"/></svg>';
@@ -18,6 +18,8 @@ window.SalaGravacao = function (sala) {
 
   /* na reunião avulsa os textos falam em reunião, não em sessão nem em ficha */
   const avulsa = function () { const f = sala.sessao(); return !!(f && f.avulsa); };
+  const naCasa = function () { return !!(conta && conta.casa); };
+  const doDrive = function (t) { return naCasa() ? String(t).replace(/o seu (Google )?Drive/g, "o Drive da Ressignificar") : t; };
   const dizer = function (t, sim) { return sim ? String(t).replace(/sessão/g, "reunião").replace(/na ficha/g, "na lista de reuniões").replace(/de quem atende você/g, "de quem convidou você").replace(/de quem atende/g, "de quem convidou") : t; };
 
   /* ---------- quem está na sala ---------- */
@@ -155,7 +157,7 @@ window.SalaGravacao = function (sala) {
       '<fieldset class="gv-op"><legend>O que gravar</legend>' +
       '<label><input type="radio" name="gvTipo" value="video"' + (tipo === "video" ? " checked" : "") + "><span>Vídeo e áudio<small>Cerca de 450 MB em 50 minutos</small></span></label>" +
       '<label><input type="radio" name="gvTipo" value="audio"' + (tipo === "audio" ? " checked" : "") + "><span>Só áudio<small>Cerca de 40 MB em 50 minutos</small></span></label></fieldset>" +
-      '<p class="sl-mini">Vai para o seu Google Drive durante a sessão. Só você vê, até decidir liberar.</p>' +
+      '<p class="sl-mini">' + (naCasa() ? "Vai para o Drive da Ressignificar durante a sessão. Você assiste pelo site, e a Ressignificar também tem acesso." : "Vai para o seu Google Drive durante a sessão. Só você vê, até decidir liberar.") + "</p>" +
       '<p class="sl-aviso" id="gvAviso" role="alert" hidden></p>' +
       '<button class="sl-btn largo" type="button" data-gv="pedir" disabled>Preparando…</button><button class="sl-btn sec largo" type="button" data-gv="fechar">Agora não</button>', "input:checked");
     const pronto = function () { const b = $("gvCaixa").querySelector('[data-gv="pedir"]'); if (b) { b.disabled = false; b.textContent = rotulo(); } };
@@ -186,7 +188,7 @@ window.SalaGravacao = function (sala) {
   function cobrarResposta() {
     outros().forEach(function (p) {
       const g = pedeGravar(p), t = pedeTexto(p), u = pedidos.get(p.session_id) || 0; if (!g && !t || Date.now() - u <= 4000) return;
-      pedidos.set(p.session_id, Date.now()); mandar({ acao: "pedir", pedido: pedido, gravar: g, texto: t, tipo: tipo, proximas: !!sala.sessao() && !avulsa(), avulsa: avulsa() }, p.session_id);
+      pedidos.set(p.session_id, Date.now()); mandar({ acao: "pedir", pedido: pedido, gravar: g, texto: t, tipo: tipo, proximas: !!sala.sessao() && !avulsa(), avulsa: avulsa(), casa: naCasa() }, p.session_id);
     });
   }
   function fontes() {
@@ -212,13 +214,18 @@ window.SalaGravacao = function (sala) {
   function criarEnvio(mime, ext) {
     const d = quandoFoi, quem = (ficha && ficha.cliente) || autorizacoes.map(function (a) { return a.nome; }).join(" e ") || "Sessão", r = { ext: ext };
     return (async function () {
-      const tk = await conta.token(), pasta = await SessaoDrive.caminho(tk, ["Sessões Ressignificar", ficha && ficha.avulsa ? "Reuniões avulsas" : quem.slice(0, 80)]);
-      const e = new SessaoDrive.Envio({
+      const casa = naCasa(), onde = ficha && ficha.avulsa ? "Reuniões avulsas" : quem.slice(0, 80), op = {
         /* depois de aberto, o endereço de envio vale sozinho: com a entrada do Google vencida (1 hora), segue sem abrir janela no meio da sessão */
         token: function () { return conta.ligada() ? conta._token : ""; },
-        nome: (ficha && ficha.avulsa ? "Reunião " : "Sessão ") + (ficha && ficha.numero ? ficha.numero + " " : "") + quem.slice(0, 80) + " " + d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) + " " + z(d.getHours()) + "h" + z(d.getMinutes()) + "." + r.ext, mime: mime, pasta: pasta,
+        nome: (ficha && ficha.avulsa ? "Reunião " : "Sessão ") + (ficha && ficha.numero ? ficha.numero + " " : "") + quem.slice(0, 80) + " " + d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) + " " + z(d.getHours()) + "h" + z(d.getMinutes()) + "." + r.ext, mime: mime,
         descricao: "Gravação autorizada na sala. " + autorizacoes.map(function (a) { return a.nome + " autorizou " + (tipo === "video" ? "vídeo e áudio" : "só áudio") + " em " + a.quando + "."; }).join(" ")
-      });
+      };
+      if (casa) {
+        const r = await sala.drive({ acao: "abrir_envio", nome: op.nome, mime: mime, descricao: op.descricao, pasta: onde });
+        if (!r || !r.ok || !r.url) throw new Error((r && r.erro) || "O Drive da Ressignificar não respondeu.");
+        op.url = r.url; op.token = ""; op.protegido = false;
+      } else op.pasta = await SessaoDrive.caminho(await conta.token(), ["Sessões Ressignificar", onde]);
+      const e = new SessaoDrive.Envio(op);
       await e.abrir();
       pedacos.slice().forEach(function (b) { e.acrescentar(b); }); envio = e;   /* o que já saiu enquanto o Drive abria */
     })();
@@ -246,7 +253,7 @@ window.SalaGravacao = function (sala) {
     pintar();
   }
   /* o arquivo está no Drive: anota na sessão da ficha */
-  async function terminou() { semFicha = !!ficha; pedacos = []; estado = "pronta"; if (ficha) await guardarNaFicha(); }
+  async function terminou() { semFicha = !!ficha; pedacos = []; estado = "pronta"; if (naCasa()) sala.drive({ acao: "acesso", arquivo: arquivo.id }).catch(function () {}); if (ficha) await guardarNaFicha(); }
   async function guardarNaFicha() {
     for (let i = 0; i < 3 && semFicha; i++) {
       if (i) await new Promise(function (r) { setTimeout(r, 1500 * i); });
@@ -293,7 +300,7 @@ window.SalaGravacao = function (sala) {
     const g = m.gravar !== false, t = !!m.texto, os2 = g && t, que = m.tipo === "audio" ? "só o áudio" : "o vídeo e o áudio";
     abrir('<h2 id="gvTitulo">' + (os2 ? "Posso gravar e transcrever esta sessão?" : g ? "Posso gravar esta sessão?" : "Posso transcrever esta sessão?") + "</h2>" +
       "<p>" + esc(nome) + (g ? " quer gravar <b>" + que + "</b>" : " quer") + (os2 ? " e" : "") + (t ? " <b>passar a conversa para texto</b>" : "") + (g && !t ? " desta sessão" : "") + ".</p>" +
-      '<ul class="gv-lista sl-apoio">' + (g ? "<li>A gravação fica no Google Drive de quem atende você.</li>" : "") +
+      '<ul class="gv-lista sl-apoio">' + (g ? (m.casa ? "<li>A gravação fica no Google Drive da <b>Ressignificar Terapias &amp; Consultorias</b>, responsável por este site. Além de " + esc(nome) + ", a Ressignificar também tem acesso a ela.</li>" : "<li>A gravação fica no Google Drive de quem atende você.</li>") : "") +
       (t ? "<li>O texto é feito no computador de quem atende. Uma inteligência artificial (Claude, da Anthropic) lê esse texto e escreve " + (m.avulsa ? "um resumo da conversa para quem convidou você" : "um rascunho do resumo, das anotações e da anamnese, que quem atende revisa") + ".</li>" : "") +
       "<li>Se você disser não, a sessão continua normalmente.</li>" + (m.proximas ? "<li>O sim vale para esta e para as próximas sessões. O aviso aparece sempre.</li>" : "") + "<li>Você pode parar quando quiser" + (m.proximas ? ". Se parar, na próxima vez eu pergunto de novo" : "") + ".</li></ul>" +
       (os2 ? '<button class="sl-btn largo" type="button" data-gv="sim">Autorizo os dois</button><button class="sl-btn sec largo" type="button" data-gv="so-gravar">Só a gravação</button><button class="sl-btn sec largo" type="button" data-gv="so-texto">Só a transcrição</button>'
@@ -331,7 +338,7 @@ window.SalaGravacao = function (sala) {
       }
       if (!pedeGravar(quem) || !(antiga || m.gravar !== undefined)) return void gente();
       if (antiga ? m.ok : m.gravar) {
-        if (!sim.has(ev.fromId)) { sim.set(ev.fromId, 1); const a = { nome: nomeDe(quem), quando: new Date().toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }), tipo: tipo }; if (sala.sessao() && !avulsa() && quem.user_name) { a.proximas = true; previas.set(chave(quem.user_name), a); } anotar(a); }
+        if (!sim.has(ev.fromId)) { sim.set(ev.fromId, 1); const a = { nome: nomeDe(quem), quando: new Date().toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }), tipo: tipo }; if (naCasa()) a.onde = "Drive da Ressignificar"; if (sala.sessao() && !avulsa() && quem.user_name) { a.proximas = true; previas.set(chave(quem.user_name), a); } anotar(a); }
         gente();
       } else if (estado === "pedindo") { estado = "parada"; auto.gravar = false; if (!faltamT().length) mandar({ acao: "desistiu" }); nota = nomeDe(quem) + " não autorizou a gravação."; gente(); }
       else pessoaParou();
@@ -341,7 +348,7 @@ window.SalaGravacao = function (sala) {
 
   /* ---------- o que aparece ---------- */
   const barra = function (h, calma) { h = dizer(h, avulsa() || !!(visto && visto.avulsa)); const b = $("gvBarra"); if (b._h !== h) { b._h = h; b.innerHTML = h; } b.classList.toggle("calma", !!calma); b.hidden = !h; };
-  const link = function () { return arquivo && arquivo.webViewLink ? ' <a target="_blank" rel="noopener" href="' + esc(arquivo.webViewLink) + '">Abrir no Drive</a>' : ""; };
+  const link = function () { return arquivo && arquivo.webViewLink && !naCasa() ? ' <a target="_blank" rel="noopener" href="' + esc(arquivo.webViewLink) + '">Abrir no Drive</a>' : ""; };
   function pintar() {
     const luz = $("gvLuz");
     if (!sala.anfitriao()) {
@@ -355,7 +362,7 @@ window.SalaGravacao = function (sala) {
     b.querySelector("span").textContent = ativa() ? "Parar gravação" : estado === "pedindo" ? "Cancelar" : estado === "enviando" ? "Enviando" : "Gravar"; b.setAttribute("aria-label", ativa() ? "Parar a gravação" : estado === "pedindo" ? "Cancelar o pedido de gravação" : "Gravar a sessão");
     luz.hidden = !ativa(); luz.classList.toggle("pausa", estado === "pausada"); if (grav) luz.textContent = (estado === "pausada" ? "Pausada " : "Gravando ") + relogio(grav.segundos());
     const falta = faltam().map(nomeDe).join(", "), n = nota ? esc(nota) + " " : "";
-    const frase = estado === "pedindo" ? "Esperando " + (esc(falta) || "a pessoa") + " autorizar a gravação…"
+    const dita = estado === "pedindo" ? "Esperando " + (esc(falta) || "a pessoa") + " autorizar a gravação…"
       : estado === "pausada" ? (falta ? "Gravação pausada: esperando " + esc(falta) + " autorizar." : "Gravação pausada até a pessoa voltar.")
       : estado === "gravando" && erroEnvio ? "Gravando, mas o Drive não respondeu. No fim você baixa o arquivo neste computador."
       : estado === "enviando" ? n + "Terminando de enviar ao Drive. Não feche esta página."
@@ -364,9 +371,10 @@ window.SalaGravacao = function (sala) {
       : estado === "pronta" ? n + "Gravação salva no seu Drive (" + relogio(resumo ? resumo.segundos : 0) + ")." + link()
       : estado === "baixada" ? "A gravação foi para os Downloads deste computador. Ela não está no Drive."
       : estado === "falhou" ? "A gravação não foi para o Drive: " + esc(erroEnvio) + ' <button type="button" data-gv="reenviar">Enviar de novo</button><button type="button" data-gv="baixar">Baixar neste computador</button>'
-      : faltaDrive && auto.gravar && sala.pode() ? (ouvindo() ? "Transcrevendo a conversa, sem gravar" : "A chamada segue normal, sem gravar") + ": o seu Google Drive não está conectado." + ' <button type="button" data-gv="drive">Conectar</button>'
+      : faltaDrive && auto.gravar && sala.pode() ? (ouvindo() ? "Transcrevendo a conversa, sem gravar" : "A chamada segue normal, sem gravar") + ": o seu Google Drive não está conectado." + (naCasa() ? "" : ' <button type="button" data-gv="drive">Conectar</button>')
       : faltamT().length ? "Esperando " + esc(faltamT().map(nomeDe).join(", ")) + " autorizar a transcrição…"
       : nota || notaT ? "<span>" + esc((nota + " " + notaT).trim()) + "</span>" : ouvindo() ? "Transcrevendo a conversa." : "";
+    const frase = doDrive(dita);
     barra(frase && frase.charAt(0) !== "<" ? "<span>" + frase.replace(/ (<(?:a|button) .*)$/, "</span> $1") + (/ <(a|button) /.test(frase) ? "" : "</span>") : frase, estado !== "falhou" && estado !== "gravando");
     sala.avisar();
     const f = $("gvFim"), t = $("sala").dataset.estado === "saiu" || !sala.call() ? $("gvBarra").innerHTML : "", vale = t && (estado === "enviando" || estado === "pronta" || estado === "falhou" || estado === "baixada"); f.hidden = !vale; if (f._h !== t) { f._h = t; f.innerHTML = vale ? t.replace(/<a /g, '<a class="sl-btn sec" ').replace(/<button /g, '<button class="sl-btn" ') : ""; }
