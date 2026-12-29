@@ -257,7 +257,10 @@ window.Casa = (function () {
     }
     if (!liberado) { await bloqueada(); $("kCarregando").hidden = true; return; }
 
-    await C.carregar();
+    /* vídeo pelo site, gravação, transcrição e IA: o master e quem a função "sala" diz que está liberada */
+    C.podeVideo = C.ehMaster;
+    const perguntar = C.ehMaster || !C.salaSite ? null : Promise.race([C.salaSite.pedir({ acao: "estado" }), new Promise(function (ok) { setTimeout(function () { ok({}); }, 6000); })]).then(function (r) { C.podeVideo = !!(r && r.liberado); }, function () {});
+    await Promise.all([C.carregar(), perguntar]);
     if (C.confirmarFuso) { try { await C.confirmarFuso(); } catch (e) {} }   /* fuso horário (casa-fuso.js) */
     $("kCarregando").hidden = true; $("casa").hidden = false; $("barra").hidden = false;
     window.addEventListener("hashchange", C.render);
