@@ -8,6 +8,7 @@
   const esc = C.esc, LENTO = 27000, LENTO_CPU = 45000, TRAVOU = 120000, IA_PRIMEIRA = 75000, IA_CADA = 240000, IA_TEXTO = 700, JS = "js/transcrever.js?v=20261227b";
   const por = new Map();            /* id da sessão -> { sid, fila, falas, base, autoriz, chamada, urgente, total, feitos, erro } */
   const banco = {};                 /* o que já está guardado: id -> linha, sem o texto */
+  const avulsas = new Set();        /* reuniões sem ficha: o mesmo caminho, guardado em outro lugar */
   let motor = null, abrindo = null, pesado = false, rodando = false, aoBaixar = null, dorme = 0, baixado = null, temGpu = false, ultimo = 1e9, aliviar = false, lentos = 0;
   const z = function (n) { return String(n).padStart(2, "0"); };
   const rel = function (s) { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600); return (h ? h + ":" : "") + z(Math.floor(s % 3600 / 60)) + ":" + z(s % 60); };
@@ -56,7 +57,7 @@
     let t = por.get(sid); if (t) return t;
     t = { sid: sid, fila: [], falas: [], base: "", autoriz: [], chamada: true, urgente: false, total: 0, feitos: 0, erro: "", salvo: 0, seg0: 0, desde: 0, mudou: 0, pronta: null, salvoEm: 0, inicio: performance.now(), iaEm: 0, iaLen: 0, ia: null, rascunho: null, semIa: "" };
     /* a página recarregou no meio: continua o texto que já estava guardado */
-    t.pronta = Promise.resolve(supa().from("terapia_transcricoes").select("texto,segundos,autorizacoes").eq("sessao_id", sid).maybeSingle()).then(function (r) { if (r.data && r.data.texto) { t.base = r.data.texto; t.seg0 = Number(r.data.segundos) || 0; } }, function () {});
+    t.pronta = Promise.resolve(avulsas.has(sid) ? supa().from("reunioes_avulsas").select("texto,segundos,autorizacoes").eq("id", sid).maybeSingle() : supa().from("terapia_transcricoes").select("texto,segundos,autorizacoes").eq("sessao_id", sid).maybeSingle()).then(function (r) { if (r.data && r.data.texto) { t.base = r.data.texto; t.seg0 = Number(r.data.segundos) || 0; } }, function () {});
     por.set(sid, t); return t;
   }
   const podeAgora = function (t) { return t.fila.length && (t.urgente || !t.chamada || !pesado); };
@@ -118,7 +119,7 @@
     if (!aut) return !!tx;   /* nada novo nesta página: o que está no banco já basta */
     for (let i = 0; i < 3; i++) {
       if (i) await pausa(1500 * i);
-      try { const r = await supa().rpc("transcricao_guardar", { p_sessao: t.sid, p_texto: tx, p_segundos: Math.round(t.seg0 + Math.max(0, ult - t.desde)), p_completa: !!completa, p_autorizacoes: aut }); if (r.data && r.data.ok) { t.mudou = 0; banco[t.sid] = Object.assign({ usada: false, sugestao: null }, banco[t.sid], { sessao_id: t.sid }); return true; } } catch (e) {}
+      try { const q = avulsas.has(t.sid) ? ["reuniao_texto_guardar", { p_reuniao: t.sid }] : ["transcricao_guardar", { p_sessao: t.sid }], r = await supa().rpc(q[0], Object.assign(q[1], { p_texto: tx, p_segundos: Math.round(t.seg0 + Math.max(0, ult - t.desde)), p_completa: !!completa, p_autorizacoes: aut })); if (r.data && r.data.ok) { t.mudou = 0; banco[t.sid] = Object.assign({ usada: false, sugestao: null }, banco[t.sid], { sessao_id: t.sid }); return true; } } catch (e) {}
     }
     t.erro = "Não consegui guardar a transcrição. Confira a internet."; return false;
   }
@@ -153,7 +154,7 @@
   async function pedirResumo(sid) {
     try {
       const ss = (await supa().auth.getSession()).data.session;
-      const r = await fetch(SUPABASE_URL + "/functions/v1/sessao-resumo", { method: "POST", headers: { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + (ss ? ss.access_token : "") }, body: JSON.stringify({ sessao_id: sid, perguntas: C.modelo().map(function (m) { return { k: m.k, p: m.p }; }) }) });
+      const r = await fetch(SUPABASE_URL + "/functions/v1/sessao-resumo", { method: "POST", headers: { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + (ss ? ss.access_token : "") }, body: JSON.stringify(avulsas.has(sid) ? { reuniao_id: sid } : { sessao_id: sid, perguntas: C.modelo().map(function (m) { return { k: m.k, p: m.p }; }) }) });
       const j = await r.json().catch(function () { return {}; });
       if (j && j.ok && j.sugestao) { banco[sid] = Object.assign({ sessao_id: sid }, banco[sid], { sugestao: j.sugestao, usada: false }); return { ok: true, sugestao: j.sugestao }; }
       return { ok: false, parar: r.status === 403 || r.status === 429 || r.status === 503, erro: (j && j.erro) || "A IA não respondeu agora. A transcrição está guardada." };
@@ -161,6 +162,10 @@
   }
 
   C.transcricao = {
+    avulsa: function (sid) { avulsas.add(sid); },
+    /* a reunião avulsa acabou: espera as últimas falas, termina o texto e pede o resumo */
+    final: function (sid) { const eu = this; return saiuDaChamada(sid).then(function () { return eu.resumir(sid); }); },
+    esquecer: function (sid) { por.delete(sid); delete banco[sid]; },
     receber: function (sid, x) {
       if (!x || !(x.som instanceof Int16Array) || !Array.isArray(x.pecas) || !x.pecas.length) return;
       const t = nova(sid); if (!t.desde) t.desde = x.pecas[0].em; else t.desde = t.falas.length ? t.desde : Math.min(t.desde, x.pecas[0].em);

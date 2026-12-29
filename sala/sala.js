@@ -40,10 +40,20 @@
   const grava = window.SalaGravacao ? window.SalaGravacao({
     call: function () { return emChamada ? call : null; }, anfitriao: function () { return anfitriao; }, faixa: function (p, t) { return faixa(p, t); },
     script: function (s) { return carregarScript(s); }, pode: function () { return anfitriao && !movel && (!DENTRO || !!daSessao); }, dentro: DENTRO,
-    sessao: function () { return daSessao; }, rpc: function (n, a) { return rpc(n, a); }, drive: function (c) { return funcao(c, "clinica-drive"); }, avisar: function () { avisarPai(); },
+    sessao: function () { return daSessao; }, rpc: rpcSessao, drive: function (c) { return funcao(c, "clinica-drive"); }, avisar: function () { avisarPai(); },
     /* a fala em trechos vai só para a tela da sessão, na mesma aba */
     trecho: function (t) { if (DENTRO && daSessao) try { window.parent.postMessage({ origem: "sala", codigo: codigo, sessao: daSessao.id, trecho: t }, location.origin, [t.som.buffer]); } catch (e) {} }
   }) : null;
+
+  /* reunião avulsa: não há ficha. A autorização vale só para esta reunião e o vídeo é anotado nela */
+  function rpcSessao(n, a) {
+    if (daSessao && daSessao.avulsa && a && a.p_sessao) {
+      if (/_autorizados$/.test(n)) return Promise.resolve([]);
+      if (/_desautorizar$/.test(n)) return Promise.resolve({ ok: true });
+      if (n === "gravacao_guardar") { const b = Object.assign({ p_reuniao: a.p_sessao }, a); delete b.p_sessao; return rpc("reuniao_gravacao_guardar", b); }
+    }
+    return rpc(n, a);
+  }
 
   /* ---------- telas ---------- */
   function mostrar(tela) {
@@ -57,7 +67,7 @@
     if (!DENTRO) return;
     let gente = 0;
     try { if (call && emChamada) gente = Object.keys(call.participants()).filter(function (k) { return k !== "local"; }).length; } catch (e) {}
-    const m = { origem: "sala", codigo: codigo, estado: $("sala").dataset.estado, anfitriao: anfitriao, gente: gente, gravacao: grava ? grava.ocupada() : "", temSessao: !!daSessao, pesado: emChamada && cpuAlta, auto: grava && daSessao ? grava.situacao() : null, motivo: motivoSaida, modo: document.documentElement.classList.contains("sl-canto") ? "mini" : "cheio" };
+    const m = { origem: "sala", codigo: codigo, estado: $("sala").dataset.estado, anfitriao: anfitriao, gente: gente, gravacao: grava ? grava.ocupada() : "", temSessao: !!daSessao, celular: movel, pesado: emChamada && cpuAlta, auto: grava && daSessao ? grava.situacao() : null, motivo: motivoSaida, modo: document.documentElement.classList.contains("sl-canto") ? "mini" : "cheio" };
     const marca = JSON.stringify(m); if (marca === ultimoAviso) return; ultimoAviso = marca;
     try { window.parent.postMessage(m, location.origin); } catch (e) {}
   }
@@ -705,7 +715,8 @@
   if (DENTRO) window.addEventListener("message", function (e) {
     if (e.origin !== location.origin || e.source !== window.parent || !e.data || e.data.para !== "sala") return;
     if (e.data.acao === "modo") { const quer = e.data.modo === "mini"; if (document.documentElement.classList.contains("sl-canto") !== quer) { document.documentElement.classList.toggle("sl-canto", quer); quadros.forEach(encaixar); } avisarPai(); }
-    else if (e.data.acao === "sessao") { const x = e.data.sessao || {}; daSessao = /^[0-9a-f-]{36}$/i.test(x.id || "") ? { id: x.id, cliente: String(x.cliente || "").slice(0, 80), numero: Number(x.numero) || 0 } : null; if (grava && daSessao) grava.auto({ gravar: !!x.gravar, transcrever: !!x.transcrever, tipo: x.tipo }); avisarPai(); if (grava && emChamada) grava.gente(); }
+    else if (e.data.acao === "sessao") { const x = e.data.sessao || {}; daSessao = /^[0-9a-f-]{36}$/i.test(x.id || "") ? { id: x.id, cliente: String(x.cliente || "").slice(0, 80), numero: Number(x.numero) || 0, avulsa: !!x.avulsa } : null; if (grava && daSessao) grava.auto({ gravar: !!x.gravar, transcrever: !!x.transcrever, tipo: x.tipo }); avisarPai(); if (grava && emChamada) grava.gente(); }
+    else if (e.data.acao === "titulo") { if (daSessao) daSessao.cliente = String(e.data.titulo || "").slice(0, 80); }
     else if (e.data.acao === "auto") { if (grava) grava.auto(e.data); avisarPai(); }
     else if (e.data.acao === "ritmo") { if (grava) grava.ritmo(e.data.curto); }
     else if (e.data.acao === "texto-agora") { if (grava) grava.descarregar(); }
