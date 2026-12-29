@@ -53,12 +53,12 @@
         (R.celular && !R.fim ? '<p class="ks-apoio">No celular a chamada funciona normalmente, sem gravar nem transcrever.</p>' : au && !R.fim ? '<div class="ks-auto"><label class="k-check">' + C.chave("krGravar", au.gravar, "Gravar esta reunião") + "<span>Gravar</span></label>" + '<label class="k-check">' + C.chave("krTranscrever", au.transcrever, "Transcrever esta reunião") + "<span>Transcrever</span></label>" +
           '<span class="ks-apoio">' + esc(au.drive ? "Sem gravar: o Google Drive não está conectado." : au.nota || (au.texto === "ligada" ? "Ouvindo a conversa." : au.texto === "esperando" ? "Esperando a autorização." : (au.gravar || au.transcrever) && !g ? "Começa quando a pessoa entrar e autorizar." : "")) + "</span></div>" : ""));
     }
-    el("krVideo").hidden = !!R.fim && !R.gravacao; el("krTela").classList.toggle("so-texto", !!R.fim && !R.gravacao); el("krTela").classList.toggle("so-video", !!R.celular);
+    el("krVideo").hidden = !!R.fim && !R.gravacao; el("krTela").classList.toggle("so-texto", !!R.fim && !R.gravacao); el("krTela").classList.toggle("so-video", !!R.celular); el("krEstado").hidden = !!R.celular && !R.fim;
     const b = el("krTela").querySelector('[data-kr="encerrar"]'); b.hidden = !!R.fim;
     const S = { auto: au };
     troca("krEstado", R.fim === "pronta" ? "<span>✓</span><span><b>" + (R.resumo ? "Reunião guardada, com o resumo." : esc(R.erro || "Reunião encerrada.")) + "</b><small>Ela fica em Videochamada na hora, na lista de reuniões.</small></span>"
       : R.fim ? '<span class="ks-luz on"></span><span><b>' + esc(v.total ? v.fase : "Encerrando…") + "</b><small>Não feche esta página.</small></span>"
-      : R.celular ? "<span>Pelo celular, a conversa não vira texto. A chamada funciona normalmente.</span>" : C.vivoEstado(v, S).replace(/nesta sessão/g, "nesta reunião").replace("data-ks-ligar-texto", 'data-kr="ligar-texto"'));
+      : R.celular ? "" : C.vivoEstado(v, S).replace(/nesta sessão/g, "nesta reunião").replace("data-ks-ligar-texto", 'data-kr="ligar-texto"'));
     const gq = R.resumo || v.rascunho;
     troca("krResumo", gq ? resumoHtml(gq) + (R.fim ? '<p><button class="t-btn sec mini" type="button" data-kr="copiar-resumo">Copiar resumo</button></p>' : '<p class="ks-apoio">✨ Rascunho da IA. Ela relê a conversa a cada 4 minutos.</p>')
       : '<p class="ks-apoio">' + (v.semIa ? esc(v.semIa) : R.fim === "pronta" ? "" : "✨ O resumo da IA aparece aqui: assunto, próximos passos e pontos importantes.") + "</p>");
