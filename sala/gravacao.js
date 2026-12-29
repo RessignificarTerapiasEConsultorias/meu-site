@@ -9,7 +9,7 @@ window.SalaGravacao = function (sala) {
   "use strict";
   /* identificador público do site no Google (não é segredo) */
   const GOOGLE_CLIENT_ID = window.GOOGLE_CLIENT_ID_SESSAO || "291456655235-brr2quadkhdh6rgco978td5kv4kt2r8j.apps.googleusercontent.com";
-  const GRAVADOR_JS = "/areademembros/js/sessao-gravador.js?v=20261226g", DRIVE_JS = "/areademembros/js/sessao-drive.js?v=20261226g", OUVIDO_JS = "/sala/ouvido.js?v=20261227r";
+  const GRAVADOR_JS = "/areademembros/js/sessao-gravador.js?v=20261226g", DRIVE_JS = "/areademembros/js/sessao-drive.js?v=20261229b", OUVIDO_JS = "/sala/ouvido.js?v=20261227r";
   const $ = function (id) { return document.getElementById(id); };
   const esc = function (t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   const IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.500" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.500" fill="currentColor"/></svg>';
@@ -114,7 +114,7 @@ window.SalaGravacao = function (sala) {
   async function carregar() {
     if (!window.SessaoGravador) await sala.script(GRAVADOR_JS);
     if (!window.SessaoDrive) await sala.script(DRIVE_JS);
-    if (!conta) conta = new SessaoDrive.Conta(GOOGLE_CLIENT_ID);
+    if (!conta) conta = new SessaoDrive.Conta(GOOGLE_CLIENT_ID, sala.drive);
     await conta._carregar();   /* o login do Google já fica carregado: assim a janela abre no toque e o navegador não bloqueia */
   }
   /* quem atende como psicólogo(a) não grava por aqui: pergunta uma vez e guarda na conta */
@@ -359,7 +359,7 @@ window.SalaGravacao = function (sala) {
       : estado === "pronta" ? n + "Gravação salva no seu Drive (" + relogio(resumo ? resumo.segundos : 0) + ")." + link()
       : estado === "baixada" ? "A gravação foi para os Downloads deste computador. Ela não está no Drive."
       : estado === "falhou" ? "A gravação não foi para o Drive: " + esc(erroEnvio) + ' <button type="button" data-gv="reenviar">Enviar de novo</button><button type="button" data-gv="baixar">Baixar neste computador</button>'
-      : faltaDrive && auto.gravar ? "Para gravar sozinho, falta ligar o seu Drive." + ' <button type="button" data-gv="drive">Ligar o Drive</button>'
+      : faltaDrive && auto.gravar ? "Para gravar, conecte o seu Google Drive. É só uma vez." + ' <button type="button" data-gv="drive">Conectar</button>'
       : faltamT().length ? "Esperando " + esc(faltamT().map(nomeDe).join(", ")) + " autorizar a transcrição…"
       : nota || notaT ? "<span>" + esc((nota + " " + notaT).trim()) + "</span>" : ouvindo() ? "Transcrevendo a conversa." : "";
     barra(frase && frase.charAt(0) !== "<" ? "<span>" + frase.replace(/ (<(?:a|button) .*)$/, "</span> $1") + (/ <(a|button) /.test(frase) ? "" : "</span>") : frase, estado !== "falhou" && estado !== "gravando");

@@ -3,7 +3,7 @@
    e mostra o vídeo na área do cliente; tirar fecha os dois. Depende de casa.js, casa-telas.js e sessao-drive.js (carregado ao abrir). */
 (function () {
   "use strict";
-  const C = window.Casa, esc = C.esc, DRIVE_JS = "js/sessao-drive.js?v=20261226g";
+  const C = window.Casa, esc = C.esc, DRIVE_JS = "js/sessao-drive.js?v=20261229b";
   const CLIENTE_GOOGLE = "291456655235-brr2quadkhdh6rgco978td5kv4kt2r8j.apps.googleusercontent.com";
   let conta = null;
   const tempo = function (s) { const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), z = function (n) { return String(n).padStart(2, "0"); }; return (h ? h + ":" : "") + z(m) + ":" + z(Math.floor(s % 60)); };
@@ -18,9 +18,35 @@
     const aberta = l.some(function (g) { return g.liberado && !venceu(g); });
     return '<span class="t-selo ' + (aberta ? 've">👁 O cliente assiste' : 'so">🔒 Gravação só sua') + '</span><button class="t-btn sec mini" type="button" data-gravacao="' + sid + '">▶ Ver a gravação</button>';
   };
+  async function funcao(corpo) {
+    try {
+      const ss = (await supa().auth.getSession()).data.session;
+      const r = await fetch(SUPABASE_URL + "/functions/v1/clinica-drive", { method: "POST", headers: { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + (ss ? ss.access_token : "") }, body: JSON.stringify(corpo) });
+      const j = await r.json().catch(function () { return null; });
+      return j && typeof j === "object" ? j : {};
+    } catch (e) { return { ok: false, erro: "Sem conexão. Confira a internet e tente de novo." }; }
+  }
+  /* Ajustes › Gravação e transcrição: conectar o Drive uma vez */
+  C.cartaoDrive = async function (el) {
+    const r = await funcao({ acao: "estado" }); if (!el.isConnected) return;
+    if (!r.ok) { el.innerHTML = ""; return; }
+    el.innerHTML = '<section class="t-cartao" style="max-width:640px;margin-bottom:14px"><h3 style="margin:0 0 6px">Google Drive' + (r.conectada ? ' <span class="t-selo ok">Conectado</span>' : "") + "</h3>" +
+      (r.conectada ? "<p>" + (r.email ? "Conta: <b>" + esc(r.email) + "</b>. " : "") + 'As gravações vão para lá sozinhas, sem pedir login de novo.</p><button class="t-btn sec" type="button" data-dv-sair>Desconectar</button>'
+        : (r.motivo === "reconectar" ? '<div class="t-aviso atencao" style="margin-bottom:12px">O Google encerrou a ligação. Conecte de novo: as gravações continuam no seu Drive.</div>' : "") +
+          '<p>Só é preciso para <b>gravar</b> o vídeo ou o áudio. Conecte uma vez e o Google não pede mais login. Para a chamada, a transcrição e a IA, não precisa.</p><button class="t-btn" type="button" data-dv-conectar disabled>Conectar meu Google Drive</button>') + "</section>";
+    const b = el.querySelector("[data-dv-conectar]"), s = el.querySelector("[data-dv-sair]");
+    if (b) {
+      preparar().then(function () { b.disabled = false; }, function () { C.toast("Não consegui carregar o Google. Confira a internet.", true); });
+      b.addEventListener("click", async function () { b.classList.add("carregando"); try { await conta._pedir(true); C.toast("Google Drive conectado."); } catch (e) { C.toast((e && e.message) || "Não consegui conectar.", true); } b.classList.remove("carregando"); C.cartaoDrive(el); });
+    }
+    if (s) s.addEventListener("click", async function () {
+      if (!(await C.confirmar("Desconectar o Google Drive?", "As gravações que já existem continuam no seu Drive. Para gravar de novo, será preciso conectar.", "Desconectar"))) return;
+      const x = await funcao({ acao: "desconectar" }); conta = null; C.toast(x.ok ? "Google Drive desconectado." : x.erro || "Tente de novo.", !x.ok); C.cartaoDrive(el);
+    });
+  };
   async function preparar() {
     if (!window.SessaoDrive) await new Promise(function (ok, no) { const s = document.createElement("script"); s.src = DRIVE_JS; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
-    if (!conta) conta = new SessaoDrive.Conta(CLIENTE_GOOGLE);
+    if (!conta) conta = new SessaoDrive.Conta(CLIENTE_GOOGLE, funcao);
     await conta._carregar();
   }
   function cartao(g, n) {

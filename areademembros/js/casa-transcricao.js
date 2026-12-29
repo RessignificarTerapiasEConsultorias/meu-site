@@ -303,11 +303,12 @@
       '<div class="t-campo"><label for="jTipo">O que gravar</label><select id="jTipo"><option value="video">Vídeo e áudio</option><option value="audio"' + (aj.gravar_tipo === "audio" ? " selected" : "") + ">Só áudio</option></select></div>" +
       linha("jTransc", aj.transcrever_auto, "Transcrever todas as sessões", "A conversa vira texto neste computador e a IA preenche o tema, o resumo, a tarefa, as suas anotações e a anamnese. Você revisa antes de salvar.") +
       '<p class="k-mini">Vale para as sessões por vídeo dentro do site. Cada pessoa autoriza na primeira vez. Em cada sessão, dá para desligar só naquela, embaixo do vídeo.</p>' +
-      '<button class="t-btn" type="button" id="jSalvarS">Salvar</button></section>' +
+      '<button class="t-btn" type="button" id="jSalvarS">Salvar</button></section><div data-drive></div>' +
       '<section class="t-cartao" style="max-width:640px"><h3 style="margin:0 0 6px">Preparar este computador</h3><p class="k-mini" style="margin:0 0 12px">A transcrição usa uma IA gratuita, que o navegador baixa uma vez (de 250 a 760 MB). Baixe antes da primeira sessão, no computador em que você atende.</p>' +
       '<div class="t-campo"><label for="jVersao">Versão</label><select id="jVersao"><option value="">Melhor qualidade, se o computador aguentar</option><option value="leve"' + (escolhida() === "leve" ? " selected" : "") + '>Mais leve</option></select></div>' +
       '<button class="t-btn sec" type="button" id="jBaixar">Preparar agora</button> <a class="ks-link" href="teste-transcricao.html" style="margin-left:10px">Testar a transcrição</a><p class="k-mini" id="jBaixado" role="status" style="margin:10px 0 0"></p></section>';
     const q = function (x) { return raiz.querySelector(x); };
+    if (C.cartaoDrive) C.cartaoDrive(q("[data-drive]"));
     q("#jSalvarS").addEventListener("click", async function (e) { e.target.classList.add("carregando"); await salvar({ gravar_auto: C.lerChave(raiz, "jGravar"), transcrever_auto: C.lerChave(raiz, "jTransc"), gravar_tipo: q("#jTipo").value }); e.target.classList.remove("carregando"); });
     q("#jVersao").addEventListener("change", function () { try { localStorage.setItem("transcricao_versao", this.value); localStorage.removeItem("transcricao_lenta"); } catch (e) {} if (motor && !rodando) { motor.parar(); motor = null; } q("#jBaixado").textContent = ""; });
     q("#jBaixar").addEventListener("click", async function () {
