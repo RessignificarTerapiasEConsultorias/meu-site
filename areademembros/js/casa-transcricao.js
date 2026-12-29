@@ -87,7 +87,7 @@
           else if (ultimo > (temGpu ? LENTO : LENTO_CPU)) pesado = true;
         }
         avisar(t.sid);
-        if (!t.fila.length || performance.now() - t.salvoEm > 15000) { t.salvoEm = performance.now(); if (await guardar(t, false)) rascunhar(t); }
+        if (!t.fila.length || performance.now() - t.salvoEm > 15000) { t.salvoEm = performance.now(); if (!t.inteira && await guardar(t, false)) rascunhar(t); }
         /* durante a chamada, descansa entre um trecho e outro: a imagem e o som usam o mesmo computador. O que atrasar vira texto depois */
         const ate = performance.now() + Math.min(15000, ultimo * (aliviar ? 1.5 : 0.3));
         while (t.chamada && !t.urgente && performance.now() < ate) await pausa(100);
@@ -163,6 +163,7 @@
 
   C.transcricao = {
     avulsa: function (sid) { avulsas.add(sid); },
+    inteira: function (sid) { por.delete(sid); nova(sid).inteira = true; },   /* áudio gravado: só guarda quando o texto estiver completo, para não ficar pela metade */
     /* a reunião avulsa acabou: espera as últimas falas, termina o texto e pede o resumo */
     final: function (sid) { const eu = this; return saiuDaChamada(sid).then(function () { return eu.resumir(sid); }); },
     esquecer: function (sid) { por.delete(sid); delete banco[sid]; },
@@ -218,7 +219,7 @@
 
   /* ---------- na ficha ---------- */
   C.botaoTranscricao = function (sid) {
-    const t = C.f && C.f.transc && C.f.transc[sid]; if (!t) return "";   /* não tem prazo: fica até quem atendeu apagar */
+    const t = C.f && C.f.transc && C.f.transc[sid]; if (!t) return C.botaoAudio && ((C.f && C.f.grav && C.f.grav[sid]) || []).some(C.audioServe) ? C.botaoAudio(sid) : "";   /* não tem prazo: fica até quem atendeu apagar */
     return '<button class="t-btn sec mini" type="button" data-transcricao="' + sid + '">Transcrição</button>' + (t.sugestao && !t.usada ? '<button class="t-btn mini" type="button" data-revisar="' + sid + '">✨ Revisar</button>' : "");
   };
   C.verTranscricao = async function (sid) {
@@ -304,9 +305,9 @@
     if (psi) { raiz.innerHTML = '<section class="t-cartao" style="max-width:640px"><div class="t-aviso atencao" style="margin:0">Você informou que atende como psicólogo(a), com registro no CRP. Por isso, a gravação e a transcrição ficam desligadas na sua conta.</div></section>'; return; }
     const linha = function (k, on, t, d) { return '<div class="t-campo"><label class="k-check">' + C.chave(k, on, t) + "<span><b>" + t + '</b></span></label><div class="ajuda">' + d + "</div></div>"; };
     raiz.innerHTML = '<section class="t-cartao" style="max-width:640px;margin-bottom:14px">' +
-      linha("jGravar", aj.gravar_auto, "Gravar todas as sessões", "Começa sozinho quando a pessoa entra na sala e já autorizou. Vai para o Google Drive, como explicado no quadro abaixo.") +
+      linha("jGravar", aj.gravar_auto, "Gravar todas as sessões", "Começa sozinho quando a pessoa entra na sala e já autorizou. Vai para o Google Drive, como explicado no quadro abaixo. Pelo celular, grava só o áudio.") +
       '<div class="t-campo"><label for="jTipo">O que gravar</label><select id="jTipo"><option value="video">Vídeo e áudio</option><option value="audio"' + (aj.gravar_tipo === "audio" ? " selected" : "") + ">Só áudio</option></select></div>" +
-      linha("jTransc", aj.transcrever_auto, "Transcrever todas as sessões", "A conversa vira texto neste computador e a IA preenche o tema, o resumo, a tarefa, as suas anotações e a anamnese. Você revisa antes de salvar.") +
+      linha("jTransc", aj.transcrever_auto, "Transcrever todas as sessões", "A conversa vira texto neste computador e a IA preenche o tema, o resumo, a tarefa, as suas anotações e a anamnese. Você revisa antes de salvar. Pelo celular, o áudio fica guardado e vira texto depois, quando você abrir a Clínica no computador.") +
       '<p class="k-mini">Vale para as sessões por vídeo dentro do site. Cada pessoa autoriza na primeira vez. Em cada sessão, dá para desligar só naquela, embaixo do vídeo.</p>' +
       '<button class="t-btn" type="button" id="jSalvarS">Salvar</button></section><div data-drive></div>' +
       '<section class="t-cartao" style="max-width:640px"><h3 style="margin:0 0 6px">Preparar este computador</h3><p class="k-mini" style="margin:0 0 12px">A transcrição usa uma IA gratuita, que o navegador baixa uma vez (de 250 a 760 MB). Baixe antes da primeira sessão, no computador em que você atende.</p>' +

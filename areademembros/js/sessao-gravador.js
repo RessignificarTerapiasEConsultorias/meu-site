@@ -215,6 +215,8 @@ window.SessaoGravador = (function () {
     }
   };
 
+  /* o celular suspende o som quando outro aplicativo ou uma ligação toma a frente */
+  G.acordar = function () { try { if (this._ctx && this._ctx.state !== "running" && this._ctx.state !== "closed") this._ctx.resume().catch(function () {}); } catch (e) {} };
   G.pausar = function () { if (this.estado !== "gravando") return; this._rec.pause(); this._pausadoEm = performance.now(); this.estado = "pausado"; };
   G.retomar = function () { if (this.estado !== "pausado") return; this._rec.resume(); this._tempoPausado += performance.now() - this._pausadoEm; this.estado = "gravando"; };
   G.parar = function () {

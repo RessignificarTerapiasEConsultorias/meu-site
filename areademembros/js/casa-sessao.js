@@ -384,15 +384,15 @@
       (e === "fim" ? '<button class="t-btn mini" type="button" data-ks-sala="outra">Abrir outra sala</button>' :
         '<button class="t-btn sec mini" type="button" data-ks-sala="copiar">Copiar link</button><a class="t-btn zap mini" target="_blank" rel="noopener" href="' + esc(zap) + '">WhatsApp</a>') +
       '<button class="t-btn sec mini ks-so-cel" type="button" data-ks-sala="tamanho" aria-pressed="' + raizHtml.classList.contains("ks-video-pequeno") + '">' + (raizHtml.classList.contains("ks-video-pequeno") ? "Aumentar" : "Diminuir") + "</button></span>";
-    const au = S.sala.auto, A = !S.fim && S.sala.celular ? '<p class="ks-apoio">No celular a chamada funciona normalmente, sem gravar nem transcrever.</p>' : !S.fim && au ? '<div class="ks-auto"><label class="k-check">' + C.chave("ksGravar", au.gravar, "Gravar esta sessão") + "<span>Gravar</span></label>" +
-      '<label class="k-check">' + C.chave("ksTranscrever", au.transcrever, "Transcrever esta sessão") + "<span>Transcrever</span></label>" +
-      '<span class="ks-apoio">' + esc(au.drive ? "Sem gravar: o Google Drive não está conectado." : au.nota || (au.texto === "ligada" ? "Ouvindo a conversa." : au.texto === "esperando" ? "Esperando a autorização." : au.gravar || au.transcrever ? (g > 0 ? "" : "Começa quando " + C.primeiro(c.nome) + " autorizar.") : "")) + "</span></div>" : "";
+    const au = S.sala.auto, A = !S.fim && au ? '<div class="ks-auto"><label class="k-check">' + C.chave("ksGravar", au.gravar, "Gravar esta sessão") + "<span>" + (S.sala.celular ? "Gravar o áudio" : "Gravar") + "</span></label>" +
+      '<label class="k-check">' + C.chave("ksTranscrever", au.transcrever, "Transcrever esta sessão") + "<span>" + (S.sala.celular ? "Transcrever depois" : "Transcrever") + "</span></label>" +
+      '<span class="ks-apoio">' + esc(au.drive ? "Sem gravar: o Google Drive não está conectado." : au.nota || (S.sala.celular ? C.textoCelular(au, g) : au.texto === "ligada" ? "Ouvindo a conversa." : au.texto === "esperando" ? "Esperando a autorização." : au.gravar || au.transcrever ? (g > 0 ? "" : "Começa quando " + C.primeiro(c.nome) + " autorizar.") : "")) + "</span></div>" : "";
     if (b._h !== h + A) { b._h = h + A; b.innerHTML = h + A; }
   }
   document.addEventListener("change", function (e) {
     const b = e.target.closest && e.target.closest('[data-chave="ksGravar"],[data-chave="ksTranscrever"]'); if (!b || !S || !S.sala) return;
     const on = b.classList.contains("on"), k = b.dataset.chave === "ksGravar" ? "gravar" : "transcrever", m = { acao: "auto" }; m[k] = on;
-    if (k === "transcrever" && on) C.transcricao.aquecer();
+    if (k === "transcrever" && on && !S.sala.celular) C.transcricao.aquecer();
     const bb = el("ksVideoBarra"); if (bb) bb._h = ""; paraSala(m);
   });
   window.addEventListener("message", function (e) {
@@ -405,7 +405,7 @@
     if (e.data.anfitriao && !e.data.temSessao && sessao()) paraSala({ acao: "sessao", sessao: { id: S.id, cliente: cliente().nome || "", numero: C.numSessao(sessao()), gravar: autoDe().gravar, transcrever: autoDe().transcrever, tipo: (C.d.ajustes && C.d.ajustes.gravar_tipo) || "video" } });
     S.sala.auto = e.data.auto || null; if (S.sala.auto && !S.fim) { S.r.auto = { gravar: !!S.sala.auto.gravar, transcrever: !!S.sala.auto.transcrever }; guardar(); }
     C.transcricao.chamada(S.id, S.sala.estado === "chamada"); C.transcricao.aliviar(!!e.data.pesado);
-    if (S.sala.auto && S.sala.auto.transcrever && !S.fim && !S.sala.quente) { S.sala.quente = true; C.transcricao.aquecer(); }   /* a IA já fica aberta antes da primeira fala */
+    if (S.sala.auto && S.sala.auto.transcrever && !S.fim && !S.sala.quente && !S.sala.celular) { S.sala.quente = true; C.transcricao.aquecer(); }   /* a IA já fica aberta antes da primeira fala */
     if (!e.data.temSessao) S.sala.curto = null;
     if (S.sala.auto && S.sala.auto.texto === "ligada" && !S.r.viuVivo && !S.fim) { S.r.viuVivo = true; guardar(); if (S.aba === "roteiro" && naRota()) { S.aba = "vivo"; S.rolagem = 0; pintar(); } }   /* na primeira vez, abre a aba sozinha */
     pintarVivo();

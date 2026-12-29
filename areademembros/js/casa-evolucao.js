@@ -106,6 +106,8 @@
   /* ---------- aba "Ao vivo": o miolo que muda sozinho ---------- */
   const hm = function (d) { return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
   /* sala: { auto, estado } da tela da sessão, ou null quando a chamada não é pela sala do site */
+  /* pelo celular: só o áudio, e o texto sai depois, no computador */
+  C.textoCelular = function (au, gente) { return !au.gravar ? (au.transcrever ? "Para ter o texto depois, ligue também Gravar o áudio." : "") : au.texto === "esperando" ? "Esperando a autorização." : !gente ? "Começa quando a pessoa entrar e autorizar. Deixe esta tela aberta." : "Deixe esta tela aberta até o fim." + (au.texto === "depois" ? " O texto sai depois, no computador." : ""); };
   C.vivoEstado = function (v, sala) {
     const au = sala && sala.auto, on = au && au.texto === "ligada"; let cls = "", t, m = "";
     if (v.erro) { cls = "erro"; t = v.erro; }
@@ -113,6 +115,7 @@
     else if (v.espera) t = "Este computador não dá conta de transcrever junto com o vídeo. O texto sai quando a chamada acabar.";
     else if (on) { cls = "on"; t = v.total ? "Ouvindo e escrevendo" : "Ouvindo. O texto aparece alguns segundos depois da fala."; if (v.falta > 1) m = "Faltam " + v.falta + " trechos."; }
     else if (v.falta) { cls = "on"; t = v.fase; }
+    else if (sala && sala.celular) t = "Pelo celular, a conversa vira texto depois, quando você abrir a Clínica no computador.";
     else if (!sala) t = "O texto ao vivo funciona com a chamada pela sala de vídeo do site.";
     else if (au && au.nota) t = au.nota;
     else if (au && au.texto === "esperando") t = "Esperando a autorização para transcrever.";
@@ -120,7 +123,7 @@
     else if (au) t = "A transcrição está desligada nesta sessão.";
     else t = "Abra a sala de vídeo e entre nela para começar.";
     return '<span class="ks-luz ' + cls + '"></span><span><b>' + esc(t) + "</b>" + (m ? "<small>" + m + "</small>" : "") + "</span>" +
-      (au && !au.transcrever && !v.falta ? '<button type="button" class="t-btn mini" data-ks-ligar-texto>Ligar a transcrição</button>' : "");
+      (au && !au.transcrever && !v.falta && !sala.celular ? '<button type="button" class="t-btn mini" data-ks-ligar-texto>Ligar a transcrição</button>' : "");
   };
   C.vivoTexto = function (v) {
     return v.linhas.length ? v.linhas.slice(-80).map(function (x) { const m = /^\[([^\]]*)\] (Terapeuta|Cliente \(([^)]*)\)): ([\s\S]*)$/.exec(x); return m ? '<p class="' + (m[2] === "Terapeuta" ? "eu" : "") + '"><b>' + (m[2] === "Terapeuta" ? "Você" : esc(C.primeiro(m[3]) || "Cliente")) + "</b> <small>" + m[1] + "</small><br>" + esc(m[4]) + "</p>" : "<p>" + esc(x) + "</p>"; }).join("") : '<p class="ks-apoio">A conversa aparece aqui enquanto vocês falam.</p>';
