@@ -82,6 +82,8 @@ window.Casa = (function () {
   C.lerEscala = function (raiz, nome) { const b = raiz.querySelector('[data-escala="' + nome + '"] button.at'); return b ? Number(b.dataset.v) : null; };
 
   /* ---------- dados ---------- */
+  /* quem comprou e ainda não salvou nenhum ajuste começa com a transcrição ligada. A gravação liga ao conectar o Drive (casa-gravacao.js) */
+  C.padraoVideo = function () { if (C.podeVideo && C.semAjustes && C.d && C.d.ajustes.transcrever_auto === undefined) C.d.ajustes.transcrever_auto = true; };
   C.carregar = async function () {
     const eu = C.eu;
     const r = await Promise.all([
@@ -104,6 +106,7 @@ window.Casa = (function () {
       testes: (r[6].data || []).filter(function (t) { return ids[t.perfil_id]; }),
       ajustes: r[5].data || { valor_sessao: null, duracao_min: 50, dias: [1, 2, 3, 4, 5] }
     };
+    C.semAjustes = !r[5].data && !r[5].error; C.padraoVideo();
     clientes.forEach(function (c) {
       const f = fichas[c.id] || {};
       c.situacao = f.situacao || "ativo";
@@ -257,10 +260,10 @@ window.Casa = (function () {
     }
     if (!liberado) { await bloqueada(); $("kCarregando").hidden = true; return; }
 
-    /* vídeo pelo site, gravação, transcrição e IA: o master e quem a função "sala" diz que está liberada */
+    /* vídeo pelo site, gravação, transcrição e IA: o master e quem tem a Clínica comprada (quem confere é a função "sala") */
     C.podeVideo = C.ehMaster;
     const perguntar = C.ehMaster || !C.salaSite ? null : Promise.race([C.salaSite.pedir({ acao: "estado" }), new Promise(function (ok) { setTimeout(function () { ok({}); }, 6000); })]).then(function (r) { C.podeVideo = !!(r && r.liberado); }, function () {});
-    await Promise.all([C.carregar(), perguntar]);
+    await Promise.all([C.carregar(), perguntar]); C.padraoVideo();
     if (C.confirmarFuso) { try { await C.confirmarFuso(); } catch (e) {} }   /* fuso horário (casa-fuso.js) */
     $("kCarregando").hidden = true; $("casa").hidden = false; $("barra").hidden = false;
     window.addEventListener("hashchange", C.render);

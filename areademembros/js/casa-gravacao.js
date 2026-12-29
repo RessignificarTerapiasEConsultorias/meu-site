@@ -27,17 +27,24 @@
     } catch (e) { return { ok: false, erro: "Sem conexão. Confira a internet e tente de novo." }; }
   }
   /* Ajustes › Gravação e transcrição: conectar o Drive uma vez */
+  /* na primeira conexão, a gravação já fica ligada: sem o Drive não havia onde guardar */
+  async function ligarGravacao() {
+    if (!C.salvarAjustes || C.d.ajustes.gravar_auto || !(await C.salvarAjustes({ gravar_auto: true }))) return false;
+    const b = document.querySelector('#jSessao [data-chave="jGravar"]'); if (b) { b.classList.add("on"); b.setAttribute("aria-checked", "true"); }
+    C.toast("Google Drive conectado. A gravação já ficou ligada."); return true;
+  }
   C.cartaoDrive = async function (el) {
     const r = await funcao({ acao: "estado" }); if (!el.isConnected) return;
     if (!r.ok) { el.innerHTML = ""; return; }
+    if (!r.conectada) conta = null;   /* a ligação caiu com a página aberta: começa de novo, num toque só */
     el.innerHTML = '<section class="t-cartao" style="max-width:640px;margin-bottom:14px"><h3 style="margin:0 0 6px">Google Drive' + (r.conectada ? ' <span class="t-selo ok">Conectado</span>' : "") + "</h3>" +
       (r.conectada ? "<p>" + (r.email ? "Conta: <b>" + esc(r.email) + "</b>. " : "") + 'As gravações vão para lá sozinhas, sem pedir login de novo.</p><button class="t-btn sec" type="button" data-dv-sair>Desconectar</button>'
         : (r.motivo === "reconectar" ? '<div class="t-aviso atencao" style="margin-bottom:12px">O Google encerrou a ligação. Conecte de novo: as gravações continuam no seu Drive.</div>' : "") +
-          '<p>Só é preciso para <b>gravar</b> o vídeo ou o áudio. Conecte uma vez e o Google não pede mais login. Para a chamada, a transcrição e a IA, não precisa.</p><button class="t-btn" type="button" data-dv-conectar disabled>Conectar meu Google Drive</button>') + "</section>";
+          '<p>Só é preciso para <b>gravar</b> o vídeo ou o áudio. Conecte uma vez: a gravação já fica ligada e o Google não pede mais login. Para a chamada, a transcrição e a IA, não precisa.</p><button class="t-btn" type="button" data-dv-conectar disabled>Conectar meu Google Drive</button>') + "</section>";
     const b = el.querySelector("[data-dv-conectar]"), s = el.querySelector("[data-dv-sair]");
     if (b) {
       preparar().then(function () { b.disabled = false; }, function () { C.toast("Não consegui carregar o Google. Confira a internet.", true); });
-      b.addEventListener("click", async function () { b.classList.add("carregando"); try { await conta._pedir(true); C.toast("Google Drive conectado."); } catch (e) { C.toast((e && e.message) || "Não consegui conectar.", true); } b.classList.remove("carregando"); C.cartaoDrive(el); });
+      b.addEventListener("click", async function () { b.classList.add("carregando"); try { await conta._pedir(true); if (r.motivo === "reconectar" || !(await ligarGravacao())) C.toast("Google Drive conectado."); } catch (e) { C.toast((e && e.message) || "Não consegui conectar.", true); } b.classList.remove("carregando"); C.cartaoDrive(el); });
     }
     if (s) s.addEventListener("click", async function () {
       if (!(await C.confirmar("Desconectar o Google Drive?", "As gravações que já existem continuam no seu Drive. Para gravar de novo, será preciso conectar.", "Desconectar"))) return;
