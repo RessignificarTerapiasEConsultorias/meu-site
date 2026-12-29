@@ -33,3 +33,5 @@ html.kr-aberta{overflow:hidden}
 html.kr-aberta .k-guia-btn{display:none!important}
 /* no celular não há texto nem resumo: fica só o vídeo e o aviso do fim */
 .kr-tela.so-video #krResumo,.kr-tela.so-video #krTexto,.kr-tela.so-video .kr-lado h3{display:none}
+/* no celular a chamada usa a tela toda */
+@media (max-width:860px){.tera .kr-tela.so-video .kr-video:not([hidden]){flex:1 1 auto}.tera .kr-tela.so-video .kr-video:not([hidden])+.kr-lado{display:none}}

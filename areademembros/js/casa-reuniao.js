@@ -50,13 +50,13 @@
         e === "antes" ? "Confira a câmera e toque em Entrar na sala." : e === "chamada" ? (g ? (g === 1 ? "Uma pessoa na sala com você." : g + " pessoas na sala com você.") : "Sala aberta. Mande o link e espere a pessoa entrar.") : e === "saiu" ? "Você saiu da sala." : e === "fim" ? "Esta sala terminou." : "Abrindo a sala…";
       troca("krBarra", '<span class="ks-video-estado' + (e === "chamada" && g ? " ok" : "") + '" role="status">' + txt + "</span>" + (R.fim ? "" : '<span class="ks-video-acs">' + (e === "saiu" ? '<button class="t-btn mini" type="button" data-kr="voltar">Entrar de novo</button>' : "") +
         (e === "fim" ? "" : '<button class="t-btn sec mini" type="button" data-kr="link">Copiar link</button><a class="t-btn zap mini" target="_blank" rel="noopener" href="' + esc(C.zapSala(R.link)) + '">WhatsApp</a>') + "</span>") +
-        (R.celular && !R.fim ? '<p class="ks-apoio">No celular a chamada funciona normalmente, sem gravar nem transcrever.</p>' : au && !R.fim ? '<div class="ks-auto"><label class="k-check">' + C.chave("krGravar", au.gravar, "Gravar esta reunião") + "<span>Gravar</span></label>" + '<label class="k-check">' + C.chave("krTranscrever", au.transcrever, "Transcrever esta reunião") + "<span>Transcrever</span></label>" +
-          '<span class="ks-apoio">' + esc(au.drive ? "Sem gravar: o Google Drive não está conectado." : au.nota || (au.texto === "ligada" ? "Ouvindo a conversa." : au.texto === "esperando" ? "Esperando a autorização." : (au.gravar || au.transcrever) && !g ? "Começa quando a pessoa entrar e autorizar." : "")) + "</span></div>" : ""));
+        (au && !R.fim ? '<div class="ks-auto"><label class="k-check">' + C.chave("krGravar", au.gravar, "Gravar esta reunião") + "<span>" + (R.celular ? "Gravar o áudio" : "Gravar") + "</span></label>" + '<label class="k-check">' + C.chave("krTranscrever", au.transcrever, "Transcrever esta reunião") + "<span>" + (R.celular ? "Transcrever depois" : "Transcrever") + "</span></label>" +
+          '<span class="ks-apoio">' + esc(au.drive ? "Sem gravar: o Google Drive não está conectado." : au.nota || (R.celular ? C.textoCelular(au, g) : au.texto === "ligada" ? "Ouvindo a conversa." : au.texto === "esperando" ? "Esperando a autorização." : (au.gravar || au.transcrever) && !g ? "Começa quando a pessoa entrar e autorizar." : "")) + "</span></div>" : ""));
     }
     el("krVideo").hidden = !!R.fim && !R.gravacao; el("krTela").classList.toggle("so-texto", !!R.fim && !R.gravacao); el("krTela").classList.toggle("so-video", !!R.celular); el("krEstado").hidden = !!R.celular && !R.fim;
     const b = el("krTela").querySelector('[data-kr="encerrar"]'); b.hidden = !!R.fim;
     const S = { auto: au };
-    troca("krEstado", R.fim === "pronta" ? "<span>✓</span><span><b>" + (R.resumo ? "Reunião guardada, com o resumo." : esc(R.erro || "Reunião encerrada.")) + "</b><small>Ela fica em Videochamada na hora, na lista de reuniões.</small></span>"
+    troca("krEstado", R.fim === "pronta" ? "<span>✓</span><span><b>" + (R.resumo ? "Reunião guardada, com o resumo." : esc(R.erro || (R.celular && R.gravou ? "Reunião encerrada. O áudio está guardado." : "Reunião encerrada."))) + "</b><small>" + (R.celular && R.gravou && R.quer.transcrever ? "Abra a Clínica no computador e toque em “Passar para texto”, em O meu dia." : "Ela fica em Videochamada na hora, na lista de reuniões.") + "</small></span>"
       : R.fim ? '<span class="ks-luz on"></span><span><b>' + esc(v.total ? v.fase : "Encerrando…") + "</b><small>Não feche esta página.</small></span>"
       : R.celular ? "" : C.vivoEstado(v, S).replace(/nesta sessão/g, "nesta reunião").replace("data-ks-ligar-texto", 'data-kr="ligar-texto"'));
     const gq = R.resumo || v.rascunho;
@@ -76,10 +76,11 @@
     if (d.trecho) { if (d.sessao === R.id) C.transcricao.receber(R.id, d.trecho); return; }
     R.estado = String(d.estado || ""); R.gente = Number(d.gente) || 0; R.gravacao = String(d.gravacao || ""); R.celular = d.celular === true;
     if (R.gente && !R.inicio) R.inicio = Date.now();
-    if (d.anfitriao && !d.temSessao) mandar({ acao: "sessao", sessao: { id: R.id, cliente: R.titulo, avulsa: true, gravar: R.quer.gravar && !R.celular, transcrever: R.quer.transcrever && !R.celular, tipo: R.quer.tipo } });
-    R.auto = d.auto || null; if (R.auto && !R.fim && !R.celular) { R.quer.gravar = !!R.auto.gravar; R.quer.transcrever = !!R.auto.transcrever; }
+    if (R.gravacao === "gravando") R.gravou = true;
+    if (d.anfitriao && !d.temSessao) mandar({ acao: "sessao", sessao: { id: R.id, cliente: R.titulo, avulsa: true, gravar: R.quer.gravar, transcrever: R.quer.transcrever, tipo: R.quer.tipo } });
+    R.auto = d.auto || null; if (R.auto && !R.fim) { R.quer.gravar = !!R.auto.gravar; R.quer.transcrever = !!R.auto.transcrever; }
     C.transcricao.chamada(R.id, R.estado === "chamada"); C.transcricao.aliviar(!!d.pesado);
-    if (R.auto && R.auto.transcrever && !R.fim && !R.quente) { R.quente = true; C.transcricao.aquecer(); }
+    if (R.auto && R.auto.transcrever && !R.fim && !R.quente && !R.celular) { R.quente = true; C.transcricao.aquecer(); }
     pintar();
   });
   document.addEventListener("casa-transcricao", function () {
@@ -88,7 +89,7 @@
   });
   document.addEventListener("change", function (e) {
     const b = e.target.closest && e.target.closest('[data-chave="krGravar"],[data-chave="krTranscrever"]'); if (!b || !R) return;
-    const m = { acao: "auto" }; m[b.dataset.chave === "krGravar" ? "gravar" : "transcrever"] = b.classList.contains("on"); if (m.transcrever) C.transcricao.aquecer(); el("krBarra")._h = ""; mandar(m);
+    const m = { acao: "auto" }; m[b.dataset.chave === "krGravar" ? "gravar" : "transcrever"] = b.classList.contains("on"); if (m.transcrever && !R.celular) C.transcricao.aquecer(); el("krBarra")._h = ""; mandar(m);
   });
   /* o nome vale para o arquivo do Drive e para a lista */
   document.addEventListener("input", function (e) { if (R && e.target.id === "krNome") { R.titulo = e.target.value.trim(); mandar({ acao: "titulo", titulo: R.titulo }); clearTimeout(R.tNome); const id = R.id, n = R.titulo; R.tNome = setTimeout(function () { nomear(id, n); }, 700); } });
@@ -140,6 +141,7 @@
     C.janela({ titulo: "Reunião", selo: quando(x.criado_em), semFoco: true, corpo:
       '<div class="t-campo"><label for="krVerNome">Nome</label><input id="krVerNome" maxlength="80" value="' + esc(x.titulo || "") + '" placeholder="Reunião sem nome"></div>' +
       (gr.length ? '<div class="kr-gr">' + gr.map(function (v) { return '<a class="t-btn sec mini" target="_blank" rel="noopener" href="https://drive.google.com/file/d/' + v.drive + '/view">▶ ' + (v.tipo === "audio" ? "Ouvir a gravação" : "Ver a gravação") + " (" + rel(v.segundos) + ")</a>"; }).join("") + "</div>" : "") +
+      (!x.texto && C.botaoAudio && gr.some(C.audioServe) ? '<p style="margin:0 0 12px">' + C.botaoAudio(id) + "</p>" : "") +
       (x.texto && !x.completa ? '<div class="t-aviso atencao" style="margin-bottom:12px">O texto está incompleto: a página fechou antes de terminar.</div>' : "") + (g ? resumoHtml(g) : "") +
       (x.texto ? '<h3 style="margin:14px 0 6px">Conversa</h3><div class="ks-transc" tabindex="0">' + esc(legivel(x.texto)) + "</div>" : "") +
       '<p class="k-mini" style="margin:10px 0 0">🔒 Só você vê. O texto é feito por um programa e pode ter palavras trocadas. Autorização: ' + esc(quem || "sem registro") + ".</p>",

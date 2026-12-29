@@ -65,6 +65,15 @@
     if (!conta) conta = new SessaoDrive.Conta(CLIENTE_GOOGLE, funcao);
     await conta._carregar();
   }
+  /* o áudio inteiro, para virar texto neste computador (casa-audio.js). A janela do Google, se precisar, abre no toque */
+  C.driveNoToque = async function () { if (!conta || !(conta.casa || conta.ligada())) await preparar(); if (!conta.ligada()) await conta._pedir(true); };
+  C.baixarAudio = async function (id) {
+    let r;
+    if (conta.casa) { const ss = (await supa().auth.getSession()).data.session; r = await fetch(SUPABASE_URL + "/functions/v1/clinica-drive", { method: "POST", headers: { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + (ss ? ss.access_token : "") }, body: JSON.stringify({ acao: "baixar", arquivo: id }) }); }
+    else r = await fetch("https://www.googleapis.com/drive/v3/files/" + encodeURIComponent(id) + "?alt=media", { headers: { Authorization: "Bearer " + await conta.token() } });
+    if (!r.ok) throw new Error("O Drive não entregou o áudio. Tente de novo em instantes.");
+    return r.arrayBuffer();
+  };
   function cartao(g, n) {
     const quem = (g.autorizacoes || []).map(function (a) { return esc(a.nome) + " em " + esc(a.quando); }).join("; ");
     const f = venceu(g), src = "https://drive.google.com/file/d/" + encodeURIComponent(g.drive_id);

@@ -32,7 +32,7 @@
 
   let painelAberto = true, tinhaGente = false, sozinhoDesde = 0;
   const SOZINHO_MIN = { convidado: 30, anfitriao: 120 };   /* a chamada é cobrada por minuto de cada pessoa: ninguém fica horas numa sala vazia por esquecimento */
-  let call = null, info = null, anfitriao = false, emChamada = false, entrouEm = 0, relogio = null, trava = null, motivoSaida = "", movel = /Android|iPhone|iPad/i.test(navigator.userAgent),   /* sabido desde o começo: no celular a sala nem prepara a gravação */
+  let call = null, info = null, anfitriao = false, emChamada = false, entrouEm = 0, relogio = null, trava = null, motivoSaida = "", movel = /Android|iPhone|iPad/i.test(navigator.userAgent),   /* sabido desde o começo: no celular a sala grava só o áudio */
      podeTela = false, somTravado = false;
   const quadros = new Map(), sons = new Map();
 
@@ -40,7 +40,7 @@
   let daSessao = null;   /* a sessão da ficha do cliente, quando a sala abre dentro da Minha Clínica: { id, cliente, numero } */
   const grava = window.SalaGravacao ? window.SalaGravacao({
     call: function () { return emChamada ? call : null; }, anfitriao: function () { return anfitriao; }, faixa: function (p, t) { return faixa(p, t); },
-    script: function (s) { return carregarScript(s); }, pode: function () { return anfitriao && !movel && (!DENTRO || !!daSessao); }, dentro: DENTRO,
+    script: function (s) { return carregarScript(s); }, movel: function () { return movel; }, pode: function () { return anfitriao && (!DENTRO || !!daSessao); }, dentro: DENTRO,
     sessao: function () { return daSessao; }, rpc: rpcSessao, drive: function (c) { return funcao(c, "clinica-drive"); }, avisar: function () { avisarPai(); },
     /* a fala em trechos vai só para a tela da sessão, na mesma aba */
     trecho: function (t) { if (DENTRO && daSessao) try { window.parent.postMessage({ origem: "sala", codigo: codigo, sessao: daSessao.id, trecho: t }, location.origin, [t.som.buffer]); } catch (e) {} }
@@ -658,6 +658,7 @@
     const n = foraDe.keys().next().value; return n ? primeiroNome(n) + " caiu ao sair da tela. A volta é automática quando abrir a sala de novo." : "";
   }
   document.addEventListener("visibilitychange", function () {
+    if (grava && document.visibilityState === "visible") grava.acordar();
     if (document.visibilityState === "visible") { if (voltando) marcarVolta(300); else if (emChamada) religar(1500); }
     else if (emChamada) { lembrar(true); if (movel) pausar(true); }
   });
