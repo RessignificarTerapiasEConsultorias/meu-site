@@ -40,7 +40,7 @@
   const grava = window.SalaGravacao ? window.SalaGravacao({
     call: function () { return emChamada ? call : null; }, anfitriao: function () { return anfitriao; }, faixa: function (p, t) { return faixa(p, t); },
     script: function (s) { return carregarScript(s); }, pode: function () { return anfitriao && !movel && (!DENTRO || !!daSessao); }, dentro: DENTRO,
-    sessao: function () { return daSessao; }, rpc: function (n, a) { return rpc(n, a); }, avisar: function () { avisarPai(); },
+    sessao: function () { return daSessao; }, rpc: function (n, a) { return rpc(n, a); }, drive: function (c) { return funcao(c, "clinica-drive"); }, avisar: function () { avisarPai(); },
     /* a fala em trechos vai só para a tela da sessão, na mesma aba */
     trecho: function (t) { if (DENTRO && daSessao) try { window.parent.postMessage({ origem: "sala", codigo: codigo, sessao: daSessao.id, trecho: t }, location.origin, [t.som.buffer]); } catch (e) {} }
   }) : null;
@@ -101,10 +101,10 @@
     if (!r.ok) throw new Error("O site não respondeu agora.");
     return r.json();
   }
-  async function funcao(corpo) {
+  async function funcao(corpo, nome) {
     const tk = await credencial();
     let r;
-    try { r = await fetch(SUPABASE_URL + "/functions/v1/sala", { method: "POST", headers: { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + tk }, body: JSON.stringify(corpo) }); }
+    try { r = await fetch(SUPABASE_URL + "/functions/v1/" + (nome || "sala"), { method: "POST", headers: { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY, Authorization: "Bearer " + tk }, body: JSON.stringify(corpo) }); }
     catch (e) { return { erro: "Sem conexão. Confira a internet e tente de novo.", motivo: "rede" }; }
     let j = {};
     try { j = await r.json(); } catch (e) {}

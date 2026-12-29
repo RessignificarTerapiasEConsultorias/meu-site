@@ -27,9 +27,11 @@ window.SessaoDrive = (function () {
     }
   }
 
-  /* ---------- conta Google: pede a autorização uma vez e renova sozinha ---------- */
-  function Conta(clientId) { this.clientId = clientId; this._token = ""; this._vence = 0; this._cliente = null; }
-  Conta.prototype._carregar = function () {
+  /* ---------- conta Google ----------
+     Com "chamar" (a função clinica-drive), a pessoa conecta o Drive uma vez e o servidor renova o acesso sozinho, sem janela.
+     Sem o servidor, ou se ele não responder, vale o jeito antigo: a janela do Google dá um acesso de 1 hora. */
+  function Conta(clientId, chamar) { this.clientId = clientId; this._chamar = chamar || null; this._servidor = ""; this._token = ""; this._vence = 0; this._cliente = null; }
+  Conta.prototype._gis = function () {
     if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
     return new Promise(function (ok, falha) {
       const s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.async = true;
@@ -37,15 +39,53 @@ window.SessaoDrive = (function () {
       document.head.appendChild(s);
     });
   };
+  Conta.prototype._guardar = function (token, segundos) { this._token = token; this._vence = Date.now() + (Number(segundos) || 3600) * 1000; return token; };
+  Conta.prototype._folga = function () { return !!this._token && Date.now() < this._vence - 5 * 60000; };
+  /* pede ao servidor um acesso novo. Devolve true se veio */
+  Conta.prototype._buscar = function () {
+    const eu = this;
+    if (!eu._chamar) return Promise.resolve(false);
+    if (!eu._buscando) eu._buscando = Promise.resolve(eu._chamar({ acao: "token" })).catch(function () { return {}; }).then(function (r) {
+      eu._buscando = null;
+      if (r && r.ok && r.token) { eu._servidor = "sim"; eu._guardar(r.token, r.vence_em); return true; }
+      eu._servidor = r && (r.motivo === "desconectada" || r.motivo === "reconectar") ? "nao" : "fora"; return false;
+    });
+    return eu._buscando;
+  };
+  /* deixa pronto: já conectada, vem com acesso e nem carrega o Google; senão, carrega para a janela abrir no toque */
+  Conta.prototype._carregar = function () {
+    const eu = this; if (eu._folga()) return Promise.resolve();
+    return eu._buscar().then(function (ok) { return ok ? undefined : eu._gis(); });
+  };
+  /* a conexão que vale para sempre: precisa vir de um toque */
+  Conta.prototype._conectar = function () {
+    const eu = this;
+    return eu._gis().then(function () {
+      return new Promise(function (ok, falha) {
+        google.accounts.oauth2.initCodeClient({ client_id: eu.clientId, scope: ESCOPO, ux_mode: "popup", include_granted_scopes: false,
+          callback: function (x) {
+            if (!x || !x.code) return falha(new Error("O Google não autorizou o acesso ao Drive."));
+            Promise.resolve(eu._chamar({ acao: "conectar", code: x.code })).catch(function () { return {}; }).then(function (r) {
+              if (!r || !r.ok) return falha(new Error((r && r.erro) || "Não consegui guardar a ligação com o Drive. Tente de novo."));
+              eu._servidor = "sim"; eu.email = r.email || ""; ok(eu._guardar(r.token, r.vence_em));
+            });
+          },
+          error_callback: function (e) { falha(new Error(e && e.type === "popup_failed_to_open" ? "O navegador bloqueou a janela do Google. Permita pop-ups deste site e toque de novo." : "A janela do Google foi fechada antes de autorizar.")); }
+        }).requestCode();
+      });
+    });
+  };
   Conta.prototype._pedir = function (silencioso) {
     const eu = this;
-    return this._carregar().then(function () {
+    if (eu._servidor === "nao") return eu._conectar();
+    if (eu._servidor === "sim") return eu._buscar().then(function (ok) { if (ok) return eu._token; return eu._gis().then(function () { throw new Error("Toque de novo para ligar o Google Drive."); }); });
+    return this._gis().then(function () {
       return new Promise(function (ok, falha) {
         eu._cliente = google.accounts.oauth2.initTokenClient({
           client_id: eu.clientId, scope: ESCOPO,
           callback: function (resp) {
             if (!resp || resp.error || !resp.access_token) { falha(new Error("O Google não autorizou o acesso ao Drive.")); return; }
-            eu._token = resp.access_token; eu._vence = Date.now() + (Number(resp.expires_in) || 3600) * 1000; ok(eu._token);
+            ok(eu._guardar(resp.access_token, resp.expires_in));
           },
           error_callback: function () { falha(new Error("A janela do Google foi fechada antes de autorizar.")); }
         });
@@ -56,9 +96,9 @@ window.SessaoDrive = (function () {
   Conta.prototype.entrar = function () { return this._pedir(false); };                 // precisa vir de um clique
   Conta.prototype.ligada = function () { return !!this._token && Date.now() < this._vence; };
   Conta.prototype.token = function () {                                              // renova quando falta pouco para vencer
-    if (this._token && Date.now() < this._vence - 5 * 60000) return Promise.resolve(this._token);
+    if (this._folga()) return Promise.resolve(this._token);
     if (!this._token) return Promise.reject(new Error("Falta ligar o Google Drive."));
-    const eu = this; return this._pedir(true).catch(function () { return eu._token; });
+    const eu = this; return (eu._servidor === "sim" ? eu._buscar() : eu._pedir(true)).catch(function () {}).then(function () { return eu._token; });
   };
 
   /* ---------- pastas: acha a pasta criada pelo site ou cria ---------- */
