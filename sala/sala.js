@@ -32,7 +32,8 @@
 
   let painelAberto = true, tinhaGente = false, sozinhoDesde = 0;
   const SOZINHO_MIN = { convidado: 30, anfitriao: 120 };   /* a chamada é cobrada por minuto de cada pessoa: ninguém fica horas numa sala vazia por esquecimento */
-  let call = null, info = null, anfitriao = false, emChamada = false, entrouEm = 0, relogio = null, trava = null, motivoSaida = "", movel = false, podeTela = false, somTravado = false;
+  let call = null, info = null, anfitriao = false, emChamada = false, entrouEm = 0, relogio = null, trava = null, motivoSaida = "", movel = /Android|iPhone|iPad/i.test(navigator.userAgent),   /* sabido desde o começo: no celular a sala nem prepara a gravação */
+     podeTela = false, somTravado = false;
   const quadros = new Map(), sons = new Map();
 
   /* gravação: o botão, o pedido de autorização e o envio ao Drive moram em gravacao.js */
@@ -554,7 +555,6 @@
     if (!anfitriao && nome.length < 2) { aviso("antesAviso", "Escreva o seu nome para entrar."); $("nome").focus(); return; }
     if (!call) { aviso("antesAviso", "A chamada ainda está carregando. Espere um instante e toque de novo."); return; }
     b.disabled = true; b.textContent = "Entrando…";
-    if (!auto && anfitriao && DENTRO && grava) grava.aoEntrar();   /* gravação automática: o login do Google abre neste toque */
     const r = await funcao({ acao: "entrar", codigo: codigo, nome: nome });
     if (!r.ok) {
       b.disabled = false; b.textContent = "Entrar na sala";
