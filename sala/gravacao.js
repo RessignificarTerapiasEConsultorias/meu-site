@@ -374,7 +374,7 @@ window.SalaGravacao = function (sala) {
       : estado === "pausada" ? (falta ? "Gravação pausada: esperando " + esc(falta) + " autorizar." : "Gravação pausada até a pessoa voltar.")
       : estado === "gravando" && erroEnvio ? "Gravando, mas o Drive não respondeu. No fim você baixa o arquivo neste " + aparelho() + "."
       : estado === "enviando" ? n + "Terminando de enviar ao Drive. Não feche esta página."
-      : estado === "gravando" && sala.dentro ? cel() ? "Gravando o áudio." + (ouvindo() ? " O texto sai depois, no computador." : "") + " Deixe esta tela aberta." : (ouvindo() ? "Gravando e transcrevendo a sessão." : "Gravando a sessão.")
+      : estado === "gravando" && sala.dentro ? cel() ? "Gravando o áudio." : (ouvindo() ? "Gravando e transcrevendo a sessão." : "Gravando a sessão.")
       : estado === "pronta" && semFicha ? (tipo === "audio" ? "O áudio" : "O vídeo") + " está no seu Drive, mas ainda não entrou na ficha." + ' <button type="button" data-gv="ficha">Tentar de novo</button><button type="button" data-gv="so-drive">Deixar só no Drive</button>'
       : estado === "pronta" ? n + "Gravação salva no seu Drive (" + relogio(resumo ? resumo.segundos : 0) + ")." + link()
       : estado === "baixada" ? "A gravação foi para os Downloads deste " + aparelho() + ". Ela não está no Drive."
