@@ -384,9 +384,9 @@
       (e === "fim" ? '<button class="t-btn mini" type="button" data-ks-sala="outra">Abrir outra sala</button>' :
         '<button class="t-btn sec mini" type="button" data-ks-sala="copiar">Copiar link</button><a class="t-btn zap mini" target="_blank" rel="noopener" href="' + esc(zap) + '">WhatsApp</a>') +
       '<button class="t-btn sec mini ks-so-cel" type="button" data-ks-sala="tamanho" aria-pressed="' + raizHtml.classList.contains("ks-video-pequeno") + '">' + (raizHtml.classList.contains("ks-video-pequeno") ? "Aumentar" : "Diminuir") + "</button></span>";
-    const au = S.sala.auto, A = !S.fim && au ? '<div class="ks-auto"><label class="k-check">' + C.chave("ksGravar", au.gravar, "Gravar esta sessão") + "<span>Gravar</span></label>" +
+    const au = S.sala.auto, A = !S.fim && S.sala.celular ? '<p class="ks-apoio">No celular a chamada funciona normalmente, sem gravar nem transcrever.</p>' : !S.fim && au ? '<div class="ks-auto"><label class="k-check">' + C.chave("ksGravar", au.gravar, "Gravar esta sessão") + "<span>Gravar</span></label>" +
       '<label class="k-check">' + C.chave("ksTranscrever", au.transcrever, "Transcrever esta sessão") + "<span>Transcrever</span></label>" +
-      '<span class="ks-apoio">' + esc(au.drive ? "Falta ligar o seu Drive, no quadro acima." : au.nota || (au.texto === "ligada" ? "Ouvindo a conversa." : au.texto === "esperando" ? "Esperando a autorização." : au.gravar || au.transcrever ? (g > 0 ? "" : "Começa quando " + C.primeiro(c.nome) + " autorizar.") : "")) + "</span></div>" : "";
+      '<span class="ks-apoio">' + esc(au.drive ? "Sem gravar: o Google Drive não está conectado." : au.nota || (au.texto === "ligada" ? "Ouvindo a conversa." : au.texto === "esperando" ? "Esperando a autorização." : au.gravar || au.transcrever ? (g > 0 ? "" : "Começa quando " + C.primeiro(c.nome) + " autorizar.") : "")) + "</span></div>" : "";
     if (b._h !== h + A) { b._h = h + A; b.innerHTML = h + A; }
   }
   document.addEventListener("change", function (e) {
@@ -399,7 +399,7 @@
     if (e.origin !== location.origin || !e.data || e.data.origem !== "sala" || !S || !S.sala) return;
     const q = el("ksQuadro"); if (!q || e.source !== q.contentWindow || e.data.codigo !== S.sala.codigo) return;
     if (e.data.trecho) { if (e.data.sessao === S.id) { S.r.ia = false; C.transcricao.receber(S.id, e.data.trecho); } return; }
-    S.sala.estado = String(e.data.estado || ""); S.sala.gente = Number(e.data.gente) || 0; S.sala.gravacao = String(e.data.gravacao || "");
+    S.sala.estado = String(e.data.estado || ""); S.sala.gente = Number(e.data.gente) || 0; S.sala.gravacao = String(e.data.gravacao || ""); S.sala.celular = e.data.celular === true;
     /* quanto durou de verdade: de quando a pessoa entrou até a hora em que saiu. O Encerrar já vem com esse tempo */
     if (!S.fim) { if (S.sala.gente > 0) { if (!S.r.inicio) S.r.inicio = Date.now(); S.r.saida = null; } else if (S.r.inicio && !S.r.saida) S.r.saida = Date.now(); guardar(); }
     if (e.data.anfitriao && !e.data.temSessao && sessao()) paraSala({ acao: "sessao", sessao: { id: S.id, cliente: cliente().nome || "", numero: C.numSessao(sessao()), gravar: autoDe().gravar, transcrever: autoDe().transcrever, tipo: (C.d.ajustes && C.d.ajustes.gravar_tipo) || "video" } });
