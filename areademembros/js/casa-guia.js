@@ -103,7 +103,7 @@
   function passosAtender(id, nome, auto) {
     const M = C.podeVideo, abre = function () { C.agendarSessao(id || ""); }, hoje = function () { return cartao("Hoje"); };
     const L = [];
-    if (auto) L.push({ rota: "#/ajustes/sessao", alvo: function () { return $("#jSessao .t-cartao"); }, titulo: "Uma vez só: ligue o automático", texto: "Em Ajustes, “Gravação e transcrição”, ligue “Transcrever todas as sessões” e, se quiser, “Gravar todas as sessões”. Depois toque em Salvar." },
+    if (auto) L.push({ rota: "#/ajustes/sessao", alvo: function () { return $("#jSessao .t-cartao"); }, ligar: true, titulo: "Uma vez só: ligue a gravação e a transcrição", texto: "Ligue aqui mesmo: já fica salvo e vale para todas as sessões. Para mudar depois, vá em Ajustes, “Gravação e transcrição”. A gravação precisa do seu Google Drive conectado." },
       { rota: "#/ajustes/sessao", alvo: function () { return $("#jBaixar"); }, titulo: "Uma vez só: prepare o computador", texto: "Toque em “Preparar agora” no computador em que você atende. Ele baixa a IA que transforma a conversa em texto (de 250 a 760 MB). Faça isso antes da primeira sessão." });
     L.push({ rota: "#/agenda", jan: "sessao", abre: abre, alvo: naJan("#aData", ".t-linha2"), titulo: "1. Agende a sessão", texto: "Toque em “+ Sessão”, escolha o cliente, o dia e a hora, e confirme em “Agendar”. Dá para repetir toda semana de uma vez." },
       { rota: "#/inicio", alvo: hoje, titulo: "2. Toque em “Iniciar sessão”", texto: "Perto da hora, o botão aparece em “O meu dia” e na ficha do cliente. Ele abre a tela da sessão: roteiro, evolução, ações, mapas e notas." });
@@ -138,19 +138,19 @@
     L.push({ rota: "#/ajustes/valores", alvo: function () { return $("#corpo .t-cartao"); }, titulo: num("Seus valores e horários"), texto: "Em Ajustes, preencha o valor da sessão, a duração, os dias, o expediente e o fuso. A agenda e o financeiro usam isso. Depois toque em Salvar." });
     if (g.configurada) L.push({ rota: "#/ajustes/agenda", alvo: function () { return $("#jAgenda .t-cartao h3") && $("#jAgenda .t-cartao"); }, titulo: num("Agenda Google (se quiser)"), texto: g.conectada ? "Já está conectada: as sessões entram e mudam sozinhas no seu Google." : "Toque em “Conectar minha Agenda Google”, escolha a sua conta e deixe marcada a permissão da agenda. É só uma vez. Sem isso, a agenda da Clínica funciona do mesmo jeito." });
     if (auto) L.push(aj(function () { return $("#jSessao [data-drive] .t-cartao"); }, num("Google Drive, só para gravar"), "Toque em “Conectar meu Google Drive”, escolha a sua conta e deixe marcada a permissão do Drive. Quando aparecer “Conectado”, está pronto: é uma vez só. Se você não vai gravar, pule: a chamada, a transcrição e a IA não precisam do Google."),
-      aj(function () { return $("#jSessao .t-cartao"); }, num("Ligue o automático"), "Ligue “Transcrever todas as sessões” e, se quiser, “Gravar todas as sessões”. Toque em Salvar. Cada cliente autoriza na primeira vez que entra."),
+      Object.assign(aj(function () { return $("#jSessao .t-cartao"); }, num("Ligue a gravação e a transcrição"), "Ligue aqui mesmo: já fica salvo e vale para todas as sessões. Para mudar depois, é nesta tela. Cada cliente autoriza na primeira vez que entra."), { ligar: true }),
       aj(function () { return $("#jBaixar"); }, num("Prepare o computador"), "Toque em “Preparar agora” no computador em que você atende e espere aparecer “Pronto”. São de 250 a 760 MB, uma vez em cada computador."));
     if (C.podeVideo) L.push({ rota: "#/inicio", alvo: function () { return $("#corpo [data-video-na-hora]"); }, titulo: num("Teste a câmera e o microfone"), texto: "Em “O meu dia”, toque em “Videochamada na hora”, crie a sala e entre com o seu celular no papel do cliente. Quando o navegador pedir a câmera e o microfone, toque em Permitir." });
-    L.push(auto ? aj(function () { return $("#jSessao [data-drive] .t-cartao") || $("#jSessao .t-cartao"); }, "Agora é com você", "Ao concluir, você fica nesta tela, que é onde se conecta o Drive, liga o automático e prepara o computador. Para rever, toque em Orientação guiada no menu.")
+    L.push(auto ? aj(function () { return $("#jSessao [data-drive] .t-cartao") || $("#jSessao .t-cartao"); }, "Agora é com você", "Ao concluir, você fica nesta tela, que é onde se conecta o Drive e se prepara o computador. Para rever, toque em Orientação guiada no menu.")
       : { rota: "#/ajustes/valores", alvo: function () { return $("#corpo .t-cartao"); }, titulo: "Agora é com você", texto: "Ao concluir, você fica nesta tela para preencher. Para rever, toque em Orientação guiada no menu." });
     return L;
   }
 
-  const ROTEIROS = [["conectar", "🔌", "Conectar a clínica", "O que ligar antes do primeiro atendimento"], ["conhecer", "🧭", "Conhecer a clínica", "Um passeio por todas as telas"], ["cliente", "👤", "Adicionar um cliente", "Do cadastro ao que ele vê"], ["mapas", "🗺️", "Escolher os mapas do cliente", "Agendar, avisar e liberar o resultado"], ["atender", "🎥", "Fazer uma sessão", ""], ["sala", "📹", "Criar uma sala de vídeo na hora", "O link, o convite e a entrada"]];
+  const ROTEIROS = [["conectar", "🔌", "Conectar a clínica", "Agenda, Drive, gravação e transcrição"], ["conhecer", "🧭", "Conhecer a clínica", "Um passeio por todas as telas"], ["cliente", "👤", "Adicionar um cliente", "Do cadastro ao que ele vê"], ["mapas", "🗺️", "Escolher os mapas do cliente", "Agendar, avisar e liberar o resultado"], ["atender", "🎥", "Fazer uma sessão", ""], ["sala", "📹", "Criar uma sala de vídeo na hora", "O link, o convite e a entrada"]];
   C.guiaEscolher = function () {
     if (!C.d || !C.d.clientes) return;
     const mv = $("#maisVeu"); if (mv) mv.hidden = true;
-    const j = C.janela({ titulo: "Orientação guiada", semFoco: true, corpo: '<p style="margin:0 0 14px">O que você quer aprender agora? Eu mostro na tela, um passo de cada vez. Nada é gravado.</p><div class="k-lista">' +
+    const j = C.janela({ titulo: "Orientação guiada", semFoco: true, corpo: '<p style="margin:0 0 14px">O que você quer aprender agora? Eu mostro na tela, um passo de cada vez. Só muda o que você ligar.</p><div class="k-lista">' +
       ROTEIROS.filter(function (r) { return r[0] !== "sala" || C.podeVideo; }).map(function (r) { return '<button class="k-linha" type="button" data-roteiro="' + r[0] + '"><span class="t-foto"><b>' + r[1] + '</b></span><span class="k-meio"><b>' + r[2] + "</b><small>" + (r[3] || (C.podeVideo ? "Vídeo, transcrição e a IA preenchendo os campos" : "De agendar a encerrar")) + "</small></span></button>"; }).join("") + "</div>" });
     j.el.addEventListener("click", function (e) { const b = e.target.closest("[data-roteiro]"); if (b) { j.fechar(); C.guia(b.dataset.roteiro); } });
   };
@@ -206,10 +206,26 @@
     document.body.appendChild(bloq); document.body.appendChild(foco); document.body.appendChild(dica);
     dica.addEventListener("click", function (e) {
       const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.ligar) return void ligar(b);
       if (b.dataset.a === "p") proximo(); else if (b.dataset.a === "v") voltar(); else fechar();
     });
     window.addEventListener("scroll", agendarPos, { passive: true });
     window.addEventListener("resize", agendarPos);
+  }
+  /* as duas chaves de verdade dentro do passo: salvam na hora e a tela atrás acompanha */
+  const LIGAR = [["transcrever_auto", "jTransc", "Transcrever todas as sessões"], ["gravar_auto", "jGravar", "Gravar todas as sessões"]];
+  const pintaLigar = function (b, on) { b.classList.toggle("on", on); b.setAttribute("aria-checked", String(on)); };
+  function chaves() {
+    const a = C.d.ajustes || {};
+    return '<div class="k-guia-ligar">' + LIGAR.map(function (x) { return '<div><span>' + x[2] + '</span><button type="button" class="t-chave' + (a[x[0]] ? " on" : "") + '" role="switch" aria-checked="' + !!a[x[0]] + '" aria-label="' + x[2] + '" data-ligar="' + x[0] + '"></button></div>'; }).join("") + "</div>";
+  }
+  async function ligar(b) {
+    if (b.disabled) return;
+    const k = b.dataset.ligar, on = !b.classList.contains("on"), todas = dica.querySelectorAll("[data-ligar]"), mud = {}; mud[k] = on;
+    pintaLigar(b, on); todas.forEach(function (x) { x.disabled = true; });
+    let ok = false; try { ok = await C.salvarAjustes(mud); } catch (e) { C.toast("Não consegui salvar. Tente de novo.", true); }
+    todas.forEach(function (x) { x.disabled = false; }); if (!ok) return pintaLigar(b, !on);
+    const id = LIGAR.find(function (x) { return x[0] === k; })[1], f = document.querySelector('#jSessao [data-chave="' + id + '"]'); if (f) pintaLigar(f, on);
   }
   function agendarPos() { if (!ativo) return; cancelAnimationFrame(quadro); quadro = requestAnimationFrame(posicionar); }
   function posicionar() {
@@ -277,7 +293,7 @@
     if (!ativo || i !== n) return;
     if (p.alvo && !el) { if (dir < 0 ? i > 0 : i < L.length - 1) return mostrar(i + (dir < 0 ? -1 : 1), dir); }
     alvo = el; if (el) rolarAte(el, p.fixo);
-    dica.innerHTML = "<h3>" + esc(p.titulo) + "</h3><p>" + esc(p.texto) + "</p>" + (p.ex ? exemplo(p.ex) : "") + '<div class="l"><span class="pg">' + (i + 1) + " de " + L.length + "</span><span>" +
+    dica.innerHTML = "<h3>" + esc(p.titulo) + "</h3><p>" + esc(p.texto) + "</p>" + (p.ligar ? chaves() : "") + (p.ex ? exemplo(p.ex) : "") + '<div class="l"><span class="pg">' + (i + 1) + " de " + L.length + "</span><span>" +
       (i > 0 ? '<button type="button" class="v" data-a="v">Voltar</button> ' : "") + '<button type="button" data-a="p">' + (i < L.length - 1 ? "Próximo" : "Concluir") + '</button> <button type="button" class="x" data-a="x" aria-label="Fechar a orientação">✕</button></span></div>';
     posicionar(); setTimeout(posicionar, 250);
     const b = dica.querySelector('[data-a="p"]'); if (b) b.focus({ preventScroll: true });

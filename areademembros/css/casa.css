@@ -134,6 +134,11 @@
 .tera .k-guia-foco.sem{box-shadow:0 0 0 9999px rgba(3,6,12,.66)}
 .tera .k-guia-dica.topo{top:calc(12px + env(safe-area-inset-top));bottom:auto}
 .tera .k-guia-dica.meio{top:50%;bottom:auto;transform:translateY(-50%)}
+.k-guia-ligar{display:grid;gap:4px;margin:0 0 12px;padding:6px 12px;border-radius:12px;background:rgba(11,31,58,.07)}
+.k-guia-ligar>div{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;font-weight:600}
+.tera .k-guia-ligar button.t-chave{padding:0;background:#b5a78a}
+.tera .k-guia-ligar button.t-chave.on{background:#1f7a4d}
+.tera .k-guia-ligar button.t-chave[disabled]{opacity:.7}
 .tera .k-guia-dica h3{font-family:var(--t-serif)}
 .tera .k-guia-dica button:focus-visible{outline:3px solid #c9a24a;outline-offset:2px}
 .tera.k-guiando .k-guia-btn{display:none}

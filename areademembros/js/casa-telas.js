@@ -550,6 +550,7 @@
     if (r.error) { C.toast("Não consegui salvar. Tente de novo.", true); return false; }
     C.d.ajustes = r.data; C.toast("Salvo."); await C.carregar(); return true;
   }
+  C.salvarAjustes = salvarAjustes;   /* a orientação guiada liga a gravação e a transcrição por aqui */
   C.telas.ajustes = function (corpo, aba) {
     aba = ["valores", "anamnese", "textos", "uso"].concat(C.agendaG && (C.agendaG.configurada || C.ehMaster) ? ["agenda"] : []).concat(C.podeVideo ? ["sessao"] : []).indexOf(aba) > -1 ? aba : "valores";
     const aj = C.d.ajustes;
