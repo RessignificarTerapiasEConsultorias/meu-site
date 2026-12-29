@@ -104,7 +104,7 @@
     const M = C.podeVideo, abre = function () { C.agendarSessao(id || ""); }, hoje = function () { return cartao("Hoje"); };
     const L = [];
     if (auto) L.push({ rota: "#/ajustes/sessao", alvo: function () { return $("#jSessao .t-cartao"); }, titulo: "Uma vez só: ligue o automático", texto: "Em Ajustes, “Gravação e transcrição”, ligue “Transcrever todas as sessões” e, se quiser, “Gravar todas as sessões”. Depois toque em Salvar." },
-      { rota: "#/ajustes/sessao", alvo: function () { return perto("#jBaixar", ".t-cartao"); }, titulo: "Uma vez só: prepare o computador", texto: "Toque em “Preparar agora” no computador em que você atende. Ele baixa a IA que transforma a conversa em texto (de 250 a 760 MB). Faça isso antes da primeira sessão." });
+      { rota: "#/ajustes/sessao", alvo: function () { return $("#jBaixar"); }, titulo: "Uma vez só: prepare o computador", texto: "Toque em “Preparar agora” no computador em que você atende. Ele baixa a IA que transforma a conversa em texto (de 250 a 760 MB). Faça isso antes da primeira sessão." });
     L.push({ rota: "#/agenda", jan: "sessao", abre: abre, alvo: naJan("#aData", ".t-linha2"), titulo: "1. Agende a sessão", texto: "Toque em “+ Sessão”, escolha o cliente, o dia e a hora, e confirme em “Agendar”. Dá para repetir toda semana de uma vez." },
       { rota: "#/inicio", alvo: hoje, titulo: "2. Toque em “Iniciar sessão”", texto: "Perto da hora, o botão aparece em “O meu dia” e na ficha do cliente. Ele abre a tela da sessão: roteiro, evolução, ações, mapas e notas." });
     if (M) L.push({ rota: null, alvo: null, titulo: "3. Abra a sala e chame o cliente", texto: "Na tela da sessão, toque em “Abrir a sala de vídeo”. O cliente entra pela área dele, em “Entrar na sessão”, ou pelo link que você manda no WhatsApp.", ex: chip("Abrir a sala de vídeo", 1) + chip("Copiar link") + chip("WhatsApp") });
@@ -131,7 +131,22 @@
       final("Faça um teste com o seu celular no papel da outra pessoa.")];
   }
 
-  const ROTEIROS = [["conhecer", "🧭", "Conhecer a clínica", "Um passeio por todas as telas"], ["cliente", "👤", "Adicionar um cliente", "Do cadastro ao que ele vê"], ["mapas", "🗺️", "Escolher os mapas do cliente", "Agendar, avisar e liberar o resultado"], ["atender", "🎥", "Fazer uma sessão", ""], ["sala", "📹", "Criar uma sala de vídeo na hora", "O link, o convite e a entrada"]];
+  /* a ordem certa para deixar tudo ligado: agenda, Drive, automático, computador e um teste */
+  function passosConectar(auto) {
+    const g = C.agendaG || {}, L = [], aj = function (sel, titulo, texto, ex) { return { rota: "#/ajustes/sessao", alvo: function () { return sel(); }, titulo: titulo, texto: texto, ex: ex }; };
+    let n = 0; const num = function (t) { n++; return n + ". " + t; };
+    L.push({ rota: "#/ajustes/valores", alvo: function () { return $("#corpo .t-cartao"); }, titulo: num("Seus valores e horários"), texto: "Em Ajustes, preencha o valor da sessão, a duração, os dias, o expediente e o fuso. A agenda e o financeiro usam isso. Depois toque em Salvar." });
+    if (g.configurada) L.push({ rota: "#/ajustes/agenda", alvo: function () { return $("#jAgenda .t-cartao h3") && $("#jAgenda .t-cartao"); }, titulo: num("Agenda Google (se quiser)"), texto: g.conectada ? "Já está conectada: as sessões entram e mudam sozinhas no seu Google." : "Toque em “Conectar minha Agenda Google”, escolha a sua conta e deixe marcada a permissão da agenda. É só uma vez. Sem isso, a agenda da Clínica funciona do mesmo jeito." });
+    if (auto) L.push(aj(function () { return $("#jSessao [data-drive] .t-cartao"); }, num("Google Drive, só para gravar"), "Toque em “Conectar meu Google Drive”, escolha a sua conta e deixe marcada a permissão do Drive. Quando aparecer “Conectado”, está pronto: é uma vez só. Se você não vai gravar, pule: a chamada, a transcrição e a IA não precisam do Google."),
+      aj(function () { return $("#jSessao .t-cartao"); }, num("Ligue o automático"), "Ligue “Transcrever todas as sessões” e, se quiser, “Gravar todas as sessões”. Toque em Salvar. Cada cliente autoriza na primeira vez que entra."),
+      aj(function () { return $("#jBaixar"); }, num("Prepare o computador"), "Toque em “Preparar agora” no computador em que você atende e espere aparecer “Pronto”. São de 250 a 760 MB, uma vez em cada computador."));
+    if (C.podeVideo) L.push({ rota: "#/inicio", alvo: function () { return $("#corpo [data-video-na-hora]"); }, titulo: num("Teste a câmera e o microfone"), texto: "Em “O meu dia”, toque em “Videochamada na hora”, crie a sala e entre com o seu celular no papel do cliente. Quando o navegador pedir a câmera e o microfone, toque em Permitir." });
+    L.push(auto ? aj(function () { return $("#jSessao [data-drive] .t-cartao") || $("#jSessao .t-cartao"); }, "Agora é com você", "Ao concluir, você fica nesta tela, que é onde se conecta o Drive, liga o automático e prepara o computador. Para rever, toque em Orientação guiada no menu.")
+      : { rota: "#/ajustes/valores", alvo: function () { return $("#corpo .t-cartao"); }, titulo: "Agora é com você", texto: "Ao concluir, você fica nesta tela para preencher. Para rever, toque em Orientação guiada no menu." });
+    return L;
+  }
+
+  const ROTEIROS = [["conectar", "🔌", "Conectar a clínica", "O que ligar antes do primeiro atendimento"], ["conhecer", "🧭", "Conhecer a clínica", "Um passeio por todas as telas"], ["cliente", "👤", "Adicionar um cliente", "Do cadastro ao que ele vê"], ["mapas", "🗺️", "Escolher os mapas do cliente", "Agendar, avisar e liberar o resultado"], ["atender", "🎥", "Fazer uma sessão", ""], ["sala", "📹", "Criar uma sala de vídeo na hora", "O link, o convite e a entrada"]];
   C.guiaEscolher = function () {
     if (!C.d || !C.d.clientes) return;
     const mv = $("#maisVeu"); if (mv) mv.hidden = true;
@@ -142,7 +157,7 @@
 
   function passos(qual, auto) {
     const id = clienteExemplo(), nome = id ? C.primeiro((C.d.porId[id] || {}).nome) : "";
-    const L = qual === "cliente" ? passosCliente(id, nome) : qual === "mapas" ? passosMapas(id, nome) : qual === "atender" ? passosAtender(id, nome, auto) : qual === "sala" ? passosSala() : C.v2 ? passos2(id, nome) : [
+    const L = qual === "cliente" ? passosCliente(id, nome) : qual === "mapas" ? passosMapas(id, nome) : qual === "atender" ? passosAtender(id, nome, auto) : qual === "sala" ? passosSala() : qual === "conectar" ? passosConectar(auto) : C.v2 ? passos2(id, nome) : [
       { rota: "#/inicio", alvo: function () { return cel() ? $("#barra") : $("#menu"); }, fixo: true, titulo: "Bem-vindo à sua Minha Clínica",
         texto: cel() ? "Aqui fica o seu consultório inteiro. Use a barra de baixo para ir de uma parte a outra. Em “Mais” ficam o financeiro e os ajustes." : "Aqui fica o seu consultório inteiro: clientes, agenda, mapas, financeiro e ajustes. Use este menu para ir de uma parte a outra." },
       { rota: "#/inicio", alvo: function () { return $("#corpo .t-kpis"); }, titulo: "O seu dia em números",
@@ -279,7 +294,7 @@
   C.guia = async function (qual) {
     if (!C.d || !C.d.clientes || ativo) return;
     let auto = C.podeVideo;   /* gravação e transcrição: só na conta liberada, e nunca para psicólogos */
-    if (qual === "atender" && auto) { try { const r = await supa().rpc("atuacao_ler"); if (r.data && r.data.ok && r.data.psicologo) auto = false; } catch (e) {} }
+    if ((qual === "atender" || qual === "conectar") && auto) { try { const r = await supa().rpc("atuacao_ler"); if (r.data && r.data.ok && r.data.psicologo) auto = false; } catch (e) {} }
     if (ativo) return;
     montar(); L = passos(qual, auto); ativo = true;
     const mv = $("#maisVeu"); if (mv) mv.hidden = true;
