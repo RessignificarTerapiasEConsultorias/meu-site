@@ -367,3 +367,6 @@ html.k-v2.noite{--k-info:#AECBF5;--k-info-fundo:rgba(141,180,238,.14);--k-info-b
 .k-v2 .k-ag-conv span{flex:1 1 220px;min-width:0}
 .k-v2 .k-ag-conv b{display:block;color:var(--t-titulo)}
 .k-v2 .k-ag-conv small{color:var(--t-suave)}
+
+/* janela da sessão: atalhos para a área da pessoa */
+.k-ir{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.k-ir .t-btn{min-height:42px}.k-ir-c{margin:0 0 14px;font-size:14.5px;font-weight:600}.k-ir-c.ok{color:#1E7A48}

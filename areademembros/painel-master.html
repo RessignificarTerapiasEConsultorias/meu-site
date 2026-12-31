@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="css/estilo.css?v=202611130100">
 <link rel="stylesheet" href="css/area-noite.css?v=20261223b">
 <link rel="stylesheet" href="css/painel-quadrados.css?v=20261222a">
+<link rel="stylesheet" href="css/agenda-avisos.css?v=20270101b">
 <style>.conteudo-painel.largo .pq-grade{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin:0 0 20px}</style>
 </head>
 <body data-modo="master">
@@ -26,7 +27,8 @@
   </header>
   <main class="conteudo-painel largo">
     <h1>Painel master</h1>
-    <div class="acoes" style="margin:-6px 0 22px"><a class="btn auto so-master" href="minha-clinica.html#/inicio/guia">🧭 Orientação guiada</a><a class="btn auto so-master" href="agenda.html">Agenda</a><a class="btn auto so-master" href="plano-de-acao.html">Plano de ação</a><a class="btn auto so-master" href="orcamentos.html">Meus orçamentos</a><a class="btn auto contorno" href="catalogo.html">Produtos e ofertas</a><a class="btn auto contorno so-master" href="/teste/?t=mauricio#admin" title="Abre a sua área dos mapas já logada: Travas, DISC e todos os outros">Meus mapas</a><a class="btn auto so-master" href="carrinhos.html">Carrinhos e vendas <span class="selo" id="carrinhosBadge" hidden style="background:#C62828;color:#fff"></span></a><a class="btn auto contorno" href="contratos.html">Contratos</a><a class="btn auto" href="raio-x-gestao.html">Raio-X Empresarial</a><a class="btn auto contorno" href="pops.html">POPs e manuais</a><a class="btn auto contorno" href="projetos.html">Projetos de melhoria</a><a class="btn auto contorno" href="melhoria-dashboard.html">Dashboard de melhoria</a><a class="btn auto so-master" href="whatsapp.html">WhatsApp</a><a class="btn auto" href="chat.html">Chat <span class="selo ouro" id="chatBadge" hidden></span></a><a class="btn auto contorno" href="mentoria-lista.html">Mentoria</a><a class="btn auto" href="minha-clinica.html">Clínica Automatizada</a></div>
+    <div id="agAvisos" hidden></div>
+    <div class="acoes" style="margin:-6px 0 22px"><a class="btn auto so-master" href="minha-clinica.html#/inicio/guia">🧭 Orientação guiada</a><a class="btn auto so-master" href="agenda.html">Agenda <span class="selo" id="agendaBadge" hidden></span></a><a class="btn auto so-master" href="plano-de-acao.html">Plano de ação</a><a class="btn auto so-master" href="orcamentos.html">Meus orçamentos</a><a class="btn auto contorno" href="catalogo.html">Produtos e ofertas</a><a class="btn auto contorno so-master" href="/teste/?t=mauricio#admin" title="Abre a sua área dos mapas já logada: Travas, DISC e todos os outros">Meus mapas</a><a class="btn auto so-master" href="carrinhos.html">Carrinhos e vendas <span class="selo" id="carrinhosBadge" hidden style="background:#C62828;color:#fff"></span></a><a class="btn auto contorno" href="contratos.html">Contratos</a><a class="btn auto" href="raio-x-gestao.html">Raio-X Empresarial</a><a class="btn auto contorno" href="pops.html">POPs e manuais</a><a class="btn auto contorno" href="projetos.html">Projetos de melhoria</a><a class="btn auto contorno" href="melhoria-dashboard.html">Dashboard de melhoria</a><a class="btn auto so-master" href="whatsapp.html">WhatsApp</a><a class="btn auto" href="chat.html">Chat <span class="selo ouro" id="chatBadge" hidden></span></a><a class="btn auto contorno" href="mentoria-lista.html">Mentoria</a><a class="btn auto" href="minha-clinica.html">Clínica Automatizada</a></div>
     <p class="sub">Cadastre pessoas, dê acessos, crie empresas e acompanhe as DREs. Também é aqui que ficam as suas finanças, visíveis só para você.</p>
 
     <div class="cartao so-master" id="iaGastoMaster" hidden></div>
@@ -232,6 +234,9 @@
 })();
 </script>
 <script src="/senha-olho.js" defer></script>
+<script src="js/fuso.js?v=20261223a"></script>
+<script src="js/agenda-avisos.js?v=20270101b"></script>
+<script>if (window.AgendaAvisos) AgendaAvisos.montar(document.getElementById("agAvisos"), { selo: document.getElementById("agendaBadge") });</script>
 <script src="js/painel-quadrados-master.js?v=20270101a"></script>
 </body>
 </html>

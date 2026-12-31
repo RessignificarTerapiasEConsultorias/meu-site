@@ -16,7 +16,8 @@
 .ps .ps-com{color:inherit;font-weight:600;font-size:15.5px}
 .ps-acoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .ps-acoes [aria-disabled="true"]{opacity:.5;pointer-events:none;cursor:default}
-.ps .ps-nota{margin-top:10px}
+.ps .ps-nota{margin-top:10px}.ps .ps-nota.ps-sim{color:#5CCB8B;font-weight:700}.ps-tera .ps-nota.ps-sim{color:#1E7A48}
+.ps-area .ps-ok{border-color:#5CCB8B!important;color:#8CE3B0!important}
 .ps .ps-depois{margin-top:12px;padding-top:12px;border-top:1px solid var(--ps-linha)}
 .ps .ps-depois b{font-weight:700;color:inherit}
 @media(prefers-reduced-motion:reduce){.ps-falta.agora::before{animation:none}}

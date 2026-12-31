@@ -1,7 +1,7 @@
 /* Cartão “Sua próxima sessão” na área da cliente.
    Mostra a sessão no horário do aparelho dela (quem está na Suécia vê a hora da Suécia), com o horário de quem atende ao lado
-   quando os relógios são diferentes. O botão de entrar abre 15 minutos antes. Só lê: a única coisa que grava é o fuso do
-   aparelho, para quem atende ver o horário dela na hora de agendar. Depende de js/fuso.js. */
+   quando os relógios são diferentes. O botão de entrar abre 15 minutos antes, e ela pode confirmar a presença
+   (quem atende é avisado). Também grava o fuso do aparelho, para quem atende ver o horário dela na hora de agendar. Depende de js/fuso.js. */
 window.ProximaSessao = (function () {
   "use strict";
   const esc = function (t) { return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
@@ -14,7 +14,7 @@ window.ProximaSessao = (function () {
   }
   const botao = function (extra) { return tema === "area" ? "btn auto" + (extra ? " contorno" : "") : "t-btn" + (extra ? " sec" : ""); };
   function evento(s, ini, meu) {
-    const quem = dados.terapeuta ? "Sessão com " + dados.terapeuta : "Sessão de terapia";
+    const quem = (dados.reuniao ? "Reunião" : "Sessão") + (dados.terapeuta ? " com " + dados.terapeuta : dados.reuniao ? "" : " de terapia");
     return { id: s.id, titulo: quem, inicio: ini, minutos: s.duracao_min || 50, detalhes: "Para entrar, abra a sua área 15 minutos antes: " + AREA, fuso: meu };
   }
 
@@ -32,13 +32,13 @@ window.ProximaSessao = (function () {
         '<p class="ps-fuso">' + (outroRelogio ? "No seu horário, o " : "No ") + esc(Fuso.apelido(meu, ini)) + "</p></div>" +
         '<div class="ps-lado"><p class="ps-com">' + (quem ? "Com " + esc(quem) + " · " : "") + dur + " minutos</p>" +
         (outroRelogio ? '<p class="ps-la">' + (quem ? "Para " + esc(quem) + ": " : "") + esc(diaLa) + Fuso.hora(ini, s.fuso) + ", no " + esc(Fuso.apelido(s.fuso, ini)) + "</p>" : "") + "</div></div>";
-      const ev = evento(s, ini, meu);
+      const ev = evento(s, ini, meu), nome = dados.reuniao ? "reunião" : "sessão";
       let entrar, nota;
-      if (s.link && /^https:\/\//.test(s.link)) { entrar = '<a class="' + botao() + '" href="' + esc(s.link) + '" target="_blank" rel="noopener">Entrar na sessão</a>'; nota = "A chamada abre em outra aba."; }
-      else if (s.tem_link) { entrar = '<span class="' + botao() + '" aria-disabled="true">Entrar na sessão</span>'; nota = "O botão de entrar abre 15 minutos antes do horário."; }
+      if (s.link && /^https:\/\//.test(s.link)) { entrar = '<a class="' + botao() + '" href="' + esc(s.link) + '" target="_blank" rel="noopener">Entrar na ' + nome + "</a>"; nota = "A chamada abre em outra aba."; }
+      else if (s.tem_link) { entrar = '<span class="' + botao() + '" aria-disabled="true">Entrar na ' + nome + "</span>"; nota = "O botão de entrar abre 15 minutos antes do horário."; }
       else { entrar = ""; nota = (quem ? esc(quem) : "Quem atende você") + " envia o endereço da chamada perto do horário."; }
-      h += '<div class="ps-acoes">' + entrar + '<a class="' + botao(true) + '" href="' + esc(Fuso.google(ev)) + '" target="_blank" rel="noopener">Pôr na Agenda Google</a>' +
-        '<button type="button" class="' + botao(true) + '" data-ps-ics>Outra agenda</button></div><p class="ps-nota">' + nota + "</p>";
+      h += '<div class="ps-acoes">' + entrar + (s.confirmou === false && !emCurso ? '<button type="button" class="' + botao(true) + ' ps-ok" data-ps-ok>Confirmar a ' + nome + "</button>" : "") + '<a class="' + botao(true) + '" href="' + esc(Fuso.google(ev)) + '" target="_blank" rel="noopener">Pôr na Agenda Google</a>' +
+        '<button type="button" class="' + botao(true) + '" data-ps-ics>Outra agenda</button></div>' + (s.confirmou ? '<p class="ps-nota ps-sim">✓ Você confirmou esta ' + nome + ".</p>" : "") + '<p class="ps-nota">' + nota + "</p>";
     } else {
       h += "</div>" + '<div class="ps-corpo"><div><p class="ps-dia">' + esc(Fuso.texto(new Date(s.data + "T12:00:00Z"), "UTC", "dia")) + '</p><p class="ps-fuso">Horário a combinar' + (quem ? " com " + esc(quem) : "") + ".</p></div></div>";
     }
@@ -69,7 +69,14 @@ window.ProximaSessao = (function () {
     if (dados.fuso_aparelho !== meu) { try { supa().rpc("paciente_fuso_registrar", { p_fuso: meu }).then(function () {}, function () {}); } catch (e) {} }
     if (!(dados.sessoes || []).length) { el.hidden = true; return false; }
     desenhar();
-    el.addEventListener("click", function (e) {
+    el.addEventListener("click", async function (e) {
+      const ok = e.target.closest("[data-ps-ok]");
+      if (ok) {
+        const s0 = dados.sessoes[0]; ok.disabled = true; ok.textContent = "Confirmando…";
+        let r = null; try { r = await supa().rpc("agenda_confirmar", { p_sessao: s0.id }); } catch (er) {}
+        if (r && !r.error && r.data && r.data.ok) s0.confirmou = true; else { ok.disabled = false; ok.textContent = "Não consegui. Toque de novo"; return; }
+        return desenhar();
+      }
       if (!e.target.closest("[data-ps-ics]")) return;
       const s = dados.sessoes[0]; if (!s || !s.inicio) return;
       const blob = new Blob([Fuso.ics(evento(s, new Date(s.inicio), Fuso.local()))], { type: "text/calendar;charset=utf-8" }), a = document.createElement("a");

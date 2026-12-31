@@ -51,6 +51,7 @@ window.Casa = (function () {
     function tecla(e) { if (e.key === "Escape" && !o.fixa) j.fechar(); }
     veu.addEventListener("click", function (e) {
       if (e.target === veu || e.target.closest(".x")) { if (!o.fixa) j.fechar(); return; }
+      if (e.target.closest(".k-ir a[href^='#']")) { j.fechar(); return; }   /* atalho para outra tela da Clínica */
       const b = e.target.closest("[data-b]"); if (!b) return;
       const bt = o.botoes[Number(b.dataset.b)];
       if (bt && bt.acao) { const r = bt.acao(j, b); if (r && r.then) { b.classList.add("carregando"); r.finally(function () { b.classList.remove("carregando"); }); } } else j.fechar();
@@ -269,6 +270,7 @@ window.Casa = (function () {
     window.addEventListener("hashchange", C.render);
     if (!location.hash) history.replaceState(null, "", "#/inicio");
     C.render();
+    if (window.AgendaAvisos && C.temFuso) { AgendaAvisos.montar($("agAvisos"), { depois: function () { C.atualizar(); }, fuso: C.fusoAgenda }); }
     if (C.botaoGuia) C.botaoGuia();
     if (C.perguntarAtuacao) C.perguntarAtuacao();
   };

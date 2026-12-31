@@ -72,10 +72,18 @@
     const marca = JSON.stringify(m); if (marca === ultimoAviso) return; ultimoAviso = marca;
     try { window.parent.postMessage(m, location.origin); } catch (e) {}
   }
+  /* cedo demais: a sala da sessão abre 15 minutos antes, e a página entra sozinha quando der a hora */
+  function cedo(iso) {
+    const i = new Date(iso); if (isNaN(i)) return fim("indisponivel");
+    const dia = i.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }), hora = i.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+    fim("cedo", "Está marcada para " + (i.toDateString() === new Date().toDateString() ? "hoje" : dia) + ", às " + hora + ". Você entra a partir de 15 minutos antes. Pode deixar esta página aberta: ela abre sozinha.");
+    const vigia = setInterval(function () { if (Date.now() >= i.getTime() - 15 * 60000 + 2000) { clearInterval(vigia); location.reload(); } }, 5000);
+  }
   function fim(motivo, texto) {
     const dono = anfitriao || temLogin();
     const T = {
       terminou: ["Este link já terminou", dono ? "Crie uma sala nova na sua área e mande o link novo." : "Peça um link novo a quem atende você."],
+      cedo: ["A sala ainda não abriu", texto || "Ela abre 15 minutos antes do horário."],
       invalido: ["Este link não é de uma sala", "Confira se o endereço foi copiado inteiro."],
       indisponivel: ["A sala não abriu agora", texto || "Tente de novo em instantes."],
       rede: ["Sem conexão", "Confira a internet e tente de novo."],
@@ -558,6 +566,7 @@
     const r = await funcao({ acao: "entrar", codigo: codigo, nome: nome });
     if (!r.ok) {
       b.disabled = false; b.textContent = "Entrar na sala";
+      if (r.motivo === "cedo") return cedo(r.inicio);
       if (r.motivo === "terminou" || r.motivo === "invalido") return fim(r.motivo);
       aviso("antesAviso", r.erro || "Não consegui abrir a entrada da sala. Tente de novo."); return;
     }
@@ -772,6 +781,7 @@
     if (!/^[A-Za-z0-9]{16,40}$/.test(codigo)) return fim("invalido");
     if (typeof SUPABASE_URL !== "string") return fim("indisponivel");
     const r = await funcao({ acao: "ver", codigo: codigo });
+    if (r.motivo === "cedo") return cedo(r.inicio);
     if (!r.ok) return fim(r.motivo || "indisponivel", r.motivo === "indisponivel" ? "" : r.erro);
     info = r; anfitriao = !!r.anfitriao;
     $("antesTitulo").textContent = anfitriao ? "A sua sala está pronta" : (r.com ? "Sessão com " + r.com : "Sala de sessão");
