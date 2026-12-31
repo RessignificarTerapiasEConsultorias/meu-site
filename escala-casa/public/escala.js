@@ -24,6 +24,8 @@ export function tarefas(d) {
   );
   if (semana(d) === 1) lista.push({ id: "massagem", nome: "Massagem na Vitória", de: "Maurício" });
   if (semana(d) === 5) lista.push({ id: "massagem", nome: "Massagem no Maurício", de: "Vitória" });
+  // Tarefa única.
+  if (d === "2026-12-31") lista.push({ id: "cesto", nome: "Esvaziar o cesto de roupa", nota: "Guardar a sandália e o sapato no guarda-roupa", de: "Vitória" });
   // Uma vez por mês, no primeiro sábado.
   if (semana(d) === 6 && +d.slice(8) <= 7) lista.push({ id: "banheiro", nome: "Lavar o banheiro", nota: "Uma vez por mês", de: "Maurício" });
   lista.push(
