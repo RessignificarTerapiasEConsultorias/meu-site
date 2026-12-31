@@ -6,3 +6,5 @@ export const firebaseConfig = {
   authDomain: "escala-da-casa-cf0f.firebaseapp.com",
   messagingSenderId: "645756485687",
 };
+// Quem é quem, pelo identificador da conta. As mesmas contas estão em firestore.rules.
+export const MEMBROS = { WzdzyrAR5hNTz2L6YyGXlIp9jpo1: "Vitória", vqXZ3Xb1FIPaLjrsff6UEnscyWf1: "Maurício" };

@@ -11,6 +11,8 @@
 </head>
 <body>
 <main id="app" aria-live="off"><p class="vazio">Abrindo a escala…</p></main>
+<dialog id="pedir" aria-labelledby="pedir-t"><form method="dialog"><h2 id="pedir-t"></h2><p id="pedir-p"></p><label>Justificativa<textarea id="motivo" rows="4" maxlength="500" required minlength="5"></textarea></label><div class="acoes"><button type="button" id="cancelar">Cancelar</button><button class="forte" id="enviar">Enviar pedido</button></div></form></dialog>
+<div id="dica" role="tooltip" hidden></div>
 <p id="aviso" role="status" hidden></p>
 <script type="module" src="app.js"></script>
 </body>
