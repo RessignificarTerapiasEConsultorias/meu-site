@@ -21,7 +21,7 @@ service cloud.firestore {
     function dono(s, t) {
       return t in ['louca', 'bagunca', 'varrer'] || (t == 'cama' && dia(s).dayOfWeek() == 1) ? daVez(s)
         : t in ['cafe', 'almoco', 'jantar', 'garrafa_vitoria'] ? 'Vitória'
-        : t == 'garrafa_mauricio' ? 'Maurício' : '';
+        : t == 'garrafa_mauricio' || (t == 'banheiro' && dia(s).dayOfWeek() == 6 && dia(s).day() <= 7) ? 'Maurício' : '';
     }
     function minhaTarefa(d, id) {
       return dataValida(d.data) && d.tarefa is string && id == d.data + '_' + d.tarefa && dono(d.data, d.tarefa) == eu();
