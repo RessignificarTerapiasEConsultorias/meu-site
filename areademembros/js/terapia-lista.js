@@ -20,7 +20,7 @@
       supa().rpc("terapia_pacientes_lista"),
       supa().from("perfis").select("id,nome,papel,ativo").eq("papel", "cliente").order("nome")
     ]);
-    pacientes = rl.data || [];
+    pacientes = (rl.data || []).filter(function (p) { return p.terapia !== false; });   // aqui só quem está em terapia
     const ids = pacientes.map(function (p) { return p.id; });
     const livres = (rc.data || []).filter(function (p) { return p.ativo && ids.indexOf(p.id) === -1; });
     $("novoPac").innerHTML = '<option value="">Escolha a pessoa</option>' + livres.map(function (p) { return '<option value="' + p.id + '">' + esc(p.nome) + "</option>"; }).join("");

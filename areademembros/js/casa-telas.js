@@ -34,9 +34,11 @@
     const c = e.target.closest("[data-chip-toggle]");
     if (c) c.setAttribute("aria-pressed", c.getAttribute("aria-pressed") !== "true");
   });
+  /* master: quem é só de mentoria ou de consultoria também está na lista, com o serviço ao lado do nome */
+  const rotServ = function (c) { const s = c.terapia === false && c.servicos ? c.servicos : []; return s.length ? " · " + s.map(function (x) { return x === "mentoria" ? "Mentoria" : "Consultoria"; }).join(" e ") : ""; };
   const selCliente = function (sel, so) {
     const l = C.d.clientes.filter(function (c) { return so === "todos" || c.situacao === "ativo" || c.id === sel; });
-    return '<select id="jCli"><option value="">Escolha o cliente</option>' + l.map(function (c) { return '<option value="' + c.id + '"' + (c.id === sel ? " selected" : "") + ">" + esc(c.nome) + "</option>"; }).join("") + "</select>";
+    return '<select id="jCli"><option value="">Escolha o cliente</option>' + l.map(function (c) { return '<option value="' + c.id + '"' + (c.id === sel ? " selected" : "") + ">" + esc(c.nome) + rotServ(c) + "</option>"; }).join("") + "</select>";
   };
   const valorTxt = function (v) { return v == null ? "" : String(Number(v).toFixed(2)).replace(".", ","); };
   C.proxima = function (pid) { return C.d.sessoes.find(function (s) { return s.perfil_id === pid && s.situacao === "agendada" && s.data >= C.hoje; }); };
@@ -72,7 +74,7 @@
       } }, { txt: "Cancelar", cls: "sec" }] });
     supa().from("perfis").select("id,nome,papel,ativo").eq("papel", "cliente").order("nome").then(function (r) {
       const sel = j.q("#nmPessoa"); if (!sel) return;
-      const livres = (r.data || []).filter(function (p) { return p.ativo && !C.d.porId[p.id]; });
+      const livres = (r.data || []).filter(function (p) { const c = C.d.porId[p.id]; return p.ativo && (!c || c.terapia === false); });
       if (r.error) { sel.innerHTML = '<option value="">Não consegui carregar a lista</option>'; return; }
       sel.innerHTML = livres.length ? '<option value="">Escolha a pessoa</option>' + livres.map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.nome) + "</option>"; }).join("") : '<option value="">Todos com cadastro já são seus clientes</option>';
       sel.disabled = !livres.length;
