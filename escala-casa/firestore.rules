@@ -19,7 +19,7 @@ service cloud.firestore {
       return ((dia(s).toMillis() - timestamp.date(2026, 12, 31).toMillis()) / 86400000) % 2 == 0 ? 'Vitória' : 'Maurício';
     }
     function dono(s, t) {
-      return t in ['louca', 'bagunca', 'varrer'] || (t == 'cama' && dia(s).dayOfWeek() == 1) ? daVez(s)
+      return t in ['louca', 'bagunca', 'varrer'] || (t in ['cama', 'roupa'] && dia(s).dayOfWeek() == 1) ? daVez(s)
         : t in ['cafe', 'almoco', 'jantar', 'garrafa_vitoria'] ? 'Vitória'
         : t == 'garrafa_mauricio' || (t == 'banheiro' && dia(s).dayOfWeek() == 6 && dia(s).day() <= 7) ? 'Maurício' : '';
     }

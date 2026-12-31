@@ -15,7 +15,10 @@ export function tarefas(d) {
     { id: "bagunca", nome: "Bagunça", de: vez },
     { id: "varrer", nome: "Varrer", de: vez },
   ];
-  if (semana(d) === 1) lista.push({ id: "cama", nome: "Roupa de cama", nota: "Lavar, estender e forrar. Se não secar, pegar outro", de: vez });
+  if (semana(d) === 1) lista.push(
+    { id: "cama", nome: "Lavar roupa de cama", nota: "Lavar, estender e forrar. Se não secar, pegar outro", de: vez },
+    { id: "roupa", nome: "Lavar roupa normal", nota: "Todas as roupas", de: vez },
+  );
   // Uma vez por mês, no primeiro sábado.
   if (semana(d) === 6 && +d.slice(8) <= 7) lista.push({ id: "banheiro", nome: "Lavar o banheiro", nota: "Uma vez por mês", de: "Maurício" });
   lista.push(
