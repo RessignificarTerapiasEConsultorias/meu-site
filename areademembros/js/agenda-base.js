@@ -22,7 +22,7 @@ window.AG = (function () {
 
   /* janela única: dentro(html), e quem abriu liga os botões */
   A.janela = function (titulo, corpo, botoes) {
-    const j = A.$("#agDlg");
+    const j = A.$("#agDlg"); j.onchange = null;   /* a janela anterior podia estar ouvindo */
     j.innerHTML = '<div class="ag-dlg-cab"><h2>' + A.esc(titulo) + '</h2><button type="button" class="ag-x" data-fecha aria-label="Fechar">×</button></div>' + corpo + '<div class="ag-dlg-pe">' + (botoes || "") + "</div>";
     if (!j.open) j.showModal();
     return j;
@@ -47,7 +47,7 @@ window.AG = (function () {
   };
   A.nome = function (id) { if (A.eu && id === A.eu.id) return A.eu.nome; const c = A.clientes.find(function (x) { return x.id === id; }); return c ? c.nome : ""; };
   A.selCliente = function (id, vazio) {
-    return '<select id="' + id + '">' + (vazio || '<option value="">Escolha a pessoa</option>') + A.clientes.map(function (c) { return '<option value="' + c.id + '">' + A.esc(c.nome) + "</option>"; }).join("") + "</select>";
+    return '<select id="' + id + '">' + (vazio || '<option value="">Escolha a pessoa</option>' + (A.pedeReuniao() && A.atende ? '<option value="pedir">' + A.esc(A.prof) + " (precisa confirmar)</option>" : "")) + A.clientes.map(function (c) { return '<option value="' + c.id + '">' + A.esc(c.nome) + "</option>"; }).join("") + "</select>";
   };
   /* em que parte da área do cliente a ação mora: terapia, mentoria ou consultoria */
   A.contextoDe = function (pid) {
@@ -56,8 +56,24 @@ window.AG = (function () {
     return s.indexOf("consultoria_empresarial") > -1 ? "consultoria" : s.indexOf("mentoria") > -1 ? "mentoria" : "terapia";
   };
 
+  /* quem não é o master pode pedir uma reunião a quem atende (e espera ele confirmar) */
+  A.pedeReuniao = function () { return !A.master && A.eu.papel !== "suporte" && !!A.prof; };
+  /* o cliente cria uma ação para ele mesmo; quem atende também vê */
+  A.minhaAcao = function (dia, depois) {
+    const j = A.janela("Nova ação", '<label class="ag-c"><span>O que você vai fazer</span><input id="acT" maxlength="140" placeholder="Ex.: Ligar para a gráfica"></label><label class="ag-c"><span>Como fazer (opcional)</span><textarea id="acC" rows="3" maxlength="2000"></textarea></label><label class="ag-c"><span>Para quando</span><input type="date" id="acD" value="' + A.esc(dia) + '"></label><p class="ag-nota">Entra na sua agenda e no seu plano de ação. ' + A.esc(A.prof) + " também vê.</p>", '<button type="button" class="btn auto" id="acOk">Criar ação</button>');
+    A.$("#acOk", j).onclick = async function () {
+      const t = A.$("#acT", j).value.trim(), d = A.$("#acD", j).value;
+      if (!t) return aviso("Escreva o que você vai fazer.", true);
+      if (!d) return aviso("Escolha o dia.", true);
+      this.disabled = true; const r = await supa().rpc("agenda_acao_minha", { p_titulo: t, p_prazo: d, p_plano: A.$("#acC", j).value.trim() || null }); this.disabled = false;
+      if (r.error || !r.data || !r.data.ok) return aviso("Não consegui salvar. Tente de novo.", true);
+      A.fechar(); aviso("Ação criada. Já está na agenda."); depois();
+    };
+  };
+
   /* criar ou editar uma ação (só quem atende) */
   A.janelaAcao = function (a, pid, dia, depois) {
+    if (!A.atende) return A.minhaAcao(dia, depois);
     const nova = !a; a = a || { perfil_id: pid || "", prazo: dia || "", de_quem: "cliente" };
     const so = a.perfil_id === A.eu.id;
     const j = A.janela(nova ? "Nova ação" : "Editar ação",

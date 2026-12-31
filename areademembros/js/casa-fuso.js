@@ -64,8 +64,8 @@
   };
   C.linkCampo = function (id, valor) {
     const pad = C.d.ajustes && C.d.ajustes.link_chamada;
-    return '<div class="t-campo"><label for="' + id + '">Endereço da videochamada <span class="t-selo neutro">opcional</span></label><input id="' + id + '" inputmode="url" maxlength="400" value="' + esc(valor || "") + '" placeholder="' + esc(pad ? "Em branco: usa o seu padrão" : "https://meet.google.com/…") + '">' +
-      '<div class="ajuda">O cliente vê o botão Entrar na sessão na área dele, 15 minutos antes.' + (pad ? "" : " Você pode deixar um endereço fixo em Ajustes.") + "</div></div>";
+    return '<div class="t-campo"><label for="' + id + '">Endereço da videochamada <span class="t-selo neutro">opcional</span></label><input id="' + id + '" inputmode="url" maxlength="400" value="' + esc(valor || "") + '" placeholder="' + esc(pad ? "Em branco: usa o seu padrão" : C.podeVideo ? "Em branco: usa a sala do site" : "https://meet.google.com/…") + '">' +
+      '<div class="ajuda">' + (C.podeVideo && !pad && !valor ? "Deixe em branco: a sala do site já nasce com a sessão. " : "") + 'O cliente vê o botão Entrar na sessão na área dele, 15 minutos antes.' + (pad ? "" : " Você pode deixar um endereço fixo em Ajustes.") + "</div></div>";
   };
 
   /* ---------- convite: Agenda Google e WhatsApp ---------- */

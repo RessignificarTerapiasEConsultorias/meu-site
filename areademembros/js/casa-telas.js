@@ -150,7 +150,7 @@
         const r = await supa().from("terapia_sessoes").insert(linhas);
         if (r.error) { C.toast("Não consegui agendar. Tente de novo.", true); return; }
         j.fechar(); C.toast(vezes > 1 ? vezes + " sessões agendadas." : "Sessão agendada."); await C.atualizar();
-        if (C.temFuso && hr) C.convite({ pid: p, data: d, hora: hr, minutos: dur || aj.duracao_min || 50, vezes: vezes, passo: passo, link: link.valor });
+        if (C.temFuso && hr) { const nova = C.d.sessoes.find(function (x) { return x.perfil_id === p && x.data === d && C.hora(x.hora) === hr && x.situacao === "agendada"; }); C.convite({ pid: p, data: d, hora: hr, minutos: dur || aj.duracao_min || 50, vezes: vezes, passo: passo, link: link.valor || (nova && nova.link_chamada) || null }); }
       } }, { txt: "Cancelar", cls: "sec" }],
       aoAbrir: function (j) {
         const b = j.q('[data-alt="registrar"]'); if (b) b.addEventListener("click", function () { const p = j.q("#jCli").value; j.fechar(); C.registrarSessao(null, p); });
@@ -213,6 +213,8 @@
     const valor = s.valor != null ? s.valor : (cli ? cli.valor : null);
     const j = C.janela({ titulo: futura ? "Sessão agendada" : s.id ? (s.situacao === "agendada" ? "Registrar sessão" : "Sessão de " + C.data(s.data)) : (C.v2 ? "Sessão" : "Registrar sessão"), selo: cli ? C.primeiro(cli.nome) + " · sessão " + C.numSessao(s) : "", semFoco: C.v2, corpo:
       (C.v2 && !s.id ? C.alternar("registrar") : "") +
+      (cli && s.id && C.v2 ? '<div class="k-ir">' + (s.situacao === "agendada" ? '<a class="t-btn mini" href="#/sessao/' + s.id + '">Entrar na sala</a>' : "") + '<a class="t-btn sec mini" href="#/clientes/' + s.perfil_id + '">Área de ' + esc(C.primeiro(cli.nome)) + '</a><a class="t-btn sec mini" href="plano-de-acao.html?p=' + s.perfil_id + '">Ações de ' + esc(C.primeiro(cli.nome)) + "</a></div>" +
+        (futura && "cliente_confirmou_em" in s ? '<p class="k-ir-c' + (s.cliente_confirmou_em ? " ok" : "") + '">' + (s.cliente_confirmou_em ? "✓ " + esc(C.primeiro(cli.nome)) + " confirmou" : esc(C.primeiro(cli.nome)) + " ainda não confirmou") + "</p>" : "") : "") +
       (cli ? "" : '<div class="t-campo"><label for="jCli">Cliente</label>' + selCliente("") + "</div>") +
       '<div class="t-linha2"><div class="t-campo"><label for="rData">Data</label><input id="rData" type="date" value="' + esc(s.data) + '"></div><div class="t-campo"><label for="rHora">Hora</label><input id="rHora" type="time" value="' + esc(C.hora(s.hora)) + '"></div></div>' +
       (futura && C.temFuso ? '<p class="k-fuso" id="rFuso" aria-live="polite"></p>' : "") +

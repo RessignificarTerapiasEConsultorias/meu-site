@@ -1,0 +1,12 @@
+/* Avisos da agenda (js/agenda-avisos.js): valem nas páginas escuras e na Clínica clara */
+.avs{display:grid;gap:10px;margin:0 0 18px}.avs[hidden]{display:none}
+.av{--c:#E3C477;display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;justify-content:space-between;padding:14px 18px;border-radius:14px;border:1px solid color-mix(in srgb,var(--c) 55%,#0B1830);border-left:5px solid var(--c);background:linear-gradient(160deg,#102444,#0B1830);color:#F6F1E6;font-family:Figtree,system-ui,sans-serif}
+.av.sim{--c:#5CCB8B}.av.nao{--c:#FFB07A}.av-t{flex:1 1 280px;min-width:0}
+.av .av-t p{margin:0;font-size:16px;line-height:1.45;color:#F6F1E6}.av .av-t b{color:#F3DC9C;font-weight:700}.av .av-t small{display:block;margin-top:3px;font-size:14px;line-height:1.4;color:#C6D0E2;overflow-wrap:anywhere}.av .av-t small.av-ruim{color:#FFC9A3;font-weight:600}
+.av-b{display:flex;flex-wrap:wrap;gap:8px}
+.av .av-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:11px;border:1px solid #E3C477;background:#E3C477;color:#06142A;font:700 15px/1 Figtree,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.av .av-btn.sec{background:transparent;color:#F3DC9C;border-color:rgba(227,196,119,.45)}.av .av-btn:hover{filter:brightness(1.1)}.av .av-btn:disabled{opacity:.55}.av .av-btn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.av-c{display:block;margin-top:10px}.av-c span{display:block;font-size:14px;font-weight:600;margin-bottom:5px}.av-c input{width:100%;min-height:44px;padding:8px 12px;border-radius:10px;border:1.5px solid rgba(227,196,119,.45);background:#0A1528;color:#F6F1E6;font-size:16px}
+@media(max-width:520px){.av-b{width:100%}.av .av-btn{flex:1 1 40%}}
+.k-avisos{max-width:1180px;margin:14px auto 0;padding:0 16px}html.ks-com-video .k-avisos{display:none}
+#agAvisosCx{padding-bottom:0}#agAvisosCx+main{padding-top:0}#agAvisosCx:has(#agAvisos[hidden]){padding-top:0;padding-bottom:0}#agAvisosCx:has(#agAvisos[hidden])+main{padding-top:revert-layer}

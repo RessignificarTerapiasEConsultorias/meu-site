@@ -10,7 +10,8 @@
 <link rel="stylesheet" href="css/estilo.css?v=202611130100">
 <link rel="stylesheet" href="css/area-noite.css?v=20261223b">
 <link rel="stylesheet" href="css/painel-quadrados.css?v=20261222a">
-<link rel="stylesheet" href="css/proxima-sessao.css?v=20261227m">
+<link rel="stylesheet" href="css/proxima-sessao.css?v=20270101b">
+<link rel="stylesheet" href="css/agenda-avisos.css?v=20270101b">
 <style>
   .sg-lista{display:grid;gap:10px;margin-top:12px}
   .sg-item{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:14px 16px}
@@ -42,6 +43,8 @@
       <h2>Acesso suspenso</h2>
       <div id="listaSuspensos"></div>
     </div>
+    <!-- avisos da agenda: resposta de um pedido de reunião -->
+    <div id="agAvisos" hidden></div>
     <!-- a próxima sessão de terapia, no horário do aparelho da cliente (só aparece quando há sessão agendada) -->
     <div class="cartao" id="proximaSessao" hidden></div>
     <!-- os mapas agendados para o cliente fazer (só aparece quando há algum) -->
@@ -177,7 +180,8 @@
 <script src="js/aulas-card.js?v=202611120412"></script>
 <script src="js/terapia-card.js?v=202611120412"></script>
 <script src="js/fuso.js?v=20261223a"></script>
-<script src="js/proxima-sessao.js?v=20261224a"></script>
+<script src="js/proxima-sessao.js?v=20270101b"></script>
+<script src="js/agenda-avisos.js?v=20270101b"></script>
 <script src="js/mapas-cliente.js?v=20261227m"></script>
 <script src="js/disc-card.js?v=202611120412"></script>
 <script src="js/painel-quadrados.js?v=20270101a"></script>
@@ -194,6 +198,7 @@
   if (!(s.data && s.data.length)) caixaS.parentNode.hidden = true;
   if ((s.data || []).some(function (x) { return x.tipo === "terapia"; })) document.getElementById("cartaoTerapia").hidden = false;
   if (window.ProximaSessao) ProximaSessao.montar(document.getElementById("proximaSessao"), { tema: "area" });
+  if (window.AgendaAvisos) AgendaAvisos.montar(document.getElementById("agAvisos"), { semConfirmar: true });
   if (window.MapasCliente) MapasCliente.cartao(document.getElementById("mapasParaFazer"), eu.id, "mauricio");
   if ((s.data || []).some(function (x) { return x.tipo === "mentoria"; })) document.getElementById("cartaoMentoria").hidden = false;
   if ((s.data || []).some(function (x) { return x.tipo === "consultoria_empresarial" || x.tipo === "mentoria"; })) document.getElementById("cartaoProjetos").hidden = false;

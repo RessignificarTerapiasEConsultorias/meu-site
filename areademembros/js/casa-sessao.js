@@ -331,7 +331,9 @@
   function pintarVideo() {
     const v = el("ksVideo"), s = sessao(); if (!v || !s || !S) return;
     const aberta = s.situacao === "agendada", c = cliente(), pri = esc(C.primeiro(c.nome));
-    if (aberta && !S.sala) { const cod = salaDoLink(s.link_chamada); if (cod) S.sala = { codigo: cod, link: s.link_chamada, estado: "", gente: 0 }; }
+    const codDela = aberta && salaDoLink(s.link_chamada), falta = C.inicioDe && s.hora ? C.inicioDe(s) - new Date() : 0;
+    const cedo = codDela && !S.sala && falta > 3600000;   /* mais de uma hora antes: a sala está pronta, mas a câmera só liga quando você pedir */
+    if (codDela && !S.sala && !cedo) S.sala = { codigo: codDela, link: s.link_chamada, estado: "", gente: 0 };
     if (aberta && S.sala) {
       raizHtml.classList.add("ks-com-video");
       if (!el("ksQuadro") || el("ksQuadro").dataset.codigo !== S.sala.codigo) {
@@ -350,7 +352,11 @@
     const fora = s.link_chamada && !salaDoLink(s.link_chamada) ? String(s.link_chamada) : "";
     const podeSite = !!(videoSite && videoSite.liberado && videoSite.configurada && videoSite.valida);
     let h = '<div class="ks-chamada t-cartao">' + '<span class="ks-chamada-ic">' + IC.video + "</span><div class=\"ks-chamada-m\">";
-    if (fora) {
+    if (cedo) {
+      if (falta < 864e5) { const eu = S; clearTimeout(S.abreSo); S.abreSo = setTimeout(function () { if (S === eu && !S.sala) pintarVideo(); }, falta - 3599000); }
+      h += "<b>A sala já está pronta</b><small>Ela abre aqui sozinha perto do horário. " + pri + " entra a partir de 15 minutos antes.</small></div>" +
+        '<div class="ks-chamada-acs"><button class="t-btn" type="button" data-ks-sala="ja">' + IC.video + 'Abrir agora</button><button class="t-btn sec" type="button" data-ks-sala="copiar">Copiar link</button></div>';
+    } else if (fora) {
       let onde = ""; try { onde = new URL(fora).hostname.replace(/^www\./, ""); } catch (e) {}
       h += "<b>A chamada é por fora do site" + (onde ? " (" + esc(onde) + ")" : "") + "</b><small>O painel ao lado continua valendo: deixe as duas janelas abertas.</small></div>" +
         '<div class="ks-chamada-acs"><a class="t-btn" target="_blank" rel="noopener" href="' + esc(fora) + '">Abrir a chamada ' + IC.fora + "</a>" +
@@ -466,13 +472,15 @@
     if (qual === "endereco") return enderecoDaChamada();
     if ((qual === "outra" || qual === "de-novo") && gravando()) { C.toast("Espere a gravação terminar de ir para o Drive.", true); return; }
     if (qual === "outra") { tirarQuadro(); const s = sessao(); if (s) s.link_chamada = null; pintarVideo(); return abrirSala(null); }
-    if (!S.sala) return;
+    if (qual === "ja" && sessao()) { const s = sessao(); S.sala = { codigo: salaDoLink(s.link_chamada), link: s.link_chamada, estado: "", gente: 0 }; return pintarVideo(); }
+    const linkDela = S.sala ? S.sala.link : (sessao() || {}).link_chamada;
+    if (!S.sala && !(qual === "copiar" && linkDela)) return;
     if (qual === "de-novo") { const q = el("ksQuadro"); if (q) { S.sala.estado = ""; q.src = "/sala/?c=" + S.sala.codigo + "&dentro=1"; pintarBarraVideo(); } return; }
     if (qual === "tamanho") { raizHtml.classList.toggle("ks-video-pequeno"); const bb = el("ksVideoBarra"); if (bb) bb._h = ""; pintarBarraVideo(); return; }
     if (qual === "copiar") {
       const o = b.textContent;
-      try { await navigator.clipboard.writeText(S.sala.link); b.textContent = "Copiado"; }
-      catch (e) { C.janela({ titulo: "Link da sala", semFoco: true, corpo: '<div class="t-campo" style="margin:0"><label for="ksLinkVer">Copie e mande para o cliente</label><input id="ksLinkVer" readonly value="' + esc(S.sala.link) + '"></div>', botoes: [{ txt: "Fechar", cls: "sec" }], aoAbrir: function (j) { const i = j.q("#ksLinkVer"); setTimeout(function () { i.focus(); i.select(); }, 40); } }); return; }
+      try { await navigator.clipboard.writeText(linkDela); b.textContent = "Copiado"; }
+      catch (e) { C.janela({ titulo: "Link da sala", semFoco: true, corpo: '<div class="t-campo" style="margin:0"><label for="ksLinkVer">Copie e mande para o cliente</label><input id="ksLinkVer" readonly value="' + esc(linkDela) + '"></div>', botoes: [{ txt: "Fechar", cls: "sec" }], aoAbrir: function (j) { const i = j.q("#ksLinkVer"); setTimeout(function () { i.focus(); i.select(); }, 40); } }); return; }
       setTimeout(function () { b.textContent = o; const bb = el("ksVideoBarra"); if (bb) bb._h = ""; }, 1800);
     }
   }
