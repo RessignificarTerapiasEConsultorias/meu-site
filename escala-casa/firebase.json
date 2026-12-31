@@ -1,5 +1,5 @@
 {
-  "firestore": { "rules": "firestore.rules" },
+  "firestore": { "database": "(default)", "location": "southamerica-east1", "rules": "firestore.rules" },
   "hosting": {
     "public": "public",
     "ignore": ["firebase.json", "**/.*"],
