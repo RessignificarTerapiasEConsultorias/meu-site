@@ -5,7 +5,7 @@
   "use strict";
   if (!C || !window.Fuso) return;
   const esc = C.esc, CLIENTE = "291456655235-brr2quadkhdh6rgco978td5kv4kt2r8j.apps.googleusercontent.com", ESCOPO = "https://www.googleapis.com/auth/calendar.events.owned";
-  const G = C.agendaG = { pronta: false, configurada: false, conectada: false, email: "", convidar: false, motivo: "", ocupados: [], mudancas: [], falhou: false };
+  const G = C.agendaG = { pronta: false, configurada: false, conectada: false, email: "", convidar: false, motivo: "", ocupados: [], mudancas: [], falhou: false, meus: [] };
   let marca = "", andando = null, denovo = false, ultima = 0;
 
   async function funcao(corpo) {
@@ -38,7 +38,14 @@
 
   /* toda mudança na Clínica termina em C.carregar: é aqui que ela segue para o Google */
   const carregar0 = C.carregar;
-  C.carregar = async function () { const x = await carregar0.apply(this, arguments); if (G.pronta && G.conectada && marcaDe() !== marca) sincronizar(); return x; };
+  /* os compromissos da agenda do site também contam como ocupado; os que vieram do Google só entram quando ele não está ligado, para não repetir */
+  async function meusCompromissos() {
+    try {
+      const u = (await supa().auth.getSession()).data.session, r = await supa().from("agenda_compromissos").select("titulo,inicio,fim,dia,ate,google_id").eq("removido", false).eq("dono_id", u.user.id);
+      G.meus = r.error ? [] : (r.data || []).map(function (c) { return c.inicio ? { ini: c.inicio, fim: c.fim, titulo: c.titulo, g: c.google_id } : { dia: c.dia, ate: C.somaDias(c.ate, 1), titulo: c.titulo, g: c.google_id }; });
+    } catch (e) { G.meus = []; }
+  }
+  C.carregar = async function () { const x = (await Promise.all([carregar0.apply(this, arguments), meusCompromissos()]))[0]; if (G.pronta && G.conectada && marcaDe() !== marca) sincronizar(); return x; };
   const iniciar0 = C.iniciar;
   C.iniciar = async function () {
     const x = await iniciar0.apply(this, arguments);
@@ -55,7 +62,7 @@
   /* os compromissos de um dia, em minutos do relógio da agenda */
   C.ocupadoGoogle = function (dia) {
     const fa = C.fusoAgenda(), l = [];
-    G.ocupados.forEach(function (o) {
+    G.ocupados.concat(G.meus.filter(function (c) { return !c.g || !G.conectada; })).forEach(function (o) {
       if (o.dia) { if (o.dia <= dia && dia < o.ate) l.push({ ini: 0, fim: 1440, titulo: o.titulo, inteiro: true }); return; }
       const a = Fuso.relogio(new Date(o.ini), fa), b = Fuso.relogio(new Date(o.fim), fa); if (!a || !b || a.data > dia || b.data < dia) return;
       const ini = a.data < dia ? 0 : C.minutos(a.hora), fim = b.data > dia ? 1440 : C.minutos(b.hora); if (fim > ini) l.push({ ini: ini, fim: fim, titulo: o.titulo });
@@ -63,11 +70,11 @@
     return l.sort(function (x, y) { return x.ini - y.ini; });
   };
   function choque(j) {
-    const c = j.querySelector("#aFuso"); if (!c || !G.conectada) return;
+    const c = j.querySelector("#aFuso"); if (!c || (!G.conectada && !G.meus.length)) return;
     let p = j.querySelector("#aGoogle"); if (!p) { p = document.createElement("div"); p.id = "aGoogle"; p.setAttribute("role", "status"); c.after(p); }
     const v = function (q) { return j.querySelector(q).value; }, d = v("#aData"), h = v("#aHora"), rep = v("#aRep"), ini = C.minutos(h), dur = Number(v("#aDur")) || 50, vezes = rep === "q4" ? 4 : Number(rep), l = [];
     if (d && ini != null) for (let i = 0; i < vezes; i++) { const dia = C.somaDias(d, i * (rep === "q4" ? 14 : 7)); C.ocupadoGoogle(dia).forEach(function (o) { if (o.ini < ini + dur && o.fim > ini) l.push((vezes > 1 ? C.dataCurta(dia) + ", " : "") + "“" + o.titulo + "”"); }); }
-    p.innerHTML = l.length ? '<div class="t-aviso atencao" style="margin:0 0 14px">Neste horário você já tem na Agenda Google: ' + esc(l.slice(0, 3).join("; ")) + (l.length > 3 ? " e mais " + (l.length - 3) : "") + ". Dá para agendar assim mesmo.</div>" : "";
+    p.innerHTML = l.length ? '<div class="t-aviso atencao" style="margin:0 0 14px">Neste horário você já tem na agenda: ' + esc(l.slice(0, 3).join("; ")) + (l.length > 3 ? " e mais " + (l.length - 3) : "") + ". Dá para agendar assim mesmo.</div>" : "";
   }
   ["input", "change"].forEach(function (n) { document.addEventListener(n, function (e) { if (/^(aData|aHora|aDur|aRep|jCli)$/.test(e.target.id)) { const j = e.target.closest(".t-janela"); if (j) choque(j); } }); });
   const agendar0 = C.agendarSessao;

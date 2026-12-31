@@ -62,6 +62,7 @@
         "<td>" + (p.ativo ? '<span class="selo ok">Ativo</span>' : '<span class="selo off">Desativado</span>') + "</td>" +
         '<td><button class="btn peq contorno" type="button" data-editar="' + p.id + '">Editar</button>' +
         (master && p.papel === "cliente" && servicosDe(p.id).indexOf("terapia") > -1 ? ' <a class="btn peq" href="minha-clinica.html#/clientes/' + p.id + '">Terapia</a>' : "") +
+        (master && p.papel === "cliente" && servicosDe(p.id).length ? ' <a class="btn peq contorno" href="plano-de-acao.html?p=' + p.id + '">Plano de ação</a>' : "") +
         (p.papel === "cliente" && servicosDe(p.id).indexOf("mentoria") > -1 ? ' <a class="btn peq" href="mentoria.html?p=' + p.id + '">Mentoria</a>' : "") + "</td>" +
         "</tr>";
     }).join("");

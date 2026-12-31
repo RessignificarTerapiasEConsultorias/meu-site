@@ -5,7 +5,7 @@
 (function () {
   if (/[?&]quadros=0\b/.test(location.search)) return;
   var main = document.querySelector("main.conteudo-painel"); if (!main) return;
-  var NOMES = { cartaoPag: ["Pagamentos", "pagamentos"], cartaoOfertas: ["Ofertas", "ofertas"], cartaoTravas: ["Meus mapas", "mapas"], cartaoSistema: ["Sistema de gestão", "sistema"],
+  var NOMES = { cartaoAgenda: ["Agenda", "agenda"], cartaoPlano: ["Plano de ação", "plano"], cartaoPag: ["Pagamentos", "pagamentos"], cartaoOfertas: ["Ofertas", "ofertas"], cartaoTravas: ["Meus mapas", "mapas"], cartaoSistema: ["Sistema de gestão", "sistema"],
     cartaoClinicaOt: ["Minha clínica", "clinica"], cartaoTerapia: ["Meu processo", "terapia"], cartaoRaiox: ["Raio-X", "raiox"], cartaoAcompanha: ["Quem acompanho", "acompanha"],
     cartaoClinica: ["Atendimento", "atendimento"], cartaoMentoria: ["Mentoria", "mentoria"], cartaoAulas: ["Aulas", "aulas"], cartaoCrm: ["CRM", "crm"], cartaoEmpresas: ["Empresas e DRE", "empresas"],
     cartaoContratos: ["Contratos", "contratos"], cartaoProjetos: ["Projetos", "projetos"], cartaoPops: ["POPs e manuais", "pops"], cartaoProdutos: ["Produtos", "produtos"], cartaoChat: ["Chat", "chat"] };
