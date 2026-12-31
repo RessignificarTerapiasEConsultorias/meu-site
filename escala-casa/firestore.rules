@@ -21,7 +21,8 @@ service cloud.firestore {
     function dono(s, t) {
       return t in ['louca', 'bagunca', 'varrer'] || (t in ['cama', 'roupa'] && dia(s).dayOfWeek() == 1) ? daVez(s)
         : t in ['cafe', 'almoco', 'jantar', 'garrafa_vitoria'] ? 'Vitória'
-        : t == 'garrafa_mauricio' || (t == 'banheiro' && dia(s).dayOfWeek() == 6 && dia(s).day() <= 7) ? 'Maurício' : '';
+        : t == 'ignorante' || (t == 'massagem' && dia(s).dayOfWeek() == 5) ? 'Vitória'
+        : (t == 'massagem' && dia(s).dayOfWeek() == 1) || t == 'garrafa_mauricio' || (t == 'banheiro' && dia(s).dayOfWeek() == 6 && dia(s).day() <= 7) ? 'Maurício' : '';
     }
     function minhaTarefa(d, id) {
       return dataValida(d.data) && d.tarefa is string && id == d.data + '_' + d.tarefa && dono(d.data, d.tarefa) == eu();
@@ -50,6 +51,7 @@ service cloud.firestore {
         let d = request.resource.data;
         return d.keys().hasOnly(['data', 'tarefa', 'de', 'justificativa', 'status', 'pedidoEm'])
           && d.keys().hasAll(['data', 'tarefa', 'de', 'justificativa', 'status', 'pedidoEm'])
+          && d.tarefa != 'ignorante' // registro diário, sem pedido depois do dia
           && minhaTarefa(d, id) && dia(d.data) < hoje()
           && d.de == eu() && d.status == 'pendente' && d.pedidoEm == request.time
           && d.justificativa is string && d.justificativa.trim().size() >= 5 && d.justificativa.size() <= 500

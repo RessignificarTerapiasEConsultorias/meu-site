@@ -7,6 +7,9 @@ export const semana = d => new Date(ms(d)).getUTCDay();
 export const hoje = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 export const daVez = d => ((ms(d) - ms(INICIO)) / DIA) % 2 === 0 ? "Vitória" : "Maurício";
 
+// Registro diário: não é tarefa, não conta na porcentagem e não vira "não feito".
+export const REGISTRO = { id: "ignorante", nome: "Maurício foi ignorante hoje", de: "Vitória" };
+
 export function tarefas(d) {
   if (d < INICIO) return [];
   const vez = daVez(d);
@@ -19,6 +22,8 @@ export function tarefas(d) {
     { id: "cama", nome: "Lavar roupa de cama", nota: "Lavar, estender e forrar. Se não secar, pegar outro", de: vez },
     { id: "roupa", nome: "Lavar roupa normal", nota: "Todas as roupas", de: vez },
   );
+  if (semana(d) === 1) lista.push({ id: "massagem", nome: "Massagem na Vitória", de: "Maurício" });
+  if (semana(d) === 5) lista.push({ id: "massagem", nome: "Massagem no Maurício", de: "Vitória" });
   // Uma vez por mês, no primeiro sábado.
   if (semana(d) === 6 && +d.slice(8) <= 7) lista.push({ id: "banheiro", nome: "Lavar o banheiro", nota: "Uma vez por mês", de: "Maurício" });
   lista.push(

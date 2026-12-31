@@ -2,7 +2,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebas
 import { getAuth, connectAuthEmulator, onAuthStateChanged, signInWithEmailAndPassword, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, connectFirestoreEmulator, collection, doc, query, where, onSnapshot, setDoc, updateDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 import { firebaseConfig, MEMBROS } from "./config.js";
-import { INICIO, hoje, somar, tarefas } from "./escala.js";
+import { INICIO, REGISTRO, hoje, somar, tarefas } from "./escala.js";
 
 const $ = id => document.getElementById(id);
 const app = $("app"), aviso = $("aviso"), dica = $("dica"), dialogo = $("pedir");
@@ -123,6 +123,15 @@ function blocoPessoa(p) {
   const lista = tarefas(dia).filter(t => t.de === p), ok = lista.filter(t => contaFeita(situacao(dia, t))).length;
   return `<section class="${sigla(p)}"><header><h2>${p}</h2><span>${ok} de ${lista.length}</span></header>${lista.map(t => item(p, t)).join("")}</section>`;
 }
+const foiIgnorante = d => marcas.get(d + "_" + REGISTRO.id)?.feito === true;
+function blocoRegistro() {
+  if (dia > ultimoHoje) return "";
+  const m = marcas.get(dia + "_" + REGISTRO.id), sim = foiIgnorante(dia), nome = dia === ultimoHoje ? REGISTRO.nome : REGISTRO.nome.replace(" hoje", "");
+  const texto = `<span><b>${nome}</b><small>${sim ? `Marcado por Vitória, ${hora(m.em)}` : dia === ultimoHoje && eu === REGISTRO.de ? "Marque só se aconteceu" : "Não marcado"}</small></span>`;
+  return `<section class="V"><header><h2>Registro da Vitória</h2></header>${dia === ultimoHoje && eu === REGISTRO.de
+    ? `<label class="item"><input type="checkbox" data-t="${REGISTRO.id}" ${sim ? "checked" : ""}>${caixa(false)}${texto}</label>`
+    : `<div class="item lido">${caixa(sim)}${texto}</div>`}</section>`;
+}
 function blocoPedidos() {
   const l = [...pedidos].filter(([, p]) => p.status === "pendente" && p.de !== eu).sort();
   if (!l.length) return "";
@@ -135,7 +144,7 @@ function telaDia() {
   const rotulo = dia === ultimoHoje ? "Hoje" : dia === somar(ultimoHoje, 1) ? "Amanhã" : dia === somar(ultimoHoje, -1) ? "Ontem" : "";
   const obs = dia > ultimoHoje ? "Dá para marcar quando o dia chegar" : dia < ultimoHoje ? "Dia fechado" : "";
   return blocoPedidos() + `<div class="data"><button data-anda="-1" aria-label="Dia anterior" ${dia <= INICIO ? "disabled" : ""}>‹</button><div><h1>${rotulo || maiuscula(dataLonga(dia))}</h1><p>${[rotulo && maiuscula(dataLonga(dia)), obs].filter(Boolean).join(". ")}</p></div><button data-anda="1" aria-label="Próximo dia">›</button></div>
-  ${dia !== primeiro(ultimoHoje) ? `<button class="volta" data-hoje>Voltar para hoje</button>` : ""}${[eu, outro(eu)].map(blocoPessoa).join("")}`;
+  ${dia !== primeiro(ultimoHoje) ? `<button class="volta" data-hoje>Voltar para hoje</button>` : ""}${[eu, outro(eu)].map(blocoPessoa).join("")}${blocoRegistro()}`;
 }
 
 /* ---------- dashboard: só dias fechados ---------- */
@@ -150,6 +159,8 @@ function telaPainel() {
     const l = tarefas(ontem).filter(t => t.de === p), falta = l.filter(t => !contaFeita(situacao(ontem, t)));
     return `<p style="margin-top:8px"><span class="selo ${sigla(p)}">${p}</span>${l.length - falta.length} de ${l.length} feitas${falta.length ? `. Não fez: ${falta.map(t => t.nome).join(", ")}` : ""}</p>`;
   }).join("")}</div></section>`;
+  const ruins = dias.filter(foiIgnorante);
+  const registro = `<section><div class="corpo"><h2>Dias em que Maurício foi ignorante</h2><div class="total"><strong>${ruins.length}</strong><span>de ${dias.length} ${dias.length === 1 ? "dia" : "dias"}, segundo a Vitória</span></div>${ruins.length ? `<p style="margin-top:8px">${ruins.map(dataCurta).join(", ")}</p>` : ""}</div></section>`;
   return filtro + fecho + PESSOAS.map(p => {
     let fez = 0, aut = 0, tot = 0; const porTarefa = new Map();
     const linhas = dias.map(d => {
@@ -167,7 +178,7 @@ function telaPainel() {
     <div class="eixo"><span>${dataCurta(dias[0])}</span>${dias.length > 1 ? `<span>${dataCurta(ontem)}</span>` : ""}</div>
     <h3>Por tarefa</h3>${[...porTarefa].map(([nome, r]) => `<div class="barra"><span>${nome}</span><div><i style="width:${pct(r.ok, r.n)}%"></i></div><b>${pct(r.ok, r.n)}%</b></div>`).join("")}</div>
     <details data-tab="${p}"><summary>Ver em tabela</summary><div class="rola"><table><tr><th>Dia</th><th>Feitas</th><th>Não feitas</th></tr>${[...linhas].reverse().map(r => `<tr><td>${dataCurta(r.d)}</td><td>${r.a}</td><td>${r.n - r.a}</td></tr>`).join("")}</table></div></details></section>`;
-  }).join("");
+  }).join("") + registro;
 }
 
 function telaHistorico() {
@@ -179,7 +190,7 @@ function telaHistorico() {
     const l = tarefas(d).filter(t => t.de === p).map(t => ({ t, x: situacao(d, t) }));
     const fez = l.filter(o => contaFeita(o.x)).map(o => o.t.nome + (o.x.s === "autorizado" ? " (com autorização)" : "")), falta = l.filter(o => !contaFeita(o.x)).map(o => o.t.nome);
     return `<p><span class="selo ${sigla(p)}">${p}</span>${fez.length ? `<span class="sim">Fez: ${fez.join(", ")}.</span> ` : ""}${falta.length ? `<span class="nao">Não fez: ${falta.join(", ")}.</span>` : ""}</p>`;
-  }).join("")}</div>`).join("")}</section>`;
+  }).join("")}${foiIgnorante(d) ? `<p>Vitória marcou: Maurício foi ignorante.</p>` : ""}</div>`).join("")}</section>`;
 }
 
 function desenhar() {
@@ -213,7 +224,7 @@ app.addEventListener("click", e => {
   else if (x.resp) responder(x.id, x.resp);
 });
 app.addEventListener("change", e => {
-  const t = tarefas(dia).find(x => x.id === e.target.dataset.t);
+  const t = [...tarefas(dia), REGISTRO].find(x => x.id === e.target.dataset.t);
   if (t) marcar(t, e.target.checked);
 });
 function mostrarDica(e) {
