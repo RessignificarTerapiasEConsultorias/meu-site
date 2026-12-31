@@ -1,0 +1,27 @@
+// Regras da escala da casa. A partir de 31/12/2026 (Vitória) os dois se alternam dia sim, dia não.
+export const INICIO = "2026-12-31";
+const DIA = 86400000;
+const ms = d => Date.parse(d + "T00:00:00Z");
+export const somar = (d, n) => new Date(ms(d) + n * DIA).toISOString().slice(0, 10);
+export const semana = d => new Date(ms(d)).getUTCDay();
+export const hoje = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+export const daVez = d => ((ms(d) - ms(INICIO)) / DIA) % 2 === 0 ? "Vitória" : "Maurício";
+
+export function tarefas(d) {
+  if (d < INICIO) return [];
+  const vez = daVez(d);
+  const lista = [
+    { id: "louca", nome: "Louça", nota: "Inclui limpar pia e fogão", de: vez },
+    { id: "bagunca", nome: "Bagunça", de: vez },
+    { id: "varrer", nome: "Varrer", de: vez },
+  ];
+  if (semana(d) === 1) lista.push({ id: "cama", nome: "Roupa de cama", nota: "Lavar, estender e forrar. Se não secar, pegar outro", de: vez });
+  lista.push(
+    { id: "cafe", nome: "Café", de: "Vitória" },
+    { id: "almoco", nome: "Almoço", de: "Vitória" },
+    { id: "jantar", nome: "Jantar", de: "Vitória" },
+    { id: "garrafa_mauricio", nome: "Garrafa de água", nota: "Encher a cada copo d'água", de: "Maurício" },
+    { id: "garrafa_vitoria", nome: "Garrafa de água", nota: "Encher a cada copo d'água", de: "Vitória" },
+  );
+  return lista;
+}
