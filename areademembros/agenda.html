@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="am-noite">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agenda | Ressignificar</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilo.css?v=202611130100">
+<link rel="stylesheet" href="css/area-noite.css?v=20261223b">
+<link rel="stylesheet" href="css/agenda.css?v=20270101a">
+</head>
+<body>
+<div class="carregando" id="carregando">Carregando...</div>
+<div id="painel" hidden>
+  <header class="topo-painel">
+    <div class="marca" style="display:flex;align-items:center;gap:14px"><a class="voltar" href="index.html">← Voltar</a><span style="opacity:.35">·</span><img src="img/logo.png" alt="" style="height:22px"><b>Ressignificar</b></div>
+    <div class="usuario"><span data-nome-usuario></span><a class="lnk" href="conta.html">Minha conta</a><button class="sair" data-sair>Sair</button></div>
+  </header>
+  <main class="conteudo-painel largo ag" id="agenda"><p class="vazio">Carregando...</p></main>
+</div>
+<dialog class="janela ag-dlg" id="agDlg"></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js?v=202611120412"></script>
+<script src="js/auth.js?v=20261223a"></script>
+<script src="js/app.js?v=202611120412"></script>
+<script src="js/fuso.js?v=20261223a"></script>
+<script src="js/agenda-base.js?v=20270101a"></script>
+<script src="js/agenda.js?v=20270101a"></script>
+</body>
+</html>
