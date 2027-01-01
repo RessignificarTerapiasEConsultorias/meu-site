@@ -1,5 +1,6 @@
 /* Casa da terapeuta (Minha Clínica). Só o que é desta casa; o resto vem de terapia-componentes.css. */
 .tera .k-carregando{max-width:420px;margin:30vh auto 0;padding:0 20px}
+.tera .k-topo-volta{color:#F0CF82;font:600 15px/1 var(--t-sans,Figtree,sans-serif);text-decoration:none;padding:13px 8px 13px 0;white-space:nowrap}.tera .t-topo #topoTitulo{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tera .k-topo-btn{border:0;background:transparent;color:inherit;font-size:19px;width:40px;height:40px;border-radius:50%}
 .tera .k-cab{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin:4px 0 16px}
 .tera .k-cab h1{font-size:30px}

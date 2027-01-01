@@ -240,7 +240,7 @@ window.Casa = (function () {
     C.v2 = !/[?&]v1=1/.test(location.search);
     document.documentElement.classList.toggle("k-v2", C.v2);
     C.voltar = PAINEL_DO_PAPEL[eu.papel] || "painel-cliente.html";
-    $("voltarBloq").href = C.voltar;
+    $("voltarBloq").href = C.voltar; if ($("topoVolta")) $("topoVolta").href = C.voltar;
     try { const rp = await supa().from("travas_paginas").select("slug,dados").eq("terapeuta_id", eu.id).order("atualizado_em", { ascending: false }).limit(1).maybeSingle(); C.pagina = rp.data || null; } catch (e) { C.pagina = null; }
     C.paleta = (C.pagina && C.pagina.dados && C.pagina.dados.paleta) || null;
     TeraCores.aplicar(C.paleta, TeraCores.temaSalvo("noite"));
