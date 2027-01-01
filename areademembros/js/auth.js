@@ -39,12 +39,34 @@ const PAINEL_DO_PAPEL = {
   } catch (e) {}
 })();
 
+/* APLICATIVO instalado (celular ou computador): só dentro dele o login fica guardado, para não pedir a senha a cada abertura.
+   No navegador continua como sempre: fechou, apagou. As cópias usam o prefixo "rsapp:" e a mais nova é a que vale. */
+const NO_APP = (function () { try { return (window.matchMedia("(display-mode: standalone), (display-mode: minimal-ui), (display-mode: window-controls-overlay)").matches || window.navigator.standalone === true) && !/\/whatsapp\.html$/.test(location.pathname); } catch (e) { return false; } })();
+const guardaLogin = {
+  getItem: function (k) {
+    const s = window.sessionStorage.getItem(k); let l = null; try { l = localStorage.getItem("rsapp:" + k); } catch (e) {}
+    const val = function (x) { try { return JSON.parse(x).expires_at || 0; } catch (e) { return 0; } };
+    if (!l || (s && val(s) >= val(l))) return s;
+    window.sessionStorage.setItem(k, l); return l;   // a sala e a área dos mapas leem daqui
+  },
+  setItem: function (k, v) { window.sessionStorage.setItem(k, v); try { localStorage.setItem("rsapp:" + k, v); } catch (e) {} },
+  removeItem: function (k) { window.sessionStorage.removeItem(k); try { localStorage.removeItem("rsapp:" + k); } catch (e) {} }
+};
+/* instalação, avisos no aparelho e sininho: js/aplicativo.js, em todas as páginas da área (o CRM tem o próprio) */
+(function () {
+  if (NO_APP) document.documentElement.classList.add("rs-app");
+  if (location.pathname.indexOf("/areademembros/") !== 0 || /\/whatsapp\.html$/.test(location.pathname)) return;
+  if (!document.querySelector('link[rel="manifest"]')) { const m = document.createElement("link"); m.rel = "manifest"; m.href = "app.webmanifest"; document.head.appendChild(m); }
+  const c = document.createElement("link"); c.rel = "stylesheet"; c.href = "css/aplicativo.css?v=20270101c"; document.head.appendChild(c);
+  const s = document.createElement("script"); s.src = "js/aplicativo.js?v=20270101c"; document.head.appendChild(s);
+})();
+
 let _cliente = null;
 function supa() {
   if (!_cliente) {
     _cliente = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       auth: {
-        storage: window.sessionStorage,
+        storage: NO_APP ? guardaLogin : window.sessionStorage,
         persistSession: true,
         autoRefreshToken: true,
         detectSessionInUrl: false
@@ -70,15 +92,16 @@ async function fazerLogin(email, senha) {
   }
   const perfil = await buscarPerfilLogado();
   if (!perfil || !perfil.ativo) {
-    await supa().auth.signOut();
+    await supa().auth.signOut({ scope: "local" });
     return { ok: false, erro: "Este acesso ainda não foi liberado. Fale com o Mauricio." };
   }
   return { ok: true, papel: perfil.papel };
 }
 
 async function sair() {
-  await supa().auth.signOut();
-  location.href = "/";   // Sair leva para a página inicial do site
+  if (NO_APP && window.Aplicativo) await Aplicativo.esquecerAparelho();   // quem saiu não recebe mais avisos neste aparelho
+  await supa().auth.signOut({ scope: "local" });   // sai só daqui: o aplicativo e os outros aparelhos continuam
+  location.href = NO_APP ? "index.html" : "/";   // no site, Sair leva para a página inicial
 }
 
 /* Chame isto no topo de cada painel-*.html, passando o papel
@@ -87,7 +110,7 @@ async function sair() {
 async function protegerPagina(papelEsperado) {
   const permitidos = Array.isArray(papelEsperado) ? papelEsperado : [papelEsperado];
   const { data: { session } } = await supa().auth.getSession();
-  if (!session) { location.href = "index.html"; return null; }
+  if (!session) { location.href = "index.html" + (NO_APP ? "?ir=" + encodeURIComponent(location.pathname.split("/").pop() + location.hash) : ""); return null; }
   const perfil = await buscarPerfilLogado();
   if (!perfil || !perfil.ativo) { await sair(); return null; }
   if (permitidos.indexOf(perfil.papel) === -1) {

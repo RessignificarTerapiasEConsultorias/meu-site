@@ -6,6 +6,10 @@
 <title>Entrar | Área de Membros — Ressignificar</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="img/app-icone-180.png">
+<meta name="apple-mobile-web-app-title" content="Ressignificar">
+<meta name="theme-color" content="#060E1C">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@600;700&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
@@ -32,9 +36,12 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="js/config.js?v=202611120412"></script>
-<script src="js/auth.js?v=20261223a"></script>
+<script src="js/auth.js?v=20270101c"></script>
 <script>
 (function(){
+  // aviso tocado antes de entrar: depois do login vai para a página dele (só páginas da própria área)
+  const ir = new URLSearchParams(location.search).get("ir"), seguir = NO_APP && ir && /^[a-z0-9-]+\.html(#[\w/-]*)?$/.test(ir) && ir.indexOf("index.html") !== 0 ? ir : "";
+  if (NO_APP) document.documentElement.classList.add("rs-abrindo");
   const form = document.getElementById("formLogin");
   const botao = document.getElementById("botaoEntrar");
   const aviso = document.getElementById("avisoLogin");
@@ -59,7 +66,7 @@
       return;
     }
     const destino = PAINEL_DO_PAPEL[r.papel];
-    location.href = destino || "painel-cliente.html";
+    location.href = seguir || destino || "painel-cliente.html";
   });
 
   // "Esqueci minha senha": leva o e-mail já digitado
@@ -70,10 +77,12 @@
 
   // já logado? pula direto pro painel
   (async function(){
-    const { data: { session } } = await supa().auth.getSession();
-    if (!session) return;
-    const perfil = await buscarPerfilLogado();
-    if (perfil) location.href = PAINEL_DO_PAPEL[perfil.papel] || "index.html";
+    try {
+      const { data: { session } } = await supa().auth.getSession();
+      const perfil = session ? await buscarPerfilLogado() : null;
+      if (perfil) { location.href = seguir || PAINEL_DO_PAPEL[perfil.papel] || "index.html"; return; }
+    } catch (e) {}
+    document.documentElement.classList.remove("rs-abrindo");
   })();
 })();
 </script>

@@ -140,7 +140,7 @@ a.wa{color:var(--navy);font-weight:600}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script src="js/config.js"></script>
-<script src="js/auth.js?v=20261223a"></script>
+<script src="js/auth.js?v=20270101c"></script>
 <script>
 (function () {
   "use strict";
@@ -206,7 +206,7 @@ a.wa{color:var(--navy);font-weight:600}
   });
   async function deslogar() {
     clearInterval(temporizador);
-    await supa().auth.signOut();
+    await supa().auth.signOut({ scope: "local" });
     linhas = [];
     mostrar("entrar");
   }
