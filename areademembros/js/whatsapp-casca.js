@@ -85,13 +85,14 @@
     + '<button type="button" class="crm-pe-btn" id="crmTema"></button><div id="crmConta"></div>';
   abas.appendChild(pe);
   var conta = $("crmConta"), usuario = document.querySelector(".topo-painel .usuario"), voltar = document.querySelector(".conteudo-painel > .voltar");
-  if (voltar) { voltar.textContent = "Painel master"; conta.appendChild(voltar); voltar.classList.remove("voltar"); }
+  /* volta para a área de membros: no alto do menu lateral e no cabeçalho do celular */
+  if (voltar) { voltar.textContent = "← Voltar à área de membros"; voltar.className = "crm-pe-btn crm-area"; marca.insertAdjacentElement("afterend", voltar); }
   if (usuario) while (usuario.firstChild) conta.appendChild(usuario.firstChild);
 
   /* ---------- cabeçalho da tela ---------- */
   var main = document.querySelector(".conteudo-painel");
   var cab = document.createElement("header"); cab.id = "crmCab";
-  cab.innerHTML = '<div><small id="crmOlho"></small><h1 id="crmTitulo"></h1><p id="crmDesc"></p></div><div id="crmCabAcoes"><button type="button" id="crmBuscar" aria-label="Buscar uma conversa">' + IC.busca + "</button></div>";
+  cab.innerHTML = (voltar ? '<a class="crm-area" id="crmArea" href="painel-master.html" aria-label="Voltar à área de membros">← Painel</a>' : "") + '<div><small id="crmOlho"></small><h1 id="crmTitulo"></h1><p id="crmDesc"></p></div><div id="crmCabAcoes"><button type="button" id="crmBuscar" aria-label="Buscar uma conversa">' + IC.busca + "</button></div>";
   main.insertBefore(cab, main.firstChild);
   var st = $("selStatus"); if (st) $("crmCabAcoes").insertBefore(st, $("crmBuscar"));
 
@@ -166,8 +167,7 @@
   function aplicarConta(c) {
     if (!c) return;
     var pap = c.papel_site || "";
-    var link = $("crmConta") && $("crmConta").querySelector("a[href='painel-master.html']");
-    if (!c.master && link) { link.textContent = "Voltar ao painel"; link.href = (typeof PAINEL_DO_PAPEL !== "undefined" && PAINEL_DO_PAPEL[pap]) || "painel-cliente.html"; }
+    if (!c.master) Array.prototype.forEach.call(document.querySelectorAll(".crm-area"), function (l) { l.href = (typeof PAINEL_DO_PAPEL !== "undefined" && PAINEL_DO_PAPEL[pap]) || "painel-cliente.html"; });
     if (c.principal === false) {
       var v = barra.querySelector('[data-crm-ir="vendas"]');
       if (v) { v.dataset.crmIr = "contatos"; v.innerHTML = IC.contatos + "<span>" + rotulo("contatos") + "</span>"; }

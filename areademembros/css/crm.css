@@ -49,6 +49,8 @@ html.crm .crm-pe-btn{min-height:44px;border-radius:10px;border:1.5px solid rgba(
 html.crm .crm-pe-btn:hover{background:rgba(255,255,255,.08)}
 html.crm #crmConta{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;padding:2px 6px;font-size:13.5px;color:var(--c-menu-apoio)}
 html.crm #crmConta a,html.crm #crmConta button{color:var(--c-menu-txt);background:none;border:0;padding:8px 0;font:600 13.5px var(--sans);text-decoration:underline;cursor:pointer;min-height:36px}
+html.crm #abas .crm-area{flex:none;margin:0 4px 6px;border-color:rgba(227,196,119,.55);color:#F0CF82}
+html.crm #crmArea{display:none}
 html.crm #crmFecharMenu{display:none}
 
 /* ---------- casca: cabeçalho da tela ---------- */
@@ -66,6 +68,9 @@ html.crm #crmBarra{display:none}
 @media (max-width:1000px){
   html.crm .conteudo-painel.largo{padding:0 14px calc(92px + env(safe-area-inset-bottom,0px))}
   html.crm #crmCab{margin:0 -14px 16px;padding:14px 18px 16px;background:var(--c-noite);align-items:center;flex-wrap:nowrap}
+  html.crm #crmCab{padding-top:max(14px,calc(env(safe-area-inset-top,0px) + 8px))}html.crm #crmCab>div:first-of-type{flex:1;min-width:0}
+  html.crm #crmArea{display:flex;align-items:center;min-height:48px;padding:0 12px;flex:none;border-radius:14px;border:1.5px solid rgba(227,196,119,.55);color:#F0CF82;font:600 15px var(--sans);text-decoration:none;white-space:nowrap}
+  html.crm #abas{padding-top:max(18px,env(safe-area-inset-top,0px))}
   html.crm #crmOlho{color:#C6CFE0;font-weight:400}
   html.crm #crmTitulo{color:#fff;font-size:28px}
   html.crm #crmDesc{display:none}

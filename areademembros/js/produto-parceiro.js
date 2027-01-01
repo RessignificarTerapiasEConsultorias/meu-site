@@ -8,7 +8,7 @@
   const chave = (new URLSearchParams(location.search).get("p") || "tracos").replace(/[^a-z_]/g, "");
   const master = eu.papel === "master";
   $("voltar").href = master ? "carrinhos.html" : (PAINEL_DO_PAPEL[eu.papel] || "painel-cliente.html");
-  $("voltar").textContent = master ? "← Carrinhos e vendas" : "← Voltar ao painel";
+  $("voltar").textContent = "← Carrinhos e vendas"; $("voltar").hidden = !master;
 
   const r = await supa().rpc("parceiro_resumo", { p_chave: chave });
   const R = r.data || {};
