@@ -8,7 +8,7 @@
   ligarAbas(document.getElementById("abas"));
 
   const SERVICOS = ["consultoria_empresarial", "terapia", "mentoria"];
-  let perfis = [], servicos = [], empresas = [], grupo = {}, aulasAcesso = {}, donos = {}, lojas = {}, dadosExtraOrig = null, tel2 = {}, tel2Orig = null;
+  let perfis = [], servicos = [], empresas = [], grupo = {}, aulasAcesso = {}, donos = {}, lojas = {}, descServ = {}, dadosExtraOrig = null, tel2 = {}, tel2Orig = null;
   function lerDadosExtra(pref) {
     return { endereco: document.getElementById(pref + "Endereco").value.trim(), cpf: document.getElementById(pref + "Cpf").value.replace(/\D/g, ""), profissao: document.getElementById(pref + "Prof").value.trim(), estado_civil: document.getElementById(pref + "Ec").value };
   }
@@ -45,6 +45,11 @@
       donos = {}; lojas = {};
       (rd.data || []).forEach(function (d) { donos[d.perfil_id] = d.terapeuta_id; lojas[d.perfil_id] = d.loja; });
     } catch (e) { donos = {}; lojas = {}; }
+    if (master) try {   // o que cada pessoa contratou ou comprou, pelo que está registrado
+      const rs = await supa().rpc("pessoas_servicos");
+      descServ = {};
+      (rs.data || []).forEach(function (d) { descServ[d.perfil_id] = d.itens || []; });
+    } catch (e) { descServ = {}; }
     desenharPessoas();
     preencherDonos();
   }
@@ -73,7 +78,7 @@
       "<td><b>" + esc(p.nome) + "</b>" + (p.id === eu.id ? ' <span class="selo">você</span>' : "") + "</td>" +
       "<td>" + esc(p.email) + (p.telefone ? '<br><span class="vazio" style="padding:0">' + esc(mostrarFone(p.telefone)) + "</span>" : "") + (tel2[p.id] ? '<br><span class="vazio" style="padding:0">2º: ' + esc(mostrarFone(tel2[p.id])) + "</span>" : "") + "</td>" +
       '<td><span class="selo' + (p.papel === "master" ? " ouro" : "") + '">' + (ROTULO_PAPEL[p.papel] || (p.papel === "paciente" ? "Paciente" : esc(p.papel))) + "</span></td>" +
-      '<td class="quebra">' + (servs || '<span class="vazio">—</span>') + "</td>" +
+      '<td class="quebra">' + (servs + (descServ[p.id] && descServ[p.id].length ? (servs ? "<br>" : "") + '<span class="vazio" style="padding:0">' + descServ[p.id].map(esc).join("<br>") + "</span>" : "") || '<span class="vazio">—</span>') + "</td>" +
       "<td>" + (p.ativo ? '<span class="selo ok">Ativo</span>' : '<span class="selo off">Desativado</span>') + "</td>" +
       '<td><button class="btn peq contorno" type="button" data-editar="' + p.id + '">Editar</button>' +
       (master && p.id !== eu.id && p.papel !== "master" && p.papel !== "paciente" ? ' <button class="btn peq contorno" type="button" data-apagar="' + p.id + '" aria-label="Apagar ' + esc(p.nome) + '">Apagar</button>' : "") +
