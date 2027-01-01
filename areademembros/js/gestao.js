@@ -8,7 +8,7 @@
   ligarAbas(document.getElementById("abas"));
 
   const SERVICOS = ["consultoria_empresarial", "terapia", "mentoria"];
-  let perfis = [], servicos = [], empresas = [], grupo = {}, aulasAcesso = {}, dadosExtraOrig = null, tel2 = {}, tel2Orig = null;
+  let perfis = [], servicos = [], empresas = [], grupo = {}, aulasAcesso = {}, donos = {}, lojas = {}, dadosExtraOrig = null, tel2 = {}, tel2Orig = null;
   function lerDadosExtra(pref) {
     return { endereco: document.getElementById(pref + "Endereco").value.trim(), cpf: document.getElementById(pref + "Cpf").value.replace(/\D/g, ""), profissao: document.getElementById(pref + "Prof").value.trim(), estado_civil: document.getElementById(pref + "Ec").value };
   }
@@ -20,7 +20,7 @@
 
   /* ================= PESSOAS ================= */
   async function carregarPessoas() {
-    const r1 = await supa().from("perfis").select("id,nome,email,papel,ativo,criado_em,telefone").order("nome");
+    const r1 = await supa().from("perfis").select("id,nome,email,papel,ativo,criado_em,telefone,criado_por").order("nome");
     const r2 = await supa().from("servicos_contratados").select("perfil_id,tipo,ativo");
     if (r1.error) { aviso("Não foi possível carregar as pessoas.", true); return; }
     perfis = r1.data || [];
@@ -40,38 +40,102 @@
       aulasAcesso = {};
       (ra.data || []).forEach(function (c) { aulasAcesso[c.id] = !!c.tem_aulas; });
     } catch (e) { aulasAcesso = {}; }
+    try {   // de qual terapeuta é cada paciente e de qual loja é cada vendedor (sem a consulta, vale quem fez o cadastro)
+      const rd = await supa().rpc("pessoas_grupos");
+      donos = {}; lojas = {};
+      (rd.data || []).forEach(function (d) { donos[d.perfil_id] = d.terapeuta_id; lojas[d.perfil_id] = d.loja; });
+    } catch (e) { donos = {}; lojas = {}; }
     desenharPessoas();
     preencherDonos();
   }
   function servicosDe(id) {
     return servicos.filter(function (s) { return s.perfil_id === id && s.ativo; }).map(function (s) { return s.tipo; });
   }
+  /* grupos da lista: os meus clientes primeiro; os pacientes de cada terapeuta ficam no grupo de quem atende */
+  const abertos = { meus: true };   // grupos abertos; os outros começam recolhidos
+  function ehDemo(p) { return !!p && /demonstra[cç][aã]o|^teste\b/i.test(p.nome || ""); }
+  function grupoDe(p) {
+    if (p.papel === "paciente") {
+      const dono = porId(donos[p.id]) || porId(donoCadastro(p));
+      if (ehDemo(dono)) return { chave: "demo", titulo: "Testes e demonstração", ordem: 4 };
+      if (dono) return { chave: "de:" + dono.id, titulo: "Clientes de " + dono.nome, ordem: 2 };
+      return { chave: "sem", titulo: "Pacientes sem terapeuta identificado", ordem: 3 };
+    }
+    if (ehDemo(p)) return { chave: "demo", titulo: "Testes e demonstração", ordem: 4 };
+    if (p.papel === "cliente") return { chave: "meus", titulo: "Meus clientes", ordem: 0 };
+    if (p.papel === "vendedor") return lojas[p.id] ? { chave: "loja:" + lojas[p.id], titulo: "Vendedores de " + lojas[p.id], ordem: 2 } : { chave: "vend", titulo: "Vendedores sem loja", ordem: 3 };
+    return { chave: "equipe", titulo: "Minha equipe", ordem: 1 };
+  }
+  function donoCadastro(p) { const c = porId(p.criado_por); return c && c.papel === "cliente" || ehDemo(c) ? c.id : null; }
+  function linhaPessoa(p) {
+    const servs = servicosDe(p.id).map(function (t) { return '<span class="selo">' + ROTULO_SERVICO[t] + "</span>"; }).join("") + (grupo[p.id] ? '<span class="selo ouro">Grupo ao vivo</span>' : "") + (aulasAcesso[p.id] ? '<span class="selo ouro">Aulas</span>' : "");
+    return "<tr>" +
+      "<td><b>" + esc(p.nome) + "</b>" + (p.id === eu.id ? ' <span class="selo">você</span>' : "") + "</td>" +
+      "<td>" + esc(p.email) + (p.telefone ? '<br><span class="vazio" style="padding:0">' + esc(mostrarFone(p.telefone)) + "</span>" : "") + (tel2[p.id] ? '<br><span class="vazio" style="padding:0">2º: ' + esc(mostrarFone(tel2[p.id])) + "</span>" : "") + "</td>" +
+      '<td><span class="selo' + (p.papel === "master" ? " ouro" : "") + '">' + (ROTULO_PAPEL[p.papel] || (p.papel === "paciente" ? "Paciente" : esc(p.papel))) + "</span></td>" +
+      '<td class="quebra">' + (servs || '<span class="vazio">—</span>') + "</td>" +
+      "<td>" + (p.ativo ? '<span class="selo ok">Ativo</span>' : '<span class="selo off">Desativado</span>') + "</td>" +
+      '<td><button class="btn peq contorno" type="button" data-editar="' + p.id + '">Editar</button>' +
+      (master && p.id !== eu.id && p.papel !== "master" && p.papel !== "paciente" ? ' <button class="btn peq contorno" type="button" data-apagar="' + p.id + '" aria-label="Apagar ' + esc(p.nome) + '">Apagar</button>' : "") +
+      (master && p.papel === "cliente" && servicosDe(p.id).indexOf("terapia") > -1 ? ' <a class="btn peq" href="minha-clinica.html#/clientes/' + p.id + '">Terapia</a>' : "") +
+      (master && p.papel === "cliente" && servicosDe(p.id).length ? ' <a class="btn peq contorno" href="plano-de-acao.html?p=' + p.id + '">Plano de ação</a>' : "") +
+      (p.papel === "cliente" && servicosDe(p.id).indexOf("mentoria") > -1 ? ' <a class="btn peq" href="mentoria.html?p=' + p.id + '">Mentoria</a>' : "") + "</td>" +
+      "</tr>";
+  }
   function desenharPessoas() {
     const tb = document.querySelector("#tabPessoas tbody");
     const filtro = (document.getElementById("buscaPessoa").value || "").toLowerCase().trim();
     const lista = perfis.filter(function (p) { return !filtro || (p.nome + " " + p.email).toLowerCase().indexOf(filtro) > -1; });
-    document.getElementById("contaPessoas").textContent = perfis.length + (perfis.length === 1 ? " pessoa" : " pessoas");
+    const meus = perfis.filter(function (p) { return grupoDe(p).chave === "meus"; }).length;
+    document.getElementById("contaPessoas").textContent = meus + (meus === 1 ? " cliente seu" : " clientes seus") + " · " + perfis.length + " cadastros no total";
     if (!lista.length) { tb.innerHTML = '<tr><td colspan="6" class="vazio">Nenhuma pessoa encontrada.</td></tr>'; return; }
-    tb.innerHTML = lista.map(function (p) {
-      const servs = servicosDe(p.id).map(function (t) { return '<span class="selo">' + ROTULO_SERVICO[t] + "</span>"; }).join("") + (grupo[p.id] ? '<span class="selo ouro">Grupo ao vivo</span>' : "") + (aulasAcesso[p.id] ? '<span class="selo ouro">Aulas</span>' : "");
-      return "<tr>" +
-        "<td><b>" + esc(p.nome) + "</b>" + (p.id === eu.id ? ' <span class="selo">você</span>' : "") + "</td>" +
-        "<td>" + esc(p.email) + (p.telefone ? '<br><span class="vazio" style="padding:0">' + esc(mostrarFone(p.telefone)) + "</span>" : "") + (tel2[p.id] ? '<br><span class="vazio" style="padding:0">2º: ' + esc(mostrarFone(tel2[p.id])) + "</span>" : "") + "</td>" +
-        '<td><span class="selo' + (p.papel === "master" ? " ouro" : "") + '">' + ROTULO_PAPEL[p.papel] + "</span></td>" +
-        '<td class="quebra">' + (servs || '<span class="vazio">—</span>') + "</td>" +
-        "<td>" + (p.ativo ? '<span class="selo ok">Ativo</span>' : '<span class="selo off">Desativado</span>') + "</td>" +
-        '<td><button class="btn peq contorno" type="button" data-editar="' + p.id + '">Editar</button>' +
-        (master && p.papel === "cliente" && servicosDe(p.id).indexOf("terapia") > -1 ? ' <a class="btn peq" href="minha-clinica.html#/clientes/' + p.id + '">Terapia</a>' : "") +
-        (master && p.papel === "cliente" && servicosDe(p.id).length ? ' <a class="btn peq contorno" href="plano-de-acao.html?p=' + p.id + '">Plano de ação</a>' : "") +
-        (p.papel === "cliente" && servicosDe(p.id).indexOf("mentoria") > -1 ? ' <a class="btn peq" href="mentoria.html?p=' + p.id + '">Mentoria</a>' : "") + "</td>" +
-        "</tr>";
+    const grupos = {};
+    lista.forEach(function (p) { const g = grupoDe(p); (grupos[g.chave] = grupos[g.chave] || { info: g, itens: [] }).itens.push(p); });
+    tb.innerHTML = Object.keys(grupos).map(function (k) { return grupos[k]; }).sort(function (a, b) {
+      return a.info.ordem - b.info.ordem || a.info.titulo.localeCompare(b.info.titulo, "pt-BR");
+    }).map(function (g) {
+      const aberto = !!filtro || !!abertos[g.info.chave];   // na busca, tudo aparece aberto
+      return '<tr><td colspan="6" style="padding:8px 0"><button type="button" class="btn peq contorno" data-grupo="' + esc(g.info.chave) + '" aria-expanded="' + aberto + '">' +
+        (aberto ? "▾ " : "▸ ") + esc(g.info.titulo) + " (" + g.itens.length + ")</button></td></tr>" + (aberto ? g.itens.map(linhaPessoa).join("") : "");
     }).join("");
   }
   document.getElementById("buscaPessoa").addEventListener("input", desenharPessoas);
   document.querySelector("#tabPessoas tbody").addEventListener("click", function (e) {
+    const g = e.target.closest("[data-grupo]");
+    if (g) {
+      const k = g.dataset.grupo; abertos[k] = !abertos[k]; desenharPessoas();
+      const de = Array.prototype.find.call(document.querySelectorAll("#tabPessoas [data-grupo]"), function (x) { return x.dataset.grupo === k; });
+      if (de) de.focus();
+      return;
+    }
+    const x = e.target.closest("[data-apagar]");
+    if (x) { apagarPessoa(x); return; }
     const b = e.target.closest("[data-editar]");
     if (b) abrirEdicao(b.dataset.editar);
   });
+  /* apagar um cadastro (só master): o servidor recusa se a pessoa tiver histórico; nesse caso dá para desativar */
+  async function apagarPessoa(botao) {
+    const p = porId(botao.dataset.apagar);
+    if (!p) return;
+    botao.disabled = true;
+    try {
+      const c = await chamarServidor({ acao: "apagar_conferir", perfil_id: p.id });
+      if (!c.ok) { aviso(c.erro, true); return; }
+      if (!c.dados.pode) {
+        if (!p.ativo) { aviso(c.dados.motivo + " O acesso já está desativado.", true); return; }
+        if (!confirm(c.dados.motivo + "\n\nQuer desativar o acesso de " + p.nome + "? Nada é apagado e dá para ativar de novo depois.")) return;
+        const d = await chamarServidor({ acao: "ativar", perfil_id: p.id, ativo: false });
+        if (!d.ok) { aviso(d.erro, true); return; }
+        aviso("Acesso desativado. O histórico continua guardado.");
+      } else {
+        if (!confirm("Apagar o cadastro de " + p.nome + " (" + p.email + ")?\n\nIsso não pode ser desfeito.")) return;
+        const d = await chamarServidor({ acao: "apagar", perfil_id: p.id });
+        if (!d.ok) { aviso(d.erro, true); return; }
+        aviso("Cadastro apagado.");
+      }
+      await carregarPessoas();
+    } finally { botao.disabled = false; }
+  }
 
   /* ---------- novo acesso (só master) ---------- */
   function gerarSenha() {
