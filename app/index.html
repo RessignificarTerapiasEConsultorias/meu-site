@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Baixar o aplicativo | Ressignificar</title>
+<meta name="description" content="Baixe o aplicativo da área de membros da Ressignificar no celular ou no computador e receba avisos de reuniões, pagamentos e novidades.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#060E1C">
+<link rel="icon" type="image/png" href="/img/favicon.png">
+<link rel="manifest" href="/areademembros/app.webmanifest">
+<link rel="apple-touch-icon" href="/areademembros/img/app-icone-180.png">
+<meta name="apple-mobile-web-app-title" content="Ressignificar">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@600&family=Figtree:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;min-height:100vh;background:radial-gradient(900px 700px at 85% 0,#1B3766,transparent 65%),#060E1C;color:#E9E3D3;font:17px/1.55 Figtree,system-ui,sans-serif}
+[hidden]{display:none!important}main{max-width:1080px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 20px 48px;display:grid;gap:36px 56px;align-items:center}
+.marca{display:flex;gap:12px;align-items:center;font:600 19px Newsreader,serif;color:#F6F1E6}.marca img{width:52px;height:52px;border-radius:13px}
+h1{margin:22px 0 10px;font:600 clamp(33px,6vw,50px)/1.08 Newsreader,serif;color:#F6F1E6;text-wrap:balance}h2{margin:0 0 10px;font:600 22px/1.2 Newsreader,serif;color:#F6F1E6}p{margin:0 0 14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:0 28px;border:0;border-radius:14px;background:#E3C477;color:#06142A;font:700 18px Figtree,system-ui,sans-serif;text-decoration:none;cursor:pointer}.btn.sec{background:transparent;color:#F3DC9C;border:1.5px solid rgba(227,196,119,.55)}.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.cx{margin-top:22px;padding:22px;border-radius:18px;background:linear-gradient(160deg,#13294B,#0B1830);border:1px solid rgba(227,196,119,.28)}
+ol{margin:0;padding:0;list-style:none;counter-reset:p}ol li{counter-increment:p;display:flex;gap:14px;padding:12px 0;border-top:1px solid rgba(227,196,119,.16)}ol li:first-child{border-top:0;padding-top:2px}ol li::before{content:counter(p);flex:none;width:32px;height:32px;border-radius:50%;background:#E3C477;color:#06142A;font-weight:700;display:grid;place-items:center}ol b{color:#F6F1E6}ol svg{width:23px;height:23px;vertical-align:-6px;margin:0 3px;color:#8FC2FF}
+.outros{margin-top:18px;font-size:16px}.outros summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:#E3C477;font-weight:600}.outros h3{margin:16px 0 4px;font-size:16px;color:#F6F1E6}.outros p{color:#C6D0E2}
+.fone{justify-self:center;width:min(290px,76vw);aspect-ratio:290/560;padding:12px;border-radius:46px;background:#1a2233;box-shadow:0 0 0 2px #3a465e,0 40px 70px -30px #000}.tela{height:100%;border-radius:35px;overflow:hidden;padding:46px 12px 0;background:radial-gradient(130% 60% at 70% 0,#2B5B8E,transparent 70%),linear-gradient(#12305A,#071427)}
+.hora{text-align:center;font:600 54px/1 Figtree,sans-serif;color:#fff}.data{text-align:center;color:#D5E2F2;margin:0 0 22px;font-size:15px}
+.nt{display:flex;gap:10px;margin-bottom:9px;padding:11px;border-radius:17px;background:rgba(235,242,250,.93);color:#16203A;font-size:13.5px;line-height:1.35}.nt img{width:34px;height:34px;border-radius:9px;flex:none}.nt b{display:block;font-size:14px}
+@media(min-width:860px){main{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);min-height:100vh}}
+</style>
+</head>
+<body>
+<main>
+  <div>
+    <div class="marca"><img src="/areademembros/img/app-icone-192.png" alt=""><span>Ressignificar</span></div>
+    <h1>Sua área de membros, agora como aplicativo</h1>
+    <p id="intro">Abre direto na sua área e avisa sobre reuniões, pagamentos, prazos e novidades. É gratuito e ocupa pouco espaço.</p>
+    <p id="bt" hidden><button class="btn" type="button" id="baixar">Baixar o aplicativo</button></p>
+    <div class="cx" id="ok" hidden><h2>Aplicativo instalado</h2><p>Procure o ícone da Ressignificar na tela do seu aparelho, abra por ele, entre com o seu e-mail e senha e toque em <b>Ligar os avisos</b>.</p></div>
+    <div class="cx" id="iphone" hidden><h2>No iPhone, pelo Safari</h2><ol>
+      <li><span>Toque em <b>Compartilhar</b> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M7 10H5v11h14V10h-2"/></svg>. Se não aparecer, toque antes nos três pontos.</span></li>
+      <li><span>Role a lista e toque em <b>Adicionar à Tela de Início</b> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8m-4-4h8"/></svg>.</span></li>
+      <li><span>Deixe <b>Abrir como app</b> ligado, se aparecer, e toque em <b>Adicionar</b>.</span></li>
+      <li><span>Abra pelo ícone novo, entre com o seu e-mail e senha e toque em <b>Ligar os avisos</b>.</span></li></ol></div>
+    <div class="cx" id="android" hidden><h2>No Android, pelo Chrome</h2><ol>
+      <li><span>Toque nos <b>três pontos</b>, no alto da tela.</span></li><li><span>Toque em <b>Adicionar à tela inicial</b> e depois em <b>Instalar</b>.</span></li><li><span>Abra pelo ícone novo, entre com o seu e-mail e senha e toque em <b>Ligar os avisos</b>.</span></li></ol></div>
+    <div class="cx" id="pc" hidden><h2>No computador, pelo Chrome ou Edge</h2><ol>
+      <li><span>Clique nos <b>três pontos</b>, no canto de cima.</span></li><li><span>No Chrome: <b>Transmitir, salvar e compartilhar</b> e depois <b>Instalar página como app</b>. No Edge: <b>Aplicativos</b> e depois <b>Instalar este site como um aplicativo</b>.</span></li><li><span>Abra pelo ícone novo, entre com o seu e-mail e senha e clique em <b>Ligar os avisos</b>.</span></li></ol></div>
+    <div class="cx" id="mac" hidden><h2>No Mac, pelo Safari</h2><ol>
+      <li><span>No menu, clique em <b>Arquivo</b> e depois em <b>Adicionar ao Dock</b>.</span></li><li><span>Abra pelo ícone novo, entre com o seu e-mail e senha e clique em <b>Ligar os avisos</b>.</span></li></ol></div>
+    <div class="cx" id="dentro" hidden><h2>Abra no navegador do celular</h2><p id="dTxt"></p><p style="margin:0"><button class="btn sec" type="button" id="copiar">Copiar o endereço</button></p></div>
+    <details class="outros"><summary>Instalar em outro aparelho</summary>
+      <p>Abra este endereço no outro aparelho: <b>ressignificarterapiaseconsultorias.com/app</b></p>
+      <h3>iPhone e iPad</h3><p>Safari: Compartilhar, Adicionar à Tela de Início.</p><h3>Android</h3><p>Chrome: botão Baixar o aplicativo ou, nos três pontos, Adicionar à tela inicial.</p><h3>Windows</h3><p>Chrome ou Edge: botão Baixar o aplicativo.</p><h3>Mac</h3><p>Chrome: botão Baixar o aplicativo. Safari: Arquivo, Adicionar ao Dock.</p></details>
+  </div>
+  <div class="fone" aria-hidden="true"><div class="tela"><div class="hora">9:41</div><p class="data">Exemplo de avisos</p>
+    <div class="nt"><img src="/areademembros/img/app-icone-192.png" alt=""><span><b>Reunião amanhã às 15h</b>Toque para confirmar.</span></div>
+    <div class="nt"><img src="/areademembros/img/app-icone-192.png" alt=""><span><b>Lembrete de pagamento</b>Vence em 3 dias. Toque para ver.</span></div>
+    <div class="nt"><img src="/areademembros/img/app-icone-192.png" alt=""><span><b>Aula nova na sua área</b>Já está disponível para assistir.</span></div></div></div>
+</main>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); }, u = navigator.userAgent, ev = null, t = null;
+  var ios = /iPad|iPhone|iPod/.test(u) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1), and = /Android/.test(u);
+  var interno = /FBAN|FBAV|Instagram|WhatsApp|; wv\)/.test(u) || (ios && !/Safari\//.test(u));
+  function so(id) { ["ok", "iphone", "android", "pc", "mac", "dentro", "bt"].forEach(function (x) { $(x).hidden = x !== id; }); }
+  function passos() { so(ios ? "iphone" : and ? "android" : /Mac/.test(u) && !/Chrome|Firefox/.test(u) ? "mac" : "pc"); }
+  window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); ev = e; clearTimeout(t); so("bt"); });
+  window.addEventListener("appinstalled", function () { so("ok"); });
+  $("baixar").onclick = function () { if (!ev) return passos(); var e = ev; ev = null; e.prompt(); e.userChoice.then(function (r) { if (r.outcome === "accepted") so("ok"); else passos(); }); };
+  $("copiar").onclick = function () { var b = this, l = "https://ressignificarterapiaseconsultorias.com/app/"; (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(function () { b.textContent = "Endereço copiado"; }, function () { b.textContent = l.slice(8, -1); }); };
+  if (interno) { $("dTxt").textContent = "Você está dentro de outro aplicativo, e daqui não dá para instalar. Copie o endereço e abra no " + (ios ? "Safari." : "Chrome."); so("dentro"); }
+  else if (ios || (/Mac/.test(u) && !/Chrome/.test(u))) passos();
+  else t = setTimeout(passos, 1800);   // o navegador não ofereceu o botão: mostra os passos
+})();
+</script>
+</body>
+</html>

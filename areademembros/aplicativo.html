@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="am-noite">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aplicativo e avisos | Ressignificar</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#060E1C">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="img/app-icone-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilo.css?v=202611130100">
+<link rel="stylesheet" href="css/area-noite.css?v=20261223b">
+</head>
+<body>
+<div class="carregando" id="carregando">Carregando...</div>
+<div id="painel" hidden>
+  <header class="topo-painel">
+    <div class="marca"><img src="img/logo.png" alt=""><b>Ressignificar</b></div>
+    <div class="usuario"><span data-nome-usuario></span><button class="sair" data-sair>Sair</button></div>
+  </header>
+  <main class="conteudo-painel">
+    <a class="voltar" id="voltar" href="index.html">← Voltar ao meu painel</a>
+    <h1>Aplicativo e avisos</h1>
+    <div class="cartao" id="cxInstalar" hidden><div class="ap-est"><div><h2>Baixe o aplicativo</h2><p>Ele abre direto na sua área e funciona no celular e no computador.</p></div><a class="btn auto" href="/app/">Baixar o aplicativo</a></div></div>
+    <div class="cartao"><div class="ap-est"><div><h2 id="stT">Avisos deste aparelho</h2><p id="stP">Conferindo…</p></div><div id="stB"></div></div><p class="ap-msg" id="stM" role="status"></p></div>
+    <div class="cartao" id="cxTeste" hidden>
+      <h2>Veja como os avisos chegam</h2>
+      <p class="ajuda">São exemplos e só você recebe. O aviso sai 8 segundos depois do toque: feche o aplicativo e espere, para ver como fica na tela do aparelho.</p>
+      <div class="ap-ex"><button class="btn contorno" type="button" data-ex="agenda">Reunião</button><button class="btn contorno" type="button" data-ex="pagamentos">Pagamento</button><button class="btn contorno" type="button" data-ex="acoes">Plano de ação</button><button class="btn contorno" type="button" data-ex="novidades">Novidade</button></div>
+      <p class="ap-msg" id="exM" role="status"></p>
+    </div>
+    <div class="cartao"><h2>O que você quer receber</h2>
+      <label class="ap-linha"><span><b>Agenda e reuniões</b><small id="txAgenda">Reunião marcada, mudança de horário, lembrete na véspera, 1 hora antes e quando a sala abre.</small></span><input type="checkbox" role="switch" id="pfAgenda" data-pf="agenda"></label>
+      <label class="ap-linha"><span><b>Pagamentos</b><small id="txPag">Lembrete antes do vencimento, no dia, e a confirmação quando o pagamento entra.</small></span><input type="checkbox" role="switch" id="pfPag" data-pf="pagamentos"></label>
+      <label class="ap-linha"><span><b>Plano de ação</b><small id="txAcoes">Ação nova, prazo que vence amanhã e prazo que passou.</small></span><input type="checkbox" role="switch" id="pfAcoes" data-pf="acoes"></label>
+      <label class="ap-linha"><span><b>Novidades</b><small>Aulas novas, eventos e recados da Ressignificar.</small></span><input type="checkbox" role="switch" id="pfNov" data-pf="novidades"></label>
+    </div>
+    <div class="cartao" id="cxNov" hidden>
+      <h2>Mandar uma novidade</h2>
+      <p class="ajuda">Chega como aviso para quem tem o aplicativo com os avisos ligados.</p>
+      <form id="fNov" class="f" novalidate>
+        <label for="nvQuem">Quem recebe</label><select id="nvQuem"><option value="eu">Só eu (para testar)</option><option value="clientes">Meus clientes</option><option value="terapeutas">Terapeutas com mapas ou clínica</option><option value="todos">Todos</option></select>
+        <label for="nvT" style="margin-top:12px">Título</label><input id="nvT" maxlength="60" placeholder="Ex.: Aula nova no ar">
+        <label for="nvC" style="margin-top:12px">Mensagem</label><textarea id="nvC" rows="3" maxlength="200" placeholder="Ex.: A aula sobre organização financeira já está na sua área."></textarea>
+        <label for="nvU" style="margin-top:12px">Ao tocar, abre</label><select id="nvU"><option value="index.html">A página inicial da pessoa</option><option value="aulas.html">As aulas</option><option value="agenda.html">A agenda</option><option value="plano-de-acao.html">O plano de ação</option><option value="produtos.html">Os produtos</option></select>
+        <div class="acoes"><button class="btn auto" type="submit" id="nvB">Continuar</button><button class="btn auto contorno" type="button" id="nvX" hidden>Corrigir</button></div><p class="ap-msg" id="nvM" role="status"></p>
+      </form>
+    </div>
+    <div class="cartao" id="avisos"><h2>Últimos avisos</h2><div id="lsAv"></div></div>
+    <div class="cartao" id="cxApar" hidden><h2>Aparelhos com avisos ligados</h2><div id="lsAp"></div></div>
+  </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="js/config.js?v=202611120412"></script>
+<script src="js/auth.js?v=20270101c"></script>
+<script src="js/aplicativo-tela.js?v=20270101c" defer></script>
+</body>
+</html>
